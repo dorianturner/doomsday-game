@@ -12,15 +12,15 @@
 | Between days | Money, seat prices, memory and saving all work. |
 | Endings | Every mix of who gets on the ship. Not yet changed by what you did. |
 
-## Build next, in this order
+## Build next
 
-1. **Watch five people play the tutorial and day 2.** Say nothing. Note where they stop, and whether they react out loud to the lever. Fix that before adding anything.
-2. **Make days 2 to 4 excellent.** One surprise each that only happens that day.
-3. **Give the story a spine.** Oswin's mum, PENNY's favours and Vane each need a beginning, a turn and an end. Use `remember()` and `only`.
-4. **Days that break the rules.** Fog over the whole board. A day the bell rings early. A day the Machine trades against you. Most of these should be new options in `DaySetup`.
-5. **Draw the opening.** A picture for each card.
-6. **Settings.** Volume, less shaking, slower market.
-7. **Desktop build and Steam page.**
+The order is at the end of [DIRECTION.md](DIRECTION.md), with a test for each idea. Before any of it, watch five people play days 1 and 2. Say nothing, and note where they stop.
+
+After that:
+
+- **Give the story a spine.** Oswin's mum, PENNY's favours and Vane each need a beginning, a turn and an end. Use `remember()` and `only`.
+- **Days that break the rules.** Fog over the whole board, or a bell that rings early. Add these as options in `DaySetup`.
+- **Desktop build and Steam page.** See [DEPLOY.md](../DEPLOY.md).
 
 ## Open questions
 - Is one lever pull a day too many over ten days? It might hit harder if it were rare.

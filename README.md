@@ -29,4 +29,7 @@ npm run dev        # play at http://localhost:5173
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it fits together, and where each kind of change goes
 - [docs/DESIGN.md](docs/DESIGN.md): what makes it good, and what to protect
 - [docs/ROADMAP.md](docs/ROADMAP.md): what is real, what is a placeholder, what to build next
-- [CLAUDE.md](CLAUDE.md): the rules for coding agents
+- [docs/DIRECTION.md](docs/DIRECTION.md): what each part of the game is for, and what it should become
+- [AGENTS.md](AGENTS.md): the rules for coding agents
+- [REVIEW.md](REVIEW.md): how to review a change
+- [DEPLOY.md](DEPLOY.md): how to release it
