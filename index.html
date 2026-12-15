@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thirty Days Left</title>
+<meta name="claude:search" content="A playable prototype of a dark comedy trading game. You run a small trading desk at the top of a gothic tower while a sea god rises outside the window. Take contracts, trade four things from a pool of eight for sixty seconds, then hold down a red lever to go all in. Drawn like a woodcut in ink, bone and blood red. Genre: trading roguelike, market sim, cosmic horror.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<main id="game">
+<canvas id="c" aria-label="A trading office with a window over a harbour. Something large is in the sea."></canvas>
+<div id="hud" hidden><span id="day"></span><b id="cash"></b><b id="clock"></b><div id="seats"></div><button id="mute">Sound on</button></div>
+<div id="notes"></div><div id="bubs"></div><div id="tick" hidden role="status"></div>
+<section id="panel" hidden></section>
+<div id="over" hidden></div>
+<button id="after" class="go q" hidden></button>
+<canvas id="fx"></canvas></main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

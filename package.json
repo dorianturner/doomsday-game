@@ -1,0 +1,33 @@
+{
+  "name": "thirty-days-left",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "bots": "tsx tools/bots.ts",
+    "check": "npm run typecheck && npm test",
+    "build:single": "vite build --mode single",
+    "format": "prettier --write src tools tests",
+    "campaign": "tsx tools/campaign.ts",
+    "shots": "tsx tools/shots.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/grenze": "^5.3.1",
+    "@fontsource/grenze-gotisch": "^5.3.1"
+  }
+}

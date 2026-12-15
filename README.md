@@ -1,0 +1,32 @@
+# Thirty Days Left
+
+Get rich from the end of the world, then buy a way out for your three-person office.
+
+A dark comedy trading game. The old gods are rising, the Machine is taking over, and the market is open as normal.
+
+![The market, with the thing in the bay behind it](docs/pictures/market.png)
+
+## Run it
+
+You need Node 22 or newer.
+
+```bash
+npm install
+npm run dev        # play at http://localhost:5173
+```
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Types and tests. Run before every commit. |
+| `npm run bots` | Robots play 500 days each way and report the money. Run after changing any number or rule. |
+| `npm run campaign` | Robots play the whole ten days. Run after changing prices in the story. |
+| `npm run shots` | Plays every screen, saves pictures to `shots/`, fails on errors. First time: `npx playwright install chromium`. |
+| `npm run build` | Website build in `dist/`. |
+| `npm run build:single` | The whole game as one HTML file in `dist-single/`. |
+
+## Find your way around
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it fits together, and where each kind of change goes
+- [docs/DESIGN.md](docs/DESIGN.md): what makes it good, and what to protect
+- [docs/ROADMAP.md](docs/ROADMAP.md): what is real, what is a placeholder, what to build next
+- [CLAUDE.md](CLAUDE.md): the rules for coding agents

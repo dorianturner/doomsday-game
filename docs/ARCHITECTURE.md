@@ -1,0 +1,72 @@
+# Architecture
+
+One idea runs through it: **the rules don't know there is a screen, and the story is data.**
+
+That is what lets robots play thousands of days to test the balance, and lets you write day seven without touching the market.
+
+```mermaid
+flowchart TD
+  scenes["scenes/<br>menu, opening, paper, morning,<br>market, lever, aftermath, night, ending"]
+  app["app/<br>which scene, which day, saving"]
+  ui["ui/<br>drawing, sound, speech, clock"]
+  story["story/<br>ten days, tutorial, opening,<br>who says what, money between days"]
+  sim["sim/<br>the rules of one day"]
+  bots["tools/<br>bots, campaign, pictures"]
+  scenes --> app & ui & story & sim
+  app --> ui & story & sim
+  ui --> app & sim
+  story --> sim
+  bots --> story & sim
+```
+
+| Folder | Job | May use |
+|---|---|---|
+| `src/sim` | Rules of one trading day. Plain JSON state. Same seed and same moves always give the same day. | nothing |
+| `src/story` | The ten days, the tutorial, the opening, the cast's lines, money between days. | `sim` |
+| `src/ui` | Canvas drawing, sound, speech bubbles, the shared clock. | `sim`, `app` |
+| `src/app` | Which scene is showing, the current day, saving. | `sim`, `story`, `ui` |
+| `src/scenes` | One file per screen. Joins the rest together. | everything |
+
+`tests/architecture.test.ts` enforces this table. If it fails, move the code.
+
+## How a day runs
+
+```
+click → apply(day, command) ─┐
+clock → step(day)            ├→ day.events → show(event)      pictures and sound
+                             │             → director.feed()  speech, tutorial freezes
+                             └→ day (JSON) → charts, prices, money
+```
+
+- **Commands in, events out.** The player can only change a day through `apply()`. The screen only learns what happened by reading events.
+- **Fixed steps.** The market moves in steps of 0.1 seconds, however fast the screen draws.
+- **One clock.** Staged moments use `after(seconds, …)` from `ui/clock.ts`, never `setTimeout`, so tests and filming can step through them.
+
+## Where does it go?
+
+| I want to… | Open | Notes |
+|---|---|---|
+| Write or reorder the story | `story/days.ts` | Each day is a front page, morning lines, a setup and beats |
+| Make someone speak at a certain moment | `beats` in that day | `when` it happens, `only` if a condition holds, optionally freeze `until` a trade |
+| React to something from days ago | `remember()` in `story/campaign.ts`, then `only` in a beat | Day 8 already does this with sabotage |
+| Change the tutorial | `story/tutorial.ts` | It is just a day with scripted news and freezing beats |
+| Change the opening | `story/opening.ts` | A list of cards. Skipping already works |
+| Add a menu item | `scenes/menu.ts` | Add a button, and a scene for it to open |
+| Add a thing to trade | `TRADEABLES` in `sim/content.ts` | Then add its id to the days that use it |
+| Add a kind of contract | `CONTRACTS` in `sim/content.ts`, and its check in `sim/day.ts` | Add its short label in `progress()` in `scenes/market.ts` |
+| Change any number | `TUNING` in `sim/content.ts` | Then run `npm run bots` |
+| Change how something feels | `show()` in `scenes/market.ts` | Every event's shake, sound and reaction is in one place |
+| Change the drawing | `ui/scene.ts` | It reads `view` and knows no rules |
+| Add a new screen | new file in `scenes/`, then `go(it)` | Clean up in `exit()` |
+
+## Choices worth knowing about
+
+- **No game engine.** The game is rules, words and one drawn room. TypeScript and canvas keep all of it testable without a screen. If you later want physics or a walkable world, that is when to reconsider.
+- **No ECS.** There are about ten things in play, not ten thousand. Plain objects are easier to read and to save.
+- **Seats are only sold on the last night.** Their price climbs faster than a careless player earns. This makes the ten days one race.
+- **The desk has a daily limit.** The rest of your money stays in the bank, so one bad lever pull ruins a day and not the story. If losses feel too soft, this is the first thing to change (`deskCash` in `story/campaign.ts`).
+- **Saves have a version.** When the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves in `app/save.ts`.
+
+## Getting to Steam
+
+`npm run build` makes a folder of plain files that uses relative paths, so it can be wrapped with Electron without changing the game. Replace the three functions in `app/save.ts` to write files instead of browser storage, which is what Steam Cloud needs. Leave this until the first three days are fun.
