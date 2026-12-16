@@ -2,7 +2,7 @@
 
 **The live game is https://shorting-doomsday.vercel.app**, hosted on Vercel.
 
-**Anything that lands on `main` is meant to go live**, so `main` must always be playable. Work on a branch, open a pull request, and merge when the checks are green. Merging is the owner's call.
+**Anything that lands on `main` goes live**, so `main` must always be playable. Work on a branch, open a pull request, and merge when the checks are green. Merging is the owner's call.
 
 ## Before any release
 
@@ -31,12 +31,8 @@ Then raise the version with `npm version patch` (fixes) or `npm version minor` (
 
 ### Vercel, the live playtest
 
-**Connect it once.** Until this is done, pushing does not update the live game.
-1. In the Vercel dashboard, open the project `shorting-doomsday`, then Settings, then Git.
-2. Choose GitHub, install the Vercel app when asked, and give it access to `dorianturner/game`.
-3. Connect that repository. Keep `main` as the production branch.
+Vercel is connected to `dorianturner/game`, with `main` as the live branch.
 
-**After that:**
 - A push to `main` builds and replaces the live game.
 - A push to any other branch gets its own preview address. Only people on the Vercel team can open previews.
 - The settings are in `vercel.json`. No keys or environment settings are needed.
