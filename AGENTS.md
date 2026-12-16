@@ -24,6 +24,7 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 | `npm run check` | Types and tests. Before every commit. |
 | `npm run bots` | After changing any rule or number. Put the table in the pull request. |
 | `npm run campaign` | After changing story prices or the money between days. |
+| `npm run story` | After changing the story or any screen. Run `npm run build` first. It clicks through all ten days. |
 | `npm run shots` | After changing anything visible. Then open the pictures. First time: `npx playwright install chromium`. |
 | `npm run content` | After changing any words. It rewrites `docs/CONTENT.md`. |
 | `npm run format` | Before committing. |
@@ -47,7 +48,7 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 4. Review your own change against `REVIEW.md`.
 5. Report what changed, what you checked, what you could not check, and **what the owner should try by hand**.
 
-Work on a branch and open a pull request. Don't push to `main`, merge, deploy, tag a release or add a dependency unless the owner asks.
+Work on a branch and open a pull request. **`main` is the live game**, so anything merged is released. Don't push to `main`, merge, deploy, tag a release or add a dependency unless the owner asks.
 
 ## What the owner decides
 
