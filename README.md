@@ -6,7 +6,7 @@ Get rich from the end of the world, then buy a way out for your three-person off
 
 A dark comedy trading game. The old gods are rising, the Machine is taking over, and the market is open as normal.
 
-![The pit: four stalls, a crowd, a man with a red umbrella, and the thing in the bay watching](docs/pictures/pit.png)
+![The pit: seven stalls, each in its own window, with the stopwatch, your chips and the thing in the bay in the corner](docs/pictures/pit.png)
 
 ## Run it
 

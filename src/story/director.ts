@@ -16,8 +16,8 @@ export interface Line {
 
 export type When =
   | { time: number }
-  /** This stall is giving itself away. */
-  | { hot: StandId }
+  /** This stall is giving itself away, and you have chips on it. Or haven't, if `idle`. */
+  | { hot: StandId; idle?: boolean }
   | { event: DayEvent['type']; id?: StandId; dir?: Dir; what?: string };
 
 export interface Beat {
@@ -57,15 +57,15 @@ export class Director {
     const u = this.blocked?.until;
     if (!u) return true;
     if (!('id' in c) || c.id !== u.id) return false;
-    if (u.do === 'close') return c.type === 'close';
-    return c.type === 'chips' && Math.sign(c.n) === (u.do === 'buy' ? 1 : -1);
+    return c.type === (u.do === 'close' ? 'cash' : u.do);
   }
 
   private matches(b: Beat, day: Day, events: readonly DayEvent[]): boolean {
     const w = b.when;
     let hit = false;
     if ('time' in w) hit = day.phase === 'market' && day.t >= w.time;
-    else if ('hot' in w) hit = Boolean(day.pos[w.hot]) && Boolean(day.stands[w.hot]) && Boolean(tell(day, w.hot).hot);
+    else if ('hot' in w)
+      hit = Boolean(day.pos[w.hot]) !== Boolean(w.idle) && Boolean(day.stands[w.hot]) && Boolean(tell(day, w.hot).hot);
     else
       hit = events.some(
         (e) =>

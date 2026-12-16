@@ -19,7 +19,8 @@ Run these yourself. Don't accept "tests pass" from the description.
 
 Any one of these means the change can't go in.
 
-- Odds or prices on screen that are not true.
+- A picture, time or law on screen that isn't true.
+- Pounds, pence or percentages in the pit.
 - A save that no longer loads.
 - A day, the tutorial or the opening that can get stuck.
 - `sim` or `story` using the screen, a timer or loose randomness.

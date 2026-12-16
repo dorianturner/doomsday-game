@@ -6,7 +6,7 @@ import { CLIENTS } from '../src/story/clients';
 import { DAYS } from '../src/story/days';
 import { GRIMBLE } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
-import { OFFICE, ORDER, PAINTED, POWERS } from '../src/story/powers';
+import { ORDER, PAINTED, POWERS } from '../src/story/powers';
 import { inFull } from '../src/story/terms';
 
 const out: string[] = [];
@@ -23,28 +23,18 @@ p('## Clients');
 p();
 for (const c of CLIENTS) {
   head(`client:${c.id}`, `${c.name}. ${c.about}`);
-  p(`If you let them down: **${c.sabotage}.** “${c.threat}”`);
+  p(`If you let them down: **${c.sabotage}.**`);
   p();
   for (const v of c.visits) {
-    p(`**Day ${20 + v.day}**`);
+    p(`**Day ${v.day}**`);
     p();
-    if (v.after) {
-      p(`> (kept) ${v.after.kept}`);
-      p(`> (broken) ${v.after.broken}`);
-      p(`> (refused) ${v.after.refused}`);
-      p('>');
-    }
-    p(`> ${v.want}`);
+    p(`> ${v.says}`);
     p();
-    for (const a of v.ask) p(`- *${a.say}* ${a.back} (opens ${a.opens.join(', ')})`);
-    p(`- *${c.deals.push}* ${v.push}`);
-    p(`- *${c.deals.scheme}* ${v.scheme.back} [${v.scheme.note}]`);
-    p(`- *${c.deals.listen}* ${v.listen.back} [${v.listen.note}]`);
-    p(`- Contract: **${v.job.title}.** ${inFull({ ...v.job, goal: v.job.goal ?? 0 })}`);
-    p(`- Take it: ${v.yes} / Refuse it: ${v.no}`);
-    p(`- Paper if kept: **${v.paper.kept.title}.** ${v.paper.kept.text}`);
-    p(`- Paper if broken: **${v.paper.broken.title}.** ${v.paper.broken.text}`);
-    p(`- Paper if refused: **${v.paper.refused.title}.** ${v.paper.refused.text}`);
+    p(
+      `- Task: **${inFull(v.job)}.** Pays ${v.job.pays}. Info: ${v.info.text.replace('{t}', `${v.info.plan.at} seconds in`)}`,
+    );
+    p(`- Accept: ${v.yes} / Refuse: ${v.no}`);
+    p(`- Paper: **${v.kept}** / **${v.broken}**`);
     p();
   }
 }
@@ -52,25 +42,18 @@ p('## After hours');
 p();
 for (const id of ORDER) {
   const P = POWERS[id];
-  head(`power:${id}`, `${P.name} (${P.colleague})`);
-  p(`By mood: ${P.doing.join(' / ')}`);
+  head(`power:${id}`, `${P.name}, through ${P.through}`);
+  for (const t of P.asks) p(`> ${t}`);
   p();
-  for (const t of P.trouble) p(`> ${t}`);
-  p();
-  for (const s of STANDS) {
-    const l = P.laws[s.id];
-    p(`- *${l.say}* ${l.back} → **${l.title}.** ${l.text} Rule: ${RULES[s.id][id]}`);
-  }
-  for (const f of ['notice', 'law', 'parade'] as const) p(`- *${P.far[f].say}* ${P.far[f].back}`);
-  p(`- Fond: ${P.fond}`);
-  p(`- Cross: ${P.cross}`);
+  p(`- Yes: ${P.yes} / No: ${P.no}`);
+  for (const s of STANDS) p(`- **${P.laws[s.id]}.** ${RULES[s.id][id]}`);
   p();
 }
 p('## Stalls in the pit');
 p();
 for (const s of STANDS) {
   head(`stand:${s.id}`, `${s.name}, sold by ${s.seller}`);
-  p(`${s.trait}. Ruined: ${s.ruin}`);
+  p(`${s.trait}.`);
   p();
   p(`- Pip’s: ${RULES[s.id].pip}`);
   if (s.id === 'machine') p(`- Paints: ${PICTURES.map((x) => x.name).join(', ')}`);
@@ -79,18 +62,15 @@ for (const s of STANDS) {
 p('## The ten days');
 p();
 DAYS.forEach((d, i) => {
-  head(`day:${i + 1}`, `${d.headline.title}`);
-  p(d.headline.text);
-  p();
-  for (const l of [...d.morning, ...d.beats.flatMap((b) => b.lines)]) p(`- ${l.who}: ${l.text}`);
+  head(`day:${i + 1}`, d.headline);
+  for (const l of d.beats.flatMap((b) => b.lines)) p(`- ${l.who}: ${l.text}`);
   p(`- Clients: ${d.clients.join(', ')}`);
   p(`- Stalls: ${d.board.join(', ')}`);
-  p(`- Ticket office: ${OFFICE[i].says}`);
   p();
 });
 p('## Pip’s brush');
 p();
-for (const x of PAINTED) p(`- **${x.title}.** ${x.text}`);
+for (const x of PAINTED) p(`- **${x}**`);
 p();
 p('## Who is left in charge');
 p();

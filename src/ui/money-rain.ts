@@ -1,5 +1,5 @@
 /** Flying banknotes. */
-import { $, calm, clamp } from './dom';
+import { calm } from './dom';
 import { after } from './clock';
 import { fx, H } from './scene';
 
@@ -14,24 +14,7 @@ interface Note {
   fall: number;
 }
 const notes: Note[] = [];
-export const clearNotes = (): void => void (notes.length = 0);
 
-export function burst(selector: string, amount: number): void {
-  const r = $(selector)?.getBoundingClientRect();
-  if (!r) return;
-  const n = calm ? 3 : clamp(amount / 2e4, 6, 46);
-  for (let i = 0; i < n; i++)
-    notes.push({
-      x: r.left + r.width / 2,
-      y: r.top + 20,
-      vx: (Math.random() - 0.5) * 620,
-      vy: -260 - Math.random() * 520,
-      r: Math.random() * 6,
-      w: Math.random() * 8,
-      life: 1.5,
-      fall: 980,
-    });
-}
 export function rain(n: number): void {
   for (let i = 0; i < (calm ? 14 : n); i++)
     after(i * 0.033, () =>

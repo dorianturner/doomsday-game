@@ -1,10 +1,10 @@
 /**
  * The count: one tower of chips, under one lamp, with a line to climb to. Reads `view.count` only.
- * Each chip in the tower is one of today's chips, so the tower is as tall as you are rich and nothing is made up.
+ * Each chip in the tower is worth what a chip was worth today, so the tower is as tall as you are rich.
  */
 import { clock } from './clock';
 import { clamp } from './dom';
-import { B2, B3, BO, K, K2, R, bx, el, li, pa, x } from './ink';
+import { B2, B3, BO, K, K2, R, chip, el, li, pa, write, x } from './ink';
 import { view } from './view';
 
 export const FALL = 0.3;
@@ -16,29 +16,6 @@ let roof = 60;
 function thick(): number {
   const c = view.count;
   return Math.min(14, (TABLE - 60 - roof) / (Math.max(c.line ? c.line * 1.12 : 0, c.most * 1.05, 8) / c.cols));
-}
-
-const write = (t: string, X: number, Y: number, size: number, c: string, align: CanvasTextAlign = 'center'): void => {
-  x.font = `700 ${size}px "Grenze Gotisch", serif`;
-  x.textAlign = align;
-  x.lineJoin = 'round';
-  x.lineWidth = size * 0.24;
-  x.strokeStyle = K;
-  x.strokeText(t, X, Y);
-  x.fillStyle = c;
-  x.fillText(t, X, Y);
-};
-
-function chip(X: number, Y: number, r: number, h: number, dark: boolean): void {
-  const k = r * 0.3;
-  pa(`M${X - r} ${Y}v${h}a${r} ${k} 0 0 0 ${r * 2} 0v${-h}z`, dark ? K : BO);
-  li(`M${X - r} ${Y}v${h}a${r} ${k} 0 0 0 ${r * 2} 0v${-h}`, dark ? R : K, 1.8);
-  el(X, Y, r, k, dark ? K : BO);
-  x.strokeStyle = dark ? R : K;
-  x.lineWidth = 1.6;
-  x.stroke();
-  if (h > 5 && !dark)
-    for (const s of [-0.62, 0, 0.62]) bx(X + s * r - 2.4, Y + k * 0.75 * Math.sqrt(1 - s * s), 4.8, h - 0.6, R);
 }
 
 export function drawCount(t: number, vw: number, bar: number): void {
@@ -64,7 +41,7 @@ export function drawCount(t: number, vw: number, bar: number): void {
     const layer = Math.floor(i / c.cols);
     const lean = Math.sin(t * 1.9 + col) * layer * 0.045 * (c.cols < 2 ? 1 : 0.5);
     const top = i >= whole - c.cols;
-    chip(X(col) + lean + (((i * 37) % 5) - 2) * 0.7, TABLE - 4 - (layer + 1) * h + (top ? bounce : 0), r, h, false);
+    chip(X(col) + lean + (((i * 37) % 5) - 2) * 0.7, TABLE - 4 - (layer + 1) * h + (top ? bounce : 0), r, h);
   }
   const top = TABLE - 4 - Math.ceil(whole / c.cols) * h;
 
@@ -82,6 +59,7 @@ export function drawCount(t: number, vw: number, bar: number): void {
       Y + (innerWidth < 600 ? -12 : 9),
       size,
       done ? '#f2483f' : BO,
+      K,
       innerWidth < 600 ? 'center' : 'left',
     );
   }
@@ -94,17 +72,13 @@ export function drawCount(t: number, vw: number, bar: number): void {
     if (a.way === 'in') {
       // Straight down, faster as it goes, on to the top of the pile.
       const Y = top - 210 * (1 - u * u);
-      chip(X(a.col) + (1 - u) * a.off * 22, Y, r, Math.max(h, 7), false);
-    } else if (a.way === 'lost') {
-      // Off the side, with no noise at all.
-      chip(X(a.col) - u * u * vw * 0.62, top + u * 46, r, Math.max(h, 7), true);
+      chip(X(a.col) + (1 - u) * a.off * 22, Y, r, Math.max(h, 7));
     } else
       chip(
         X(a.col) + (a.off * 230 - X(a.col)) * u,
         top + (560 - top) * u * u - Math.sin(u * 3.1) * 90,
         r,
         Math.max(h, 7),
-        false,
       );
   }
 

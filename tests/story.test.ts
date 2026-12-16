@@ -1,57 +1,62 @@
 import { describe, expect, it } from 'vitest';
-import { RULES, STANDS, type Owner } from '../src/sim/content';
-import { apply, createDay, step, worth, type Day } from '../src/sim/day';
-import type { Command } from '../src/sim/types';
+import { RULES, STANDS, TUNING, type Owner } from '../src/sim/content';
+import { apply, createDay, openStalls, step, total, type Command, type Day } from '../src/sim/day';
 import { APPROVED } from '../src/story/approved';
 import {
   NAMES,
   agree,
+  bailedOut,
   bankDay,
   buyTicket,
   clash,
-  chipOn,
-  deskCash,
-  eyeing,
+  farFor,
   frontPage,
   grudges,
   hasTicket,
+  helps,
+  known,
   newCampaign,
   nextDay,
-  opener,
+  nextTicket,
+  onSale,
   ownerOf,
+  pays,
+  proposals,
   rename,
   ring,
   script,
-  sellTicket,
   setupFor,
-  terms,
-  ticketPrice,
   upgrade,
   whoRunsGrimble,
   type Campaign,
   type Promise_,
 } from '../src/story/campaign';
-import { CLIENTS, client, visitOn, type Deal } from '../src/story/clients';
-import { DAYS } from '../src/story/days';
-import { halfway } from '../src/story/demo';
+import { CLIENTS, client, visitOn } from '../src/story/clients';
+import { DAYS, ON_A_PHONE } from '../src/story/days';
 import { Director } from '../src/story/director';
-import { GRIMBLE, SOLD, TICKETED, bill, deed, epilogue } from '../src/story/lines';
+import { GRIMBLE, RENAMED, TICKETED, epilogue } from '../src/story/lines';
+import { CHIP, TICKETS, buyIn, chipWorth } from '../src/story/money';
 import { CROSS, FINE, FOND, FURIOUS } from '../src/story/mood';
 import { OPENING } from '../src/story/opening';
 import { makePage } from '../src/story/paper';
-import { OFFICE, ORDER, POWERS, type Far } from '../src/story/powers';
-import { inFull, inShort } from '../src/story/terms';
+import { ORDER, PAINTED, POWERS } from '../src/story/powers';
+import { sampleDay } from '../src/story/sample';
+import { inFull, inShort, onTheClock, told } from '../src/story/terms';
 import { TUTORIAL } from '../src/story/tutorial';
 
-const DEALS: Deal[] = ['push', 'scheme', 'listen'];
-const answer = (c: Campaign, deal: (i: number) => Deal, take: (i: number) => boolean): Promise_[] =>
-  script(c).clients.map((id, i) => ({ client: id, visit: visitOn(id, c.day)!, deal: deal(i), taken: take(i) }));
+const tonightOn = (day: number): Campaign => ({ ...newCampaign(7), day, evening: true });
+const answer = (c: Campaign, take: (i: number) => boolean): Promise_[] =>
+  script(c).clients.map((id, i) => ({
+    client: id,
+    visit: visitOn(id, c.day)!,
+    taken: take(i),
+  }));
 /** A quick, clumsy day: buys one chip of whatever starts. */
 function work(c: Campaign, promises: Promise_[]): Day {
   const d = createDay(c.seed + c.day, setupFor(c, promises));
   apply(d, { type: 'ring' });
   while (d.phase === 'market') {
-    for (const id of d.board) if (d.stands[id].phase === 'gather' && !d.pos[id]) apply(d, { type: 'chips', id, n: 1 });
+    for (const id of openStalls(d)) if (d.stands[id].phase === 'gather' && !d.pos[id]) apply(d, { type: 'buy', id });
     step(d);
   }
   return d;
@@ -62,20 +67,16 @@ describe('the ten days', () => {
     for (let s = 1; s <= 16; s++) {
       const c = newCampaign(s);
       for (;;) {
-        const promises = answer(
-          c,
-          (i) => DEALS[(s + i + c.day) % 3],
-          (i) => (s >> (i % 4)) % 2 === 0,
-        );
+        const promises = answer(c, (i) => (s >> (i % 4)) % 2 === 0);
         const d = work(c, promises);
         bankDay(c, d, promises);
         expect(c.bank).toBeGreaterThanOrEqual(0);
-        const price = ticketPrice(c);
-        if (price !== null && price <= c.bank) expect(buyTicket(c, NAMES[c.tickets.length])).toBe(true);
+        const price = nextTicket(c);
+        if (price !== null && onSale(c) && price <= c.bank) expect(buyTicket(c, NAMES[c.tickets.length])).toBe(true);
         const p = ORDER[(s + c.day) % 4];
-        const ids = eyeing(c, p);
-        if (ids.length && c.day % 4) ring(c, p, ids[s % ids.length], (['notice', 'law', 'parade'] as Far[])[s % 3]);
-        for (const n of c.news) expect(n.title + n.text).toMatch(/\w/);
+        const id = proposals(c)[p];
+        if (id && c.day % 4) ring(c, p, id);
+        for (const n of c.news) expect(n.title).toMatch(/\w/);
         const again = JSON.parse(JSON.stringify(c));
         const on = nextDay(c);
         nextDay(again);
@@ -86,10 +87,22 @@ describe('the ten days', () => {
       expect([...ORDER, 'pip', null]).toContain(whoRunsGrimble(c));
     }
   });
-  it('gets bigger every day, shows every stall by the end, and never more than four at once', () => {
-    DAYS.reduce((a, b) => (expect(b.desk).toBeGreaterThan(a.desk), b));
+  it('costs more to play every day, and opens up as it goes', () => {
+    for (let i = 1; i < 10; i++) expect(CHIP[i]).toBeGreaterThan(CHIP[i - 1]);
     expect(new Set(DAYS.flatMap((d) => d.board)).size).toBe(STANDS.length);
-    for (const d of DAYS) expect(d.board.length).toBeLessThanOrEqual(4);
+    DAYS.reduce((a, b) => (expect(b.board.length).toBeGreaterThanOrEqual(a.board.length), b));
+    expect(DAYS[9].board.length).toBe(TUNING.open + TUNING.opensAt.length);
+  });
+  it('only has people ask about, and tell you about, stalls that are open when the bell goes', () => {
+    DAYS.forEach((d, i) => {
+      const open = d.board.slice(0, TUNING.open);
+      for (const id of d.clients) {
+        const v = visitOn(id, i + 1)!;
+        if (v.job.target) expect(open, `${id}, day ${i + 1}`).toContain(v.job.target);
+        expect(open, `${id}’s tip, day ${i + 1}`).toContain(v.info.plan.id);
+        expect(v.info.plan.at).toBeLessThan(d.setup.seconds - 15);
+      }
+    });
   });
   it('brings two people on the first morning, and at least three on every one after', () => {
     DAYS.forEach((d, i) => {
@@ -103,28 +116,45 @@ describe('the ten days', () => {
     );
     expect(days.length).toBeGreaterThanOrEqual(7);
   });
-  it('never ends the story early: after losing everything you still get a desk', () => {
-    const c = { ...newCampaign(1), bank: 0, day: 8 };
-    expect(deskCash(c)).toBe(3 * chipOn(8));
+  it('never ends the story early: if you can’t buy in, you still get your five chips, and owe nobody', () => {
+    const c = { ...newCampaign(1), bank: 1000, day: 8 };
+    expect(bailedOut(c)).toBe(true);
+    const d = createDay(1, setupFor(c));
+    expect(d.hand).toBe(TUNING.chips);
+    d.phase = 'done';
+    d.hand = 2;
+    bankDay(c, d, []);
+    expect(c.bank).toBe(2 * chipWorth(8));
   });
-  it('starts the demo halfway, with the town already changed, and plays to the end', () => {
-    const c = halfway(3);
-    expect(Object.keys(c.laws).length).toBeGreaterThan(0);
-    do {
-      const promises = answer(
-        c,
-        () => 'listen',
-        () => true,
-      );
-      bankDay(c, work(c, promises), promises);
-    } while (nextDay(c));
-    expect(c.day).toBe(10);
+  it('turns chips back into exactly what they cost', () => {
+    const c = { ...newCampaign(1), bank: 5e6, day: 4 };
+    const d = createDay(1, setupFor(c));
+    d.phase = 'done';
+    bankDay(c, d, []);
+    expect(c.bank).toBe(5e6);
+  });
+  it('fits on a phone, with nothing missing that anybody asked for', () => {
+    const c = { ...newCampaign(1), day: 9 };
+    expect(setupFor(c, [], ON_A_PHONE).board).toHaveLength(ON_A_PHONE);
+  });
+  it('has any day ready to play from the menu', () => {
+    for (let day = 1; day <= 10; day++) {
+      const c = sampleDay(day, 3);
+      expect(c.day).toBe(day);
+      expect(bailedOut(c)).toBe(false);
+      if (day > 1) expect(Object.keys(c.laws).length).toBeGreaterThan(0);
+      do {
+        const promises = answer(c, () => true);
+        bankDay(c, work(c, promises), promises);
+      } while (nextDay(c));
+      expect(c.day).toBe(10);
+    }
   });
   it('loads saves from older versions of the game, and refuses rubbish', () => {
-    expect(upgrade({ version: 1, seed: 4, day: 5, bank: 2e6, seats: [] })).toMatchObject({
+    expect(upgrade({ version: 3, seed: 4, day: 5, bank: 2e6, tickets: [{ name: 'You', paid: 1 }] })).toEqual({
+      ...newCampaign(4),
       day: 5,
       bank: 2e6,
-      laws: {},
     });
     expect(upgrade(JSON.parse(JSON.stringify(newCampaign(2))))).toEqual(newCampaign(2));
     expect(upgrade(null)).toBeNull();
@@ -134,93 +164,123 @@ describe('the ten days', () => {
 
 describe('the tutorial', () => {
   /** Plays like someone who does exactly what they are told and nothing else. */
-  const obey = (): { day: Day; asked: string[] } => {
+  const obey = (): { day: Day; asked: string[]; at: number[] } => {
     const day = createDay(1, setupFor(newCampaign(1)));
     const director = new Director(TUTORIAL.beats);
     apply(day, { type: 'ring' });
     const asked: string[] = [];
+    const at: number[] = [];
     director.feed(day, []);
     for (let i = 0; day.phase === 'market' && i < 3000; i++) {
       const u = director.blocked?.until;
       if (u) {
         asked.push(`${u.do} ${u.id}`);
-        const c: Command =
-          u.do === 'close' ? { type: 'close', id: u.id } : { type: 'chips', id: u.id, n: u.do === 'buy' ? 5 : -5 };
+        at.push(day.t);
+        const c: Command = { type: u.do === 'close' ? 'cash' : u.do, id: u.id };
         expect(director.allows(c)).toBe(true);
         expect(apply(day, c)).toBe(true);
+        // Nobody stops you putting down the other two.
+        for (let i = 0; u.do !== 'close' && i < 2; i++) apply(day, c);
       } else step(day);
       director.feed(day, day.events.splice(0));
     }
-    return { day, asked };
+    return { day, asked, at };
   };
+  it('stops you before each move and never after it', () => {
+    const day = createDay(1, setupFor(newCampaign(1)));
+    const director = new Director(TUTORIAL.beats);
+    apply(day, { type: 'ring' });
+    const { harbour } = day.stands;
+    while (!director.blocked) {
+      step(day);
+      director.feed(day, day.events.splice(0));
+    }
+    // Told to buy while it's still at the bottom. All of the climb is still to come.
+    const told = harbour.price;
+    apply(day, { type: 'buy', id: 'harbour' });
+    while (day.t < 13) step(day);
+    expect(harbour.price).toBeGreaterThan(told * 1.2);
+    expect(Math.min(...harbour.chart.slice(-90))).toBeGreaterThan(told * 0.97);
+  });
   it('teaches buying, cashing out and shorting, and never gets stuck', () => {
-    const { day, asked } = obey();
-    expect(asked.slice(0, 3)).toEqual(['buy harbour', 'close harbour', 'short harbour']);
+    const { day, asked, at } = obey();
+    expect(asked.slice(0, 5)).toEqual(['buy harbour', 'close harbour', 'short harbour', 'close harbour', 'buy candle']);
+    // You get to ride each move before you're told to get out.
+    expect(at[1] - at[0]).toBeGreaterThan(8);
+    expect(at[3] - at[2]).toBeGreaterThan(8);
     expect(day.phase).toBe('done');
   });
   it('makes you money if you just do as you are told', () => {
     const { day } = obey();
-    expect(worth(day)).toBeGreaterThan(day.setup.cash * 1.02);
+    expect(total(day)).toBeGreaterThan(day.setup.chips + 2);
   });
 });
 
 describe('the waiting room', () => {
-  it('every reply leads to two different deals, and everybody offers all three somewhere', () => {
-    for (const c of CLIENTS) {
-      expect(c.visits.length).toBeGreaterThan(0);
+  it('is the same for everybody: two short sentences, and one line whichever you choose', () => {
+    for (const c of CLIENTS)
       for (const v of c.visits) {
-        for (const a of v.ask) {
-          expect(a.say && a.back, `${c.id} ${v.day}`).toBeTruthy();
-          expect(a.opens[0]).not.toBe(a.opens[1]);
+        const where = `${c.id}, day ${v.day}`;
+        for (const line of [v.says, v.yes, v.no]) {
+          expect(line.split(' ').length, `${where}: ${line}`).toBeLessThan(16);
+          expect(line, where).toMatch(/\w/);
         }
-        expect(new Set(v.ask.flatMap((a) => a.opens)).size, `${c.id} ${v.day}`).toBe(3);
-        for (const w of ['kept', 'broken', 'refused'] as const) {
-          expect(v.paper[w].title && v.paper[w].text).toBeTruthy();
-          if (v.after) expect(v.after[w]).toBeTruthy();
-        }
+        expect(v.info.text, where).toContain('{t}');
+        expect(v.kept && v.broken, where).toBeTruthy();
       }
-    }
-  });
-  it('opens on what you did last time', () => {
-    for (const { id, visits } of CLIENTS) {
-      const v = visits[1];
-      if (!v) continue;
-      const c = newCampaign(1);
-      const said = (['kept', 'broken', 'refused'] as const).map((last) => {
-        c.clients[id].last = last;
-        return opener(c, v, id);
-      });
-      expect(new Set(said).size, id).toBe(3);
-    }
   });
   it('writes the terms so anybody can follow them, the same on the paper and in the pit', () => {
     for (const { id, visits } of CLIENTS)
       for (const v of visits) {
-        const j = { ...v.job, goal: v.job.goal ?? 0 };
-        expect(inFull(j), id).toMatch(/\.$/);
-        expect(inFull(j) + inShort(j), id).not.toMatch(/undefined|NaN|\b0 chips/);
-        expect(inShort(j).length, inShort(j)).toBeLessThan(34);
+        expect(inFull(v.job) + inShort(v.job), id).not.toMatch(/undefined|NaN|£|%|\b0 chips/);
+        expect(inFull(v.job).length, inFull(v.job)).toBeLessThan(44);
+        expect(inShort(v.job).length, inShort(v.job)).toBeLessThan(22);
       }
   });
-  it('pays part now, more if you push, and less if they help', () => {
+  it('never tells you a time that turns out wrong', () => {
+    for (let day = 1; day <= 10; day++)
+      for (let s = 1; s <= 12; s++) {
+        const c = { ...newCampaign(s), day };
+        // Harbour is never finished, so there its tip is the tide itself, and it starts on the dot.
+        const d = createDay(
+          s,
+          setupFor(
+            c,
+            answer(c, () => true),
+          ),
+        );
+        apply(d, { type: 'ring' });
+        const late: Record<string, number> = {};
+        while (d.phase === 'market') {
+          step(d);
+          for (const e of d.events.splice(0))
+            if (e.type === 'start' && e.tag && e.tag !== 'lesson')
+              late[e.tag] = d.t - visitOn(e.tag as never, day)!.info.plan.at;
+        }
+        for (const id of script(c).clients) expect(late[id], `${id}, day ${day}, seed ${s}`).toBeLessThan(4);
+      }
+  });
+  it('tells you times on the stopwatch, which counts down', () => {
+    expect(onTheClock(110)).toBe('1:50');
+    expect(onTheClock(9.2)).toBe('0:10');
+    expect(told('Tide in at {t}', 52, 90)).toBe('Tide in at 0:38');
+  });
+  it('pays one more if they’re fond of you, and nobody who’s cross tells you anything', () => {
     const c = { ...newCampaign(1), day: 2 };
-    const id = script(c).clients[0];
+    const [id] = script(c).clients;
     const v = visitOn(id, 2)!;
-    const pay = (d: Deal) => terms(c, id, v, d).reward;
-    expect(pay('push')).toBeGreaterThan(pay('listen'));
-    expect(pay('listen')).toBeGreaterThan(pay('scheme'));
-    const p: Promise_ = { client: id, visit: v, deal: 'scheme', taken: true };
-    expect(agree(c, [p])).toMatchObject({ plans: [{ tag: id }] });
-    expect(setupFor(c, [p]).cash).toBe(deskCash(c) + terms(c, id, v, 'scheme').advance);
-    expect(agree(c, [{ ...p, taken: false }]).jobs).toHaveLength(0);
+    const [p] = answer(c, () => true);
+    expect(agree(c, [p])).toMatchObject({ plans: [{ tag: id }], jobs: [{ pays: v.job.pays, costs: 1 }] });
+    expect(agree(c, [{ ...p, taken: false }])).toEqual({ jobs: [], plans: [] });
+    c.clients[id].mood = FOND;
+    expect(pays(c, id, v)).toBe(v.job.pays + 1);
+    c.clients[id].mood = CROSS;
+    expect(helps(c, id)).toBe(false);
+    expect(agree(c, [p]).plans).toHaveLength(0);
   });
   it('only sends people who were already cross, or furious', () => {
     const c = { ...newCampaign(1), day: 5 };
-    const ps = answer(
-      c,
-      () => 'listen',
-      () => false,
-    );
+    const ps = answer(c, () => false);
     expect(grudges(c, ps)).toHaveLength(0);
     c.clients[ps[0].client].mood = CROSS;
     expect(grudges(c, ps)).toEqual([{ who: ps[0].client, furious: false }]);
@@ -230,89 +290,97 @@ describe('the waiting room', () => {
   });
   it('remembers: keeping helps, refusing costs a little, breaking costs a lot', () => {
     const c = { ...newCampaign(1), day: 2 };
-    const ps = answer(
-      c,
-      () => 'listen',
-      (i) => i < 2,
-    );
+    const ps = answer(c, (i) => i < 2);
     const d = createDay(1, setupFor(c, ps));
     d.phase = 'done';
     d.jobs[0].status = 'kept';
     d.jobs[1].status = 'broken';
     bankDay(c, d, ps);
     expect(ps.map((p) => c.clients[p.client].mood)).toEqual([FOND, FURIOUS, CROSS]);
-    expect(c.news.filter((n) => n.mine)).toHaveLength(3);
+    expect(c.news.filter((n) => n.mine)).toHaveLength(2);
   });
 });
 
 describe('after hours', () => {
-  const tonight = (day = 3): Campaign => ({ ...newCampaign(7), day, evening: true });
-  it('gives everybody three things to talk about and words for all of them', () => {
+  const tonight = (day = 3): Campaign => tonightOn(day);
+  it('gives everybody one line at a time, and a headline for every stall', () => {
     for (const p of ORDER) {
-      for (const s of STANDS) {
-        const l = POWERS[p].laws[s.id];
-        expect(l.say && l.back && l.title && l.text, `${p} ${s.id}`).toBeTruthy();
-      }
-      for (let day = 1; day < 10; day++) expect(eyeing(tonight(day), p)).toHaveLength(3);
+      const P = POWERS[p];
+      for (const line of [...P.asks, P.yes, P.no]) expect(line.split(' ').length, line).toBeLessThan(16);
+      expect(new Set(STANDS.map((s) => P.laws[s.id])).size).toBe(STANDS.length);
+    }
+    expect(PAINTED).toHaveLength(3);
+  });
+  it('each wants one thing, about a stall you have seen, and from the third night no two want the same', () => {
+    for (let day = 1; day < 10; day++) {
+      const c = tonight(day);
+      const wants = proposals(c);
+      for (const p of ORDER) expect(known(c), `day ${day} ${p}`).toContain(wants[p]);
+      if (day > 2) expect(new Set(Object.values(wants)).size).toBe(4);
     }
   });
   it('prints exactly what will be true tomorrow', () => {
     for (const p of ORDER) {
       const c = tonight();
-      const id = eyeing(c, p)[0];
-      const shown = frontPage(p, id, 'law');
-      const story = ring(c, p, id, 'law');
+      const id = proposals(c)[p]!;
+      const shown = frontPage(p, id);
+      const story = ring(c, p, id);
       expect(story).toEqual(shown);
-      expect(story.rule).toBe(RULES[id][p]);
+      expect(story.law?.rule).toBe(RULES[id][p]);
       expect(ownerOf(c, id)).toBe(p);
     }
   });
   it('is in the pit and in the paper the next morning', () => {
     const c = tonight(3);
-    const id = eyeing(c, 'council').find((i) => DAYS[3].board.includes(i))!;
-    ring(c, 'council', id, 'parade');
+    const id = known(c).find((i) => DAYS[3].board.includes(i))!;
+    c.powers.council = FOND;
+    ring(c, 'council', id);
     nextDay(c);
     const setup = setupFor(c);
     expect(setup.laws[id]).toBe('council');
-    expect(setup.parade).toBe(20);
-    const page = makePage(script(c).headline, script(c).clients, c.day, setup, c);
-    expect(page.notices.map((n) => n.rule)).toContain(RULES[id].council);
+    expect(setup.parade).toBeGreaterThan(0);
+    const page = makePage(script(c).headline, setup, c);
+    expect(page.laws.map((n) => n.rule)).toContain(RULES[id].council);
   });
   it('a notice comes down, a law stays, and one with a parade takes two goes', () => {
     const c = tonight(3);
-    const id = eyeing(c, 'church')[0];
-    ring(c, 'church', id, 'notice');
+    c.powers.church = CROSS;
+    const id = proposals(c).church!;
+    ring(c, 'church', id);
     nextDay(c);
     bankDay(c, createDay(1, setupFor(c)), []);
     expect(c.laws[id]?.by).not.toBe('church');
 
     const k = tonight(3);
-    ring(k, 'machine', 'candle', 'parade');
-    ring(k, 'bay', 'candle', 'law');
+    k.powers.machine = FOND;
+    ring(k, 'machine', 'candle');
+    ring(k, 'bay', 'candle');
     expect(ownerOf(k, 'candle')).toBe('machine');
-    ring(k, 'bay', 'candle', 'law');
+    ring(k, 'bay', 'candle');
     expect(ownerOf(k, 'candle')).toBe('bay');
   });
   it('upsets whoever had it, and moods bend what you get', () => {
     const c = tonight();
     expect(ownerOf(c, 'candle')).toBe('church');
-    ring(c, 'council', 'candle', 'notice');
+    ring(c, 'council', 'candle');
     expect(c.powers.church).toBe(CROSS);
     expect(c.powers.council).toBe(FOND);
     const k = tonight();
     k.powers.bay = FOND;
-    ring(k, 'bay', 'lemon', 'notice');
-    expect(k.laws.lemon?.until).toBeNull(); // they went one further than you said
+    ring(k, 'bay', 'lemon');
+    expect(k.laws.lemon).toMatchObject({ hold: 2, until: null });
+    expect(k.parade).toBe(true);
     const x = tonight();
     x.powers.bay = CROSS;
-    ring(x, 'bay', 'lemon', 'law');
-    expect(x.bill).toBe(1);
+    ring(x, 'bay', 'lemon');
+    expect(farFor(tonight(), 'bay')).toBe('law');
+    expect(x.laws.lemon?.until).toBe(x.day + 1); // only for a day
   });
   it('somebody usually answers', () => {
     let answered = 0;
     for (let s = 1; s <= 100; s++) {
       const c = { ...tonight(5), seed: s };
-      ring(c, 'council', 'candle', 'law');
+      ring(c, 'council', 'candle');
       const before = JSON.stringify(c.laws);
       nextDay(c);
       if (JSON.stringify(c.laws) !== before) answered++;
@@ -323,28 +391,29 @@ describe('after hours', () => {
 });
 
 describe('tickets', () => {
-  it('go on sale on the third night, and cost more each time', () => {
+  it('go on sale on the third night, and cost what they always cost', () => {
     const c = { ...newCampaign(1), bank: 1e9, evening: true };
-    expect(ticketPrice(c)).toBeNull();
+    expect(nextTicket(c)).toBe(TICKETS[0]);
+    expect(buyTicket(c, 'You')).toBe(false);
     c.day = 3;
     const prices = NAMES.map((n) => {
-      const p = ticketPrice(c)!;
-      buyTicket(c, n);
+      const p = nextTicket(c)!;
+      expect(buyTicket(c, n)).toBe(true);
       return p;
     });
-    expect(prices).toEqual([3e6, 9e6, 18e6]);
-    expect(ticketPrice(c)).toBeNull();
+    expect(prices).toEqual([3e6, 12e6, 32e6]);
+    expect(nextTicket(c)).toBeNull();
+    expect(buyIn(1)).toBe(newCampaign(1).bank);
   });
-  it('can’t be bought twice or on credit, and sell back at half', () => {
+  it('can’t be bought twice or on credit', () => {
     const c = { ...newCampaign(1), day: 3, bank: 3e6 };
     expect(buyTicket(c, 'Mags')).toBe(true);
     expect(buyTicket(c, 'Mags')).toBe(false);
     expect(buyTicket(c, 'You')).toBe(false);
-    expect(sellTicket(c, 'Mags')).toBe(true);
-    expect(c.bank).toBe(1.5e6);
+    expect(c.bank).toBe(0);
   });
   it('can have the name crossed out, but only on the last night', () => {
-    const c: Campaign = { ...newCampaign(1), day: 9, tickets: [{ name: 'You', paid: 3e6 }] };
+    const c: Campaign = { ...newCampaign(1), day: 9, tickets: ['You'] };
     expect(rename(c, 'You', 'Oswin')).toBe(false);
     c.day = 10;
     expect(rename(c, 'You', 'Oswin')).toBe(true);
@@ -353,13 +422,41 @@ describe('tickets', () => {
 });
 
 describe('words', () => {
-  it('has something to say after every kind of day', () => {
-    const base = createDay(1);
-    for (const s of STANDS) expect(deed({ ...base, ruined: [s.id] })).not.toBe(deed(base));
-    expect(new Set(STANDS.map((s) => deed({ ...base, ruined: [s.id] }))).size).toBe(STANDS.length);
-    expect(bill({ ...base, inconvenienced: 1200 })[0][1]).toBe('1,200');
-    for (const n of NAMES) expect(TICKETED[n].text && SOLD[n].text).toBeTruthy();
-    expect(OFFICE).toHaveLength(10);
+  it('never mentions anybody before you have met them', () => {
+    const first = (seen: (d: (typeof DAYS)[number]) => boolean) => DAYS.findIndex(seen) + 1;
+    const who: [RegExp, number][] = [
+      [/Pellow|room six/, first((d) => d.clients.includes('pellow'))],
+      [/Hoshino/, first((d) => d.clients.includes('hoshino'))],
+      [/\bPip|Arthur/, first((d) => d.clients.includes('pip'))],
+      [/Crumb|vicar/i, first((d) => d.clients.includes('crumb'))],
+      [/Thrupp|Colonel/, first((d) => d.clients.includes('thrupp'))],
+      [/Vane|Sterling/, first((d) => d.clients.includes('vane'))],
+      [/Barry|\bsaint\b/i, first((d) => d.board.includes('miracle'))],
+      [/\bSue\b/, first((d) => d.board.includes('lifeboat'))],
+      [/Edna/, first((d) => d.board.includes('land'))],
+    ];
+    const read = (day: number, where: string, text: unknown) => {
+      for (const [name, met] of who)
+        if (met > day) expect(JSON.stringify(text), `day ${day}, ${where}`).not.toMatch(name);
+    };
+    read(1, 'the opening', OPENING);
+    DAYS.forEach((d, i) => {
+      const day = i + 1;
+      read(day, 'the day', [d.headline, d.beats]);
+      for (const id of d.clients) read(day, id, visitOn(id, day));
+      for (const p of ORDER) {
+        read(day, p, POWERS[p].asks[i % 3]);
+        const c = tonightOn(day);
+        for (const id of known(c)) read(day, `${p} on ${id}`, [POWERS[p].laws[id], RULES[id][p]]);
+      }
+    });
+  });
+  it('never counts the days any way but one to ten', () => {
+    const all = JSON.stringify([DAYS, CLIENTS, OPENING, POWERS, TUTORIAL]);
+    expect(all).not.toMatch(/\bday (2\d|30)\b|days? left|\bruin/i);
+  });
+  it('has something to say when a name goes on a ticket', () => {
+    for (const n of NAMES) expect(TICKETED[n].text && RENAMED[n]).toBeTruthy();
   });
   it('has an ending for everybody who might sail, and everybody who might be left in charge', () => {
     const seen = new Set<string>();

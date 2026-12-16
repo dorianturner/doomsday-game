@@ -2,7 +2,21 @@
 import { $ } from './dom';
 
 export type Paint = string | CanvasPattern;
-export const x = $<HTMLCanvasElement>('#c').getContext('2d')!;
+export let x = $<HTMLCanvasElement>('#c').getContext('2d')!;
+/** Draws on some other canvas for a moment: a portrait on a button, say. */
+export function drawOn(cv: HTMLCanvasElement, wide: number, high: number, run: () => void): void {
+  const r = Math.min(2, devicePixelRatio || 1);
+  const was = x;
+  if (cv.width !== Math.round(wide * r)) {
+    cv.width = Math.round(wide * r);
+    cv.height = Math.round(high * r);
+  }
+  x = cv.getContext('2d')!;
+  x.setTransform(r, 0, 0, r, 0, 0);
+  x.clearRect(0, 0, wide, high);
+  run();
+  x = was;
+}
 
 /* woodcut palette: ink, bone, one red */
 export const K = '#0a090b',
@@ -13,6 +27,16 @@ export const K = '#0a090b',
   B3 = '#5b5548',
   R = '#b3141b',
   R2 = '#6f0d12';
+/*
+ * The world is ink, bone and red. Colour is kept for what's happening to you, and each one means one thing.
+ * The same values are in style.css, as --gain, --loss, --soon and one for each owner.
+ */
+export const GAIN = '#8ed162',
+  LOSS = '#f2483f',
+  /** Something is about to happen. */
+  SOON = '#f5c542',
+  SEA = '#35b8a6';
+export const OWN = { council: '#6f9fe3', church: '#b48ae6', machine: '#e879b4', bay: SEA, pip: '#f28b3c' };
 /* engraving lines: wobbly hatches drawn once into tiles, used as fills for every shadow */
 export const hatch = (col: string, gap: number, w: number, ang: number) => {
   const c = document.createElement('canvas'),
@@ -68,14 +92,68 @@ export const el = (X: number, Y: number, a: number, b: number, c: Paint) => {
     x.lineJoin = 'round';
     x.stroke(new Path2D(d));
   };
-export const flame = (X: number, Y: number, s: number, t: number) => {
+export const flame = (X: number, Y: number, s: number, t: number, c: string = R) => {
   const j = Math.sin(t * 13 + X) * 1.6;
   pa(
     `M${X} ${Y}c${-7 * s} ${-8 * s} ${-3 * s} ${-16 * s} ${j} ${-25 * s}c${5 * s} ${9 * s} ${8 * s} ${17 * s} ${-j} ${25 * s}z`,
-    R,
+    c,
   );
   pa(
     `M${X} ${Y - 1}c${-3 * s} ${-5 * s} ${-1 * s} ${-9 * s} 0 ${-13 * s}c${3 * s} ${5 * s} ${4 * s} ${9 * s} 0 ${13 * s}z`,
     BO,
   );
+};
+
+/** Gothic letters with an ink edge, for anything that has to be read over a picture. */
+export const write = (
+  t: string,
+  X: number,
+  Y: number,
+  size: number,
+  c = BO,
+  edge = K,
+  align: CanvasTextAlign = 'center',
+): void => {
+  x.font = `700 ${size}px "Grenze Gotisch", serif`;
+  x.textAlign = align;
+  x.lineJoin = 'round';
+  x.lineWidth = size * 0.22;
+  x.strokeStyle = edge;
+  x.strokeText(t, X, Y);
+  x.fillStyle = c;
+  x.fillText(t, X, Y);
+};
+/** One chip, lying down. Bone if it's yours to keep or bet on a rise, black and red if it's bet on a fall. */
+export const chip = (X: number, Y: number, r: number, h: number, dark = false): void => {
+  const k = r * 0.32;
+  const d = `M${X - r} ${Y}v${h}a${r} ${k} 0 0 0 ${r * 2} 0v${-h}`;
+  pa(`${d}z`, dark ? K : BO);
+  li(d, dark ? R : K, 1.8);
+  el(X, Y, r, k, dark ? K : BO);
+  x.strokeStyle = dark ? R : K;
+  x.lineWidth = 1.7;
+  x.stroke();
+  if (h > 5 && !dark)
+    for (const s of [-0.62, 0, 0.62])
+      bx(X + s * r - r * 0.06, Y + k * 0.75 * Math.sqrt(1 - s * s), r * 0.12, h - 0.6, R);
+};
+/** One chip, face up, with a number on it. This is what chips look like everywhere you have to count them. */
+export const token = (X: number, Y: number, r: number, n: string): void => {
+  el(X, Y, r, r, BO);
+  for (let i = 0; i < 8; i++) {
+    x.strokeStyle = R;
+    x.lineWidth = r * 0.17;
+    x.beginPath();
+    x.arc(X, Y, r * 0.9, i * 0.785, i * 0.785 + 0.36);
+    x.stroke();
+  }
+  x.strokeStyle = K;
+  x.lineWidth = r * 0.05;
+  x.beginPath();
+  x.arc(X, Y, r * 0.78, 0, 7);
+  x.stroke();
+  x.font = `700 ${r * (n.length > 2 ? 0.8 : 1.12)}px "Grenze Gotisch", serif`;
+  x.textAlign = 'center';
+  x.fillStyle = K;
+  x.fillText(n, X, Y + r * 0.36);
 };

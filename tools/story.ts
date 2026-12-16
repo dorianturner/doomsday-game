@@ -41,6 +41,8 @@ await pass(1);
 for (let i = 0; i < 6000 && !errors.length; i++) {
   const now = await scene();
   const text = (await p.evaluate(`document.body.innerText`)) as string;
+  if (now === 'pit' && /[£%]|\dp\b/.test(text))
+    errors.push(`money in the pit: ${text.match(/.{0,30}([£%]|\dp\b).{0,20}/)?.[0]}`);
   if (/undefined|NaN|\[object/.test(text))
     errors.push(`bad text in ${now}: ${text.match(/.{0,40}(undefined|NaN|\[object).{0,40}/)?.[0]}`);
   const day = (await p.evaluate(`game.session.campaign?.day ?? 0`)) as number;
@@ -53,9 +55,9 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       const d = game.session.day, u = game.session.director.blocked?.until;
       const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
       if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
-      for (const id of d.board) {
+      for (const id of d.board.slice(0, d.opened)) {
         const s = d.stands[id], age = d.t - s.since;
-        if (!d.pos[id] && s.phase === 'gather') b((id === 'land' || (id === 'harbour' && s.n.dir < 0) ? '#short-' : '#buy-') + id);
+        if (!d.pos[id] && s.phase === 'gather') b((id === 'land' ? '#short-' : '#buy-') + id);
         else if (d.pos[id] && (age > 6 || s.phase === 'dazed' || s.phase === 'calm')) b('#cash-' + id);
       }
       return 'trade';
@@ -66,23 +68,21 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#new',
       '#card #skip',
       '#down',
-      '#next',
       turn % 4 === 3 ? '#refuse' : '#take',
-      turn % 2 ? '[id^=deal-]:last-child' : '[id^=deal-]',
-      `#ask-${turn % 3}`,
+      '#next',
       '[id^=see-]:not(:disabled)',
-      '#bell:not(:disabled)',
-      '#skip',
+      '#bell',
+      '#pour',
       '.buyit:not([disabled])',
       '#on',
-      `#far-${['notice', 'law', 'parade'][turn % 3]}`,
-      '[id^=about-]',
+      turn % 5 === 4 ? '#no' : '#agree',
+      '#done',
       '#light.go:not(.q)',
       `#talk-${['council', 'church', 'machine', 'bay'][day % 4]}:not(:disabled)`,
       '[id^=talk-]:not(:disabled)',
       '#light',
     );
-    if (/take|refuse|ask|far/.test(did)) turn++;
+    if (/take|refuse|agree|no$/.test(did)) turn++;
     await pass(0.5);
   }
   const state = (await p.evaluate(`game.sceneName() + game.session.day.t + document.body.innerText`)) as string;

@@ -1,23 +1,17 @@
 /**
- * What carries over from one day to the next: money, moods, laws, tickets, and whatever you did last night.
+ * What carries over from one day to the next: money, moods, laws, tickets, and whatever you agreed to last night.
  * Pure rules, plain JSON, no screens. The pit's rules (sim/) know nothing about this. This knows about them.
  */
 import { RULES, STANDS, TUNING, type Owner, type Power, type StandId } from '../sim/content';
 import { pick, rnd, type HasRng } from '../sim/rng';
 import type { Day, DaySetup, Job, Plan } from '../sim/types';
-import { CLIENTS, client, visitOn, type ClientId, type Deal, type PaperItem, type Visit } from './clients';
+import { CLIENTS, client, visitOn, type ClientId, type Visit } from './clients';
 import { DAYS, type DayScript } from './days';
+import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { CROSS, FINE, FOND, FURIOUS, shift, type Mood } from './mood';
-import { OFFICE, ORDER, PAINTED, POWERS, type Far } from './powers';
+import { ORDER, PAINTED, POWERS, type Far } from './powers';
 
-export const SAVE_VERSION = 3;
-/** You never come back to an empty desk: Mags pawns something. In chips. */
-export const PAWN = 3;
-const PUSH = 1.25;
-const SCHEME = 0.6;
-/** Share of the pay that arrives when you sign. You can trade with it. */
-const ADVANCE = 0.3;
-const FORFEIT = 0.35;
+export const SAVE_VERSION = 4;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -26,20 +20,22 @@ export interface Law {
   by: Owner;
   /** How many goes it takes to overturn. */
   hold: number;
-  /** A notice comes down again after this day. */
+  /** Comes down again after this day. */
   until: number | null;
 }
-export interface Story extends PaperItem {
+/** Something for tomorrow's paper. */
+export interface Story {
+  title: string;
   /** Your thumbprint goes on this one. */
   mine: boolean;
-  rule?: string;
+  /** Which stall it changed, and for whom. */
+  law?: { id: StandId; by: Owner; rule: string };
 }
 export interface DayResult {
   day: number;
-  profit: number;
+  chips: number;
   kept: number;
   broken: number;
-  inconvenienced: number;
 }
 export interface Campaign {
   version: number;
@@ -48,24 +44,20 @@ export interface Campaign {
   day: number;
   /** The day is done and you are still in the office. */
   evening: boolean;
-  /** You have rung somebody tonight. */
+  /** You have said yes to somebody tonight. */
   rung: boolean;
+  /** Pounds. */
   bank: number;
   clients: Record<ClientId, { mood: Mood; last: Outcome | null }>;
   powers: Record<Power, Mood>;
   laws: Partial<Record<StandId, Law>>;
-  /** How many times you have rung each of them. */
+  /** How many times you have said yes to each of them. */
   calls: Record<Power, number>;
-  tickets: { name: Name; paid: number }[];
-  /** Arthur's jobs you have finished. Each one puts the price of a ticket up. */
-  forPip: number;
-  /** Chips taken off tomorrow's desk by somebody who is cross. */
-  bill: number;
+  tickets: Name[];
   parade: boolean;
-  /** The sea is this much bigger tomorrow, because of what you ruined. */
-  swell: number;
+  /** What was done last night, until the paper has been printed. */
+  last: { set: StandId; by: Power; hurt: Power | null } | null;
   news: Story[];
-  memory: Record<string, number>;
   history: DayResult[];
 }
 
@@ -78,7 +70,7 @@ export const newCampaign = (seed: number): Campaign => ({
   day: 1,
   evening: false,
   rung: false,
-  bank: 1_000_000,
+  bank: buyIn(1),
   clients: everyone(
     CLIENTS.map((c) => c.id),
     () => ({ mood: FINE as Mood, last: null }),
@@ -87,12 +79,9 @@ export const newCampaign = (seed: number): Campaign => ({
   laws: {},
   calls: everyone(ORDER, () => 0),
   tickets: [],
-  forPip: 0,
-  bill: 0,
   parade: false,
-  swell: 0,
+  last: null,
   news: [],
-  memory: {},
   history: [],
 });
 
@@ -107,95 +96,52 @@ export function upgrade(saved: unknown): Campaign | null {
 export const script = (c: Campaign): DayScript => DAYS[c.day - 1];
 export const isLastDay = (c: Campaign): boolean => c.day >= DAYS.length;
 export const daySeed = (c: Campaign): number => (c.seed + c.day * 7919) | 0;
-export const remember = (c: Campaign, key: string, by = 1): void => void (c.memory[key] = (c.memory[key] ?? 0) + by);
-export const chipOn = (day: number): number => DAYS[day - 1].desk / TUNING.chips;
-
-/** The Exchange limits what you may put on the desk each day. The rest stays in the bank. */
-export const deskCash = (c: Campaign): number => {
-  const chip = chipOn(c.day);
-  return Math.max(PAWN * chip, Math.min(c.bank, script(c).desk) - c.bill * chip);
-};
+/** You can't cover this morning's buy-in, so Mags does. She doesn't ask for it back. */
+export const bailedOut = (c: Campaign): boolean => c.bank < buyIn(c.day);
 
 /* ---------- the waiting room ---------- */
 
 export interface Promise_ {
   client: ClientId;
   visit: Visit;
-  deal: Deal;
   taken: boolean;
 }
-/** The line they open with. It depends on what you did, not on how polite you were. */
-export function opener(c: Campaign | null, v: Visit, id: ClientId): string {
-  const last = c?.clients[id].last;
-  return last && v.after ? v.after[last] : '';
-}
-/** Something they've heard about somebody else. Only said when there is something to say. */
-export function gossip(c: Campaign | null, id: ClientId): string {
-  const g = client(id).gossip;
-  const last = c?.clients[g.about].last;
-  return last === 'kept' ? g.kept : last === 'broken' ? g.broken : '';
-}
-export interface Terms {
-  reward: number;
-  advance: number;
-  forfeit: number;
-}
-/** The money, in pounds. People who like you pay better. */
-export function terms(c: Campaign | null, id: ClientId, v: Visit, deal: Deal): Terms {
-  const chip = c ? chipOn(c.day) : 1e5;
-  const fond = c?.clients[id].mood === FOND ? 1.2 : 1;
-  const full = v.job.pays * chip * fond * (deal === 'push' ? PUSH : deal === 'scheme' ? SCHEME : 1);
-  const round = (n: number) => Math.round(n / (chip / 10)) * (chip / 10);
-  return {
-    reward: round(full),
-    advance: round(full * ADVANCE),
-    forfeit: round(full * FORFEIT * (deal === 'push' ? 1.4 : 1)),
-  };
-}
+/** People who are Cross with you still want the job done. They just won't tell you anything. */
+export const helps = (c: Campaign, id: ClientId): boolean => c.clients[id].mood >= FINE;
+/** In chips. People who are Fond of you pay one more. */
+export const pays = (c: Campaign, id: ClientId, v: Visit): number => v.job.pays + (c.clients[id].mood === FOND ? 1 : 0);
+export const COSTS = 1;
 /**
  * Do these two get in each other's way? 'never' means only one can be kept. 'careful' means both can, but not at once.
  * Only ever used to warn you, never to stop you.
  */
 export function clash(a: Visit, b: Visit): 'never' | 'careful' | null {
   type J = Visit['job'];
-  const either = (f: (j: J, k: J) => boolean) => f(a.job, b.job) || f(b.job, a.job);
-  const ruins = (j: J, k: J) =>
-    j.kind === 'ruin' && (k.kind === 'leave' || k.kind === 'avoid') && (!k.target || k.target === j.target);
-  const uses = (j: J, k: J) => k.kind === 'avoid' && j.target === k.target && j.kind !== 'leave' && j.kind !== 'avoid';
-  const only = (j: J, k: J) =>
-    j.kind === 'only' && k.kind !== 'only' && k.target !== j.target && k.kind !== 'leave' && k.kind !== 'ruin';
-  if (either(ruins) || either(uses) || either(only)) return 'never';
-  const same = a.job.target && a.job.target === b.job.target && a.job.kind !== b.job.kind;
-  return same && a.job.kind !== 'leave' && b.job.kind !== 'leave' ? 'careful' : null;
+  const against = (j: J, k: J) =>
+    j.kind === 'avoid' &&
+    k.kind !== 'avoid' &&
+    k.kind !== 'finish' &&
+    (!j.target || j.target === k.target) &&
+    (!j.dir || k.dir === j.dir);
+  if (against(a.job, b.job) || against(b.job, a.job)) return 'never';
+  const same = a.job.target && a.job.target === b.job.target;
+  return same && (a.job.kind !== b.job.kind || (a.job.dir && b.job.dir && a.job.dir !== b.job.dir)) ? 'careful' : null;
 }
 
-/** Turns what you signed in the waiting room into jobs, plans and money for the pit. */
-export function agree(c: Campaign | null, promises: Promise_[]): { jobs: Job[]; plans: Plan[]; advance: number } {
-  const jobs: Job[] = [];
-  const plans: Plan[] = [];
-  let advance = 0;
-  for (const p of promises) {
-    if (!p.taken) continue;
-    const { job, scheme, listen } = p.visit;
-    const t = terms(c, p.client, p.visit, p.deal);
-    const dir = job.dir;
-    jobs.push({
+/** Turns what you signed into jobs and plans for the pit. */
+export function agree(c: Campaign, promises: Promise_[]): { jobs: Job[]; plans: Plan[] } {
+  const taken = promises.filter((p) => p.taken);
+  return {
+    jobs: taken.map((p) => ({
+      ...p.visit.job,
       client: p.client,
-      kind: job.kind,
-      target: job.target,
-      dir,
-      goal: job.goal ?? 0,
-      secs: job.secs,
-      title: job.title,
-      ...t,
+      pays: pays(c, p.client, p.visit),
+      costs: COSTS,
       status: 'open',
       have: 0,
-    });
-    advance += t.advance;
-    if (p.deal === 'scheme') plans.push({ ...scheme.plan, tag: p.client });
-    if (p.deal === 'listen' && listen.plan) plans.push({ ...listen.plan, tag: p.client });
-  }
-  return { jobs, plans, advance };
+    })),
+    plans: taken.filter((p) => helps(c, p.client)).map((p) => ({ ...p.visit.info.plan, tag: p.client })),
+  };
 }
 
 /** Who is coming for you today: anybody Furious, and anybody who was already Cross and has just been refused. */
@@ -207,33 +153,30 @@ export function grudges(c: Campaign, promises: Promise_[]): { who: ClientId; fur
   return list.slice(0, 2);
 }
 
-/** The day's setup, with last night and this morning added. */
-export function setupFor(c: Campaign, promises: Promise_[] = []): DaySetup {
+/** The day's setup, with last night and this morning added. `most` is how many stalls the screen has room for. */
+export function setupFor(c: Campaign, promises: Promise_[] = [], most = 99): DaySetup {
   const s = script(c);
-  const { jobs, plans, advance } = agree(c, promises);
+  const board = s.board.slice(0, most);
+  const { jobs, plans } = agree(c, promises);
   const laws: DaySetup['laws'] = {};
-  for (const id of s.board) if (c.laws[id]) laws[id] = c.laws[id]!.by;
+  for (const id of board) if (c.laws[id]) laws[id] = c.laws[id]!.by;
   return {
     ...s.setup,
-    board: s.board,
-    cash: deskCash(c) + advance,
-    chip: chipOn(c.day),
+    board,
+    chips: TUNING.chips,
     laws,
     jobs,
     plans: [...s.setup.plans, ...plans],
     sabotage: grudges(c, promises),
-    parade: c.parade ? 20 : 0,
-    tide: s.setup.tide + c.swell,
+    parade: c.parade ? 12 : 0,
   };
 }
 
 /* ---------- the end of the day ---------- */
 
-/** Banks the day and settles up with everybody. Call once, when the day is done. */
+/** Pays for the chips, sells back whatever is left, and settles up with everybody. Call once, when the day is done. */
 export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
-  const start = deskCash(c);
-  const profit = d.cash - start;
-  c.bank = Math.max(0, Math.max(c.bank, PAWN * chipOn(c.day)) + profit);
+  c.bank = Math.max(0, c.bank - buyIn(c.day)) + d.hand * chipWorth(c.day);
   // Anybody who came for you today has got it out of their system.
   for (const g of d.setup.sabotage) if (g.furious) c.clients[g.who].mood = CROSS;
   c.news = [];
@@ -243,98 +186,78 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
     const r = c.clients[p.client];
     r.last = what;
     r.mood = shift(r.mood, what === 'kept' ? 1 : what === 'refused' ? -1 : -2);
-    c.news.push({ ...p.visit.paper[what], mine: true });
-    if (p.client === 'pip' && what === 'kept') c.forPip++;
-  }
-  // Whoever owns the stall you ruined gets a phone call about it, and so does somebody in your office.
-  for (const id of d.ruined) {
-    const by = ownerOf(c, id);
-    if (by !== 'pip') c.powers[by] = shift(c.powers[by], -1);
+    if (what !== 'refused') c.news.push({ title: p.visit[what], mine: true });
   }
   c.history.push({
     day: c.day,
-    profit,
-    inconvenienced: d.inconvenienced,
+    chips: d.hand,
     kept: d.jobs.filter((j) => j.status === 'kept').length,
     broken: d.jobs.filter((j) => j.status === 'broken').length,
   });
-  remember(c, 'ruins', d.ruins);
-  remember(c, 'inconvenienced', d.inconvenienced);
-  remember(c, 'shortedHarbour', d.shorted.harbour ?? 0);
-  c.swell = Math.min(0.05, d.ruins * 0.012);
   c.parade = false;
-  c.bill = 0;
   for (const s of STANDS) if (c.laws[s.id]?.until === c.day) delete c.laws[s.id];
   c.evening = true;
   c.rung = false;
+  c.last = null;
 }
 
 /* ---------- tickets ---------- */
 
-export const PIP_RISE = 0.1;
-/** What the next ticket costs tonight, or null if they aren't on sale. The second costs three times as much, and the third six. */
-export function ticketPrice(c: Campaign): number | null {
-  const base = OFFICE[c.day - 1].price;
-  if (base === null || c.tickets.length >= 3) return null;
-  return Math.round((base * [1, 3, 6][c.tickets.length] * (1 + PIP_RISE * c.forPip)) / 1e4) * 1e4;
-}
-export const hasTicket = (c: Campaign, n: Name): boolean => c.tickets.some((t) => t.name === n);
+/** What the next ticket costs, whether or not they're on sale yet. Null if there are none left to buy. */
+export const nextTicket = (c: Campaign): number | null => TICKETS[c.tickets.length] ?? null;
+export const onSale = (c: Campaign): boolean => c.day >= ON_SALE;
+export const hasTicket = (c: Campaign, n: Name): boolean => c.tickets.includes(n);
 export function buyTicket(c: Campaign, name: Name): boolean {
-  const price = ticketPrice(c);
-  if (price === null || price > c.bank || hasTicket(c, name)) return false;
+  const price = nextTicket(c);
+  if (price === null || !onSale(c) || price > c.bank || hasTicket(c, name)) return false;
   c.bank -= price;
-  c.tickets.push({ name, paid: price });
-  return true;
-}
-/** Arthur buys them back, at half what you paid. He doesn't say anything. He just looks at the name. */
-export function sellTicket(c: Campaign, name: Name): boolean {
-  const t = c.tickets.find((x) => x.name === name);
-  if (!t) return false;
-  c.tickets = c.tickets.filter((x) => x !== t);
-  c.bank += t.paid / 2;
+  c.tickets.push(name);
   return true;
 }
 /** On the last night a name can be crossed out, and another written in. */
 export function rename(c: Campaign, from: Name, to: Name): boolean {
-  const t = c.tickets.find((x) => x.name === from);
-  if (!t || !isLastDay(c) || hasTicket(c, to)) return false;
-  t.name = to;
+  const i = c.tickets.indexOf(from);
+  if (i < 0 || !isLastDay(c) || hasTicket(c, to)) return false;
+  c.tickets[i] = to;
   return true;
-}
-/** How many chips you would start tomorrow with, if you stopped now. */
-export function chipsTomorrow(c: Campaign): number {
-  if (isLastDay(c)) return 0;
-  return Math.max(PAWN, Math.min(TUNING.chips, Math.floor(c.bank / chipOn(c.day + 1) + 1e-6)) - c.bill);
 }
 
 /* ---------- after hours ---------- */
 
 export const ownerOf = (c: Campaign, id: StandId): Owner => c.laws[id]?.by ?? STANDS.find((s) => s.id === id)!.home;
-/** The three stalls this power could do something about tonight. Tomorrow's come first, because those are the ones you'll see. */
-export function eyeing(c: Campaign, p: Power): StandId[] {
+/** The stalls you have already stood in front of. Nobody talks to you about one you haven't. */
+export const known = (c: Campaign): StandId[] =>
+  STANDS.map((s) => s.id).filter((id) => DAYS.some((d, i) => i < c.day && d.board.includes(id)));
+/** What each power wants to change tonight. One stall each, and never the same one twice if it can be helped. */
+export function proposals(c: Campaign): Partial<Record<Power, StandId>> {
+  // The first three tomorrow are the ones you're sure to see.
   const tomorrow = DAYS[Math.min(DAYS.length, c.day + 1) - 1].board;
-  const open_ = (id: StandId) => c.laws[id]?.by !== p;
-  const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
-  const rank = (id: StandId) => (tomorrow.includes(id) ? 0 : 10) + rnd(dice);
-  return STANDS.map((s) => [s.id, rank(s.id)] as const)
-    .filter(([id]) => open_(id))
-    .sort((a, b) => a[1] - b[1])
-    .slice(0, 3)
-    .map(([id]) => id);
+  const seen = known(c);
+  const out: Partial<Record<Power, StandId>> = {};
+  for (let i = 0; i < ORDER.length; i++) {
+    const p = ORDER[(i + c.day) % ORDER.length];
+    const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
+    const rank = (id: StandId) => {
+      const at = tomorrow.indexOf(id);
+      return (at < 0 ? 10 : at < 3 ? 0 : 2) + (Object.values(out).includes(id) ? 100 : 0) + rnd(dice) * 3;
+    };
+    const best = seen
+      .filter((id) => c.laws[id]?.by !== p)
+      .map((id) => [id, rank(id)] as const)
+      .sort((a, b) => a[1] - b[1])[0];
+    if (best) out[p] = best[0];
+  }
+  return out;
 }
-/** What will be on the front page if you stop talking now. Always true. */
-export function frontPage(p: Power, id: StandId, far: Far): Story {
-  const l = POWERS[p].laws[id];
-  const after = {
-    notice: ' Tomorrow only.',
-    law: '',
-    parade: ' Nothing starts for the first twenty seconds tomorrow.',
-  }[far];
-  return { title: l.title, text: l.text, rule: RULES[id][p] + after, mine: true };
-}
-/** How far they will really go. People who are fond of you overdo it. */
-export const reallyFar = (c: Campaign, p: Power, far: Far): Far =>
-  c.powers[p] === FOND ? (far === 'notice' ? 'law' : 'parade') : far;
+/** How far they'll go for you. It depends on how you've treated them. */
+export const farFor = (c: Campaign, p: Power): Far =>
+  c.powers[p] === FOND ? 'parade' : c.powers[p] === FINE ? 'law' : 'notice';
+/** Exactly what will be in tomorrow's paper if you say yes. Always true. */
+export const frontPage = (p: Power, id: StandId): Story => ({
+  title: POWERS[p].laws[id],
+  mine: true,
+  law: { id, by: p, rule: RULES[id][p] },
+});
 
 function nail(c: Campaign, id: StandId, by: Owner, hold: number, until: number | null): boolean {
   const old = c.laws[id];
@@ -345,26 +268,21 @@ function nail(c: Campaign, id: StandId, by: Owner, hold: number, until: number |
   c.laws[id] = { by, hold, until };
   return true;
 }
+/** Somebody else's law is nailed on too well for this to do more than loosen it. */
+export const nailedOn = (c: Campaign, id: StandId): boolean => (c.laws[id]?.hold ?? 1) > 1;
 
-/** You rang somebody, and talked them into it. Returns the story that will run, so the screen can show exactly that. */
-export function ring(c: Campaign, p: Power, id: StandId, asked: Far): Story {
-  const far = reallyFar(c, p, asked);
+/** You said yes. */
+export function ring(c: Campaign, p: Power, id: StandId): Story {
+  const far = farFor(c, p);
   const hurt = ownerOf(c, id);
   const done = nail(c, id, p, far === 'parade' ? 2 : 1, far === 'notice' ? c.day + 1 : null);
-  if (c.powers[p] <= CROSS) c.bill++;
   c.powers[p] = shift(c.powers[p], 1);
   if (hurt !== p && hurt !== 'pip') c.powers[hurt] = shift(c.powers[hurt], -1);
   c.parade = far === 'parade';
   c.calls[p]++;
   c.rung = true;
-  c.memory.hurt = hurt === p ? -1 : hurt === 'pip' ? 4 : ORDER.indexOf(hurt);
-  c.memory.set = STANDS.findIndex((s) => s.id === id);
-  c.memory.byYou = ORDER.indexOf(p);
-  const story = frontPage(p, id, far);
-  if (!done) {
-    story.title = `${story.title}. Nearly`;
-    story.rule = 'Somebody else’s law is nailed on too well. It’s loose now. Once more will do it.';
-  }
+  c.last = { set: id, by: p, hurt: hurt === p || hurt === 'pip' ? null : hurt };
+  const story: Story = done ? frontPage(p, id) : { title: 'Law loosened. Once more will do it', mine: true };
   c.news.unshift(story);
   return story;
 }
@@ -373,28 +291,22 @@ export function ring(c: Campaign, p: Power, id: StandId, asked: Far): Story {
 function overnight(c: Campaign): void {
   const dice: HasRng = { rng: (c.seed * 17 + c.day * 613) | 0 };
   const tomorrow = DAYS[c.day].board;
-  const mine = c.rung ? STANDS[c.memory.set]?.id : undefined;
-  const you = c.rung ? ORDER[c.memory.byYou] : undefined;
-  const rivals = ORDER.filter((p) => p !== you);
-  const rival = c.rung && c.memory.hurt >= 0 && c.memory.hurt < 4 ? ORDER[c.memory.hurt] : pick(dice, rivals);
+  const { set, by, hurt } = c.last ?? { set: undefined, by: undefined, hurt: null };
+  const rival = hurt ?? pick(dice, by ? ORDER.filter((p) => p !== by) : ORDER);
   if (rnd(dice) < (c.parade ? 1 : 0.78)) {
-    const could = STANDS.map((s) => s.id).filter((id) => id !== mine && c.laws[id]?.by !== rival);
+    const could = known(c).filter((id) => id !== set && c.laws[id]?.by !== rival);
     const seen = could.filter((id) => tomorrow.includes(id));
-    const yours = seen.filter((id) => you && c.laws[id]?.by === you);
+    const yours = seen.filter((id) => by && c.laws[id]?.by === by);
     const id = pick(dice, yours.length && rnd(dice) < 0.5 ? yours : seen.length ? seen : could);
-    if (id && nail(c, id, rival, 1, null))
-      c.news.splice(c.rung ? 1 : 0, 0, { ...POWERS[rival].laws[id], rule: RULES[id][rival], mine: false });
+    if (id && nail(c, id, rival, 1, null)) c.news.splice(c.rung ? 1 : 0, 0, { ...frontPage(rival, id), mine: false });
   }
   const nth = [4, 7, 9].indexOf(c.day);
   if (nth >= 0) {
-    const could = tomorrow.filter(
-      (id) => id !== 'lemon' && id !== mine && c.laws[id]?.by !== 'pip' && (c.laws[id]?.hold ?? 1) < 2,
-    );
+    const could = tomorrow.filter((id) => id !== 'lemon' && id !== set && c.laws[id]?.by !== 'pip' && !nailedOn(c, id));
     const id = could.length ? pick(dice, could) : undefined;
     if (id) {
       nail(c, id, 'pip', 1, null);
-      const def = STANDS.find((s) => s.id === id)!;
-      c.news.splice(1, 0, { ...PAINTED[nth], rule: `${def.short}: ${RULES[id].pip}`, mine: false });
+      c.news.splice(1, 0, { title: PAINTED[nth], mine: false, law: { id, by: 'pip', rule: RULES[id].pip } });
     }
   }
 }
@@ -418,3 +330,4 @@ export function whoRunsGrimble(c: Campaign): Owner | null {
 }
 export const visitsToday = (c: Campaign): [ClientId, Visit][] =>
   script(c).clients.map((id) => [id, visitOn(id, c.day)!] as [ClientId, Visit]);
+export { client };

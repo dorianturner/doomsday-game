@@ -4,17 +4,26 @@ import type { Owner, StandId } from './types';
 export type { ClientId, Dir, Owner, Power, StandId } from './types';
 
 export const TUNING = {
-  /** A 10% move pays this many times 10% of your bet. */
-  leverage: 1.6,
-  /** A day's desk money divided by this is one chip. */
-  chips: 10,
+  /** You buy in for this many chips. */
+  chips: 5,
+  /** The most you can have on one stall. */
+  cap: 3,
+  /** How many stalls are open at the bell, and how many chips you need for each one after that. */
+  open: 3,
+  opensAt: [8, 10, 12, 15],
+  /** A 10% move is this many times 10% of a chip. Whole chips need something to move them. */
+  swing: 2.5,
   /** Seconds of people running before anything happens. This is your warning. */
   gather: 2.6,
   /** Seconds a stall sulks for afterwards. */
   dazed: 2,
+  /** How many mobs are in the building, and how many stalls can be busy early, in the middle and late. */
+  mobs: 5,
+  busy: [2, 3, 5],
+  /** Under 1 is less waiting between things. */
+  gap: 0.6,
   /** How often a burned crowd runs straight to another stall. */
   chain: 0.45,
-  tin: 3,
   keithWrong: 0.7,
 };
 
@@ -27,7 +36,6 @@ export interface StandDef {
   /** One line on how it plays. Every stall must play differently, not just look different. */
   trait: string;
   home: Owner;
-  ruin: string;
 }
 
 export const STANDS: StandDef[] = [
@@ -38,16 +46,14 @@ export const STANDS: StandDef[] = [
     seller: 'Desmond',
     trait: 'Tide out, price up. Tide in, price down',
     home: 'council',
-    ruin: 'Someone has opened the sluice',
   },
   {
     id: 'candle',
     name: 'Candle & Robe',
     short: 'Candles',
     seller: 'Brother Wick',
-    trait: 'Climbs while there’s wax. Slides in the dark',
+    trait: 'Climbs till it goes out. A ducking flame may be the end',
     home: 'church',
-    ruin: 'Church candle blown out. By whom?',
   },
   {
     id: 'lemon',
@@ -56,7 +62,6 @@ export const STANDS: StandDef[] = [
     seller: 'Arthur Pip',
     trait: 'Watch what he picks up',
     home: 'pip',
-    ruin: 'Lemonade is ‘mostly sink’, says sink',
   },
   {
     id: 'miracle',
@@ -65,7 +70,6 @@ export const STANDS: StandDef[] = [
     seller: 'Barry, provisional saint',
     trait: 'Will he manage it? Look backstage',
     home: 'church',
-    ruin: 'Saint’s trapdoor nailed shut',
   },
   {
     id: 'lifeboat',
@@ -74,7 +78,6 @@ export const STANDS: StandDef[] = [
     seller: 'Cap’n Sue',
     trait: 'Climbs as it fills. Sinks if it’s too full',
     home: 'council',
-    ruin: 'Someone has pulled the plug out',
   },
   {
     id: 'land',
@@ -83,7 +86,6 @@ export const STANDS: StandDef[] = [
     seller: 'Edna, mapmaker',
     trait: 'Falls as it’s eaten. Springs up if it disagrees with him',
     home: 'bay',
-    ruin: 'Map left out in the rain',
   },
   {
     id: 'machine',
@@ -92,7 +94,6 @@ export const STANDS: StandDef[] = [
     seller: 'Unit 4',
     trait: 'It draws with its price. Name the picture',
     home: 'machine',
-    ruin: 'Machine unplugged by hand. Whose hand?',
   },
 ];
 export const stand = (id: StandId): StandDef => STANDS.find((t) => t.id === id)!;
@@ -106,15 +107,15 @@ export const RULES: Record<StandId, Record<Owner, string>> = {
     council: 'Tides are half the size, and come twice as often.',
     church: 'One tide in four stops dead for a while, then carries on.',
     machine: 'Pumps. No stray waves and no second thoughts, until a pump fails. One will.',
-    bay: 'Tides are twice the size, and half as often.',
-    pip: 'Under new management. Pip keeps one chip in ten you win here.',
+    bay: 'Tides are half as big again, and half as often.',
+    pip: 'Pip keeps a chip whenever you win two or more.',
   },
   candle: {
     council: 'Half-length candles only, for safety.',
-    church: 'Extra tall candles. They’re draughty, and may go out at any time.',
-    machine: 'Electric candles. No wax to watch. They flicker when they’re low.',
-    bay: 'Damp candles. They go out sooner, and half of them relight at once.',
-    pip: 'Under new management. Pip keeps one chip in ten you win here.',
+    church: 'Extra tall candles. They’re draughty, and may go out with no warning.',
+    machine: 'Electric candles. No wax to judge them by, only the flicker.',
+    bay: 'Damp candles. More likely to go out, and half of them relight at once.',
+    pip: 'Pip keeps a chip whenever you win two or more.',
   },
   lemon: {
     council: 'Licensed. Twice the warning, and everything moves about half as far.',
@@ -128,28 +129,28 @@ export const RULES: Record<StandId, Record<Owner, string>> = {
     church: 'Barry believes in himself. Only the hardest miracles.',
     machine: 'Special effects. The props come out whether he needs them or not, so they tell you less.',
     bay: 'If he fails, he tries again at once.',
-    pip: 'Under new management. Pip keeps one chip in ten you win here.',
+    pip: 'Pip keeps a chip whenever you win two or more.',
   },
   lifeboat: {
     council: 'Boats hold 10, not 20, and fill twice as fast.',
     church: 'Blessed. One boat in four floats however full it is. You can’t tell which.',
     machine: 'Luggage is weighed and labelled honestly. Nothing may go overboard, and people fidget more.',
     bay: 'Something is nibbling seats off as it fills.',
-    pip: 'Under new management. Pip keeps one chip in ten you win here.',
+    pip: 'Pip keeps a chip whenever you win two or more.',
   },
   land: {
     council: 'Edna fills in a form between bites. Longer waits, bigger bites.',
     church: 'He says grace first. Longer warnings, and one bite in five he changes his mind.',
     machine: 'The map updates itself. One shadow in four isn’t there, and his stomach is harder to hear.',
     bay: 'Second helpings. Everything is nearly twice the size, both ways.',
-    pip: 'Under new management. Pip keeps one chip in ten you win here.',
+    pip: 'Pip keeps a chip whenever you win two or more.',
   },
   machine: {
     council: 'It only paints councillors. They all start with a hat.',
     church: 'It only paints angels, arks and whales.',
     machine: 'It paints half as fast again.',
     bay: 'It only paints what’s at the window. Mostly that’s tentacles.',
-    pip: 'Under new management. Pip keeps one chip in ten you win here.',
+    pip: 'Pip keeps a chip whenever you win two or more.',
   },
 };
 

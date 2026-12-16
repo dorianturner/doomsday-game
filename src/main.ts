@@ -6,6 +6,7 @@ import { $ } from './ui/dom';
 import { advance, clock } from './ui/clock';
 import { soundLog, synth, toggleMute } from './ui/audio';
 import { fadeMusic, musicState, next, setVolume, toggleMusic, tracks } from './ui/music';
+import { portraits } from './ui/drawings';
 import { drawNotes } from './ui/money-rain';
 import { H, W, fx, measure, place, scene, size } from './ui/scene';
 import { expire } from './ui/talk';
@@ -34,12 +35,13 @@ function frame(dt: number): void {
   updateScene(dt);
   fadeMusic(musicLevel());
   ease(dt);
-  if (clock.now - view.headlineAt > 3.2) $('#tick').hidden = true;
+  if (clock.now - view.headlineAt > 3) $('#tick').hidden = true;
   fx.clearRect(0, 0, W, H);
   scene();
   drawNotes(dt);
   measure();
   place();
+  portraits(clock.now);
 }
 
 $('#mute').onclick = () => void ($('#mute').textContent = toggleMute() ? 'Sound off' : 'Sound on');

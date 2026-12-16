@@ -35,7 +35,7 @@ flowchart TD
 click → apply(day, command) ─┐
 clock → step(day)            ├→ day.events → show(event)      pictures and sound
                              │             → director.feed()  speech, tutorial freezes
-                             └→ day (JSON) → charts, prices, money
+                             └→ day (JSON) → charts, chips, pictures
 ```
 
 - **Commands in, events out.** The player can only change a day through `apply()`. The screen only learns what happened by reading events.
@@ -46,22 +46,24 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 
 | I want to… | Open | Notes |
 |---|---|---|
-| Write or reorder the story | `story/days.ts` | Each day is a front page, morning lines, a setup and beats |
+| Write or reorder the story | `story/days.ts` | Each day is a headline, the stalls in the order they open, a setup and beats |
 | Make someone speak at a certain moment | `beats` in that day | `when` it happens, `only` if a condition holds, optionally freeze `until` a trade |
-| React to something from days ago | `remember()` in `story/campaign.ts`, then `only` in a beat | Day 8 already does this with sabotage |
+| React to something from days ago | `only` in a beat | It's given the whole `Campaign` |
 | Change the tutorial | `story/tutorial.ts` | It is just a day with scripted news and freezing beats |
 | Change the opening | `story/opening.ts` | A list of cards. Skipping already works |
 | Add a menu item | `scenes/menu.ts` | Add a button, and a scene for it to open |
-| Add a client | Copy a file in `story/clients/` | Then: id in `types.ts`, list in `index.ts`, face in `ui/faces.ts`, voice in `scenes/room.ts`, advert in `story/paper.ts`, and a day in `story/days.ts` |
-| Change what somebody says in the evening | `POWERS` in `story/powers.ts` | One problem for each call, three ways to take it further, and seven laws |
+| Add a client, or a visit | `story/clients.ts` | A visit names its day, and its stall must be one of the first three open that day. A new client also needs an id in `sim/types.ts`, a face in `ui/faces.ts` and a voice in `scenes/room.ts` |
+| Change what anything costs | `story/money.ts` | Then run `npm run campaign` |
+| Change what somebody says in the evening | `POWERS` in `story/powers.ts` | One line for each time they ask, seven headlines, and one line either way |
 | Change what a law does | `RULES` in `sim/content.ts` for the words, `sim/stalls.ts` for the stall | Both, always. The front page prints the words |
-| Add a newspaper item | `story/paper.ts` | |
-| Change how a stall behaves | `sim/stalls.ts` | Each has `begin`, `live` and `tell`. `tell` is the clue, the odds and what you'd lose |
+| Add a small picture or icon | `ui/drawings.ts` | Anything that stands for a word carries that word for screen readers |
+| Change how a stall behaves | `sim/stalls.ts` | Each has `begin`, `live` and `tell`. `tell` is what a careful player can see, in words. Whatever it says must also be in the picture |
 | Add a stall | `STANDS` and `RULES` in `sim/content.ts`, then `sim/stalls.ts` | Then its picture in `PROPS` in `ui/pit-scene.ts`, a face in `ui/faces.ts`, seven lines in `story/powers.ts`, and the days that use it |
 | Add a kind of promise | `JobKind` in `sim/types.ts`, then `sim/day.ts` | And how it reads, in full and in short, in `story/terms.ts` |
 | Change any number | `TUNING` in `sim/content.ts` | Then run `npm run bots` |
 | Change how something feels | `show()` in `scenes/pit.ts` | Every event's shake, sound and reaction is in one place |
 | Add or remove music | `src/assets/music/` | Every `.m4a`, `.mp3` or `.ogg` there plays in turn, in name order. `ui/music.ts` plays it |
+| Change where things are in the pit | `cell()` in `scenes/pit.ts` and `#cells` in `style.css` | The page lays out the windows, and the canvas draws the stalls behind them |
 | Change the drawing | `ui/scene.ts` (the office), `ui/pit-scene.ts` (the pit), `ui/count-scene.ts` (the count) | It reads `view` and knows no rules |
 | Add a new screen | new file in `scenes/`, then `go(it)` | Clean up in `exit()` |
 
@@ -78,8 +80,9 @@ Words are cheap to make, so the gate is approval.
 
 - **No game engine.** The game is rules, words and one drawn room. TypeScript and canvas keep all of it testable without a screen. If you later want physics or a walkable world, that is when to reconsider.
 - **No ECS.** There are about ten things in play, not ten thousand. Plain objects are easier to read and to save.
-- **Tickets go on sale on the third night.** The second costs three times as much and the third six, and Pip puts them up every time you help him. Buying early is cheap, and leaves you less to trade with. `npm run campaign` shows how many each kind of player ends with.
-- **The desk has a daily limit.** The rest of your money stays in the bank, so one bad day is only a bad day. If losses feel too soft, this is the first thing to change (`deskCash` in `story/campaign.ts`).
+- **Pounds and chips never meet.** `sim` only knows chips. `story/money.ts` knows what one is worth. They change hands twice a day, in `bankDay()`.
+- **You can only lose what you bought in for.** The rest of your money stays in the bank, so one bad day is only a bad day.
+- **A tip's time is kept.** When a client says something happens at 0:38, the pit keeps that stall clear for it. A test checks every tip on every day.
 - **Saves have a version.** When the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves in `upgrade()` in `story/campaign.ts`.
 
 ## Getting to Steam

@@ -2,7 +2,7 @@
 import { $, clamp, lerp } from './dom';
 import { clock } from './clock';
 import { view } from './view';
-import { bubs, type Who } from './talk';
+import { bubs, mouth, type Who } from './talk';
 import { B2, B3, BO, K, K2, R, R2, bx, el, flame, hB, hB2, hK, hK2, hS, hW, li, pa, x } from './ink';
 import { drawPit } from './pit-scene';
 import { drawCount } from './count-scene';
@@ -58,63 +58,76 @@ const pos = () => ({
   oswin: view.stage === 'count' ? Math.min(400, vw * 0.33) : Math.min(250, vw * 0.155),
   penny: Math.min(455, vw * 0.365),
 });
+/** Where whoever has come to see you is standing, from the middle, and how big they are. */
+const SEAT = () => ({ X: vw < 560 ? -vw * 0.2 : -60, size: view.visitor === 'pip' ? 1.15 : 1.45 });
+
+/** Puts every speech bubble at the mouth it came out of. */
 export function place() {
   if (!sc) return;
   const p: Record<string, number> = pos(),
     top: Record<string, number> = { mags: 190, oswin: 268, penny: 236, hoshino: 330 };
+  const bar = $('#hud').hidden ? 10 : $('#hud').offsetHeight + 6;
   for (const k of Object.keys(bubs) as Who[]) {
-    const e = bubs[k]!.e,
-      X = W / 2 + (k == 'hoshino' ? 0 : p[k]) * sc,
-      w = e.offsetWidth / 2;
+    const e = bubs[k]!.e;
     if (view.stage === 'market') {
-      // In the pit your staff shout from behind you, so nobody is hidden.
-      const i = Math.floor((view.pit.length - 1) / 2);
-      const gap = view.pit.length > 1 ? (view.pit[i].at + view.pit[i + 1].at) / 2 : W / 2;
-      e.classList.add('shout');
-      e.dataset.who = k === 'mags' ? 'Mags' : k === 'oswin' ? 'Oswin' : 'PENNY';
-      e.style.left = `${clamp(gap, w + 10, W - w - 10)}px`;
-      e.style.top = `${e.offsetHeight + $('#hud').offsetHeight + 8}px`;
+      // In the pit your staff talk from your own corner, so nobody's stall is hidden.
+      const b = view.self.box;
+      e.classList.add('corner');
+      e.dataset.who = k === 'mags' ? 'Mags' : k === 'oswin' ? 'Oswin' : '';
+      e.style.left = `${b.x + 6}px`;
+      e.style.top = `${b.y + 6}px`;
+      e.style.width = `${Math.min(b.w - 12, 420)}px`;
       continue;
     }
+    if (k === 'visitor') {
+      const { X, size } = SEAT();
+      const at = (X + 62 * size) * sc + W / 2;
+      const y = view.oy + (500 - 148 * size) * sc;
+      e.style.left = `${Math.min(at, W - e.offsetWidth - 8)}px`;
+      e.style.top = `${Math.max(bar, y - e.offsetHeight + 14)}px`;
+      continue;
+    }
+    const X = W / 2 + (k == 'hoshino' ? 0 : p[k]) * sc,
+      w = e.offsetWidth / 2;
     e.style.left = clamp(X, w + 10, W - w - 10) + 'px';
-    e.style.top =
-      Math.max(e.offsetHeight + ($('#hud').hidden ? 10 : $('#hud').offsetHeight + 4), top[k] * sc + view.oy) + 'px';
+    e.style.top = Math.max(e.offsetHeight + bar, top[k] * sc + view.oy) + 'px';
   }
 }
 const arch = (X: number, w: number, top: number, bot: number) => {
   const sp = Math.min(230, top + w * 0.5);
   return `M${X} ${bot}V${sp}Q${X + w * 0.04} ${top + (sp - top) * 0.34} ${X + w / 2} ${top}Q${X + w * 0.96} ${top + (sp - top) * 0.34} ${X + w} ${sp}V${bot}z`;
 };
+/** How much of the window the desk leaves clear. The bell hangs in front of the window, so it doesn't count. */
 export const measure = () => {
   const p = $('#panel');
-  sh = p.hidden ? H : H - p.offsetHeight;
+  sh = p.hidden || p.className === 'belfry' ? H : H - p.offsetHeight;
 };
 export function scene() {
   const t = clock.now;
   view.sh += (sh - view.sh) * 0.25;
   sc = view.sh / 500;
-  if (view.stage === 'market') {
-    // The pit is framed on the sellers, so a swollen head always fits under the top bar.
-    const bar = $('#hud').offsetHeight;
-    sc = (view.sh - bar) / 436;
-    vw = W / sc;
-    view.oy = view.sh - 492 * sc;
-  } else {
-    if (W / sc > 1500) sc = W / 1500;
-    vw = W / sc;
-    view.oy = view.sh - 500 * sc;
-  }
+  if (W / sc > 1500) sc = W / 1500;
+  vw = W / sc;
+  view.oy = view.sh - 500 * sc;
   const s = view.shake;
+  if (view.stage === 'market') {
+    x.save();
+    x.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+    drawPit(t, { W, H, look: mx || W / 2 });
+    x.restore();
+    if (view.flash > 0.01) {
+      fx.fillStyle = `rgba(233,224,200,${view.flash})`;
+      fx.fillRect(0, 0, W, H);
+    }
+    return;
+  }
   x.save();
   x.fillStyle = K;
   x.fillRect(0, 0, W, H);
   x.translate(W / 2 + (Math.random() - 0.5) * s, view.oy + (Math.random() - 0.5) * s);
   x.scale(sc, sc);
   const h = vw / 2 + 30;
-  if (view.stage === 'market') {
-    drawPit(t, { vw, sc, W, look: (mx || W / 2) - W / 2 });
-    place();
-  } else {
+  {
     /* sky: pale at the horizon, engraved dark above */
     const g = x.createLinearGradient(0, -40, 0, 280);
     g.addColorStop(0, '#4d4b4d');
@@ -415,8 +428,7 @@ export function scene() {
 function people(t: number) {
   const p = pos(),
     party = view.party,
-    tk = (k: Who) => (bubs[k] && clock.now < bubs[k]!.talk ? Math.abs(Math.sin(t * 17)) * 7 : 0),
-    mkt = view.stage == 'market',
+    tk = (k: Who) => mouth(k) * 7,
     look = (X: number, d: number) => clamp(((mx || W / 2) - W / 2) / sc - X, -200, 200) / d;
   /* Mags */ if (view.stage != 'title') {
     const X = p.mags,
@@ -470,8 +482,7 @@ function people(t: number) {
   }
   /* Oswin */ {
     const X = p.oswin,
-      b =
-        Math.sin(t * 2.7 + 1) * 2 + (mkt ? Math.sin(t * 22) * 1.3 : 0) - (party ? Math.abs(Math.sin(t * 12)) * 32 : 0);
+      b = Math.sin(t * 2.7 + 1) * 2 - (party ? Math.abs(Math.sin(t * 12)) * 32 : 0);
     x.save();
     x.translate(X, b + 6);
     // Off his chair, and back up again a moment later, pretending he meant it.
@@ -586,14 +597,14 @@ function people(t: number) {
 /** Whoever is in the waiting room chair. */
 function visitor(t: number): void {
   x.save();
-  x.translate(vw < 560 ? 0 : -60, 500);
-  const s = view.visitor === 'pip' ? 1.15 : 1.45;
-  x.scale(s, s);
+  const { X, size } = SEAT();
+  x.translate(X, 500);
+  x.scale(size, size);
   drawFace(view.visitor!, {
     t,
     mood: view.visitorMood,
     swell: 1,
-    talk: view.visitorTalk > clock.now ? Math.abs(Math.sin(t * 17)) : 0,
+    talk: mouth('visitor'),
     look: ((mx || W / 2) - W / 2) / sc,
   });
   x.restore();
