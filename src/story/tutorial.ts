@@ -19,8 +19,10 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
   setup: {
     seconds: 78,
     plans: [
-      { id: 'harbour', at: 2, n: { dir: 1, len: 11 }, tag: 'lesson' },
-      { id: 'harbour', at: 14, n: { dir: -1, len: 11 }, tag: 'lesson' },
+      // It sits, and stops. That's the first lesson, and it comes before the move and not after it.
+      { id: 'harbour', at: 0, n: { dir: -1, len: 4 }, tag: 'lesson' },
+      { id: 'harbour', at: 4, n: { dir: 1, len: 11 }, tag: 'lesson' },
+      { id: 'harbour', at: 15, n: { dir: -1, len: 11 }, tag: 'lesson' },
       { id: 'candle', at: 27, n: { wax: 9 }, mobs: 1, tag: 'lesson' },
       { id: 'candle', at: 49, n: { wax: 9 }, mobs: 2 },
       { id: 'candle', at: 64, n: { wax: 7 }, mobs: 1 },
@@ -35,24 +37,27 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
   },
   beats: [
     {
-      when: { event: 'start', id: 'harbour' },
+      when: { hot: 'harbour', idle: true },
       until: { id: 'harbour', do: 'buy' },
-      lines: [{ who: 'mags', text: 'Tide’s going out, so Harbour goes up. Buy five.', seconds: 60 }],
+      lines: [
+        { who: 'mags', text: 'It’s stopped, and it’s looking up. It’s *about* to stand. Buy five, now.', seconds: 60 },
+      ],
     },
     {
-      when: { time: 5 },
-      lines: [{ who: 'oswin', text: 'The pile’s growing! Is it meant to grow?', seconds: 3 }],
+      when: { time: 7 },
+      lines: [{ who: 'oswin', text: 'It’s standing up! The pile’s growing! Is it meant to grow?', seconds: 3.5 }],
     },
     {
       when: { hot: 'harbour' },
-      only: (d) => d.pos.harbour?.dir === 1,
+      // Not the stop you bought in. The next one, at the top.
+      only: (d) => d.pos.harbour?.dir === 1 && d.stands.harbour.n.dir > 0,
       until: { id: 'harbour', do: 'close' },
-      lines: [{ who: 'mags', text: 'Water’s gone still. It’s about to turn. Cash out.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'Stopped again, looking down. Cash out before it sits.', seconds: 60 }],
     },
     {
-      when: { time: 14.3 },
+      when: { event: 'closed', id: 'harbour', dir: 1 },
       until: { id: 'harbour', do: 'short' },
-      lines: [{ who: 'mags', text: 'Now it’s coming *in*. Press down five. We get paid when it falls.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'Now press down five. That’s a short. We get paid when it falls.', seconds: 60 }],
     },
     {
       when: { time: 18 },
@@ -60,14 +65,14 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     },
     {
       when: { hot: 'harbour' },
-      only: (d) => d.pos.harbour?.dir === -1,
+      only: (d) => d.pos.harbour?.dir === -1 && d.stands.harbour.n.dir < 0,
       until: { id: 'harbour', do: 'close' },
-      lines: [{ who: 'mags', text: 'Still again. Same as before: out, before it changes its mind.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'It’s stopped. Out, before it gets up.', seconds: 60 }],
     },
     {
       when: { event: 'start', id: 'candle' },
       until: { id: 'candle', do: 'buy' },
-      lines: [{ who: 'mags', text: 'They’re running to Candles. It climbs while it burns. Buy some.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'They’re running to Candles. Nothing’s moved *yet*. Buy some.', seconds: 60 }],
     },
     {
       when: { event: 'go', id: 'candle' },
@@ -88,6 +93,15 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
         { who: 'mags', text: 'It’s ducked. It might get up, it might not. The less wax, the worse.', seconds: 5 },
       ],
     },
-    { when: { time: 47 }, lines: [{ who: 'mags', text: 'Your turn. I’m having a biscuit.', seconds: 3 }] },
+    {
+      when: { time: 47 },
+      lines: [
+        {
+          who: 'mags',
+          text: 'Your turn. Five at once shoves the price. Ones don’t. I’m having a biscuit.',
+          seconds: 5,
+        },
+      ],
+    },
   ],
 };

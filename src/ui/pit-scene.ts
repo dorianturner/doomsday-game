@@ -110,8 +110,11 @@ const PROPS: Record<StandId, Draw> = {
         B3,
         1.6,
       );
-    // It looks where it's going next, so when it stops you can see which way it'll turn.
-    const gaze = stopped ? (p.n.held > 0 ? (rising ? -1 : 1) : rising ? 1 : -1) : rising ? -1 : 1;
+    // It looks where it's going next. But only at the last moment, so you have to be watching.
+    const left = p.n.len - p.age;
+    const told = p.hot && (p.n.plain || left < 0.6);
+    const on = rising ? -1 : 1;
+    const gaze = !p.hot ? on : told ? (p.n.more ? on : -on) : 0;
     for (const [ex, ey, er] of [
       [-28, 34, 13],
       [6, 24, 19],

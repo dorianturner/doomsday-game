@@ -8,7 +8,7 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 | Stall | What it does | What you watch |
 |---|---|---|
-| **Harbour** | The thing in the bay is the tide. It stands up, the water drops, and the price climbs. It sits down, and everything floods | The thing. When it stops, gulls land on it, and it looks the way it'll go next |
+| **Harbour** | The thing in the bay is the tide. It stands up, the water drops, and the price climbs. It sits down, and everything floods | The thing. When it stops, gulls land on it. Seven times in ten it's turning, and at the last moment its eyes say which |
 | **Candles** | Climbs, fastest at the end. The flame ducks, and either gets up again or goes out. Then it slides in the dark until somebody finds a match | How much wax is left when it ducks. The chance is on screen |
 | **Lemonade** | Pip holds something up, and then does it | What he's holding |
 | **Miracles** | Barry manages it, or it was a parable | Backstage: a trapdoor, or the instructions |
@@ -16,7 +16,7 @@ You are rewarded for the world ending, right up until it costs you someone you l
 | **Dry Land** | Drops with each bite. Springs back if it disagrees with him | The shadow, and his stomach |
 | **The Machine** | Draws a picture with its own price | The first few lines. Name the picture |
 
-1. **Chips, not bet sizes.** One chip is a tenth of the day's desk, and is worth the same all day. ▲ buys, ▼ shorts, and there's no limit but your own.
+1. **Chips, not bet sizes.** One chip is a tenth of the day's desk, and is worth the same all day. ▲ buys, ▼ shorts, and there's no limit but your own. **Size costs.** Five at once shoves the price against you, ones barely touch it, and it settles in a few seconds. The price you'd really get is on every button. So one is a guess, a few is a view, five is a hurry, and everything at once loses money.
 2. **Your pile is on the counter.** Bone chips stand on it if you bought. Black and red ones hang under it if you shorted. They grow and shrink as you watch.
 3. **▼ stops at nothing.** One press too many never turns into a bet the other way.
 4. **Every clue is at its own stall, but one.** Keith, with the red umbrella, hurries to a stall just before it moves and is wrong seven times in ten.
@@ -42,8 +42,11 @@ Never more than two in a day, and never in a lull.
 ## The count
 Silence, then one tower of chips under one lamp, climbing to a line marked with the price of a ticket. You hold the button. Worst first, so it ends on the good one. Losses slide away without a sound. Each chip that lands is a note higher than the last. The ship's horn is kept for the moment you cross the line, and is never used for being close.
 
+## Talking to people
+Everybody works the same way, morning and night. Click on them, they talk, you get two buttons, and they say one more thing. Never a menu of replies. If a conversation needs a third choice, it's two conversations.
+
 ## The evening
-One call a night. You talk one of four powers into something, and it's **true in the morning**. The front page rewrites itself as you talk, and what it says is exactly what will happen. You choose how far: a notice, a law, or a law with a parade. Whoever you took the stall from usually answers while you sleep.
+One call a night. You talk one of four powers into something, and it's **true in the morning**. Each wants one thing. You see tomorrow's front page before you answer, and what it says is exactly what will happen. How far they go depends on how they feel about you: a day if they're Cross, for good if they're Fine, and for good with a parade if they're Fond. Whoever you took the stall from usually answers while you sleep.
 
 ## Rules to protect
 - **Quiet, quiet, dread, then everything at once.** The horn at the count is the loudest moment. Nothing else may compete with it.

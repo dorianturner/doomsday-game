@@ -14,7 +14,7 @@ export function showContracts(done: () => void): void {
     .filter((p) => p.taken)
     .map((p) => {
       const j = d.jobs.find((x) => x.client === p.client)!;
-      const note = p.deal === 'scheme' ? p.visit.scheme.note : p.deal === 'listen' ? p.visit.listen.note : '';
+      const note = p.helped ? p.visit.help.note : '';
       const state = j.status === 'kept' ? 'Done' : j.status === 'broken' ? 'Broken' : 'To do';
       const far =
         j.status === 'open' && j.kind === 'park'

@@ -17,9 +17,11 @@ import {
   ifItGoes,
   isDark,
   open,
+  priceFor,
   ruleFor,
   staring,
   step,
+  takeHome,
   tell,
   value,
   water,
@@ -40,6 +42,7 @@ const BAD = ['Wrong way, love.', 'That’s somebody’s rent. Ours.', 'We’ll h
 /** What a stall shouts when something happens to it. Short, and over the stall it happened to. */
 const SHOUT: Record<string, string> = {
   wave: 'A stray wave!',
+  more: 'It carried on!',
   mind: 'Second thoughts!',
   stopped: 'It’s stopped',
   pump: 'The pump’s gone!',
@@ -502,7 +505,8 @@ function closed(e: Extract<DayEvent, { type: 'closed' }>): void {
   const share = e.gain / d.setup.chip;
   if (e.why === 'you') sold = { id: e.id, t: clock.now, dir: e.dir, price: d.stands[e.id].price, told: false };
   const n = Math.abs(share) < 10 ? share.toFixed(1).replace('.0', '') : String(Math.round(share));
-  float(e.id, `${share >= 0 ? '+' : '−'}${n.replace('-', '')} chips`, share >= 0);
+  if (n.replace('-', '') === '0') float(e.id, 'No change', true, 'flat');
+  else float(e.id, `${share >= 0 ? '+' : '−'}${n.replace('-', '')} chips`, share >= 0);
   if (e.gain > 0) {
     // Good news is only ever played for real profit, and it gets louder with the size of it.
     play('cash', clamp(Math.floor(share * 1.4), 0, 14));
@@ -669,15 +673,18 @@ function drawColumn(id: StandId): void {
     e.disabled = off;
   };
   const broke = d.cash < d.setup.chip * 0.2;
-  const up = p?.dir === -1 ? 'Buy back' : 'Buy';
+  const up = 'Buy';
   const down = p?.dir === 1 ? 'Sell' : 'Short';
-  n('buy', '▲5', up, shut || (broke && p?.dir !== -1));
-  n('buy1', '▲1', up, shut || (broke && p?.dir !== -1));
-  n('short1', '▼1', down, shut || (broke && p?.dir !== 1));
-  n('short', '▼5', down, shut || (broke && p?.dir !== 1));
+  // What you'd pay for this many, right now. Five at once costs more than five ones.
+  const at = (word: string, many: number): string =>
+    blind ? word : `<i>${word}</i> ${priceFor(d, id, many).toFixed(0)}p`;
+  n('buy', '▲5', at(up, 5), shut || (broke && p?.dir !== -1));
+  n('buy1', '▲1', at(up, 1), shut || (broke && p?.dir !== -1));
+  n('short1', '▼1', at(down, -1), shut || (broke && p?.dir !== 1));
+  n('short', '▼5', at(down, -5), shut || (broke && p?.dir !== 1));
 
   const cash = $<HTMLButtonElement>(`#cash-${id}`);
-  const g = p ? chipsOf(d, gain(d, id)) : 0;
+  const g = p ? chipsOf(d, takeHome(d, id) - p.stake) : 0;
   const risk = p ? chipsOf(d, ifItGoes(d, id)) : 0;
   const signed = (v: number): string => {
     const n = Math.abs(v) < 9.95 ? Math.abs(v).toFixed(1).replace('.0', '') : String(Math.round(Math.abs(v)));
@@ -789,12 +796,8 @@ function drawJobs(): void {
   );
   // Something they told you goes away once it has happened.
   const tips = session.promises
-    .filter((p) => p.taken && p.deal !== 'push')
-    .filter((p) => !(p.deal === 'scheme' || p.visit.listen.plan) || d.plans.some((x) => x.tag === p.client))
-    .map(
-      (p) =>
-        `<div class="job tipoff"><span>${esc(p.deal === 'scheme' ? p.visit.scheme.note : p.visit.listen.note)}</span></div>`,
-    );
+    .filter((p) => p.helped && d.plans.some((x) => x.tag === p.client))
+    .map((p) => `<div class="job tipoff"><span>${esc(p.visit.help.note)}</span></div>`);
   const coming = d.sabotage
     .filter((s) => s.stage !== 'over')
     .map(

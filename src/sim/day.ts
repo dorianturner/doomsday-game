@@ -51,6 +51,7 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     board: STANDS.filter((s) => setup.board.includes(s.id)).map((s) => s.id),
     stands: {},
     pos: {},
+    shove: {},
     plans: setup.plans.map((p) => ({ ...p })),
     quietUntil: 0,
     rests: [],
@@ -137,6 +138,25 @@ export const value = (d: Day, id: StandId): number => {
   const p = d.pos[id];
   return p ? Math.max(0, p.stake + p.dir * p.units * (d.stands[id].price - p.entry)) : 0;
 };
+/**
+ * What you'd really pay, or get, for this many chips right now. Plus is buying, minus is selling. The more at once, the
+ * worse the price, so ones are cheap, fives are quick, and everything you own is a mistake.
+ */
+export function priceFor(d: Day, id: StandId, n: number): number {
+  const by = TUNING.shove * ((d.shove[id] ?? 0) + n / 2);
+  return d.stands[id].price * (1 + Math.max(-0.4, Math.min(0.4, by)));
+}
+const shove = (d: Day, id: StandId, n: number): void => void (d.shove[id] = (d.shove[id] ?? 0) + n);
+/** How many chips go back over the counter. Never fewer than you put down, or buying and selling on the spot would pay. */
+const bulk = (d: Day, id: StandId): number => Math.max(d.pos[id].stake, value(d, id)) / d.setup.chip;
+/** What cashing out would put on your desk this instant, after shoving. `value` is what it's worth if you don't have to. */
+export function takeHome(d: Day, id: StandId, share = 1): number {
+  const p = d.pos[id];
+  if (!p) return 0;
+  const at = priceFor(d, id, -p.dir * bulk(d, id) * share);
+  // A hair off for the trouble, so going in and straight out is never free.
+  return Math.max(0, p.stake + p.dir * p.units * (at * (1 - p.dir * 0.001) - p.entry)) * share;
+}
 export const gain = (d: Day, id: StandId): number => (d.pos[id] ? value(d, id) - d.pos[id].stake : 0);
 export const worth = (d: Day): number => d.cash + d.board.reduce((s, id) => s + value(d, id), 0);
 export const chipsOf = (d: Day, pounds: number): number => pounds / d.setup.chip;
@@ -196,8 +216,10 @@ function chips(d: Day, id: StandId, n: number): boolean {
   }
   const stake = Math.min(d.cash, Math.abs(n) * d.setup.chip);
   if (stake < d.setup.chip * 0.2) return false;
-  const { price } = d.stands[id];
+  const many = (dir * stake) / d.setup.chip;
+  const price = priceFor(d, id, many);
   const units = (stake * TUNING.leverage) / price;
+  shove(d, id, many);
   d.cash -= stake;
   d.pos[id] = p
     ? {
@@ -222,7 +244,9 @@ function cashOut(d: Day, id: StandId, share: number, why: Why): void {
   const p = d.pos[id];
   const whole = share > 0.995;
   const f = whole ? 1 : share;
-  const v = value(d, id) * f;
+  // Only you shove. When a round ends, everybody is paid at the same price.
+  const v = why === 'you' ? takeHome(d, id, f) : value(d, id) * f;
+  if (why === 'you') shove(d, id, -p.dir * bulk(d, id) * f);
   const stake = p.stake * f;
   let g = v - stake;
   // Pip's cut, from stalls with his name painted on.
@@ -570,6 +594,7 @@ function turnRound(d: Day): void {
 export function step(d: Day): void {
   if (d.phase !== 'market') return;
   d.t = Math.round((d.t + TICK) * 10) / 10;
+  for (const id of d.board) if (d.shove[id]) d.shove[id] *= 1 - TICK / TUNING.settle;
   sabotage(d);
   if (!staring(d)) {
     direct(d);

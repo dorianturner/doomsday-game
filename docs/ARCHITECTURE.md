@@ -53,7 +53,7 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 | Change the opening | `story/opening.ts` | A list of cards. Skipping already works |
 | Add a menu item | `scenes/menu.ts` | Add a button, and a scene for it to open |
 | Add a client | Copy a file in `story/clients/` | Then: id in `types.ts`, list in `index.ts`, face in `ui/faces.ts`, voice in `scenes/room.ts`, advert in `story/paper.ts`, and a day in `story/days.ts` |
-| Change what somebody says in the evening | `POWERS` in `story/powers.ts` | One problem for each call, three ways to take it further, and seven laws |
+| Change what somebody says in the evening | `POWERS` in `story/powers.ts` | One problem for each call, seven laws, and what they say if you turn them down |
 | Change what a law does | `RULES` in `sim/content.ts` for the words, `sim/stalls.ts` for the stall | Both, always. The front page prints the words |
 | Add a newspaper item | `story/paper.ts` | |
 | Change how a stall behaves | `sim/stalls.ts` | Each has `begin`, `live` and `tell`. `tell` is the clue, the odds and what you'd lose |
@@ -78,7 +78,7 @@ Words are cheap to make, so the gate is approval.
 
 - **No game engine.** The game is rules, words and one drawn room. TypeScript and canvas keep all of it testable without a screen. If you later want physics or a walkable world, that is when to reconsider.
 - **No ECS.** There are about ten things in play, not ten thousand. Plain objects are easier to read and to save.
-- **Tickets go on sale on the third night.** The second costs three times as much and the third six, and Pip puts them up every time you help him. Buying early is cheap, and leaves you less to trade with. `npm run campaign` shows how many each kind of player ends with.
+- **Tickets go on sale on the third night.** The second costs half as much again and the third twice as much, and Pip puts them up every time you help him. Buying early is cheap, and leaves you less to trade with. `npm run campaign` shows how many each kind of player ends with.
 - **The desk has a daily limit.** The rest of your money stays in the bank, so one bad day is only a bad day. If losses feel too soft, this is the first thing to change (`deskCash` in `story/campaign.ts`).
 - **Saves have a version.** When the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves in `upgrade()` in `story/campaign.ts`.
 

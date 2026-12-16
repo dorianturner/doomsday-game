@@ -15,10 +15,10 @@
 | Time | What happens | What it changes |
 |---|---|---|
 | **6.59am, the paper** | The world's news, what you did, what somebody did back, and every law in force at today's stalls | What you know before the bell |
-| **7am, the waiting room** | You must see everybody before the bell will ring. Each opens on what you did last time. Three replies, two deals, one contract: take the job or refuse it. You can go back a step until it's signed | Your promises, some money now, and who will come for you |
+| **7am, the waiting room** | You must see everybody before the bell will ring. Each opens on what you did last time. They talk, the contract is on the desk, and you take the job or refuse it. If they're Fine or better, they help in the pit | Your promises, some money now, and who will come for you |
 | **9am, the pit** | Seven stalls, at most four at once. Read the clue, put chips on, get out | Money, promises, and how big the sea is tomorrow |
 | **After the bell, the count** | Hold to tip the bag out. The tower climbs to the price of a ticket | Whose name goes in which envelope |
-| **After hours** | One call. Talk a power into a notice, a law, or a law with a parade | How a stall works, from tomorrow |
+| **After hours** | One favour. Each power wants one thing. Say yes to one of them | How a stall works, from tomorrow |
 
 ### The clients
 
@@ -73,6 +73,7 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
 ## Dropped
 
+- **Branching conversations.** Three replies, then three kinds of deal. The owner played it and found it annoying. Now it's one exchange and one choice.
 - **The lever.** The count replaced it. Doubling everything on one pull made the whole day not matter.
 - **Random incidents**: geese, adverts, the boiler. Everything that goes wrong now has somebody's name on it.
 - **Lying to clients**, as its own answer. Taking a job you can't keep is the same thing, and you do it yourself.

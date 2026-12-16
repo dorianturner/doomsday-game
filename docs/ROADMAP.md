@@ -6,10 +6,10 @@
 |---|---|
 | Menu, opening, tutorial day | Working. Menu: Story mode, or Continue (your save, or halfway at day 26 for demos). The tutorial teaches buying, cashing out and shorting on Harbour, then leaves you with a candle. No settings or credits. |
 | The paper | Working. What you did, what was done back, and every law at today's stalls. |
-| Waiting room | Six clients, 29 visits, three replies and three deals each. You see everybody. |
+| Waiting room | Six clients, 29 visits, one choice each. You see everybody. |
 | The pit | Seven stalls, five possible owners each, six ways to be sabotaged. Balanced by robots. Not yet played by strangers. |
 | The count | Working. Tickets from the third night. |
-| After hours | Four powers, 28 laws, one call a night. Rivals answer. Pip paints. |
+| After hours | Four powers, 28 laws, one favour a night. Rivals answer. Pip paints. |
 | Ten days and endings | All playable. Who sailed, and who runs Grimble. |
 
 **Every word is a draft** until the owner approves it. See `docs/CONTENT.md`.

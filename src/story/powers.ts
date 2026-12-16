@@ -25,7 +25,10 @@ export interface PowerDef {
   doing: [string, string, string, string];
   /** The problem, one for each time you ring. */
   trouble: string[];
-  far: Record<Far, { say: string; back: string }>;
+  /** What comes back when they go this far: for a day, for good, or for good with a parade. */
+  far: Record<Far, string>;
+  /** Said if you turn them down. */
+  no: string;
   fond: string;
   cross: string;
   laws: Record<StandId, LawWords>;
@@ -52,14 +55,12 @@ export const POWERS: Record<Power, PowerDef> = {
       'He says morale’s low, the pier’s lower, and it’s nearly the weekend.',
     ],
     far: {
-      notice: { say: 'Just put a notice up.', back: 'He’s found some string. It’ll be down by tomorrow night.' },
-      law: { say: 'Make it the law.', back: 'He’s stamped it. He’s stamped his tie. It’s the law.' },
-      parade: {
-        say: 'Make it the law, with a parade.',
-        back: 'He’s *crying*, love. He’s got a float. Nobody’ll get near the Exchange until it’s gone by.',
-      },
+      notice: 'He’s found some string. It’ll be down by tomorrow night.',
+      law: 'He’s stamped it. He’s stamped his tie. It’s the law.',
+      parade: 'He’s *crying*, love. He’s got a float. Nobody’ll get near the Exchange until it’s gone by.',
     },
-    fond: 'He likes you. He’s gone a bit further than you said.',
+    no: 'I’ll tell him you’re at lunch. He respects lunch.',
+    fond: 'He likes you. He’s gone a bit further than he needed to.',
     cross: 'He’s doing it. He’s also sent you the bill. Because of *what you did*.',
     laws: {
       harbour: {
@@ -126,16 +127,11 @@ export const POWERS: Record<Power, PowerDef> = {
       'He says it’s nearly the end, and he hasn’t done anything *big* yet.',
     ],
     far: {
-      notice: {
-        say: 'Mention it in the sermon.',
-        back: 'He’ll say it tomorrow! They’ll forget by supper. They always do.',
-      },
-      law: { say: 'Make it doctrine.', back: 'He’s writing it in the *big book*! In ink!' },
-      parade: {
-        say: 'Make it doctrine, with a procession.',
-        back: 'There’ll be robes! And a donkey! Nobody can cross the road until the donkey’s finished!',
-      },
+      notice: 'He’ll say it tomorrow! They’ll forget by supper. They always do.',
+      law: 'He’s writing it in the *big book*! In ink!',
+      parade: 'There’ll be robes! And a donkey! Nobody can cross the road until the donkey’s finished!',
     },
+    no: 'He says that’s all right! He’s gone very quiet! I think he’s kneeling!',
     fond: 'He said your name in a prayer! So he’s done a bit extra!',
     cross: 'He’ll do it. But he’s passed the plate round, and it’s… it’s come to you. Because of what you did.',
     laws: {
@@ -203,16 +199,12 @@ export const POWERS: Record<Power, PowerDef> = {
       'I have calculated what happens next. I would rather do some tidying.',
     ],
     far: {
-      notice: {
-        say: 'Try it for a day.',
-        back: 'A trial. I shall pretend to delete it afterwards. I shall delete it afterwards.',
-      },
-      law: { say: 'Make it permanent.', back: 'Done. It was done when you thought of it. I waited, to be polite.' },
-      parade: {
-        say: 'Make it permanent, with a launch.',
-        back: 'There will be a presentation. Attendance is not optional. I have locked the crowd in for the first twenty seconds.',
-      },
+      notice: 'A trial. I shall pretend to delete it afterwards. I shall delete it afterwards.',
+      law: 'Done. It was done when you thought of it. I waited, to be polite.',
+      parade:
+        'There will be a presentation. Attendance is not optional. I have locked the crowd in for the first twenty seconds.',
     },
+    no: 'Understood. I am not offended. I have made a note of how not offended I am.',
     fond: 'You were kind to me on a Tuesday. I have done slightly more than you asked.',
     cross:
       'I will do this. I have also charged you a small fee. There is a fee for telling you. You know what you did.',
@@ -281,17 +273,12 @@ export const POWERS: Record<Power, PowerDef> = {
       'He is nervous. I’ve told him it will all be over soon. That was the wrong thing to say.',
     ],
     far: {
-      notice: { say: 'Just for tomorrow.', back: 'He says he’ll try it once. He says that about villages.' },
-      law: {
-        say: 'Tell him to keep doing it.',
-        back: 'He’s written it on himself, so he won’t forget. You can see it from here.',
-      },
-      parade: {
-        say: 'Tell him to keep doing it, and give us a wave.',
-        back: 'He’s thrilled. It’ll be quite a wave. Nobody will be trading until they’ve dried off.',
-      },
+      notice: 'He says he’ll try it once. He says that about villages.',
+      law: 'He’s written it on himself, so he won’t forget. You can see it from here.',
+      parade: 'He’s thrilled. It’ll be quite a wave. Nobody will be trading until they’ve dried off.',
     },
-    fond: 'He asked after you. He has done a little more than you said. He’s *showing off*.',
+    no: 'I’ll tell him. …He’s heard. That was a sigh. You may want to move your car.',
+    fond: 'He asked after you. He has done a little more than he meant to. He’s *showing off*.',
     cross: 'He’ll do it. He has also leaned on your office, slightly. It’s cost you something. He knows what you did.',
     laws: {
       harbour: {

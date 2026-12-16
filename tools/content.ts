@@ -36,12 +36,9 @@ for (const c of CLIENTS) {
     }
     p(`> ${v.want}`);
     p();
-    for (const a of v.ask) p(`- *${a.say}* ${a.back} (opens ${a.opens.join(', ')})`);
-    p(`- *${c.deals.push}* ${v.push}`);
-    p(`- *${c.deals.scheme}* ${v.scheme.back} [${v.scheme.note}]`);
-    p(`- *${c.deals.listen}* ${v.listen.back} [${v.listen.note}]`);
+    p(`- If they like you enough to help: ${v.help.back} [${v.help.note}]`);
     p(`- Contract: **${v.job.title}.** ${inFull({ ...v.job, goal: v.job.goal ?? 0 })}`);
-    p(`- Take it: ${v.yes} / Refuse it: ${v.no}`);
+    p(`- Take it: ${v.yes} ${v.tip} / Refuse it: ${v.no}`);
     p(`- Paper if kept: **${v.paper.kept.title}.** ${v.paper.kept.text}`);
     p(`- Paper if broken: **${v.paper.broken.title}.** ${v.paper.broken.text}`);
     p(`- Paper if refused: **${v.paper.refused.title}.** ${v.paper.refused.text}`);
@@ -61,7 +58,8 @@ for (const id of ORDER) {
     const l = P.laws[s.id];
     p(`- *${l.say}* ${l.back} → **${l.title}.** ${l.text} Rule: ${RULES[s.id][id]}`);
   }
-  for (const f of ['notice', 'law', 'parade'] as const) p(`- *${P.far[f].say}* ${P.far[f].back}`);
+  for (const f of ['notice', 'law', 'parade'] as const) p(`- ${f}: ${P.far[f]}`);
+  p(`- Turned down: ${P.no}`);
   p(`- Fond: ${P.fond}`);
   p(`- Cross: ${P.cross}`);
   p();

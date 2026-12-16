@@ -17,7 +17,9 @@ import {
   gain,
   ifItGoes,
   open,
+  priceFor,
   step,
+  takeHome,
   tell,
   value,
   worth,
@@ -178,9 +180,13 @@ describe('chips', () => {
     apply(d, { type: 'chips', id: 'candle', n: 5 });
     d.stands.candle.price *= 1.5;
     const v = value(d, 'candle');
+    const had = d.cash;
+    d.shove = {};
     apply(d, { type: 'chips', id: 'candle', n: -1 });
     expect(value(d, 'candle')).toBeCloseTo(v - CHIP);
-    expect(worth(d)).toBeCloseTo(5 * CHIP + v);
+    // A chip's worth, less the little it costs to push one back over the counter.
+    expect(d.cash - had).toBeLessThan(CHIP);
+    expect(d.cash - had).toBeGreaterThan(CHIP * 0.97);
   });
   it('come out of Mags’s tin once a day, if you have none', () => {
     const { d, events } = run(only('candle'), (d) => {
@@ -231,6 +237,58 @@ describe('every stall', () => {
   });
 });
 
+describe('how much to put down', () => {
+  const cost = (moves: number[], wait = 0): number => {
+    const d = createDay(3, { ...STANDARD_DAY, ...only('candle', {}, { plans: [], seconds: 60 }) });
+    apply(d, { type: 'ring' });
+    for (const n of moves) {
+      apply(d, { type: 'chips', id: 'candle', n });
+      for (let i = 0; i < wait * 10; i++) step(d);
+    }
+    d.stands.candle.price = 100;
+    return d.pos.candle.entry;
+  };
+  it('five at once costs more than five ones, and patience costs least', () => {
+    expect(cost([5])).toBeGreaterThan(cost([1]) * 1.01);
+    expect(cost([1, 1, 1, 1, 1], 1.5)).toBeLessThan(cost([5]));
+  });
+  it('the button tells you the price you get, and cashing out pays what it says', () => {
+    const d = createDay(3);
+    apply(d, { type: 'ring' });
+    const at = priceFor(d, 'candle', 5);
+    apply(d, { type: 'chips', id: 'candle', n: 5 });
+    expect(d.pos.candle.entry).toBeCloseTo(at);
+    const home = takeHome(d, 'candle');
+    const had = d.cash;
+    apply(d, { type: 'close', id: 'candle' });
+    expect(d.cash - had).toBeCloseTo(home);
+    expect(home).toBeLessThanOrEqual(5 * CHIP + 1);
+  });
+  it('buying and selling on the spot never pays, however fast you click', () => {
+    for (const moves of [[5], [1, 1, 1], [-5], [5, 5, -3, 1]]) {
+      const d = createDay(3);
+      apply(d, { type: 'ring' });
+      for (let i = 0; i < 200; i++) {
+        for (const n of moves) apply(d, { type: 'chips', id: 'candle', n });
+        apply(d, { type: 'close', id: 'candle' });
+      }
+      expect(d.cash).toBeLessThanOrEqual(STANDARD_DAY.cash + 1);
+    }
+  });
+  it('a tide that is hurried along never makes the price jump', () => {
+    for (let s = 1; s < 60; s++) {
+      const plans = [{ id: 'harbour' as const, at: 20, n: { dir: s % 2 ? 1 : -1, len: 9 } }];
+      const d = createDay(s, { ...STANDARD_DAY, board: ['harbour'], plans, safe: 999 });
+      apply(d, { type: 'ring' });
+      while (d.t < 25) {
+        const was = d.stands.harbour.price;
+        step(d);
+        expect(Math.abs(d.stands.harbour.price / was - 1), `at ${d.t}`).toBeLessThan(0.08);
+      }
+    }
+  });
+});
+
 describe('harbour', () => {
   it('swings a long way, and never runs away', () => {
     let low = 999;
@@ -277,7 +335,7 @@ describe('what the stalls say is true', () => {
     expect(enough.length).toBeGreaterThan(2);
     for (const [p, [n, out]] of enough) expect(Math.abs(out / n - Number(p)), p).toBeLessThan(0.1);
   });
-  it('lifeboats: luggage is what it looks like about seven times in eight, and always once it has been weighed', () => {
+  it('lifeboats: luggage is what it looks like about four times in five, and always once it has been weighed', () => {
     const honest = (laws: DaySetup['laws']): number => {
       let right = 0;
       let n = 0;
@@ -296,8 +354,8 @@ describe('what the stalls say is true', () => {
       }
       return right / n;
     };
-    expect(honest({})).toBeGreaterThan(0.8);
-    expect(honest({})).toBeLessThan(0.95);
+    expect(honest({})).toBeGreaterThan(0.72);
+    expect(honest({})).toBeLessThan(0.88);
     expect(honest({ lifeboat: 'machine' })).toBe(1);
   });
   it('“if it goes now” is never a gain, and never more than you have there', () => {

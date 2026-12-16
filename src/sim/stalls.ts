@@ -65,7 +65,8 @@ export function nextTide(d: Day, s: Stand): void {
   const slow = l === 'council' ? 0.5 : l === 'bay' ? 2 : 1;
   const dir = (s.n.dir = s.n.dir > 0 ? -1 : 1);
   const base = 100 * (1 - (d.setup.sink * d.t) / d.setup.seconds);
-  s.n.a = s.n.b || s.price;
+  // From wherever the water is now. A tide that's hurried along must never jump.
+  s.n.a = s.n.len ? level(d, s) : s.price;
   s.n.b = base * (1 + dir * size * between(d, 0.6, 1.4));
   s.n.at = d.t;
   s.n.len = between(d, 8, 16) * slow;
@@ -73,15 +74,23 @@ export function nextTide(d: Day, s: Stand): void {
   // Some tides have second thoughts part of the way there.
   s.n.turn = !steady && rnd(d) < 0.36 ? between(d, 0.28, 0.6) : 0;
   s.n.stop = l === 'church' && !calmly(d) && rnd(d) < 0.25 ? between(d, 0.3, 0.6) : 0;
+  s.n.more = !steady && rnd(d) > TURNS ? 1 : 0;
+  // In the tutorial it looks the right way for as long as it's still. After that you get a moment.
+  s.n.plain = calmly(d) ? 1 : 0;
   s.n.held = 0;
   s.since = d.t;
   beat(d, s, 'tide', dir as Dir);
 }
 /** How far through this tide we are, 0 to 1. */
 const tideAt = (d: Day, s: Stand): number => (s.n.len ? clamp((d.t - s.n.at) / s.n.len) : 0);
+/** It moves off quickly and settles slowly, so following it late gets you less. */
+const flow = (u: number): number => 1 - (1 - clamp(u)) ** 1.9;
+const level = (d: Day, s: Stand): number => s.n.a + (s.n.b - s.n.a) * flow(tideAt(d, s));
+/** When it stops, how often it really is turning. The rest of the time it was only thinking. */
+export const TURNS = 0.7;
 /** Where the water is, 0 at low tide to 1 at high. */
 export const water = (d: Day, s: Stand): number => {
-  const u = ease(tideAt(d, s));
+  const u = flow(tideAt(d, s));
   return clamp(s.n.dir > 0 ? 1 - u : u);
 };
 export function stepHarbour(d: Day, s: Stand): void {
@@ -97,7 +106,7 @@ export function stepHarbour(d: Day, s: Stand): void {
   }
   const u = tideAt(d, s);
   if (s.n.turn && u >= s.n.turn) {
-    const now = s.n.a + (s.n.b - s.n.a) * ease(u);
+    const now = level(d, s);
     // It lurches back past where it started, all at once. Whoever was riding it finds out together.
     // Never further than a big tide, or several in a row would run away with the price.
     const most = 100 * d.setup.tide * 2;
@@ -110,6 +119,14 @@ export function stepHarbour(d: Day, s: Stand): void {
     s.n.len = left;
     s.n.dir = -s.n.dir;
     beat(d, s, 'mind', s.n.dir as Dir);
+  } else if (u >= 1 && s.n.more) {
+    // It stopped, the gulls landed, and then it carried on.
+    s.n.more = 0;
+    s.n.a = s.n.b;
+    s.n.b += s.n.dir * 100 * d.setup.tide * between(d, 0.35, 0.7) * (l === 'council' ? 0.5 : l === 'bay' ? 1.5 : 1);
+    s.n.at = s.since = d.t;
+    s.n.len = between(d, 3.5, 6);
+    beat(d, s, 'more', s.n.dir as Dir);
   } else if (u >= 1) nextTide(d, s);
   if (l === 'machine' && !s.n.broke && s.n.fails && d.t >= s.n.fails) {
     s.n.broke = 1;
@@ -122,7 +139,7 @@ export function stepHarbour(d: Day, s: Stand): void {
     beat(d, s, 'wave', -1);
   }
   s.n.wave = (s.n.wave || 0) * 0.991;
-  s.price = (s.n.a + (s.n.b - s.n.a) * ease(tideAt(d, s))) * (1 - s.n.wave) * (1 + (rnd(d) - 0.5) * 0.01);
+  s.price = level(d, s) * (1 - s.n.wave) * (1 + (rnd(d) - 0.5) * 0.01);
 }
 
 /* ---------- The other six ---------- */
@@ -281,7 +298,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       const known = PROPS.filter((p) => d.setup.props.includes(p.id) && (p.id !== 'brush' || neighbour(d, s)));
       const p = known.find((q) => q.id === s.s.prop) ?? pick(d, known);
       s.s.prop = p.id;
-      s.n.usual ??= rnd(d) < (s.n.odds ?? 0.68) ? 1 : 0;
+      s.n.usual ??= rnd(d) < (s.n.odds ?? USUAL) ? 1 : 0;
       s.n.stage = 0;
       s.n.wait = l === 'council' ? 4.4 : 2.2;
       s.s.other =
@@ -335,7 +352,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       const on = s.phase === 'gather' || s.phase === 'live';
       return {
         clue: on && p ? two || p.clue + at : 'Thinking',
-        odds: on ? 'Does the usual thing 7 times in 10' : 'Open for business',
+        odds: on ? `Does the usual thing ${oneIn(s.n.odds ?? USUAL)}` : 'Open for business',
         strain: s.phase === 'live' ? 0.6 : 0.2,
         bad: { buy: s.price * 0.8, short: s.price * 1.25 },
         hot: s.phase === 'gather',
@@ -354,7 +371,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
             : Math.floor(between(d, 0, 5));
       const m = MIRACLES[s.n.hard];
       s.n.rigged ??= rnd(d) < (s.n.odds ?? m.chance) ? 1 : 0;
-      const honest = rnd(d) < (l === 'machine' ? 0.6 : 0.75);
+      const honest = rnd(d) < (l === 'machine' ? 0.58 : 0.7);
       s.n.props = honest === Boolean(s.n.rigged) ? 1 : 0;
       s.n.wait = 2.6;
     },
@@ -393,7 +410,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
     begin(d, s) {
       const l = law(d, s);
       s.n.bites = 0;
-      s.n.acc = l === 'machine' ? 0.64 : 0.76;
+      s.n.acc = l === 'machine' ? 0.6 : 0.68;
       s.n.k = l === 'bay' ? 1.75 : l === 'council' ? 1.35 : 1;
       s.n.wait = 2;
       shadow(d, s);
@@ -501,6 +518,8 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
 /* ---------- helpers for the six ---------- */
 
+/** How often Pip does what he usually does with whatever he's holding. */
+const USUAL = 0.7;
 const LAND_BACK = [0.2, 0.28, 0.36, 0.45];
 const landBack = (d: Day, s: Stand): number =>
   LAND_BACK[Math.min(3, s.n.bites ?? 0)] * (law(d, s) === 'machine' ? 0.8 : 1);
@@ -529,7 +548,7 @@ function nextAboard(d: Day, s: Stand): void {
   const r = rnd(d) * (s.n.heavy ? 1.35 : 1);
   const real = r < 0.45 ? 's' : r < 0.8 ? 'm' : 'b';
   const [what, w] = LUGGAGE[real][rnd(d) < 0.5 ? 0 : 1];
-  const honest = law(d, s) === 'machine' || rnd(d) > 0.2;
+  const honest = law(d, s) === 'machine' || rnd(d) > 0.3;
   const look = honest ? real : (['s', 'm', 'b'] as const)[Math.floor(rnd(d) * 3)];
   s.n.weight = w;
   s.s.what = what;
@@ -593,7 +612,16 @@ export function tell(d: Day, id: StandId): Told {
           : outward
             ? 'Tide going out'
             : 'Tide coming in',
-    odds: s.n.held > 0 ? 'It’ll carry on' : still ? 'About to turn' : outward ? 'Drying out' : 'Getting wetter',
+    odds:
+      s.n.held > 0
+        ? 'It’ll carry on'
+        : still
+          ? calmly(d) || (law(d, s) === 'machine' && !s.n.broke)
+            ? 'About to turn'
+            : `Turns ${oneIn(TURNS)}`
+          : outward
+            ? 'Drying out'
+            : 'Getting wetter',
     strain: water(d, s) * 0.7,
     bad: { buy: s.price * 0.86, short: s.price * (1 + d.setup.tide) },
     hot: still,

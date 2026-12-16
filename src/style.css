@@ -2027,3 +2027,21 @@ body.black .cash:not(:disabled):not(.good):not(.bad) {
   background: #4a4540;
   color: var(--paper);
 }
+
+.four small i {
+  font-style: normal;
+}
+.stamps .go.q {
+  text-align: left;
+}
+.contract + .back {
+  margin-top: 2px;
+}
+@media (max-width: 600px) {
+  .four small i {
+    display: none;
+  }
+  .stamps:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+}

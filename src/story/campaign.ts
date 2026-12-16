@@ -5,7 +5,7 @@
 import { RULES, STANDS, TUNING, type Owner, type Power, type StandId } from '../sim/content';
 import { pick, rnd, type HasRng } from '../sim/rng';
 import type { Day, DaySetup, Job, Plan } from '../sim/types';
-import { CLIENTS, client, visitOn, type ClientId, type Deal, type PaperItem, type Visit } from './clients';
+import { CLIENTS, client, visitOn, type ClientId, type PaperItem, type Visit } from './clients';
 import { DAYS, type DayScript } from './days';
 import { CROSS, FINE, FOND, FURIOUS, shift, type Mood } from './mood';
 import { OFFICE, ORDER, PAINTED, POWERS, type Far } from './powers';
@@ -13,8 +13,6 @@ import { OFFICE, ORDER, PAINTED, POWERS, type Far } from './powers';
 export const SAVE_VERSION = 3;
 /** You never come back to an empty desk: Mags pawns something. In chips. */
 export const PAWN = 3;
-const PUSH = 1.25;
-const SCHEME = 0.6;
 /** Share of the pay that arrives when you sign. You can trade with it. */
 const ADVANCE = 0.3;
 const FORFEIT = 0.35;
@@ -121,7 +119,8 @@ export const deskCash = (c: Campaign): number => {
 export interface Promise_ {
   client: ClientId;
   visit: Visit;
-  deal: Deal;
+  /** They're making something happen for you. */
+  helped: boolean;
   taken: boolean;
 }
 /** The line they open with. It depends on what you did, not on how polite you were. */
@@ -140,16 +139,18 @@ export interface Terms {
   advance: number;
   forfeit: number;
 }
+/** People who are Cross with you still want the job done. They just won't lift a finger. */
+export const helps = (c: Campaign | null, id: ClientId): boolean => !c || c.clients[id].mood >= FINE;
 /** The money, in pounds. People who like you pay better. */
-export function terms(c: Campaign | null, id: ClientId, v: Visit, deal: Deal): Terms {
+export function terms(c: Campaign | null, id: ClientId, v: Visit): Terms {
   const chip = c ? chipOn(c.day) : 1e5;
   const fond = c?.clients[id].mood === FOND ? 1.2 : 1;
-  const full = v.job.pays * chip * fond * (deal === 'push' ? PUSH : deal === 'scheme' ? SCHEME : 1);
+  const full = v.job.pays * chip * fond;
   const round = (n: number) => Math.round(n / (chip / 10)) * (chip / 10);
   return {
     reward: round(full),
     advance: round(full * ADVANCE),
-    forfeit: round(full * FORFEIT * (deal === 'push' ? 1.4 : 1)),
+    forfeit: round(full * FORFEIT),
   };
 }
 /**
@@ -176,8 +177,8 @@ export function agree(c: Campaign | null, promises: Promise_[]): { jobs: Job[]; 
   let advance = 0;
   for (const p of promises) {
     if (!p.taken) continue;
-    const { job, scheme, listen } = p.visit;
-    const t = terms(c, p.client, p.visit, p.deal);
+    const { job, help } = p.visit;
+    const t = terms(c, p.client, p.visit);
     const dir = job.dir;
     jobs.push({
       client: p.client,
@@ -192,8 +193,7 @@ export function agree(c: Campaign | null, promises: Promise_[]): { jobs: Job[]; 
       have: 0,
     });
     advance += t.advance;
-    if (p.deal === 'scheme') plans.push({ ...scheme.plan, tag: p.client });
-    if (p.deal === 'listen' && listen.plan) plans.push({ ...listen.plan, tag: p.client });
+    if (p.helped) plans.push({ ...help.plan, tag: p.client });
   }
   return { jobs, plans, advance };
 }
@@ -272,11 +272,11 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
 /* ---------- tickets ---------- */
 
 export const PIP_RISE = 0.1;
-/** What the next ticket costs tonight, or null if they aren't on sale. The second costs three times as much, and the third six. */
+/** What the next ticket costs tonight, or null if they aren't on sale. The second costs half as much again, and the third twice. */
 export function ticketPrice(c: Campaign): number | null {
   const base = OFFICE[c.day - 1].price;
   if (base === null || c.tickets.length >= 3) return null;
-  return Math.round((base * [1, 3, 6][c.tickets.length] * (1 + PIP_RISE * c.forPip)) / 1e4) * 1e4;
+  return Math.round((base * [1, 1.5, 2][c.tickets.length] * (1 + PIP_RISE * c.forPip)) / 1e4) * 1e4;
 }
 export const hasTicket = (c: Campaign, n: Name): boolean => c.tickets.some((t) => t.name === n);
 export function buyTicket(c: Campaign, name: Name): boolean {
@@ -313,19 +313,28 @@ export const ownerOf = (c: Campaign, id: StandId): Owner => c.laws[id]?.by ?? ST
 /** The stalls you have already stood in front of. Nobody talks to you about one you haven't. */
 export const known = (c: Campaign): StandId[] =>
   STANDS.map((s) => s.id).filter((id) => DAYS.some((d, i) => i < c.day && d.board.includes(id)));
-/** Up to three stalls this power could do something about tonight. Tomorrow's come first, because those are the ones you'll see. */
-export function eyeing(c: Campaign, p: Power): StandId[] {
+/** What each power wants to change tonight. One stall each, and never the same one twice. Tomorrow's stalls come first. */
+export function proposals(c: Campaign): Partial<Record<Power, StandId>> {
   const tomorrow = DAYS[Math.min(DAYS.length, c.day + 1) - 1].board;
   const seen = known(c);
-  const open_ = (id: StandId) => c.laws[id]?.by !== p && seen.includes(id);
-  const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
-  const rank = (id: StandId) => (tomorrow.includes(id) ? 0 : 10) + rnd(dice);
-  return STANDS.map((s) => [s.id, rank(s.id)] as const)
-    .filter(([id]) => open_(id))
-    .sort((a, b) => a[1] - b[1])
-    .slice(0, 3)
-    .map(([id]) => id);
+  const out: Partial<Record<Power, StandId>> = {};
+  // Whoever speaks first changes from night to night, so nobody always gets the pick.
+  for (let i = 0; i < ORDER.length; i++) {
+    const p = ORDER[(i + c.day) % ORDER.length];
+    const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
+    const rank = (id: StandId) =>
+      (tomorrow.includes(id) ? 0 : 10) + (Object.values(out).includes(id) ? 100 : 0) + rnd(dice);
+    const best = seen
+      .filter((id) => c.laws[id]?.by !== p)
+      .map((id) => [id, rank(id)] as const)
+      .sort((a, b) => a[1] - b[1])[0];
+    if (best) out[p] = best[0];
+  }
+  return out;
 }
+/** How far they'll go for you. It depends on how you've treated them, and not on how nicely you ask. */
+export const farFor = (c: Campaign, p: Power): Far =>
+  c.powers[p] === FOND ? 'parade' : c.powers[p] === FINE ? 'law' : 'notice';
 /** What will be on the front page if you stop talking now. Always true. */
 export function frontPage(p: Power, id: StandId, far: Far): Story {
   const l = POWERS[p].laws[id];
@@ -336,10 +345,6 @@ export function frontPage(p: Power, id: StandId, far: Far): Story {
   }[far];
   return { title: l.title, text: l.text, rule: RULES[id][p] + after, mine: true };
 }
-/** How far they will really go. People who are fond of you overdo it. */
-export const reallyFar = (c: Campaign, p: Power, far: Far): Far =>
-  c.powers[p] === FOND ? (far === 'notice' ? 'law' : 'parade') : far;
-
 function nail(c: Campaign, id: StandId, by: Owner, hold: number, until: number | null): boolean {
   const old = c.laws[id];
   if (old && old.hold > 1) {
@@ -350,9 +355,9 @@ function nail(c: Campaign, id: StandId, by: Owner, hold: number, until: number |
   return true;
 }
 
-/** You rang somebody, and talked them into it. Returns the story that will run, so the screen can show exactly that. */
-export function ring(c: Campaign, p: Power, id: StandId, asked: Far): Story {
-  const far = reallyFar(c, p, asked);
+/** You rang somebody, and said yes. Returns the story that will run, so the screen can show exactly that. */
+export function ring(c: Campaign, p: Power, id: StandId): Story {
+  const far = farFor(c, p);
   const hurt = ownerOf(c, id);
   const done = nail(c, id, p, far === 'parade' ? 2 : 1, far === 'notice' ? c.day + 1 : null);
   if (c.powers[p] <= CROSS) c.bill++;

@@ -74,32 +74,16 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     for (const b of bad) errors.push(`${name} ${what}: ${b}`);
   };
   const look = async (what: string) => (await shot(what), await fits(what));
-  const meet = async (id: string, ask: number, deal: number, take: boolean, picture = false) => {
+  /** Click on them, read, choose. Two buttons and no more, every time. */
+  const meet = async (id: string, take: boolean, picture = false) => {
     await p.click(`#see-${id}`);
     await pass(p, 1);
-    if (picture) await look(`client-${id}-asks`);
-    await p.click(`#ask-${ask}`);
-    await pass(p, 1);
-    if (picture) await look(`client-${id}-deals`);
-    await p.click(`[id^=deal-] >> nth=${deal}`);
-    await pass(p, 1);
-    if (picture) await look(`client-${id}-contract`);
-    // You can always go back a step, all the way out of the room, until you sign.
-    if (picture) {
-      await p.click('#back');
-      await p.click('#back');
-      await p.click('#back');
-      if (await p.$('.sheet')) errors.push(`${name}: going back left the contract up`);
-      await p.click(`#see-${id}`);
-      await p.click(`#ask-${ask}`);
-      await p.click(`[id^=deal-] >> nth=${deal}`);
-      await pass(p, 0.3);
-    }
+    if (picture) await look(`client-${id}`);
+    const choices = await ev<number>("document.querySelectorAll('.stamps button').length");
+    if (choices !== 2) errors.push(`${name}: ${id} gives you ${choices} choices`);
     await p.click(take ? '#take' : '#refuse');
     await pass(p, 0.6);
     if (picture) await look(`client-${id}-${take ? 'signed' : 'refused'}`);
-    await p.click('#next');
-    await pass(p, 0.4);
   };
   const hold = async (seconds: number) => {
     await press('#pour');
@@ -124,7 +108,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await look('waiting-room');
   if (!(await p.$('#bell:disabled'))) errors.push(`${name}: the bell can be rung before anybody is seen`);
   const first = await ev<string[]>('game.session.script.clients');
-  for (const [i, id] of first.entries()) await meet(id, 0, i, true, true);
+  for (const id of first) await meet(id, true, true);
   await p.click('#read');
   await pass(p, 0.5);
   if (!(await p.$('.paper'))) errors.push(`${name}: the paper did not reopen`);
@@ -162,10 +146,15 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#talk-bay');
   await pass(p, 1);
   await look('talk');
-  await p.click('[id^=about-] >> nth=0');
+  await p.click('#no');
   await pass(p, 1);
-  await look('talk-how-far');
-  await p.click('#far-law');
+  await look('talk-refused');
+  await p.click('#done');
+  if (!(await p.$('#talk-bay:disabled'))) errors.push(`${name}: the bay asked twice`);
+  await p.click('#talk-council');
+  await pass(p, 1);
+  await look('talk-council');
+  await p.click('#agree');
   await pass(p, 1);
   await look('talk-done');
   await p.reload();
@@ -194,13 +183,13 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await look('waiting-room-halfway');
   const who = await ev<string[]>('game.session.script.clients');
   // Contracts open in the middle of a conversation too, and put you back where you were.
-  await meet(who[0], 0, 0, true);
+  await meet(who[0], true, true);
   await p.click(`#see-${who[1]}`);
   await p.click('#deals');
   await p.click('#shut');
-  if (!(await p.$('#ask-0'))) errors.push(`${name}: reading a contract lost the conversation`);
+  if (!(await p.$('#take'))) errors.push(`${name}: reading a contract lost the conversation`);
   await p.click('#back');
-  for (const [i, id] of who.entries()) if (i) await meet(id, i % 3, i % 2, i !== 1, true);
+  for (const [i, id] of who.entries()) if (i) await meet(id, i !== 1, true);
   await p.click('#bell');
   await pass(p, 1);
   await look('pit-quiet');

@@ -2,7 +2,8 @@
 import { stand } from '../sim/content';
 import type { Job } from '../sim/types';
 
-const chips = (n: number): string => (n === 1 ? '1 chip' : n === 1.5 ? 'a chip and a half' : `${n} chips`);
+const chips = (n: number): string =>
+  n === 0.5 ? 'half a chip' : n === 1 ? '1 chip' : n === 1.5 ? 'a chip and a half' : `${n} chips`;
 type Goal = Pick<Job, 'kind' | 'target' | 'dir' | 'goal' | 'secs'>;
 
 export function inFull(j: Goal): string {
@@ -43,7 +44,7 @@ export function inShort(j: Goal): string {
   const how = j.dir === -1 ? `shorting ${n}` : j.dir === 1 ? `buying ${n}` : n ? `on ${n}` : 'in one go';
   switch (j.kind) {
     case 'profit':
-      return `Win ${j.goal} ${how}`;
+      return `Win ${j.goal === 0.5 ? 'half' : j.goal} ${how}`;
     case 'lose':
       return `Lose ${j.goal} ${how}`;
     case 'sellAt':

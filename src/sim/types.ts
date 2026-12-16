@@ -136,6 +136,8 @@ export interface Day {
   board: StandId[];
   stands: Record<string, Stand>;
   pos: Record<string, Position>;
+  /** Chips' worth of shoving still in each price: up if you've been buying, down if you've been selling. */
+  shove: Record<string, number>;
   plans: Plan[];
   quietUntil: number;
   rests: [number, number][];

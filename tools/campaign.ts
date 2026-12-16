@@ -8,7 +8,8 @@ import {
   chipsTomorrow,
   clash,
   daySeed,
-  eyeing,
+  helps,
+  proposals,
   grudges,
   newCampaign,
   nextDay,
@@ -45,7 +46,7 @@ for (const [name, style] of Object.entries(STYLES)) {
       const promises: Promise_[] = [];
       for (const [id, visit] of visitsToday(c)) {
         const taken = !promises.some((p) => p.taken && clash(p.visit, visit) === 'never');
-        promises.push({ client: id, visit, deal: (['push', 'scheme', 'listen'] as const)[(i + c.day) % 3], taken });
+        promises.push({ client: id, visit, taken, helped: taken && helps(c, id) });
       }
       trouble += grudges(c, promises).length;
       const setup = setupFor(c, promises);
@@ -74,7 +75,8 @@ for (const [name, style] of Object.entries(STYLES)) {
       b.push(c.bank + c.tickets.reduce((s, t) => s + t.paid, 0));
       if (c.day < 10) {
         const who = ORDER[(i + c.day) % 4];
-        ring(c, who, eyeing(c, who)[0], (['notice', 'law', 'parade'] as const)[(i + c.day) % 3]);
+        const id = proposals(c)[who];
+        if (id) ring(c, who, id);
       }
     } while (nextDay(c));
     banks.push(b);

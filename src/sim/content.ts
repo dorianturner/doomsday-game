@@ -6,6 +6,9 @@ export type { ClientId, Dir, Owner, Power, StandId } from './types';
 export const TUNING = {
   /** A 10% move pays this many times 10% of your bet. */
   leverage: 1.6,
+  /** Each chip you put down in one go moves the price this much against you. It settles back over a few seconds. */
+  shove: 0.009,
+  settle: 2.5,
   /** A day's desk money divided by this is one chip. */
   chips: 10,
   /** Seconds of people running before anything happens. This is your warning. */

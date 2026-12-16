@@ -4,11 +4,6 @@ export const pip: Client = {
   id: 'pip',
   name: 'Arthur Pip',
   about: 'Nine. Founder and chairman, Pip’s Lemonade (Global).',
-  deals: {
-    push: 'My fee’s gone up.',
-    scheme: 'What if we worked together?',
-    listen: 'How’s business, Arthur?',
-  },
   threat: 'That’s fine. It’s free lemonade day. I’ve just decided. Everyone’s coming to my stall.',
   sabotage: 'Arthur is giving it away. Every mob will leave for his stall',
   gossip: {
@@ -20,29 +15,12 @@ export const pip: Client = {
     {
       day: 2,
       want: 'I need somebody to put real money on my lemonade, where people can see. Five chips. And leave it there.',
-      ask: [
-        {
-          say: 'What’s the plan, Arthur?',
-          back: 'Phase one is lemonade. You don’t need to know how many phases there are.',
-          opens: ['scheme', 'listen'],
-        },
-        { say: 'Does your mother know?', back: 'She’s on the board.', opens: ['push', 'scheme'] },
-        {
-          say: 'What’s in it for me?',
-          back: 'You go on the list. The good list. There’s another one.',
-          opens: ['push', 'listen'],
-        },
-      ],
-      push: 'So has my height. One centimetre. Fine.',
-      scheme: {
+      help: {
         back: 'At forty seconds I’m going to do some sums. People get excited when I do sums.',
         note: 'Pip does sums at 40s. It usually goes up, then they leave.',
         plan: { id: 'lemon', at: 40, n: { odds: 0.8 }, s: { prop: 'sums' } },
       },
-      listen: {
-        back: 'I always pick something up first. Grown-ups never look at my hands.',
-        note: 'Watch what he picks up.',
-      },
+      tip: 'I always pick something up first. Grown-ups never look at my hands.',
       job: { kind: 'park', target: 'lemon', goal: 5, secs: 15, pays: 4, title: 'Be seen drinking lemonade' },
       yes: 'Good. You’ll be safe in phase four.',
       no: 'That’s fine. That’s actually fine. What’s your full name?',
@@ -69,29 +47,12 @@ export const pip: Client = {
         refused: 'I got someone else. He’s not with us now. He’s at his nan’s.',
       },
       want: 'There’s a man on the next stall turning water into wine. That’s a drinks company. I want Miracles ruined.',
-      ask: [
-        {
-          say: 'He’s a saint, Arthur.',
-          back: 'Provisional. I’ve seen the paperwork. I’ve *bought* the paperwork.',
-          opens: ['scheme', 'listen'],
-        },
-        {
-          say: 'How’s Belgium?',
-          back: 'It asked to go to the toilet. I said it should have gone before.',
-          opens: ['push', 'listen'],
-        },
-        { say: 'The army’s come to see that miracle.', back: 'Then they’ll be thirsty.', opens: ['push', 'scheme'] },
-      ],
-      push: 'I’ll take it out of my pocket money. My pocket’s in Zurich.',
-      scheme: {
+      help: {
         back: 'I’ve made a sign. It says FREE. I’m putting it up at fifty seconds. Nobody reads the back.',
         note: 'FREE sign at 50s. Down first, then usually a leap.',
         plan: { id: 'lemon', at: 50, n: { odds: 0.8 }, s: { prop: 'sign' }, mobs: 3 },
       },
-      listen: {
-        back: 'Barry can’t do it without his trapdoor. I’ve asked the trapdoor who made it. I own them now.',
-        note: 'No trapdoor, no miracle. Usually.',
-      },
+      tip: 'Barry can’t do it without his trapdoor. I’ve asked the trapdoor who made it. I own them now.',
       job: { kind: 'ruin', target: 'miracle', pays: 4, title: 'No more free wine' },
       yes: 'Good. I’ve got lawyers looking at the sea, too. It’s just lying there.',
       no: 'I’ve drawn what happens to people who say no. That’s you. That’s a shark. That’s also you.',
@@ -115,29 +76,12 @@ export const pip: Client = {
         refused: 'You said no yesterday. I’ve decided you were tired.',
       },
       want: 'People are leaving town in boats. People who’ve left can’t buy lemonade. I want Lifeboats ruined.',
-      ask: [
-        { say: 'They’re trying to survive.', back: 'So is a *brand*.', opens: ['push', 'scheme'] },
-        {
-          say: 'The vicar’s putting his flock aboard.',
-          back: 'How many? Are they thirsty? Never mind. I’ll ask them when they’re wet.',
-          opens: ['scheme', 'listen'],
-        },
-        {
-          say: 'Where will it stop, Arthur?',
-          back: 'There’s a chart. It goes round the corner. And up the stairs.',
-          opens: ['push', 'listen'],
-        },
-      ],
-      push: 'Done. Sign here, and here. That one’s for a library card. I own the library.',
-      scheme: {
+      help: {
         back: 'I’m sending some people to that boat at forty-five seconds. They’re all bringing anvils. It’s a promotion.',
         note: 'Heavy luggage from 45s.',
         plan: { id: 'lifeboat', at: 45, n: { heavy: 1 } },
       },
-      listen: {
-        back: 'You could sell her boats *first*. Then sink them. That’s just business. I do it in the bath.',
-        note: 'You can sell first, and ruin it after.',
-      },
+      tip: 'You could sell her boats *first*. Then sink them. That’s just business. I do it in the bath.',
       job: { kind: 'ruin', target: 'lifeboat', pays: 4, title: 'Nobody leaves thirsty' },
       yes: 'I said to Mummy that you’d say yes. She owes me a company.',
       no: 'I’m not angry. I’m nine. It’s different. You’ll see.',
@@ -164,29 +108,12 @@ export const pip: Client = {
         refused: 'You keep saying no. I keep getting bigger. Have you noticed that?',
       },
       want: 'Today you only sell lemonade. I’ve drawn you a list of the other things you can sell. It’s blank.',
-      ask: [
-        {
-          say: 'Nothing but lemonade? All day?',
-          back: 'You can do anything with my name on it. It’s on quite a lot now.',
-          opens: ['push', 'scheme'],
-        },
-        {
-          say: 'What’s bigger than Belgium?',
-          back: 'It floats. That’s all you’re getting.',
-          opens: ['scheme', 'listen'],
-        },
-        { say: 'Do you ever just play?', back: '…I had a kite. It’s a subsidiary now.', opens: ['push', 'listen'] },
-      ],
-      push: 'Yes. All right. I’d rather pay you than *train* someone.',
-      scheme: {
+      help: {
         back: 'I’ve got my big brush. Thirty seconds. Don’t stand near the next stall in white.',
         note: 'Paintbrush at 30s. It usually goes up.',
         plan: { id: 'lemon', at: 30, n: { odds: 0.8 }, s: { prop: 'brush' } },
       },
-      listen: {
-        back: 'If I look at my watch it’s because it’s teatime. I can’t do business on an empty tummy.',
-        note: 'His watch means he’s going home.',
-      },
+      tip: 'If I look at my watch it’s because it’s teatime. I can’t do business on an empty tummy.',
       job: { kind: 'only', target: 'lemon', pays: 8, title: 'Nothing but lemonade' },
       yes: 'You won’t regret it. There’s a clause.',
       no: 'Everyone says no once. I’ve got them all in a drawer.',
@@ -210,29 +137,12 @@ export const pip: Client = {
         refused: 'You never did do what I said. I thought about that at bath time.',
       },
       want: 'You’ve been saving up for my boat. I know, because I kept putting the price up. It’s the only boat. I want it to stay the only boat. Ruin Lifeboats.',
-      ask: [
-        {
-          say: 'It was you. All this time.',
-          back: 'You helped. It’s in the accounts. You’re under ‘Assets’.',
-          opens: ['push', 'listen'],
-        },
-        { say: 'You’re nine, Arthur.', back: 'I’m nine and a *half*.', opens: ['push', 'scheme'] },
-        {
-          say: 'Who’s coming with you?',
-          back: '…I’ve got six hundred cabins. I hadn’t thought about that bit.',
-          opens: ['scheme', 'listen'],
-        },
-      ],
-      push: 'Fine. It’s only money. There’s nothing left to buy. I’ve looked.',
-      scheme: {
+      help: {
         back: 'I’m sending the last of the pianos at forty seconds. I kept one. I can play a bit of one.',
         note: 'Heavy luggage from 40s.',
         plan: { id: 'lifeboat', at: 40, n: { heavy: 1 } },
       },
-      listen: {
-        back: 'If you’re clever you’ll sell high, and *then* pull the plug. I’d do it. I can’t reach.',
-        note: 'Sell first. Then pull the plug.',
-      },
+      tip: 'If you’re clever you’ll sell high, and *then* pull the plug. I’d do it. I can’t reach.',
       job: { kind: 'ruin', target: 'lifeboat', pays: 6, title: 'The only boat' },
       yes: 'Good. You can sit near me. Not *next* to me. Near.',
       no: 'Oh. …All right. I’ll just have the six hundred cabins, then.',

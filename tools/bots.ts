@@ -86,6 +86,8 @@ export interface Style {
   /** Only ever buys, and only the gentle ones. */
   timid?: boolean;
   nerve?: number;
+  /** Slams it all down at once. */
+  rush?: boolean;
   ruins?: boolean;
   /** Seconds to notice something. */
   slow?: number;
@@ -121,7 +123,7 @@ function dutiful(d: Day, id: StandId, want: -1 | 0 | 1): { want: -1 | 0 | 1; lea
       return { want: id === 'harbour' ? (-s.n.dir as 1 | -1) : 1, least: j.goal * 2 };
     if (j.kind === 'sellAt' && s.phase === 'live' && d.pos[id]?.dir === 1 && s.price < j.goal) want = 1;
     if (j.kind === 'room' && s.phase === 'live' && d.pos[id]?.dir === 1 && s.n.cap - s.n.aboard > j.goal) want = 1;
-    if (j.kind === 'profit') least = Math.max(least, j.goal * 2.2);
+    if (j.kind === 'profit') least = Math.max(least, j.goal * 3.5);
   }
   return { want, least };
 }
@@ -142,6 +144,7 @@ export function play(seed: number, s: Style | 'random', setup: DaySetup = STANDA
   let r = (seed * 48271) % 2147483647;
   const roll = () => (r = (r * 16807) % 2147483647) / 2147483647;
   const since: Record<string, [number, number]> = {};
+  const fed: Record<string, number> = {};
   apply(d, { type: 'ring' });
   while (d.phase === 'market') {
     if (s !== 'random' && s.keeps) ruinous(d);
@@ -161,11 +164,15 @@ export function play(seed: number, s: Style | 'random', setup: DaySetup = STANDA
       if (!was || was[0] !== want) since[id] = [want, d.t];
       if (d.t - since[id][1] < (s.slow ?? 0.4)) continue;
       if (p && p.dir !== want) apply(d, { type: 'close', id });
-      if (want && !d.pos[id]) {
-        const n = Math.max(1, Math.ceil(least), Math.round((worth(d) * s.share) / d.setup.chip));
-        apply(d, { type: 'chips', id, n: n * want });
+      const n = Math.max(1, Math.ceil(least), Math.round((worth(d) * s.share) / d.setup.chip));
+      // Puts it down a chip at a time, the way anybody would who's seen what five at once does to the price.
+      const down = d.pos[id] ? d.pos[id].stake / d.setup.chip : 0;
+      const last = fed[id] ?? -9;
+      if (want && down < n - 0.5 && d.t - last > (s.rush ? 0 : 0.35)) {
+        fed[id] = d.t;
+        apply(d, { type: 'chips', id, n: (s.rush ? n : 1) * want });
         // The wicked one: ruin whatever you are betting against.
-        if (s.ruins && want < 0 && id !== 'harbour' && roll() < 0.4) apply(d, { type: 'ruin', id });
+        if (!down && s.ruins && want < 0 && id !== 'harbour' && roll() < 0.4) apply(d, { type: 'ruin', id });
       }
     }
     step(d);
@@ -181,7 +188,8 @@ export const STYLES: Record<string, Style | 'random'> = {
   'first-timer': { share: 0.1, timid: true, slow: 1.4 },
   'careful reader': { share: 0.2, slow: 0.8 },
   'good reader': { share: 0.4, slow: 0.5 },
-  'all of it, every time': { share: 1, slow: 0.5 },
+  'the same, all at once': { share: 0.4, slow: 0.5, rush: true },
+  'all of it, every time': { share: 1, slow: 0.5, rush: true },
   'reads and ruins': { share: 0.4, slow: 0.5, ruins: true },
 };
 
@@ -196,6 +204,7 @@ export function perBet(
   law: Owner | undefined,
   s: Style,
   days = 220,
+  size = 1,
 ): { avg: number; loses: number; n: number } {
   const setup: DaySetup = {
     ...STANDARD_DAY,
@@ -243,10 +252,10 @@ export function perBet(
       if (since[0] !== want) since.splice(0, 2, want, d.t);
       if (open(d, id) && d.t - since[1] >= (s.blind ? 0 : 0.4)) {
         if (d.pos[id] && d.pos[id].dir !== want) apply(d, { type: 'close', id });
-        if (want && !d.pos[id]) apply(d, { type: 'chips', id, n: want * 10 });
+        if (want && !d.pos[id]) apply(d, { type: 'chips', id, n: want * size });
       }
       step(d);
-      for (const e of d.events.splice(0)) if (e.type === 'closed' && e.id === id) total += e.gain / 1e6;
+      for (const e of d.events.splice(0)) if (e.type === 'closed' && e.id === id) total += e.gain / (size * 1e5);
     }
     bank();
   }
@@ -263,7 +272,17 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const pc = (n: number) => `${Math.round(n * 100)}%`.padStart(5);
   if (only !== 'days') {
     console.log('Average return on one bet. The first two columns should be near nought.\n');
-    console.log('stall'.padEnd(10), 'law'.padEnd(9), ' buys', 'shorts', '| reads', 'loses', ' bets');
+    console.log(
+      'stall'.padEnd(10),
+      'law'.padEnd(9),
+      ' buys',
+      'shorts',
+      '| reads',
+      'loses',
+      ' bets',
+      '| five',
+      '  ten at once',
+    );
     for (const { id } of STANDS.filter((s) => !only || s.id === only))
       for (const law of LAWS_FOR(id)) {
         const [b, h, r] = [{ share: 1, blind: 1 as const }, { share: 1, blind: -1 as const }, { share: 1 }].map((s) =>
@@ -278,6 +297,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
           pc(r.avg),
           pc(r.loses),
           String(r.n).padStart(5),
+          ' |',
+          pc(perBet(id, law, { share: 1 }, 220, 5).avg),
+          pc(perBet(id, law, { share: 1 }, 220, 10).avg),
         );
       }
   }
