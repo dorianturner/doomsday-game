@@ -20,6 +20,7 @@ import {
 } from '../src/story/campaign';
 import { CLIENTS, type Answer } from '../src/story/clients';
 import { DAYS } from '../src/story/days';
+import { HALFWAY_DAY, halfway } from '../src/story/demo';
 import { Director } from '../src/story/director';
 import { TALKS, talkFor, type Faction } from '../src/story/factions';
 import { aftermathLines, bill, epilogue } from '../src/story/lines';
@@ -72,6 +73,20 @@ describe('the ten days', () => {
   it('never ends the story early: after losing everything you still get a desk', () => {
     const c = { ...newCampaign(1), day: 5, bank: 0 };
     expect(deskCash(c)).toBe(PAWN);
+  });
+
+  it('starts the demo halfway, having met everyone from the first half, and plays to the end', () => {
+    const c = halfway(3);
+    expect(c.day).toBe(HALFWAY_DAY);
+    expect(upgrade(JSON.parse(JSON.stringify(c)))).toEqual(c);
+    const met = new Set(DAYS.slice(0, HALFWAY_DAY - 1).flatMap((d) => d.clients));
+    expect(Object.keys(c.clients).sort()).toEqual([...met].sort());
+    let days = 0;
+    do {
+      bankDay(c, finish(createDay(daySeed(c), setupFor(c))));
+      days++;
+    } while (nextDay(c));
+    expect(days).toBe(DAYS.length - HALFWAY_DAY + 1);
   });
 
   it('loads saves from the first version of the game', () => {

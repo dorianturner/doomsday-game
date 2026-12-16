@@ -6,11 +6,12 @@ import { go, type Scene } from '../app/flow';
 import { load, save } from '../app/save';
 import { openDay, session } from '../app/session';
 import { newCampaign } from '../story/campaign';
+import { HALFWAY_DAY, halfway } from '../story/demo';
 import { opening } from './opening';
 import { evening } from './evening';
 import { paper } from './paper';
 
-/** To add an item (settings, credits), add a button here and a scene for it to go to. */
+/** Story mode from the start, or Continue: your save, or halfway through if there isn't one. To add an item, add a button and a scene. */
 export const menu: Scene = {
   name: 'menu',
   enter() {
@@ -24,28 +25,24 @@ export const menu: Scene = {
     overlay(`<section id="title"><h1>Shorting<br>Doomsday</h1><div>
       <p>The world is ending. You run a tiny trading desk. Promise everyone everything, get filthy rich, and buy a way out for your three-person office.</p>
       <nav>
-        ${saved ? `<button class="go" id="continue">Continue, day ${20 + saved.day}</button>` : ''}
-        <button class="go ${saved ? 'q' : ''}" id="new">New story</button>
-        <button class="go q" id="practice">One wild day</button>
+        <button class="go" id="new">Story mode</button>
+        <button class="go q" id="continue">Continue</button>
       </nav>
-      <small id="warn">${saved ? 'A new story replaces the one you have.' : 'Best with sound.'}</small></div></section>`);
-    if (saved)
-      click('#continue', () => {
-        startAudio();
-        openDay(saved);
-        go(saved.evening ? evening : paper);
-      });
+      <small id="warn">${saved ? `Continue picks up on day ${20 + saved.day}. Story mode starts again.` : `Continue starts halfway, on day ${20 + HALFWAY_DAY}.`} Best with sound.</small></div></section>`);
+    const seed = () => session.forcedSeed ?? (Math.random() * 1e9) | 0;
+    click('#continue', () => {
+      startAudio();
+      const c = saved ?? halfway(seed());
+      if (!saved) save(c);
+      openDay(c);
+      go(c.evening ? evening : paper);
+    });
     click('#new', () => {
       startAudio();
-      const c = newCampaign(session.forcedSeed ?? (Math.random() * 1e9) | 0);
+      const c = newCampaign(seed());
       save(c);
       openDay(c);
       go(opening);
-    });
-    click('#practice', () => {
-      startAudio();
-      openDay(null);
-      go(paper);
     });
   },
 };

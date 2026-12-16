@@ -4,7 +4,7 @@
 
 | Part | State |
 |---|---|
-| Menu, opening, tutorial day | Working. The opening can be skipped. No settings or credits. |
+| Menu, opening, tutorial day | Working. Menu: Story mode, or Continue (your save, or halfway at day 26 for demos). The opening advances on any click and can be skipped. No settings or credits. |
 | The paper | Working. Reports what you did last night. |
 | Waiting room | Six clients, each with three visits: first, promise kept, promise broken. |
 | The pit | Nine stands, five incidents. Balanced by bots. Not yet played by strangers. |
