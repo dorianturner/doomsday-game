@@ -1,5 +1,6 @@
-/** Every sound is made in code, so there are no audio files to license. Swap any of these for samples later. */
+/** Every sound effect is made in code. Background music is the one exception: see music.ts. */
 import { clock } from './clock';
+import { startMusic } from './music';
 
 let ac: AudioContext | null = null;
 let out: AudioNode | null = null;
@@ -18,6 +19,7 @@ export function startAudio(): void {
   } catch {
     ac = null;
   }
+  startMusic(ac);
 }
 export const toggleMute = (): boolean => {
   muted = !muted;

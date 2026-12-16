@@ -59,6 +59,7 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 | Add a kind of promise | `JobKind` in `sim/day.ts` | And its short label in `scenes/pit.ts` |
 | Change any number | `TUNING` in `sim/content.ts` | Then run `npm run bots` |
 | Change how something feels | `show()` in `scenes/pit.ts` | Every event's shake, sound and reaction is in one place |
+| Add or remove music | `src/assets/music/` | Every `.m4a`, `.mp3` or `.ogg` there plays in turn, in name order. `ui/music.ts` plays it |
 | Change the drawing | `ui/scene.ts` (the office), `ui/pit-scene.ts` (the pit) | It reads `view` and knows no rules |
 | Add a new screen | new file in `scenes/`, then `go(it)` | Clean up in `exit()` |
 

@@ -109,11 +109,21 @@ button:focus-visible {
 .seat.full {
   box-shadow: inset 0 0 0 2px var(--sick);
 }
-#mute {
+#mute,
+#music button {
   background: none;
   padding: 8px;
   font-size: 16px;
   text-decoration: underline;
+}
+#music {
+  display: flex;
+  align-items: center;
+}
+#music-vol {
+  width: 76px;
+  accent-color: var(--paper);
+  cursor: pointer;
 }
 .bub {
   width: max-content;
@@ -457,9 +467,13 @@ button:focus-visible {
     font-size: 15px;
     max-width: 150px;
   }
-  #mute {
+  #mute,
+  #music button {
     padding: 4px;
     font-size: 15px;
+  }
+  #music-vol {
+    width: 56px;
   }
 }
 
