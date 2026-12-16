@@ -10,12 +10,14 @@ A dark comedy trading game. The old gods are rising, the Machine is taking over,
 
 ## Run it
 
-You need Node 22 or newer.
+1. Install Node 22 or newer, the LTS version from https://nodejs.org.
+2. Download or clone this project, open a terminal in its folder, and run:
 
 ```bash
-npm install
-npm run dev        # play at http://localhost:5173
+npm run dev        # then open http://localhost:5173
 ```
+
+The first run installs what the game needs. If your Node is too old, it says so and stops.
 
 | Command | What it does |
 |---|---|
