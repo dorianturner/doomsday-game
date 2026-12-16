@@ -117,6 +117,8 @@ export interface DaySetup {
   props: string[];
   /** Nothing nasty happens by chance before this time. The tutorial uses it. */
   safe: number;
+  /** How many stalls may want a decision from you at the same moment. */
+  asks: number;
 }
 
 export type Why = 'you' | 'burst' | 'end' | 'good' | 'bell' | 'left' | 'turned' | 'painted';
@@ -152,6 +154,8 @@ export interface Day {
   pos: Record<string, Position>;
   plans: Plan[];
   quietUntil: number;
+  /** On the early days, a moment to breathe after each decision. */
+  breather: number;
   rests: [number, number][];
   resting: boolean;
   lastRun: StandId | null;
@@ -164,6 +168,8 @@ export interface Day {
   shorted: Record<string, number>;
   bought: Record<string, number>;
   net: Record<string, number>;
+  /** How many piles you've taken back, how many of them won, and the best one. */
+  calls: { n: number; won: number; best: { id: StandId; gain: number } | null };
   /** Mags has already found you some more. */
   bailed: boolean;
   wealth: number[];

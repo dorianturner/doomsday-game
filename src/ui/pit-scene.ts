@@ -56,7 +56,7 @@ const PROPS: Record<StandId, Draw> = {
       );
     // It looks where it's going next. But only at the last moment, so you have to be watching.
     const left = p.n.len - p.age;
-    const told = p.hot && (p.n.plain || left < 0.6);
+    const told = p.hot && (p.n.plain || left < 1.5);
     const on = rising ? -1 : 1;
     const gaze = !p.hot ? on : told ? (p.n.more ? on : -on) : 0;
     const eyes = () => {
@@ -544,17 +544,64 @@ function trim(by: Owner, w: number, t: number): void {
 
 /* ---------- your chips ---------- */
 
-/** Standing in the corner of the window. Bone if you bought, black and red if you shorted. The number says how it's going. */
-function pile(p: PitStand, X: number): void {
+/**
+ * A row of chips along the bottom of the window, face up. The last one is never quite finished: winning fills a new one like a
+ * clock face, and when it's full it's yours. Losing drains one the same way. Bone if you bought, black and red if you shorted.
+ */
+function pile(p: PitStand, half: number): void {
   if (!p.dir) return;
-  const n = p.pile;
-  const tall = 6;
-  const cols = Math.min(4, Math.ceil(Math.max(1, n) / tall));
-  const r = 19;
-  for (let c = 0; c < cols; c++)
-    for (let i = 0; i < Math.min(tall, n - c * tall); i++) chip(X + r + c * (r * 2 + 2), 34 - i * 9, r, 9, p.dir < 0);
-  const c = n > p.placed ? GAIN : n < p.placed ? LOSS : BO;
-  write(`${p.dir > 0 ? '▲' : '▼'}${n}`, X + cols * (r * 2 + 2) + 6, 43, 46, c, K, 'left');
+  const up = p.dir > 0;
+  const full = Math.floor(p.exact + 1e-6);
+  const part = p.exact - full;
+  const won = p.exact > p.placed;
+  const shown = full + (part > 0.02 ? 1 : 0);
+  const r = 21;
+  const step = Math.min(r * 2 + 4, (half * 2 - 60) / Math.max(1, shown));
+  const x0 = -((Math.max(1, shown) - 1) * step) / 2 + 12;
+  const Y = UNDER - r - 5;
+  const pop = clamp(1 - (clock.now - p.popAt) / 0.35);
+  const face = (X: number, k: number): void => {
+    el(X, Y, r * k, r * k, up ? BO : K);
+    for (let i = 0; i < 8; i++) {
+      x.strokeStyle = R;
+      x.lineWidth = r * 0.2 * k;
+      x.beginPath();
+      x.arc(X, Y, r * 0.88 * k, i * 0.785, i * 0.785 + 0.4);
+      x.stroke();
+    }
+    x.strokeStyle = K;
+    x.lineWidth = 2.5;
+    x.beginPath();
+    x.arc(X, Y, r * k + 1, 0, 7);
+    x.stroke();
+  };
+  const slice = (X: number, c: string): void => {
+    x.fillStyle = c;
+    x.beginPath();
+    x.moveTo(X, Y);
+    x.arc(X, Y, r, -TAU / 4, -TAU / 4 + TAU * part);
+    x.fill();
+  };
+  write(up ? '▲' : '▼', x0 - step / 2 - 20, Y + 10, 30, up ? BO : LOSS);
+  for (let i = 0; i < full; i++) face(x0 + i * step, i === full - 1 ? 1 + pop * 0.35 : 1);
+  if (part <= 0.02) return;
+  const X = x0 + full * step;
+  el(X, Y, r + 1, r + 1, K);
+  if (won) slice(X, GAIN);
+  else {
+    face(X, 1);
+    // What's gone is gone red.
+    x.fillStyle = LOSS;
+    x.beginPath();
+    x.moveTo(X, Y);
+    x.arc(X, Y, r, -TAU / 4 + TAU * part, TAU * 0.75);
+    x.fill();
+  }
+  x.strokeStyle = won ? GAIN : LOSS;
+  x.lineWidth = 3.5;
+  x.beginPath();
+  x.arc(X, Y, r, 0, 7);
+  x.stroke();
 }
 
 /* ---------- the people ---------- */
@@ -670,8 +717,8 @@ function umbrella(p: PitStand, t: number, dt: number, half: number): void {
 /* ---------- the whole floor ---------- */
 
 /** How much of the drawing is below the counter, and how tall the whole of it is. */
-const UNDER = 56;
-const TALL = 250;
+const UNDER = 52;
+const TALL = 234;
 let last = 0;
 
 /** Draws straight on to the screen, in pixels, under the windows the pit's buttons are in. */
@@ -708,8 +755,9 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   bx(-half, up, half * 2, box.h / z, hB2);
   x.globalAlpha = 1;
   const arch = `M${-half * 0.82} 0V${up * 0.45}Q${-half * 0.78} ${up * 0.8} 0 ${up * 0.95}Q${half * 0.78} ${up * 0.8} ${half * 0.82} ${up * 0.45}V0z`;
-  pa(arch, K);
-  li(arch, B3, 2);
+  // The light goes on when it wants you. It's the one thing you can see without looking at it.
+  pa(arch, p.ask ? '#c9951a' : K);
+  li(arch, p.ask ? BO : B3, p.ask ? 6 : 2);
 
   burst(p, t);
   const busy = p.phase === 'gather' || p.phase === 'live';
@@ -766,14 +814,27 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
     pa(`M${-half} -130L${half} -100V-20L${-half} -46z`, OWN.pip);
     write('PIP’S', 0, -56, 54, K, OWN.pip);
   }
-  pile(p, -half + 10);
+  if (p.phase === 'calm' && !p.dir && !view.parade) {
+    // Nothing on here. Not worth your eyes.
+    x.globalAlpha = 0.6;
+    bx(-half, up, half * 2, box.h / z, K);
+    x.globalAlpha = 1;
+  }
+  pile(p, half);
   x.restore();
+  if (p.dir) {
+    // How you're doing here, big enough to see from the next stall.
+    const by = p.exact - p.placed;
+    x.strokeStyle = view.black > 0.3 || Math.abs(by) < 0.08 ? BO : by > 0 ? GAIN : LOSS;
+    x.lineWidth = Math.min(12, 5 + Math.abs(by) * 3);
+    x.strokeRect(box.x + x.lineWidth / 2, box.y + x.lineWidth / 2, box.w - x.lineWidth, box.h - x.lineWidth);
+  }
 }
 
 /** Your corner: what's at the window, the stopwatch, and the chips in your hand. */
 function self(t: number, look: number): void {
   const { box, left, chips } = view.self;
-  const strip = box.h < 130;
+  const strip = box.h < 150;
   x.save();
   x.beginPath();
   x.rect(box.x, box.y, box.w, box.h);
@@ -784,9 +845,10 @@ function self(t: number, look: number): void {
   x.globalAlpha = 1;
   const { x: X, y: Y, w, h } = box;
   if (strip) {
-    eye(X + w * 0.14, Y + h / 2, h * 0.42, t, look);
-    digits(X + w * 0.5, Y + h / 2, h * 0.5, left);
-    token(X + w * 0.86, Y + h / 2, h * 0.42, String(chips));
+    const u = Math.min(h, w * 0.27);
+    eye(X + w * 0.15, Y + h / 2, u * 0.42, t, look);
+    digits(X + w * 0.51, Y + h / 2, u * 0.5, left);
+    token(X + w * 0.85, Y + h / 2, u * 0.44, String(chips));
   } else {
     const r = Math.min(w * 0.3, h * 0.27);
     eye(X + w / 2, Y + r + 14, r, t, look);

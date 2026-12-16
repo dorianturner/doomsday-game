@@ -1,4 +1,7 @@
-/** Background music: every file in src/assets/music, played in turn under the game's own sounds. Drop a file in to add a track. */
+/**
+ * Background music: every file in src/assets/music, played in turn under the game's own sounds. Drop a file in to add a track.
+ * The name of the file is the name on the screen, so call it what the song is called.
+ */
 import { clock } from './clock';
 
 const files = import.meta.glob('../assets/music/*.{m4a,mp3,ogg}', {
@@ -9,7 +12,7 @@ const files = import.meta.glob('../assets/music/*.{m4a,mp3,ogg}', {
 
 export const tracks = Object.entries(files)
   .sort(([a], [b]) => a.localeCompare(b))
-  .map(([path, url]) => ({ url, name: path.replace(/^.*\/|\.\w+$/g, '').replace(/-/g, ' ') }));
+  .map(([path, url]) => ({ url, name: path.replace(/^.*\/|\.\w+$/g, '') }));
 
 const KEY = 'shorting-doomsday/music';
 const prefs: { volume: number; muted: boolean } = { volume: 0.4, muted: false };
@@ -34,6 +37,7 @@ let fade: GainNode | null = null;
 let fadeTo = 1;
 let at = 0;
 let started = false;
+let playing = true;
 el.preload = 'none';
 el.onended = () => next();
 
@@ -47,7 +51,7 @@ function level(): void {
 function load(i: number): void {
   at = (i + tracks.length) % tracks.length;
   el.src = tracks[at].url;
-  if (!prefs.muted) void el.play().catch(() => {});
+  if (playing) void el.play().catch(() => {});
 }
 
 /** Starts on the first click, because browsers block sound before one. Tests and filming stay quiet. */
@@ -76,23 +80,38 @@ export function fadeMusic(to: number): void {
   else level();
 }
 
-export function next(): void {
-  if (started) load(at + 1);
+export const next = (): void => void (started ? load(at + 1) : (at = (at + 1) % tracks.length));
+/** Back to the start of this one, or to the one before if it's only just begun. */
+export function previous(): void {
+  if (el.currentTime > 3) el.currentTime = 0;
+  else if (started) load(at - 1);
+  else at = (at - 1 + tracks.length) % tracks.length;
+}
+export function togglePlaying(): void {
+  playing = !playing;
+  if (!started) return;
+  if (playing) void el.play().catch(() => {});
+  else el.pause();
+}
+/** 0 to 1, along the song. */
+export function seek(u: number): void {
+  if (started && el.duration) el.currentTime = u * el.duration;
 }
 export function setVolume(v: number): void {
   prefs.volume = v;
   prefs.muted = v === 0;
   level();
-  if (!prefs.muted && started && el.paused) void el.play().catch(() => {});
   keep();
 }
-export function toggleMusic(): boolean {
+export function toggleMusic(): void {
   prefs.muted = !prefs.muted;
   if (!prefs.muted && prefs.volume === 0) prefs.volume = 0.4;
   level();
-  if (prefs.muted) el.pause();
-  else if (started) void el.play().catch(() => {});
   keep();
-  return prefs.muted;
 }
-export const musicState = () => ({ ...prefs, track: tracks[at]?.name ?? '' });
+export const musicState = () => ({
+  ...prefs,
+  playing,
+  track: tracks[at]?.name ?? '',
+  along: started && el.duration ? el.currentTime / el.duration : 0,
+});

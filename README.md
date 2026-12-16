@@ -6,7 +6,7 @@ Get rich from the end of the world, then buy a way out for your three-person off
 
 A dark comedy trading game. The old gods are rising, the Machine is taking over, and the market is open as normal.
 
-![The pit: seven stalls, each in its own window, with the stopwatch, your chips and the thing in the bay in the corner](docs/pictures/pit.png)
+![The pit: the stalls in a ring round the stopwatch, your chips and the thing in the bay. The ones that want you are lit](docs/pictures/pit.png)
 
 ## Run it
 
@@ -23,11 +23,16 @@ The first run installs what the game needs. If your Node is too old, it says so 
 |---|---|
 | `npm run check` | Types and tests. Run before every commit. |
 | `npm run bots` | Robots play hundreds of days each way, on every stall under every law, and report the money. Run after changing any number or rule. |
+| `npm run pace` | How often the pit wants a decision from you, day by day. |
 | `npm run campaign` | Robots play the whole ten days. Run after changing prices in the story. |
 | `npm run shots` | Plays every screen, saves pictures to `shots/`, fails on errors. First time: `npx playwright install chromium`. |
 | `npm run content` | Writes every line in the game to `docs/CONTENT.md`, with what the owner has approved. |
 | `npm run build` | Website build in `dist/`. |
 | `npm run build:single` | The whole game as one HTML file in `dist-single/`. |
+
+## Music
+
+“When You Find” by ColorJaxx, and “Reentry” by Sinbin.
 
 ## Find your way around
 

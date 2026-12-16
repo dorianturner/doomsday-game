@@ -23,6 +23,7 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 | `npm run dev` | Play it at http://localhost:5173 |
 | `npm run check` | Types and tests. Before every commit. |
 | `npm run bots` | After changing any rule or number. Put the table in the pull request. |
+| `npm run pace` | After changing how stalls warn you, or how many do at once. |
 | `npm run campaign` | After changing story prices or the money between days. |
 | `npm run story` | After changing the story or any screen. Run `npm run build` first. It clicks through all ten days. |
 | `npm run shots` | After changing anything visible. Then open the pictures. First time: `npx playwright install chromium`. |

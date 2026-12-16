@@ -63,11 +63,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
       const out = [];
       const bar = document.querySelector('#hud').hidden ? 0 : document.querySelector('#hud').getBoundingClientRect().bottom;
       const panel = document.querySelector('#panel');
-      if (!panel.hidden && !/pit|belfry/.test(panel.className) && panel.getBoundingClientRect().top < bar + 120) out.push('the desk covers the picture: only ' + Math.round(panel.getBoundingClientRect().top - bar) + 'px left');
-      for (const b of document.querySelectorAll('#panel button, #panel .cell, #press, .bub')) {
+      if (!panel.hidden && !/pit|belfry|office/.test(panel.className) && panel.getBoundingClientRect().top < bar + 120) out.push('the desk covers the picture: only ' + Math.round(panel.getBoundingClientRect().top - bar) + 'px left');
+      for (const b of document.querySelectorAll('#panel button, #panel .cell, #player button, .bub')) {
         const r = b.getBoundingClientRect();
         if (r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1)) out.push('off the edge: ' + (b.id || b.textContent.slice(0, 30)));
-        if (b.tagName === 'BUTTON' && b.textContent.trim() && b.scrollWidth > b.clientWidth + 2) out.push('words cut off: ' + (b.id || b.textContent.slice(0, 30)));
+        if (b.tagName === 'BUTTON' && b.textContent.trim() && !b.matches('.door') && b.scrollWidth > b.clientWidth + 2) out.push('words cut off: ' + (b.id || b.textContent.slice(0, 30)));
       }
       return out;
     })()`);
@@ -75,8 +75,13 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   };
   const look = async (what: string) => (await shot(what), await fits(what));
   /** Click on them, read, choose. Two buttons and no more, every time. Then one more line, and on. */
-  const meet = async (id: string, take: boolean, picture = false) => {
+  const meet = async (id: string, take: boolean, picture = false, midway = false) => {
     if (await p.$(`#see-${id}`)) await p.click(`#see-${id}`);
+    await pass(p, 0.6);
+    if (picture) await look(`talk-${id}`);
+    // There's nothing to answer, and nothing to sign, until they've said their piece.
+    if (!midway && (await p.$('#take'))) errors.push(`${name}: ${id} had a contract out before saying hello`);
+    for (let i = 0; i < 8 && !(await p.$('#take')); i++) await p.click('#more');
     await pass(p, 1);
     if (picture) await look(`client-${id}`);
     const choices = await ev<number>("document.querySelectorAll('.stamps button').length");
@@ -116,6 +121,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await shot('paper');
   await p.click('#down');
   await pass(p, 2);
+  await look('colleagues');
+  for (let i = 0; i < 8 && (await p.$('#more')); i++) await p.click('#more');
   await look('waiting-room');
   if (await p.$('#bell')) errors.push(`${name}: there is a bell before anybody is seen`);
   const first = await ev<string[]>('game.session.script.clients');
@@ -150,28 +157,37 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#pour');
   await pass(p, 1);
   await look('count-pouring');
-  await pass(p, 7);
+  await pass(p, 12);
   if (!(await p.$('#on'))) errors.push(`${name}: the count never finished`);
   await look('count-done');
+  if (await p.$('.port')) errors.push(`${name}: the ship is in on day one`);
+  const adds = await ev<boolean>(
+    `[...document.querySelectorAll('.tr b')].reduce((n, b) => n + Number(b.textContent.replace('−', '-')), 5) === ${D}.hand`,
+  );
+  if (!adds) errors.push(`${name}: the count doesn't add up`);
   const bank = await ev<number>('game.session.campaign.bank');
   await p.click('#on');
   await pass(p, 2);
   await expectScene('evening');
-  await look('after-hours');
-  await p.click('#talk-bay');
+  await look('doors');
+  await p.click('#door-bay');
+  await look('doors-sure');
+  await p.click('#back');
+  await p.click('#door-council');
+  await p.click('#enter');
   await pass(p, 1);
-  await look('talk');
-  await p.click('#no');
+  await look('council-talk');
+  // Once you're in, you're in, even if you leave the game.
+  await reload();
+  await p.click('#new');
+  await p.click('#carry');
   await pass(p, 1);
-  await look('talk-refused');
-  await p.click('#done');
-  if (!(await p.$('#talk-bay:disabled'))) errors.push(`${name}: the bay asked twice`);
-  await p.click('#talk-council');
+  if ((await ev<number>("document.querySelectorAll('.front').length")) !== 2)
+    errors.push(`${name}: you can get back out`);
+  await look('council-fronts');
+  await p.click('.front:nth-child(2)');
   await pass(p, 1);
-  await look('talk-council');
-  await p.click('#agree');
-  await pass(p, 1);
-  await look('talk-done');
+  await look('council-done');
 
   // Your story waits for you, and a day picked from the menu never touches it.
   await reload();
@@ -186,8 +202,16 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 1);
   await expectScene('evening');
   if ((await ev<number>('game.session.campaign.bank')) !== bank) errors.push(`${name}: the sample day spent my money`);
-  if (await p.$('[id^=talk-]:not(:disabled)')) errors.push(`${name}: reloading gives you a second favour`);
+  if (await p.$('.door:not(:disabled)')) errors.push(`${name}: reloading gives you a second evening`);
   await p.click('#light');
+  await pass(p, 3);
+  await expectScene('night');
+  await look('overnight');
+  await pass(p, 8);
+  await look('overnight-all');
+  await p.click('#dawn');
+  await pass(p, 2);
+  await shot('new-day');
   await pass(p, 2.5);
   await expectScene('paper');
   await shot('paper-day-two');
@@ -205,21 +229,24 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     `{ const c = game.session.campaign.clients; c.pellow.mood = 0; c.vane.mood = 2; c.hoshino.mood = 1; c.crumb.mood = 3; c.thrupp.mood = 2; }`,
   );
   await pass(p, 1);
+  await look('colleagues-day-nine');
+  await p.click('#hurry');
   await look('waiting-room-day-nine');
   const who = await ev<string[]>('game.session.script.clients');
   await meet(who[0], true, true);
   await p.click(`#see-${who[1]}`);
+  await p.click('#hurry');
   // Contracts open in the middle of a conversation too, and put you back where you were.
   await p.click('#deals');
   await p.click('#shut');
   if (!(await p.$('#take'))) errors.push(`${name}: reading a contract lost the conversation`);
-  await meet(who[1], false, true);
+  await meet(who[1], false, true, true);
   await meet(who[2], true, true);
   await p.click('#bell');
   await pass(p, 2);
   await look('pit-quiet');
   const paused = await ev<number>(`${D}.t`);
-  await p.click(name === 'phone' ? '#deals' : '#deals2');
+  await p.click('#deals');
   await pass(p, 2);
   await shot('contracts-in-the-pit');
   if ((await ev<number>(`${D}.t`)) !== paused) errors.push(`${name}: the pit moved while you were reading`);
@@ -259,6 +286,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await expectScene('count');
   await p.click('#pour');
   await pass(p, 1.5);
+  await look('count-half');
   await p.click('#pour');
   await pass(p, 1);
   await look('count-skipped');
@@ -267,7 +295,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   const put = (change: string) =>
     p.evaluate(`{
       const c = JSON.parse(localStorage.getItem('thirty-days-left/campaign'));
-      c.evening = true; c.rung = false; ${change}
+      c.evening = true; c.rung = false; c.with = null; ${change}
       localStorage.setItem('thirty-days-left/campaign', JSON.stringify(c));
     }`);
   const carryOn = async () => {
@@ -279,7 +307,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await put('c.day = 6; c.bank = 14e6; c.tickets = ["Oswin"];');
   await carryOn();
   await look('count-rich');
-  const env = await p.$('.buyit:not([disabled])');
+  const env = await p.$('.port:not([disabled])');
   if (!env) errors.push(`${name}: £14m won't buy a second ticket`);
   else {
     await env.click();
@@ -291,7 +319,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#on');
   await pass(p, 1);
   await expectScene('evening');
-  await look('after-hours-day-six');
+  await look('doors-day-six');
 
   await put('c.day = 10; c.bank = 3e6; c.tickets = ["You"];');
   await carryOn();

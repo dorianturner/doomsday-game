@@ -1,14 +1,15 @@
-import { $, calm, clamp, money } from '../ui/dom';
+import { $, calm, clamp, esc, money } from '../ui/dom';
 import { click, overlay, panel, showTopBar } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
 import { play, setRoar } from '../ui/audio';
-import { chipIcon } from '../ui/drawings';
+import { chipIcon, stallIcon } from '../ui/drawings';
 import { hushAll, say } from '../ui/talk';
 import { rain } from '../ui/money-rain';
 import { FALL } from '../ui/count-scene';
 import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, session } from '../app/session';
+import { stand, type StandId } from '../sim/content';
 import {
   NAMES,
   bankDay,
@@ -20,28 +21,42 @@ import {
   rename,
   type Name,
 } from '../story/campaign';
-import { RENAMED, TICKETED } from '../story/lines';
+import { client } from '../story/clients';
+import { RENAMED, SHIP, TICKETED } from '../story/lines';
 import { ON_SALE, buyIn, chipWorth } from '../story/money';
+import { converse, stopTalking } from './converse';
 import { ending } from './ending';
 import { evening } from './evening';
 
-/** Chips still in the bag, chips out of it, and what was on the table before. */
-let bag = 0;
-let out = 0;
+/** One thing the day came to, in chips. */
+interface Row {
+  pic: string;
+  name: string;
+  n: number;
+}
+let rows: Row[] = [];
+/** Which row is being counted, and how much of it is left. */
+let at = 0;
+let left = 0;
+/** Chips on the table from today, and pounds that were there before. */
+let chips = 0;
 let base = 0;
 let gap = 0;
 let next = 0;
-let state: 'full' | 'pouring' | 'done' = 'full';
+let notes = 0;
+let state: 'full' | 'pouring' | 'cashing' | 'done' = 'full';
 let crossed = false;
 let crossing: Name | null = null;
 
 const worth = (): number => chipWorth(session.campaign.day);
+const signed = (n: number): string => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 
-/** The bell has gone. One press empties the bag, and every chip that lands turns into money. A second press hurries it up. */
+/** The bell has gone. The day is counted out one stall at a time, worst first, and then it all turns into money. */
 export const count: Scene = {
   name: 'count',
   enter() {
     const c = session.campaign;
+    const d = session.day;
     resetView();
     view.stage = 'count';
     view.god = view.godT = 0.42;
@@ -50,48 +65,138 @@ export const count: Scene = {
     overlay('');
     showTopBar(true, false);
     crossing = null;
-    out = 0;
 
     // Coming back to a saved evening: the counting is done, and the table is as you left it.
-    const back = c.evening;
-    base = back ? c.bank : Math.max(0, c.bank - buyIn(c.day));
-    bag = back ? 0 : session.day.hand;
-    if (!back) {
-      bankDay(c, session.day, session.promises);
-      keep();
+    if (c.evening) {
+      frame(c.bank / worth(), c.bank / worth());
+      crossed = true;
+      return settle();
     }
-    frame(base / worth(), c.bank / worth());
+    base = Math.max(0, c.bank - buyIn(c.day));
+    rows = tally();
+    bankDay(c, d, session.promises);
+    keep();
+    chips = d.setup.chips;
+    at = notes = 0;
+    left = rows[0]?.n ?? 0;
+    let most = chips;
+    rows.reduce((sum, r) => ((most = Math.max(most, sum + r.n)), sum + r.n), chips);
+    frame(base / worth() + chips, base / worth() + most);
     crossed = !view.count.line || view.count.chips >= view.count.line;
-    if (back || !bag) return settle();
 
     state = 'full';
     panel(
-      `<div id="tally"><div class="sum"><span id="left">${chipIcon(bag)}</span><b id="sum">${money(base)}</b></div>
-      <button class="go" id="pour">Empty the bag</button></div>`,
+      `<div id="rows"></div><div id="tally"><div class="sum"><span id="left">${chipIcon(chips)}</span><b id="sum"></b></div>
+      <button class="go" id="pour">Count it</button></div>`,
       'counting',
     );
     click('#pour', () => {
-      if (state === 'pouring') return finish();
+      if (state !== 'full') return finish();
       state = 'pouring';
       next = clock.now;
-      // About six seconds for a good day, and never long enough to be a chore.
-      gap = clamp(6 / bag, 0.13, 0.34);
+      const all = rows.reduce((n, r) => n + Math.abs(r.n), 0);
+      gap = clamp(5 / Math.max(1, all), 0.09, 0.22);
       $('#pour').textContent = 'Skip';
+      if (!rows.length) cash();
+      else row();
     });
     $('#pour').focus({ preventScroll: true });
   },
   update(dt) {
     const v = view.count;
     v.air = v.air.filter((a) => clock.now < a.at + a.len);
-    v.pouring += ((state === 'pouring' && bag > 0 ? 1 : 0) - v.pouring) * Math.min(1, dt * 12);
-    while (state === 'pouring' && bag > 0 && clock.now >= next) {
-      next += gap;
-      bag--;
-      drop(out++);
-    }
+    v.pouring += ((state === 'pouring' && left > 0 ? 1 : 0) - v.pouring) * Math.min(1, dt * 12);
+    while (state === 'pouring' && clock.now >= next) step();
   },
-  exit: () => overlay(''),
+  exit() {
+    stopTalking();
+    overlay('');
+  },
 };
+
+/** Where every chip came from. Worst first, so it ends on the good one, with the people you promised in between. */
+function tally(): Row[] {
+  const d = session.day;
+  const out: Row[] = Object.entries(d.net)
+    .filter(([, n]) => n)
+    .map(([id, n]) => ({ pic: stallIcon(id as StandId), name: stand(id as StandId).short, n: n! }));
+  out.sort((a, b) => a.n - b.n);
+  const people = d.jobs.map((j) => ({
+    pic: `<canvas data-who="${j.client}" data-mood="${j.status === 'kept' ? 0.8 : -0.8}"></canvas>`,
+    name: client(j.client).name,
+    n: j.status === 'kept' ? j.pays : -j.costs,
+  }));
+  const bad = [...out, ...people].filter((r) => r.n < 0);
+  const good = [...people, ...out].filter((r) => r.n > 0);
+  const all = [...bad, ...good];
+  // Whatever Mags found you, less anything you gave away.
+  const rest = d.hand - d.setup.chips - all.reduce((n, r) => n + r.n, 0);
+  if (rest)
+    all.splice(bad.length, 0, { pic: '<canvas data-who="mags" data-mood="0"></canvas>', name: 'Mags', n: rest });
+  return all;
+}
+
+function row(): void {
+  const r = rows[at];
+  $('#rows').insertAdjacentHTML(
+    'beforeend',
+    `<div class="tr ${r.n > 0 ? '' : 'down'}" id="tr-${at}">${r.pic}<b>0</b><span>${esc(r.name)}</span></div>`,
+  );
+}
+
+/** One chip on to the table, or off it. */
+function step(): void {
+  const r = rows[at];
+  const v = view.count;
+  const up = r.n > 0;
+  next += gap;
+  left -= Math.sign(r.n);
+  chips += Math.sign(r.n);
+  $(`#tr-${at} b`).textContent = signed(r.n - left);
+  const n = Math.max(0, Math.floor(base / worth()) + chips);
+  if (up) {
+    v.air.push({ at: clock.now, len: FALL, way: 'in', col: (n - 1) % v.cols, off: ((n * 7) % 5) / 2.5 - 0.8 });
+    after(FALL, () => state !== 'done' && land(chips));
+    // Every one is a note higher than the last.
+    play('chip', Math.min(44, notes++ * 1.6));
+  } else {
+    // A loss doesn't get a noise of its own. It just isn't there any more.
+    v.air.push({ at: clock.now, len: 0.5, way: 'lost', col: n % v.cols, off: 0 });
+    land(chips);
+  }
+  if (left) return;
+  $(`#tr-${at}`).classList.add('in');
+  next += up ? 0.22 : 0.38;
+  at++;
+  if (at < rows.length) {
+    left = rows[at].n;
+    after(next - clock.now - 0.02, () => state === 'pouring' && row());
+  } else cash();
+}
+function land(n: number): void {
+  const v = view.count;
+  v.chips = Math.max(0, base / worth() + n);
+  v.landedAt = clock.now;
+  if ($('#left')) $('#left').innerHTML = chipIcon(Math.max(0, n));
+  if (!crossed && v.line && v.chips >= v.line) cross();
+}
+
+/** Chips in, pounds out. */
+function cash(): void {
+  state = 'cashing';
+  const c = session.campaign;
+  after(FALL + 0.35, () => {
+    if (state !== 'cashing') return;
+    play('cash', 6);
+    const steps = calm ? 1 : 14;
+    for (let i = 1; i <= steps; i++)
+      after(i * 0.06, () => {
+        if (state !== 'cashing') return;
+        $('#sum').textContent = money(base + ((c.bank - base) * i) / steps);
+        if (i === steps) after(0.6, finish);
+      });
+  });
+}
 
 /** Sets the table out so that the pile, and the line above it, always fit. */
 function frame(now: number, most: number): void {
@@ -99,33 +204,17 @@ function frame(now: number, most: number): void {
   const price = nextTicket(c);
   const line = price ? price / worth() : null;
   const narrow = innerWidth < 600;
-  const which = ['One ticket', 'Second ticket', 'Third ticket'][c.tickets.length];
+  const which = ['One seat', 'Second seat', 'Third seat'][c.tickets.length];
   Object.assign(view.count, {
     chips: now,
     most: Math.max(most, now, 1),
-    line,
-    label: price ? `${which} ${money(price)}${onSale(c) ? '' : `, from day ${ON_SALE}`}` : '',
-    cols: clamp(Math.ceil(Math.max(line ?? 0, most) / (narrow ? 34 : 30)), 1, narrow ? 4 : 7),
+    // Nobody's heard of the ship until it's in.
+    line: onSale(c) ? line : null,
+    label: price ? `${which} ${money(price)}` : '',
+    cols: clamp(Math.ceil(Math.max(onSale(c) ? (line ?? 0) : 0, most) / (narrow ? 30 : 26)), 1, narrow ? 4 : 7),
     landedAt: -9,
     pouring: 0,
     air: [],
-  });
-}
-
-function drop(i: number): void {
-  const v = view.count;
-  const n = Math.floor(base / worth()) + i;
-  v.air.push({ at: clock.now, len: FALL, way: 'in', col: n % v.cols, off: ((i * 7) % 5) / 2.5 - 0.8 });
-  $('#left').innerHTML = chipIcon(bag);
-  after(FALL, () => {
-    if (state === 'done') return;
-    v.chips = base / worth() + i + 1;
-    v.landedAt = clock.now;
-    $('#sum').textContent = money(base + (i + 1) * worth());
-    // Every one is a note higher than the last.
-    play('chip', Math.min(44, i * 1.6));
-    if (!crossed && v.line && v.chips >= v.line) cross();
-    if (!bag && i + 1 === out) after(0.5, finish);
   });
 }
 
@@ -138,55 +227,66 @@ function cross(): void {
   rain(50);
   view.fellAt = clock.now + 0.25;
   after(0.3, () => play('clunk'));
-  after(1, () => say('oswin', onSale(session.campaign) ? 'That’s a *ticket*!' : 'That’d be a *ticket*!', 3));
+  after(1, () => state !== 'done' && say('oswin', 'That’s a *seat*!', 3));
 }
 
 function finish(): void {
-  if (state === 'pouring') settle();
+  if (state === 'done') return;
+  const done = rows.map(
+    (r) => `<div class="tr in ${r.n > 0 ? '' : 'down'}">${r.pic}<b>${signed(r.n)}</b><span>${esc(r.name)}</span></div>`,
+  );
+  settle(done.join(''));
 }
 
-/** The pile is what you have. Now you decide whose name goes on it. */
-function settle(): void {
+/** The whole day on one line, and then, once there's a ship, who's going on it. */
+function settle(ledger = ''): void {
   state = 'done';
   const c = session.campaign;
+  const d = session.day;
   const v = view.count;
   v.chips = c.bank / worth();
   v.landedAt = clock.now;
   if (!crossed && v.line && v.chips >= v.line) cross();
-  panel(
-    `<div id="tally"><div class="sum"><b id="sum"></b></div><div id="envs"></div><button class="go" id="on"></button></div>`,
-    'counting',
-  );
-  $('#on').textContent = isLastDay(c) ? 'To the ship' : 'After hours';
-  click('#on', () => (hushAll(), go(isLastDay(c) ? ending : evening)));
-  envelopes();
+  const best = ledger ? d.calls.best : null;
+  const show = (): void => {
+    panel(
+      `${ledger ? `<div id="rows">${ledger}</div>` : ''}<div id="tally"><div class="sum">${ledger ? chipIcon(d.hand) : ''}<b id="sum"></b></div>
+      ${best ? `<div class="calls"><div class="best"><small>Best call</small>${stallIcon(best.id)}<b>+${best.gain}</b></div><div class="best"><small>Won</small><b>${d.calls.won} of ${d.calls.n}</b></div></div>` : ''}
+      <div id="ship"></div><button class="go" id="on">${isLastDay(c) ? 'To the ship' : 'After hours'}</button></div>`,
+      'counting',
+    );
+    click('#on', () => (hushAll(), go(isLastDay(c) ? ending : evening)));
+    ship();
+  };
+  // The night it comes in, they tell you what it is.
+  if (ledger && c.day === ON_SALE) after(1.2, () => converse(SHIP, show));
+  else show();
 }
 
-const ENV = (name: string, has: boolean): string =>
-  `<svg viewBox="0 0 150 92" aria-hidden="true"><path d="M4 6H146V88H4z" fill="${has ? '#d8ceb6' : '#17151a'}" stroke="#d8ceb6" stroke-width="3"/><path d="M4 6L75 ${has ? 52 : -2}L146 6" fill="none" stroke="${has ? '#0a090b' : '#d8ceb6'}" stroke-width="3"/>${has ? '<circle cx="75" cy="46" r="13" fill="#b3141b"/>' : ''}<text x="75" y="${has ? 81 : 60}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="${has ? 22 : 32}" fill="${has ? '#0a090b' : '#d8ceb6'}">${name}</text></svg>`;
-
-/** Three envelopes. Push the chips into one, and it has a ticket in it. */
-function envelopes(): void {
+/** The last ship out. Three round windows, and a face for each of you. Buy somebody a seat, and the light goes on. */
+function ship(): void {
   const c = session.campaign;
-  const price = nextTicket(c);
-  const can = price !== null && onSale(c) && price <= c.bank;
-  const free = NAMES.filter((n) => !hasTicket(c, n));
   $('#sum').textContent = money(c.bank);
-  $('#envs').innerHTML = NAMES.map((name) => {
+  if (!onSale(c)) return;
+  const price = nextTicket(c);
+  const can = price !== null && price <= c.bank;
+  const free = NAMES.filter((n) => !hasTicket(c, n));
+  $('#ship').innerHTML = `<i class="funnel"></i>${NAMES.map((name) => {
     const has = hasTicket(c, name);
     // On the last night you can change your mind about who goes.
     const swap =
       has && isLastDay(c) && free.length
         ? crossing === name
           ? free.map((to) => `<button class="swap" data-from="${name}" data-to="${to}">${to}</button>`).join('')
-          : `<button class="swap" data-cross="${name}">Cross out</button>`
+          : `<button class="swap" data-cross="${name}">Swap</button>`
         : '';
-    return `<div class="env ${has ? 'has' : can ? 'can' : ''}"><button class="buyit" id="env-${name}" aria-label="${name}: ${has ? 'has a ticket' : 'no ticket'}" ${has || !can ? 'disabled' : ''}>${ENV(name, has)}</button>${swap || (can && !has ? `<b>${money(price)}</b>` : '')}</div>`;
-  }).join('');
-  for (const name of NAMES) click(`#env-${name}`, () => buy(name));
+    return `<div class="berth ${has ? 'has' : can ? 'can' : ''}"><button class="port" id="seat-${name}" aria-label="${name}: ${has ? 'has a seat' : 'no seat yet'}" ${has || !can ? 'disabled' : ''}><canvas data-who="${name.toLowerCase()}" data-mood="${has ? 0.8 : 0}"></canvas></button>
+      <b>${name}</b>${swap || (has ? '<i>Aboard</i>' : price !== null ? `<i>${money(price)}</i>` : '')}</div>`;
+  }).join('')}`;
+  for (const name of NAMES) click(`#seat-${name}`, () => buy(name));
   document
     .querySelectorAll<HTMLElement>('[data-cross]')
-    .forEach((b) => (b.onclick = () => ((crossing = b.dataset.cross as Name), envelopes())));
+    .forEach((b) => (b.onclick = () => ((crossing = b.dataset.cross as Name), ship())));
   document.querySelectorAll<HTMLElement>('[data-to]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -196,7 +296,7 @@ function envelopes(): void {
         keep();
         play('stamp');
         say('mags', RENAMED[to], 4);
-        envelopes();
+        ship();
       }),
   );
 }
@@ -213,11 +313,11 @@ function buy(name: Name): void {
     after(i * 0.03, () => play('chip', 24 - i));
   }
   crossed = true;
-  envelopes();
+  ship();
   after(0.55 + n * 0.03, () => {
-    play('seat');
+    play('horn');
     kick(10);
-    $(`#env-${name}`)?.classList.add('jolt');
+    $(`#seat-${name}`)?.classList.add('jolt');
     say(TICKETED[name].who, TICKETED[name].text, 4);
   });
 }

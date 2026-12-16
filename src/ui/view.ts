@@ -23,6 +23,10 @@ export interface PitStand {
   law: Owner | null;
   /** How likely it is to go wrong next. Only Candles and the Machine use it. */
   risk: number;
+  /** It wants a decision from you. Its window lights up. */
+  ask: boolean;
+  /** What your pile has come to, to the last crumb. */
+  exact: number;
   /** What your pile is worth, how many you put in, and which way you bet. In chips. */
   pile: number;
   placed: number;
@@ -36,6 +40,8 @@ export interface PitStand {
   open: boolean;
   /** Where it is on the screen, in pixels. */
   box: Box;
+  /** When your pile last gained or lost a whole chip there. */
+  popAt: number;
   /** When it last went, for the picture of it going. */
   burstAt: number;
 }
@@ -54,6 +60,9 @@ export const view = {
   godT: 0.3,
   dark: 0,
   darkT: 0,
+  /** Everything fades out and back in between one day and the next. 1 is black. */
+  veil: 0,
+  veilT: 0,
   hurt: 0,
   lamp: 1,
   shake: 0,
@@ -89,7 +98,7 @@ export const view = {
     cols: 1,
     landedAt: -9,
     pouring: 0,
-    air: [] as { at: number; len: number; way: 'in' | 'ticket'; col: number; off: number }[],
+    air: [] as { at: number; len: number; way: 'in' | 'lost' | 'ticket'; col: number; off: number }[],
     /** Money on the table, in pounds, as it climbs. */
     pounds: '',
   },
@@ -99,6 +108,7 @@ export const resetView = (): void =>
   void Object.assign(view, {
     godT: 0.3,
     darkT: 0,
+    veilT: 0,
     hurt: 0,
     lamp: 1,
     party: false,
@@ -120,11 +130,12 @@ export const kick = (n: number): void => void (view.shake = calm ? 0 : Math.max(
 export const flash = (n: number): void => void (view.flash = calm ? 0 : n);
 
 export function ease(dt: number): void {
-  const to = (k: 'god' | 'dark' | 'black' | 'stare', rate: number) => {
+  const to = (k: 'god' | 'dark' | 'veil' | 'black' | 'stare', rate: number) => {
     view[k] += (view[`${k}T`] - view[k]) * Math.min(1, dt * rate);
   };
   to('god', 0.9);
   to('dark', 6);
+  to('veil', 4.5);
   to('black', 9);
   to('stare', 3);
   view.shake = view.shake < 0.3 ? 0 : view.shake * Math.exp(-dt * 7);

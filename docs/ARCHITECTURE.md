@@ -6,7 +6,7 @@ That is what lets robots play thousands of days to test the balance, and lets yo
 
 ```mermaid
 flowchart TD
-  scenes["scenes/<br>menu, opening, paper, room,<br>pit, count, evening, ending"]
+  scenes["scenes/<br>menu, opening, night, paper,<br>room, pit, count, evening, ending"]
   app["app/<br>which scene, which day, saving"]
   ui["ui/<br>drawing, sound, speech, clock"]
   story["story/<br>ten days, clients, powers, paper,<br>tutorial, money between days"]
@@ -54,7 +54,9 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 | Add a menu item | `scenes/menu.ts` | Add a button, and a scene for it to open |
 | Add a client, or a visit | `story/clients.ts` | A visit names its day, and its stall must be one of the first three open that day. A new client also needs an id in `sim/types.ts`, a face in `ui/faces.ts` and a voice in `scenes/room.ts` |
 | Change what anything costs | `story/money.ts` | Then run `npm run campaign` |
-| Change what somebody says in the evening | `POWERS` in `story/powers.ts` | One line for each time they ask, seven headlines, and one line either way |
+| Change what somebody says in the evening | `POWERS` in `story/powers.ts` | An introduction, four evenings of small talk, seven headlines, and one line either way |
+| Change what your colleagues say | `MORNINGS` in `story/lines.ts` | One set for each day |
+| Change how busy it is | `asks` in `story/days.ts`, `TUNING` in `sim/content.ts` | Then run `npm run pace` |
 | Change what a law does | `RULES` in `sim/content.ts` for the words, `sim/stalls.ts` for the stall | Both, always. The front page prints the words |
 | Add a small picture or icon | `ui/drawings.ts` | Anything that stands for a word carries that word for screen readers |
 | Change how a stall behaves | `sim/stalls.ts` | Each has `begin`, `live` and `tell`. `tell` is what a careful player can see, in words. Whatever it says must also be in the picture |
@@ -62,7 +64,7 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 | Add a kind of promise | `JobKind` in `sim/types.ts`, then `sim/day.ts` | And how it reads, in full and in short, in `story/terms.ts` |
 | Change any number | `TUNING` in `sim/content.ts` | Then run `npm run bots` |
 | Change how something feels | `show()` in `scenes/pit.ts` | Every event's shake, sound and reaction is in one place |
-| Add or remove music | `src/assets/music/` | Every `.m4a`, `.mp3` or `.ogg` there plays in turn, in name order. `ui/music.ts` plays it |
+| Add or remove music | `src/assets/music/` | The file's name is what the player shows. Every `.m4a`, `.mp3` or `.ogg` there plays in turn, in name order. `ui/music.ts` plays it, and `ui/player.ts` is the buttons |
 | Change where things are in the pit | `cell()` in `scenes/pit.ts` and `#cells` in `style.css` | The page lays out the windows, and the canvas draws the stalls behind them |
 | Change the drawing | `ui/scene.ts` (the office), `ui/pit-scene.ts` (the pit), `ui/count-scene.ts` (the count) | It reads `view` and knows no rules |
 | Add a new screen | new file in `scenes/`, then `go(it)` | Clean up in `exit()` |

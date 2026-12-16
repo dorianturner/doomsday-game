@@ -218,15 +218,19 @@ export function perBet(
       if (since[0] !== want) since = [want, d.t];
       if (open(d, id) && d.t - since[1] >= (blind ? 0 : 0.4)) {
         if (d.pos[id] && d.pos[id].dir !== want) apply(d, { type: 'cash', id });
-        if (want && !d.pos[id] && apply(d, { type: want > 0 ? 'buy' : 'short', id })) {
+        else if (want && !d.pos[id] && apply(d, { type: want > 0 ? 'buy' : 'short', id })) {
           paid = d.stands[id].price;
           dir = want;
           bet = true;
         }
       }
       step(d);
-      for (const e of d.events.splice(0))
-        if (e.type === 'took' && e.id === id) made += dir * (d.stands[id].price / paid - 1);
+      for (const e of d.events.splice(0)) {
+        if (e.type !== 'took' || e.id !== id) continue;
+        made += dir * (d.stands[id].price / paid - 1);
+        // The tide never ends, so there every time you get out is the end of a bet.
+        if (id === 'harbour') bank();
+      }
     }
     bank();
   }

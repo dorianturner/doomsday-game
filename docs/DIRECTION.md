@@ -14,12 +14,13 @@
 
 | Time | What happens | What it changes |
 |---|---|---|
-| **The paper** | One headline, what you did, what somebody did back, and the law at today's stalls | What you know before the bell |
-| **The waiting room** | Faces and names. You see everybody, and then there's a bell. If they're Fine or better, they tell you when something will happen | Your promises, and who will come for you |
+| **Overnight** | Everything you did yesterday, and what somebody did about it | What you've caused |
+| **The paper** | One headline, and the law at today's stalls | What you know before the bell |
+| **The waiting room** | Your colleagues first, then faces and names. You see everybody, and then there's a bell. If they're Fine or better, they tell you when something will happen | Your promises, and who will come for you |
 | **The bell** | Pounds go in, five chips come out | What a chip is worth today |
 | **The pit** | Three stalls at first, up to seven as your pile grows. Read the picture, put chips on, get out | Chips and promises |
-| **The count** | One press empties the bag | Whose name goes in which envelope |
-| **After hours** | Each power wants one thing. Say yes to one of them | How a stall works, from tomorrow |
+| **The count** | Where every chip came from, one stall at a time | Who gets a seat on the ship |
+| **After hours** | Four doors, and you can only go through one. Then two front pages | How a stall works, from tomorrow |
 
 **Story mode** plays the ten days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
 
@@ -42,11 +43,11 @@ Keep a promise and their mood goes up one. Refuse and it drops one. Break one an
 
 ### The powers
 
-| Through | You reach | Starts with |
+| Who | Speaks for | Starts with |
 |---|---|---|
-| **Mags** | The Council | Harbour, Lifeboats |
-| **Oswin** | The Church | Candles, Miracles |
-| **PENNY** | The Machine | The Machine |
+| **Councillor Dray** | The Council | Harbour, Lifeboats |
+| **The Bishop** | The Church | Candles, Miracles |
+| **The Machine** | Itself. PENNY is its little sister | The Machine |
 | **Mr Hoshino** | The thing in the bay | Dry Land |
 
 Pip starts with Lemonade. He never rings. On some nights he goes out with a brush.
@@ -55,7 +56,7 @@ Pip starts with Lemonade. He never rings. On some nights he goes out with a brus
 Who sailed, and who holds the most stalls. A tie means nobody runs Grimble.
 
 ## Waiting for the owner's hands
-Built as agreed, but only a person can say if it's right: whether seven pictures can be read at once, whether whole chips feel like enough, and whether the prices are right for people and not only for robots.
+Built as agreed, but only a person can say if it's right: whether the first three days are slow enough and the last three fast enough, whether whole chips feel like enough, and whether the prices are right for people and not only for robots.
 
 ## What trading should feel like (Agreed)
 
@@ -77,6 +78,8 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
 ## Dropped
 
+- **Charts.** Chips move in whole steps now, and the picture already is the price. The chip filling up at the bottom of each window does the rest. The owner wasn't sure: if it's missed, it can come back.
+- **Ringing the powers through your staff.** You meet them yourself.
 - **Pounds in the pit, fractions of a chip, and odds on screen.** The owner wanted to win by reading the room, not by reading numbers.
 - **Size costing you.** Five at once shoved the price. It was true, and nobody could feel it. Three to a stall does the same job and is obvious.
 - **Ruining a stall.** Cut by the owner.

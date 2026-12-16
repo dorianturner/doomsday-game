@@ -21,6 +21,7 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     sink: 0,
     props: [],
     safe: 46,
+    asks: 1,
   },
   beats: [
     {

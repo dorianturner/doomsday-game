@@ -78,6 +78,7 @@ export function nextTide(d: Day, s: Stand): void {
   // In the tutorial it looks the right way for as long as it's still. After that you get a moment.
   s.n.plain = calmly(d) ? 1 : 0;
   s.n.held = 0;
+  s.n.lurch = 0;
   s.since = d.t;
   beat(d, s, 'tide', dir as Dir);
 }
@@ -93,6 +94,8 @@ export const water = (d: Day, s: Stand): number => {
   const u = flow(tideAt(d, s));
   return clamp(s.n.dir > 0 ? 1 - u : u);
 };
+/** Seconds it sits still for before anything happens. The Council's tides are half as long, so they get a bit less. In the tutorial everything stops to wait for you, so it can leave it later. */
+const stillFor = (d: Day, s: Stand): number => (calmly(d) ? 1.4 : law(d, s) === 'council' ? 1.9 : 2.6);
 export function stepHarbour(d: Day, s: Stand): void {
   if (!s.n.len) nextTide(d, s);
   const l = law(d, s);
@@ -103,6 +106,12 @@ export function stepHarbour(d: Day, s: Stand): void {
     s.n.stop = 0;
     s.n.held = between(d, 3, 6);
     beat(d, s, 'stopped');
+  }
+  // It waits its turn to stop. By then it's hardly moving, so nobody can tell.
+  if (!calmly(d) && d.setup.wild && !s.n.held && !s.n.lurch) {
+    const STILL = stillFor(d, s);
+    const left = s.n.len - (d.t - s.n.at);
+    if (left >= STILL && left - TICK < STILL && crowded(d, 'harbour')) s.n.at += TICK;
   }
   const u = tideAt(d, s);
   if (s.n.turn && u >= s.n.turn) {
@@ -117,6 +126,7 @@ export function stepHarbour(d: Day, s: Stand): void {
     s.n.b = back;
     s.n.at = d.t;
     s.n.len = left;
+    s.n.lurch = 1;
     s.n.dir = -s.n.dir;
     beat(d, s, 'mind', s.n.dir as Dir);
   } else if (u >= 1 && s.n.more) {
@@ -170,9 +180,13 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
         if (rnd(d) < duckOdds(d, s)) return out(d, s, h);
         s.price *= 1.15;
         beat(d, s, 'caught', 1);
-      } else if (d.t > (s.n.steady || 0) && rnd(d) < (0.1 + 0.22 * gone) * Math.sqrt(s.n.burn) * TICK) {
+      } else if (
+        d.t > (s.n.steady || 0) &&
+        !crowded(d, s.id) &&
+        rnd(d) < (0.1 + 0.22 * gone) * Math.sqrt(s.n.burn) * TICK
+      ) {
         // The flame ducks. Sometimes that's the end of it, and sometimes it's only somebody opening a door.
-        s.n.duck = d.t + between(d, 1.2, 2.1);
+        s.n.duck = d.t + between(d, 2.5, 3.3);
         s.price *= 0.96;
         beat(d, s, 'ducks');
       }
@@ -188,7 +202,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
     tell(d, s) {
       const l = law(d, s);
       if (s.phase === 'dark') {
-        const hot = d.t > s.n.relight - 1.3;
+        const hot = d.t > s.n.relight - 2.6;
         return {
           clue: hot ? 'He’s patting his pockets' : 'Out. He’s looking for a match',
           odds: 'Sliding in the dark',
@@ -241,13 +255,15 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       s.n.aboard = s.n.aboard
         ? Math.round((s.n.aboard * s.n.cap) / 20)
         : Math.floor(l === 'council' ? between(d, 1, 5) : between(d, 6, l === 'bay' ? 13 : 14));
-      s.n.gap = l === 'council' ? 1.1 : 1.9;
+      s.n.gap = l === 'council' ? 1.3 : 2.6;
       s.n.floats = l === 'church' && rnd(d) < 0.25 ? 1 : 0;
       nextAboard(d, s);
     },
     live(d, s, h) {
       s.price *= 1 + (rnd(d) - 0.5) * 0.006;
       if (d.t < s.n.next) return;
+      // The next one waits on the steps while you're busy.
+      if (s.n.cap - s.n.aboard > 3 && s.n.cap - s.n.aboard - s.n.weight <= 3 && crowded(d, s.id)) return;
       const l = law(d, s);
       const w = s.n.weight;
       const room = s.n.cap - s.n.aboard;
@@ -426,6 +442,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
           beat(d, s, 'full');
           return h.settle(d, s, 'end');
         }
+        if (crowded(d, s.id)) return;
         shadow(d, s);
         return;
       }
@@ -475,7 +492,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       s.s.pic = (PICTURES.find((p) => p.id === s.s.pic) ?? pick(d, set)).id;
       s.n.line = 0;
       s.n.high = 0;
-      s.n.secs = l === 'machine' ? 0.85 : 1.3;
+      s.n.secs = l === 'machine' ? 1.1 : 1.7;
     },
     live(d, s, h) {
       if (s.glide) {
@@ -572,7 +589,7 @@ function shadow(d: Day, s: Stand): void {
   s.n.rumble = rnd(d) < s.n.acc === Boolean(s.n.burp) ? 1 : 0;
   s.n.skip = !s.n.burp && rnd(d) < (l === 'church' ? 0.2 : l === 'machine' ? 0.25 : 0) ? 1 : 0;
   const from = s.phase === 'gather' ? s.since + s.n.wait : d.t;
-  s.n.next = from + (l === 'church' ? 3.6 : 2.2);
+  s.n.next = from + (l === 'church' ? 4.2 : 2.7);
 }
 /** The stall next door, if Pip could paint it. */
 function neighbour(d: Day, s: Stand): StandId | '' {
@@ -607,7 +624,7 @@ export function tell(d: Day, id: StandId): Told {
   if (id !== 'harbour') return STALLS[id].tell(d, s);
   const left = s.n.len ? s.n.len - (d.t - s.n.at) : 9;
   // The water goes still before a tide that was always going to end. A tide that changes its mind gives no warning.
-  const still = left < 1.4 && !s.n.held;
+  const still = left < stillFor(d, s) && !s.n.held && !s.n.lurch;
   const outward = s.n.dir > 0;
   return {
     clue:
@@ -633,6 +650,23 @@ export function tell(d: Day, id: StandId): Told {
     hot: still,
   };
 }
+/** Is this stall asking you something right now? Its window lights up when it is. */
+export const asks = (d: Day, id: StandId): boolean => {
+  const s = d.stands[id];
+  // Under the Church he trades in secret, so there's no light to see by.
+  if (id === 'lemon' && d.setup.laws.lemon === 'church') return false;
+  if (s.phase === 'gather') return true;
+  return (s.phase === 'live' || s.phase === 'dark') && Boolean(tell(d, id).hot);
+};
+/** True when as many stalls as you can be expected to follow are asking right now. */
+export const full = (d: Day, but?: StandId): boolean =>
+  d.board.slice(0, d.opened).filter((id) => id !== but && asks(d, id)).length >= d.setup.asks;
+/** True when this would be a bad moment for anything new. */
+export const crowded = (d: Day, but?: StandId): boolean =>
+  (d.setup.asks === 1 && d.t < d.breather) ||
+  // Somebody's been told a time, so everybody else makes way for it.
+  (d.setup.asks < 99 && d.plans.some((p) => p.tag && p.id !== but && Math.abs(p.at - d.t) < 3)) ||
+  full(d, but);
 /** How likely it is to go wrong in the next moment, 0 to 1, for the two stalls where that changes all the time. The picture shows it. */
 export const risk = (d: Day, id: StandId): number => {
   const s = d.stands[id];

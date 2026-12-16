@@ -70,13 +70,11 @@ export function place() {
   for (const k of Object.keys(bubs) as Who[]) {
     const e = bubs[k]!.e;
     if (view.stage === 'market') {
-      // In the pit your staff talk from your own corner, so nobody's stall is hidden.
-      const b = view.self.box;
+      // In the pit your staff talk over the top bar, so nobody's stall is hidden.
       e.classList.add('corner');
       e.dataset.who = k === 'mags' ? 'Mags' : k === 'oswin' ? 'Oswin' : '';
-      e.style.left = `${b.x + 6}px`;
-      e.style.top = `${b.y + 6}px`;
-      e.style.width = `${Math.min(b.w - 12, 420)}px`;
+      e.style.left = '0';
+      e.style.top = '0';
       continue;
     }
     if (k === 'visitor') {
