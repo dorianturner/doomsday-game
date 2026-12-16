@@ -25,10 +25,11 @@ Any one of these means the change can't go in.
 - `sim` or `story` using the screen, a timer or loose randomness.
 - A rule changed inside a screen, instead of through `apply()`.
 - A test loosened, skipped or deleted without a reason in the description.
-- `npm run bots` shows leaving early beating holding, or random play making good money.
+- `npm run bots` shows a sure thing: betting blind making more than about a tenth on any stall under any law, or random play making good money.
 - Text clipped or overlapping, or sideways scrolling, at 390px or 1280px wide.
 - Anything added to `story/approved.ts` by anyone but the owner.
-- An incident that arrives without its warning.
+- Sabotage that arrives without its warning, or in a lull.
+- A law whose words aren't exactly what the stall does.
 - A secret, key or private file in the change.
 
 ## 3. The trading screen

@@ -5,6 +5,7 @@ import { view } from './view';
 import { bubs, type Who } from './talk';
 import { B2, B3, BO, K, K2, R, R2, bx, el, flame, hB, hB2, hK, hK2, hS, hW, li, pa, x } from './ink';
 import { drawPit } from './pit-scene';
+import { drawCount } from './count-scene';
 import { drawFace } from './faces';
 
 const cv = $('#c') as HTMLCanvasElement,
@@ -54,7 +55,7 @@ const BL: { x: number; w: number; h: number; t: number; c: number; o: number; n:
 }
 const pos = () => ({
   mags: -Math.min(390, vw * 0.335),
-  oswin: Math.min(250, vw * 0.155),
+  oswin: view.stage === 'count' ? Math.min(400, vw * 0.33) : Math.min(250, vw * 0.155),
   penny: Math.min(455, vw * 0.365),
 });
 export function place() {
@@ -76,7 +77,8 @@ export function place() {
       continue;
     }
     e.style.left = clamp(X, w + 10, W - w - 10) + 'px';
-    e.style.top = Math.max(e.offsetHeight + ($('#hud').hidden ? 10 : 66), top[k] * sc + view.oy) + 'px';
+    e.style.top =
+      Math.max(e.offsetHeight + ($('#hud').hidden ? 10 : $('#hud').offsetHeight + 4), top[k] * sc + view.oy) + 'px';
   }
 }
 const arch = (X: number, w: number, top: number, bot: number) => {
@@ -147,7 +149,7 @@ export function scene() {
         f = Math.sin(t * 9 + i * 2) * 6;
       li(`M${X - 9} ${Y - f}L${X} ${Y}L${X + 9} ${Y - f}`, K, 2.6);
     }
-    if (view.partyOn)
+    if (view.party)
       for (let i = 0; i < 14; i++) {
         const a = (i * Math.PI) / 7 + t * 0.5;
         x.fillStyle = i % 2 ? R : BO;
@@ -159,9 +161,9 @@ export function scene() {
       }
     /* the thing: pure ink with white engraved ribs */
     const gy = lerp(262, 12, view.god) + Math.sin(t * 0.6) * 4,
-      gx = 20 + view.turn * 330,
+      gx = 20,
       gw = 235,
-      mad = clamp(1 - (t - view.sabotagedAt) / 4) || (view.holding ? view.pull : 0);
+      mad = clamp(1 - (t - view.sabotagedAt) / 4);
     x.save();
     x.beginPath();
     x.rect(-h, -400, 2 * h, 676);
@@ -273,7 +275,7 @@ export function scene() {
       x.globalAlpha = 0.16;
       x.fillRect(b.x, Y, b.w * 0.45, 150);
       x.globalAlpha = 1;
-      const lit = view.out < b.o * 0.96 && view.hurt < b.n * 1.05;
+      const lit = view.hurt < b.n * 1.05;
       for (let j = 0; j < 4; j++)
         for (let k = 0; k < 2; k++)
           if ((j * 3 + k * 5 + ((b.n * 9) | 0)) % 4) {
@@ -282,21 +284,6 @@ export function scene() {
             pa(`M${X} ${yy + 9}v-6l2.5-4 2.5 4v6z`, lit ? (b.n > 0.9 ? '#d9382f' : '#e9e0c8') : '#1d1a20');
           }
     }
-    if (view.sea > 0.01) {
-      const Y = lerp(350, 392, view.sea);
-      let d = `M${-h} 600`;
-      for (let X = -h; X <= h; X += 20)
-        d += `L${X} ${lerp(520, Y, clamp(view.sea * 1.3)) + Math.sin(X * 0.03 + t * 2) * 5}`;
-      d += `L${h} 600z`;
-      x.globalAlpha = 0.94;
-      pa(d, '#222a2e');
-      x.globalAlpha = 0.5;
-      pa(d, hW);
-      x.globalAlpha = 1;
-      li(d, B2, 2);
-    }
-    if (view.turn > 0.05)
-      for (let i = 0; i < 7; i++) bx(h * 0.55 + i * 13, 318 - (i % 3) * 4, 4, 7, view.far && t % 9 > i ? K : '#e9e0c8');
     /* gothic window wall */
     const n = vw > 560 ? 3 : 1,
       side = 20,
@@ -371,9 +358,11 @@ export function scene() {
     }
     people(t);
     if (view.visitor) visitor(t);
-    /* telephone */
-    {
-      const r = view.stage == 'morning' || view.partyOn ? Math.sin(t * 50) * (Math.sin(t * 4) > 0.3 ? 2 : 0) : 0;
+    if (view.stage !== 'count') {
+      const r =
+        view.stage == 'morning' || view.stage == 'evening' || view.party
+          ? Math.sin(t * 50) * (Math.sin(t * 4) > 0.3 ? 2 : 0)
+          : 0;
       const px = vw < 600 ? -12 : -60;
       pa(`M${px - 36} 502l10-36h52l10 36z`, K);
       li(`M${px - 35} 500l10-34h50`, B2, 2);
@@ -402,14 +391,21 @@ export function scene() {
     );
     v.addColorStop(0, 'rgba(5,4,6,0)');
     v.addColorStop(1, 'rgba(5,4,6,.62)');
-    if (!view.partyOn) {
+    if (!view.party) {
       x.fillStyle = v;
       x.fillRect(0, 0, W, view.sh + 2);
     }
   }
-  if (view.dark > 0.01 && view.stage != 'lever') {
+  if (view.dark > 0.01) {
     x.fillStyle = `rgba(5,4,6,${view.dark * 0.74})`;
     x.fillRect(0, 0, W, view.sh + 2);
+  }
+  if (view.stage === 'count') {
+    x.save();
+    x.translate(W / 2 + (Math.random() - 0.5) * s, view.oy + (Math.random() - 0.5) * s);
+    x.scale(sc, sc);
+    drawCount(t, vw, ($('#hud').offsetHeight - view.oy) / sc);
+    x.restore();
   }
   if (view.flash > 0.01) {
     fx.fillStyle = `rgba(233,224,200,${view.flash})`;
@@ -418,9 +414,8 @@ export function scene() {
 }
 function people(t: number) {
   const p = pos(),
-    party = view.partyOn,
+    party = view.party,
     tk = (k: Who) => (bubs[k] && clock.now < bubs[k]!.talk ? Math.abs(Math.sin(t * 17)) * 7 : 0),
-    lost = view.ending == 'lost' && view.stage == 'after',
     mkt = view.stage == 'market',
     look = (X: number, d: number) => clamp(((mx || W / 2) - W / 2) / sc - X, -200, 200) / d;
   /* Mags */ if (view.stage != 'title') {
@@ -479,6 +474,13 @@ function people(t: number) {
         Math.sin(t * 2.7 + 1) * 2 + (mkt ? Math.sin(t * 22) * 1.3 : 0) - (party ? Math.abs(Math.sin(t * 12)) * 32 : 0);
     x.save();
     x.translate(X, b + 6);
+    // Off his chair, and back up again a moment later, pretending he meant it.
+    const fell = t - view.fellAt;
+    if (fell >= 0 && fell < 2.2) {
+      const u = fell < 0.35 ? fell / 0.35 : fell < 1.5 ? 1 : 1 - (fell - 1.5) / 0.7;
+      x.translate(u * 46, u * 150);
+      x.rotate(u * 1.1);
+    }
     if (party) {
       li('M-50 462L-80 372', K, 23);
       li('M-60 462L-89 374', B3, 2);
@@ -514,34 +516,21 @@ function people(t: number) {
       K,
     );
     li('M-40 350Q-30 328-8 326M-36 342Q-24 330-12 331', B3, 1.6);
-    const wide = party || lost || (view.ending == 'won' && view.stage == 'after') ? 3 : 0;
+    const wide = party ? 3 : 0;
     for (const s of [-1, 1]) {
       el(s * 16, 380, 11 + wide, 11.5 + wide, '#f4ecd8');
       x.strokeStyle = K;
       x.lineWidth = 2;
       x.stroke();
-      el(s * 16 + (lost ? 0 : look(X, 50)), 382 + (lost ? 4 : 0), 3.6, 4.4, K);
-      li(
-        `M${s * 30} ${lost || view.stage == 'after' ? 366 : 363}L${s * 8} ${lost || view.stage == 'after' ? 355 : 360}`,
-        K,
-        3,
-      );
+      el(s * 16 + look(X, 50), 382, 3.6, 4.4, K);
+      li(`M${s * 30} 363L${s * 8} 360`, K, 3);
     }
     li('M0 388l-3 9h6', K, 1.6);
     const m = tk('oswin');
     if (party) el(0, 412, 13, 11, K);
     else if (m > 2) el(0, 411, 7, 2 + m * 0.8, K);
     else li('M-7 412q7-5 14 0', K, 3);
-    if (view.box) {
-      bx(-60, 454, 120, 70, '#6a6252');
-      bx(-60, 454, 120, 70, hK);
-      li('M-60 454H60V520', K, 3);
-      li('M-60 520V454H60', B2, 2);
-      pa('M-34 454l4-22h14l4 22z', K);
-      li('M-32 452l3-19h12', B2, 1.6);
-      bx(10, 430, 8, 24, BO);
-      bx(30, 438, 20, 16, R);
-    } else {
+    {
       bx(52, 414, 14, 54, BO);
       bx(59, 414, 7, 54, hK);
       pa('M52 414q2 12 0 20q5 2 5-8z', BO);
@@ -551,7 +540,7 @@ function people(t: number) {
     }
     x.restore();
   }
-  /* PENNY: a terminal in an iron shrine */ {
+  /* PENNY: a terminal in an iron shrine */ if (view.stage !== 'count') {
     const X = p.penny;
     x.save();
     x.translate(X, party ? Math.sin(t * 20) * 4 : 0);
@@ -571,10 +560,10 @@ function people(t: number) {
     x.beginPath();
     x.arc(0, 316, 13, 0, 7);
     x.stroke();
-    el(0, 316, 6, 6, view.penny ? '#d9382f' : B3);
+    el(0, 316, 6, 6, B3);
     bx(-54, 346, 108, 94, K);
     li('M-54 346H54V440H-54z', B2, 2);
-    const c = view.penny ? '#f2483f' : '#e9e0c8',
+    const c = '#e9e0c8',
       tl = tk('penny') > 3,
       wk = t % 5 < 0.14;
     bx(-36, 372, 12, wk ? 3 : 14, c);
@@ -584,12 +573,6 @@ function people(t: number) {
       bx(-26, 398, 7, 7, c);
       bx(-19, 405, 38, 6, c);
       bx(19, 398, 7, 7, c);
-    }
-    if (view.penny) {
-      x.font = '700 14px "Courier New",monospace';
-      x.fillStyle = c;
-      x.textAlign = 'center';
-      x.fillText('door codes', 0, 432);
     }
     for (let i = 0; i < 7; i++) {
       bx(-50 + i * 15, 456, 10, 9, i == 3 ? R : B2);

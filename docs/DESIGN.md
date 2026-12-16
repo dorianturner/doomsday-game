@@ -4,35 +4,55 @@
 You are rewarded for the world ending, right up until it costs you someone you like.
 
 ## The pit
-**Follow the crowd in. Get out before it bursts.** Everything else is there to make that harder.
+**Seven stalls, each with its own way of going wrong, and its own way of giving itself away.** Reading them pays. Nothing is a sure thing.
 
-1. **Read the room.** People run to a stand before its price moves.
-2. **Hold your nerve.** A run pays more every second, and the chance of it bursting climbs too. The chance on screen is the real one.
-3. **Keep your promises.** Clients want odd things at the bell, and they clash with making money.
-4. **Ruin something.** You can burst any bubble yourself, twice. The sea comes up a metre each time.
-
-**Lulls are part of it.** Nothing happens for a while, then two stands go at once. Don't fill the gaps.
-
-### Things going wrong
-Every incident warns you, every time, and each one asks for a different decision.
-
-| Incident | The sign | What you decide |
+| Stall | What it does | What you watch |
 |---|---|---|
-| The exchange explodes | Smoke, shaking, four seconds | Get out, or leave your bets running for ten seconds without you |
-| Adverts | The screen feels warm | Close them, or buy the one that's real |
-| Blackout | Lights flicker | Trade blind, or wait |
-| Goose | Honking | Shoo it, or lose that stand for a while |
-| The thing looks | Everyone acts natural | Every run is about to reverse |
+| **Harbour** | Tide out, price up. Tide in, price down | The water, and the gulls landing just before it turns |
+| **Candles** | Climbs while there's wax, then slides in the dark until somebody finds a match | The wax, and Brother Wick's pockets |
+| **Lemonade** | Pip holds something up, and then does it | What he's holding |
+| **Miracles** | Barry manages it, or it was a parable | Backstage: a trapdoor, or the instructions |
+| **Lifeboats** | Climbs as it fills. Sails if it's exactly full, sinks if it's too heavy | Seats left, and the luggage that's next |
+| **Dry Land** | Drops with each bite. Springs back if it disagrees with him | The shadow, and his stomach |
+| **The Machine** | Draws a picture with its own price | The first few lines. Name the picture |
 
-Never more than two adverts at once.
+1. **Chips, not bet sizes.** One chip is a tenth of the day's desk, and is worth the same all day. ▲ buys, ▼ shorts, and there's no limit but your own.
+2. **Your pile is on the counter.** Bone chips stand on it if you bought. Black and red ones hang under it if you shorted. They grow and shrink as you watch.
+3. **▼ stops at nothing.** One press too many never turns into a bet the other way.
+4. **Every clue is at its own stall, but one.** Keith, with the red umbrella, hurries to a stall just before it moves and is wrong seven times in ten.
+5. **You can always see what you'd lose.** "If it goes now" is on the button.
+
+**Lulls are part of it.** Twice a day everybody goes for tea. Don't fill the gaps.
+
+### Somebody you let down
+There are no random disasters. Everything that goes wrong in the pit is a person you refused or broke a promise to, and you are told who and when before the bell.
+
+| Who | What they do | What you decide |
+|---|---|---|
+| **Thrupp** | Shells your biggest pile | Move it, or swap it for a small one |
+| **Pip** | Gives lemonade away, and every mob leaves | Cash out first, or be standing at Lemonade |
+| **Vane** | Copies your biggest pile, then dumps it | Let him copy nothing, and he pays you |
+| **Pellow** | Sends the man from room six to sit on it | Wait, or give him a chip |
+| **Crumb** | Takes his candles back. Ten seconds of dark | Play by shape, or get out |
+| **Hoshino** | His manager looks in. Every run turns round | Act natural, on the other side |
+
+Never more than two in a day, and never in a lull.
+
+## The count
+Silence, then one tower of chips under one lamp, climbing to a line marked with the price of a ticket. You hold the button. Worst first, so it ends on the good one. Losses slide away without a sound. Each chip that lands is a note higher than the last. The ship's horn is kept for the moment you cross the line, and is never used for being close.
+
+## The evening
+One call a night. You talk one of four powers into something, and it's **true in the morning**. The front page rewrites itself as you talk, and what it says is exactly what will happen. You choose how far: a notice, a law, or a law with a parade. Whoever you took the stall from usually answers while you sleep.
 
 ## Rules to protect
-- **Quiet, quiet, dread, then everything at once.** The win is the loudest moment. Nothing else may compete with it.
+- **Quiet, quiet, dread, then everything at once.** The horn at the count is the loudest moment. Nothing else may compete with it.
 - **A loss is silence.** No explosion, no jingle.
 - **Numbers on screen are true.** No fake near misses, no hidden thumb on the scale.
 - **Four stands at most.** Depth comes from how they differ, not from how many there are.
 - **Every stand and promise changes how you play.** If it is only a new name, cut it.
-- **Holding must beat selling early.** `npm run bots` checks this.
+- **No sure things.** Betting blind makes next to nothing on every stall under every law. Reading pays, and still loses a fifth to a third of the time. `npm run bots` and the tests check both.
+- **One mood scale for everybody.** Furious, Cross, Fine, Fond. Clients and powers use the same four words.
+- **A law changes how a stall works, never which way it goes.** If a law tells you what to bet, it's wrong.
 - **The cast remembers exact things.** "You shorted her street three times" beats "You monster".
 
 ## The humour

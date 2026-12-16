@@ -63,33 +63,6 @@ const SPECS: Record<string, Spec> = {
       el(30, -188, 5, 5, R);
     },
   },
-  bone: {
-    w: 36,
-    h: 42,
-    kind: 'skull',
-    over: () => {
-      bx(-44, -150, 88, 8, K);
-      bx(-28, -196, 56, 48, K);
-      bx(-28, -160, 56, 9, R);
-      li('M-44 -150H44M-27 -158V-195H27V-158', B2, 2);
-      pa('M8 -195H27V-160H8z', hB);
-    },
-  },
-  barrel: {
-    w: 44,
-    h: 42,
-    brow: 1,
-    under: () => {
-      pa('M-66 0Q-76 -38 -62 -66H62Q76 -38 66 0z', K2);
-      li(
-        'M-66 0Q-76 -38 -62 -66H62Q76 -38 66 0M-71 -22H71M-69 -46H69M-30 0Q-34 -36 -28 -66M30 0Q34 -36 28 -66',
-        B2,
-        2.4,
-      );
-    },
-    over: (m) =>
-      pa(`M0 -92Q-16 -104 -42 -${86 + m.mood * 6}Q-22 -78 0 -86Q22 -78 42 -${86 + m.mood * 6}Q16 -104 0 -92z`, K),
-  },
   lifeboat: {
     w: 37,
     h: 42,
@@ -110,32 +83,6 @@ const SPECS: Record<string, Spec> = {
       el(-16, -112, 12, 10, K);
     },
   },
-  relic: {
-    w: 32,
-    h: 44,
-    under: (m) => {
-      x.strokeStyle = BO;
-      x.lineWidth = 4;
-      x.beginPath();
-      x.ellipse(0, -176 + Math.sin(m.t * 2) * 3, 34, 9, 0, 0, 7);
-      x.stroke();
-      pa('M-56 -30Q-60 -164 0 -164Q60 -164 56 -30z', K);
-      li('M-55 -32Q-59 -163 0 -163Q59 -163 55 -32', B2, 2.4);
-    },
-    over: () => pa('M-38 -124Q0 -152 38 -124Q40 -146 0 -154Q-40 -146 -38 -124z', BO),
-  },
-  fog: {
-    w: 36,
-    h: 44,
-    kind: 'none',
-    over: (m) => {
-      pa('M-58 -134Q0 -116 58 -134Q30 -142 30 -172Q0 -182 -30 -172Q-30 -142 -58 -134z', K);
-      li('M-57 -134Q0 -117 57 -134M-30 -148Q0 -138 30 -148', B2, 2.4);
-      pa('M-44 -78Q0 -54 44 -78L40 -44Q0 -26 -40 -44z', R);
-      pa('M18 -54L44 -8L26 -4L8 -46z', R2);
-      for (let i = 0; i < 4; i++) li(`M${-60 + Math.sin(m.t + i) * 12} ${-100 + i * 26}q30 -10 60 0t60 0`, B3, 3);
-    },
-  },
   lemon: {
     w: 33,
     h: 36,
@@ -145,6 +92,61 @@ const SPECS: Record<string, Spec> = {
       pa('M-20 -146L0 -178L20 -146z', BO);
       li('M-20 -146L0 -178L20 -146M-8 -158H8', K, 2);
       bow(-50);
+    },
+  },
+  miracle: {
+    w: 34,
+    h: 43,
+    under: (m) => {
+      x.strokeStyle = BO;
+      x.lineWidth = 4.5;
+      x.beginPath();
+      x.ellipse(Math.sin(m.t * 1.7) * 4, -170 + Math.sin(m.t * 2) * 3, 32, 8, 0.12, 0, 7);
+      x.stroke();
+    },
+    over: (m) => {
+      // A bath towel, worn with conviction.
+      pa('M-38 -112Q-40 -148 0 -148Q40 -148 38 -112Q26 -132 0 -130Q-26 -132 -38 -112z', B2);
+      pa('M-30 -74Q0 -50 30 -74L34 -40Q0 -20 -34 -40z', BO);
+      li('M-30 -66Q0 -42 30 -66M-31 -54Q0 -30 31 -54', B3, 2);
+      if (m.mood < 0)
+        for (let i = 0; i < 3; i++) {
+          const d = (m.t * 0.9 + i * 0.33) % 1;
+          pa(`M${-26 + i * 26} ${-128 + d * 30}q-4 8 0 11q4 -3 0 -11z`, BO);
+        }
+    },
+  },
+  land: {
+    w: 33,
+    h: 41,
+    coat: K2,
+    under: () => {
+      el(22, -148, 17, 15, B2);
+      li('M12 -156q10 6 20 0M11 -148q11 7 22 0', K, 1.6);
+    },
+    over: () => {
+      pa('M-36 -106Q-34 -142 0 -142Q36 -142 36 -106Q22 -130 -4 -126Q-26 -124 -36 -106z', B2);
+      li('M-30 -118Q-10 -134 20 -130', K, 1.6);
+      x.strokeStyle = K;
+      x.lineWidth = 2.6;
+      for (const s of [-1, 1]) {
+        x.beginPath();
+        x.ellipse(s * 15, -100, 13, 10, 0, 0, 7);
+        x.stroke();
+      }
+      // The rubber behind her ear.
+      bx(34, -112, 18, 9, R, 2);
+    },
+  },
+  /** The man from room six. Nobody knows what he does. He sits. */
+  six: {
+    w: 42,
+    h: 46,
+    brow: -0.4,
+    over: () => {
+      pa('M-52 -120Q0 -106 52 -120L34 -130Q30 -160 0 -160Q-30 -160 -34 -130z', K2);
+      li('M-52 -120Q0 -106 52 -120M-34 -130Q-30 -160 0 -160Q30 -160 34 -130', B2, 2.4);
+      li('M-14 -70q14 -4 28 0', K, 3);
     },
   },
   /* ---------- clients ---------- */

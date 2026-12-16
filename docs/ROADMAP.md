@@ -4,13 +4,13 @@
 
 | Part | State |
 |---|---|
-| Menu, opening, tutorial day | Working. Menu: Story mode, or Continue (your save, or halfway at day 26 for demos). The opening advances on any click and can be skipped. No settings or credits. |
-| The paper | Working. Reports what you did last night. |
-| Waiting room | Six clients, each with three visits: first, promise kept, promise broken. |
-| The pit | Nine stands, five incidents. Balanced by bots. Not yet played by strangers. |
-| The lever | Working, once a day. |
-| After hours | Four factions, sixteen conversations. |
-| Ten days and endings | All playable. Endings depend on who sails, not yet on what you did. |
+| Menu, opening, tutorial day | Working. Menu: Story mode, or Continue (your save, or halfway at day 26 for demos). The tutorial teaches buying, cashing out and shorting on Harbour, then leaves you with a candle. No settings or credits. |
+| The paper | Working. What you did, what was done back, and every law at today's stalls. |
+| Waiting room | Six clients, 29 visits, three replies and three deals each. You see everybody. |
+| The pit | Seven stalls, five possible owners each, six ways to be sabotaged. Balanced by robots. Not yet played by strangers. |
+| The count | Working. Tickets from the third night. |
+| After hours | Four powers, 28 laws, one call a night. Rivals answer. Pip paints. |
+| Ten days and endings | All playable. Who sailed, and who runs Grimble. |
 
 **Every word is a draft** until the owner approves it. See `docs/CONTENT.md`.
 
@@ -22,11 +22,11 @@
 
 After that:
 - More clients as odd as Mrs Pellow, one at a time.
-- Factions that go too far: being made mayor, being made a saint.
+- Powers that go too far: being made mayor, being made a saint.
 - Endings that remember what you did to the town.
 - Desktop build and Steam page. See [DEPLOY.md](../DEPLOY.md).
 
 ## Open questions
-- Is one lever pull a day too many over ten days?
-- Saying yes to everybody costs more than it pays. Is that funny or only annoying?
-- Are four stands readable for a new player on day three?
+- Robots end with one ticket if they're careful, two if they're good. Is that the right race for people?
+- About six stories in ten end with nobody running Grimble, when robots ring people at random. Does somebody playing with a plan win the town?
+- Four stalls on a phone are tight. The seller makes way for the thing being sold. Is that enough?

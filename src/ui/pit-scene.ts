@@ -1,12 +1,19 @@
-/** The trading floor: the sellers at their stands, the crowd running between them, and the thing looking in. Reads `view` only. */
+/**
+ * The trading floor: seven kinds of stall, each with its own thing that swells, the chips on the counters, the crowd, and
+ * Keith. Reads `view` only.
+ *
+ * The test for every stall: cover the numbers, and you should still know which one it is and how close it is to going.
+ */
+import { PICTURES } from '../sim/content';
+import type { Owner, StandId } from '../sim/types';
 import { clamp } from './dom';
 import { clock } from './clock';
-import { drawFace } from './faces';
-import { B2, B3, BO, K, K2, R, bx, el, flame, hB, hB2, hK, li, pa, x } from './ink';
+import { drawFace, type Mood } from './faces';
+import { B2, B3, BO, K, K2, K3, R, bx, el, flame, hB, hB2, hK, li, pa, x } from './ink';
 import { view, type PitStand } from './view';
 
 interface Trader {
-  at: number;
+  mob: number;
   x: number;
   off: number;
   row: number;
@@ -16,11 +23,11 @@ interface Trader {
   slow: number;
   seed: number;
 }
-const CROWD = 78;
-const crowd: Trader[] = Array.from({ length: CROWD }, (_, i) => {
+const EACH = 25;
+const crowd: Trader[] = Array.from({ length: EACH * 3 }, (_, i) => {
   const r = (n: number) => Math.abs(Math.sin(i * 127.1 + n * 311.7) * 43758.5) % 1;
   return {
-    at: i % 4,
+    mob: i % 3,
     x: 0,
     off: r(1) - 0.5,
     row: Math.floor(r(2) * 4),
@@ -31,36 +38,491 @@ const crowd: Trader[] = Array.from({ length: CROWD }, (_, i) => {
     seed: r(6),
   };
 }).sort((a, b) => a.row - b.row);
-
-const PULL: Record<PitStand['mood'], number> = {
-  calm: 1,
-  gathering: 5,
-  bubble: 8,
-  leaving: 0.25,
-  panic: 0.12,
-  dazed: 0.5,
-};
+/** Where each of the three mobs is. null is the tea urn. */
+const mobs: (StandId | null)[] = [null, null, null];
+const keith = { x: 0, seen: false };
 let last = 0;
 
-/** Moves people from stands with too many to stands with too few. They leave one at a time, so it looks like a crowd and not a tide. */
-function herd(dt: number): void {
-  const n = view.pit.length;
-  if (!n) return;
-  const total = view.pit.reduce((s, p) => s + PULL[p.mood] * (1 + p.strain * 0.6), 0);
-  const want = view.pit.map((p) => (PULL[p.mood] * (1 + p.strain * 0.6) * CROWD) / total);
-  const have = new Array<number>(n).fill(0);
-  for (const c of crowd) have[(c.at = Math.min(c.at, n - 1))]++;
-  for (const c of crowd) {
-    if (have[c.at] - want[c.at] < 1 || Math.random() > dt * 2.4 * c.slow) continue;
-    let best = -1;
-    for (let i = 0; i < n; i++)
-      if (want[i] - have[i] > 1 && (best < 0 || want[i] - have[i] > want[best] - have[best])) best = i;
-    if (best < 0) continue;
-    have[c.at]--;
-    have[best]++;
-    c.at = best;
+/** Sends the mobs where the rules say they are, moving as few of them as it can. */
+function herd(): void {
+  const want = new Map(view.pit.map((p) => [p.id, p.mobs]));
+  for (let i = 0; i < 3; i++) {
+    const at = mobs[i];
+    const left = at ? (want.get(at) ?? 0) : 0;
+    if (at && left > 0) want.set(at, left - 1);
+    else mobs[i] = null;
+  }
+  for (const [id, n] of want)
+    for (let k = 0; k < n; k++) {
+      const free = mobs.indexOf(null);
+      if (free >= 0) mobs[free] = id;
+    }
+}
+
+const TAU = 6.2832;
+const write = (t: string, X: number, Y: number, size: number, c = BO, edge = K): void => {
+  x.font = `700 ${size}px "Grenze Gotisch", serif`;
+  x.textAlign = 'center';
+  x.lineJoin = 'round';
+  x.lineWidth = size * 0.22;
+  x.strokeStyle = edge;
+  x.strokeText(t, X, Y);
+  x.fillStyle = c;
+  x.fillText(t, X, Y);
+};
+const wave = (X: number, Y: number, w: number, t: number, c: string, thick: number): void => {
+  let d = `M${X} ${Y}`;
+  for (let i = 0; i < w; i += 22) d += `q5.5 ${-7 - Math.sin(t * 2 + i) * 2} 11 0t11 0`;
+  li(d, c, thick);
+};
+
+/* ---------- what swells, one per stall. Drawn standing on the counter at 0,0 ---------- */
+
+type Draw = (p: PitStand, t: number, face: (who: string, X: number, size: number, m?: Partial<Mood>) => void) => void;
+const PROPS: Record<StandId, Draw> = {
+  harbour(p, t, face) {
+    const lost = p.phase === 'live' && p.age < 0;
+    face('harbour', -64, 0.78, { mood: 0.5 - p.water * 1.5 });
+    // Number 9, Dunmore Road. The water comes up it.
+    pa('M2 0V-84L52 -128L102 -84V0z', BO);
+    pa('M52 -128L102 -84V0H74V-84z', hK);
+    pa('M-6 -80L52 -132L110 -80L102 -74L52 -118L2 -74z', K);
+    bx(20, -70, 22, 24, K);
+    bx(62, -70, 22, 24, K);
+    li('M31 -70v24M20 -58h22M73 -70v24M62 -58h22', B2, 2.4);
+    bx(41, -32, 22, 32, K);
+    if (p.hot)
+      for (let i = 0; i < 3; i++) {
+        // The gulls land just before it turns.
+        const X = 28 + i * 24;
+        const Y = -118 - (i === 1 ? 18 : 0);
+        pa(`M${X - 9} ${Y}q9 -12 19 -3l7 2l-7 3q-9 7 -19 -2z`, BO);
+        el(X + 8, Y - 4, 1.6, 1.6, K);
+        li(`M${X} ${Y + 3}v6`, R, 2);
+      }
+    const top = -6 - p.water * 100;
+    x.save();
+    x.beginPath();
+    x.rect(-122, -140, 244, 140);
+    x.clip();
+    x.globalAlpha = 0.74;
+    bx(-122, top, 244, 150, '#1b2327');
+    x.globalAlpha = 1;
+    const still = p.hot ? 0.15 : 1;
+    for (let i = 1; i < 6; i++) wave(-126, top + i * 19, 250, t * still + i, '#5d6c70', 1.6);
+    wave(-126, top, 250, t * 1.4 * still, p.n.dir < 0 ? R : BO, 5);
+    if (p.water > 0.5) pa(`M74 ${top - 6}l26 -4l-4 -13l-13 2l-4 11z`, K3);
+    x.restore();
+    // Which way it's going, big enough to see from the door.
+    if (!lost && !p.hot) {
+      const up = p.n.dir < 0;
+      const Y = -150 + Math.sin(t * 5) * 3;
+      pa(up ? `M100 ${Y - 14}l15 18h-9v14h-12v-14h-9z` : `M100 ${Y + 18}l15 -18h-9v-14h-12v14h-9z`, up ? R : BO);
+    }
+  },
+
+  candle(p, t, face) {
+    const dark = p.phase === 'dark';
+    face('candle', -66, 0.8, { mood: dark ? -0.8 : p.hot ? -0.6 : p.phase === 'live' ? 0.8 : 0.1 });
+    const electric = p.law === 'machine';
+    const wax = p.phase === 'calm' || p.phase === 'dazed' ? 0 : Math.max(0, p.n.wax ?? 0);
+    const hgt = electric ? 92 : 8 + Math.min(27, wax) * 6.4;
+    bx(8, -8, 92, 8, K3);
+    li('M8 -8h92', B2, 2.4);
+    if (dark) {
+      bx(32, -14, 44, 8, B2);
+      for (let i = 0; i < 4; i++) {
+        const u = (t * 0.35 + i * 0.25) % 1;
+        x.globalAlpha = 1 - u;
+        li(`M${54 + Math.sin(u * 8 + i) * 9} ${-18 - u * 110}q8 -10 0 -20`, B2, 4);
+        x.globalAlpha = 1;
+      }
+      if (p.hot) {
+        // Patting his pockets. A match is coming.
+        const j = Math.sin(t * 26) * 5;
+        el(-98, -24 + j, 10, 12, BO);
+        el(-34, -24 - j, 10, 12, BO);
+        li(`M54 -84v26`, BO, 5);
+        el(54, -90, 6, 9, R);
+      }
+      return;
+    }
+    if (!wax) return;
+    bx(30, -8 - hgt, 48, hgt, BO);
+    bx(58, -8 - hgt, 20, hgt, hK);
+    if (electric) {
+      bx(26, -22, 56, 14, K2);
+      li('M26 -22h56', B2, 2);
+    } else {
+      pa(
+        `M30 ${-8 - hgt}q4 22 10 ${Math.min(34, hgt)}q4 -10 8 -14q6 12 10 -4q8 14 12 -2q4 -8 8 -${Math.min(16, hgt)}z`,
+        BO,
+      );
+      // The last three seconds of wax are marked, because that's the bit that matters.
+      if (hgt > 27) li('M28 -27h52', R, 3);
+    }
+    const lit = p.phase === 'live' || p.phase === 'gather';
+    if (lit) {
+      const flick = electric && p.hot && Math.sin(t * 40) > 0 ? 0.15 : 1;
+      const big = (1 + p.mobs * 0.75) * (p.phase === 'gather' ? 0.8 : 1) * (p.hot ? 0.8 + Math.sin(t * 30) * 0.25 : 1);
+      if (electric) {
+        x.globalAlpha = flick;
+        el(54, -24 - hgt, 10 + p.mobs * 4, 13 + p.mobs * 5, R);
+        el(54, -22 - hgt, 5 + p.mobs * 2, 7 + p.mobs * 3, BO);
+        x.globalAlpha = 1;
+      } else flame(54, -8 - hgt, big, t);
+      if (p.phase === 'live')
+        for (let i = 0; i < 4 + p.mobs * 2; i++) {
+          const a = (i / (4 + p.mobs * 2)) * TAU + t * 0.4;
+          const r = 34 + p.mobs * 9;
+          const Y = -24 - hgt;
+          li(
+            `M${54 + Math.cos(a) * r} ${Y + Math.sin(a) * r}L${54 + Math.cos(a) * (r + 12)} ${Y + Math.sin(a) * (r + 12)}`,
+            BO,
+            3,
+          );
+        }
+    }
+  },
+
+  lemon(p, t, face) {
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 7 - r; c++) {
+        const X = (c - (6 - r) / 2) * 23;
+        const Y = -(r + 1) * 17;
+        pa(`M${X - 10} ${Y}h20l-4 17h-12z`, BO);
+        li(`M${X - 10} ${Y}h20l-4 17h-12z`, K, 2);
+      }
+    const on = p.phase === 'gather' || p.phase === 'live';
+    x.save();
+    x.translate(0, -66);
+    x.rotate(Math.sin(t * 2.2) * 0.04);
+    face('lemon', 0, 0.62, { mood: p.phase === 'gather' ? 0.8 : on ? 0.4 : 0.1 });
+    x.restore();
+    if (!on) return;
+    const first = p.s.other && !p.n.first ? p.s.other : p.s.prop;
+    const second = p.s.other ? (p.n.first ? p.s.other : p.s.prop) : '';
+    const lift = p.phase === 'gather' ? Math.min(1, p.age * 4) : 1;
+    held(first, 82, -118 * lift, t);
+    if (second) held(second, -82, -118 * lift, t + 1);
+  },
+
+  miracle(p, t, face) {
+    const on = p.phase === 'gather' || p.phase === 'live';
+    const strain = p.phase === 'live' ? p.strain : 0;
+    x.save();
+    x.translate(0, strain ? -strain * 14 : 0);
+    face('miracle', -56, 0.86, { mood: on ? (p.n.props ? 0.6 : -0.7) : 0.1 });
+    if (p.phase === 'live') {
+      const a = Math.sin(t * 22) * 3 * strain;
+      li(`M-104 -40L-122 ${-112 + a}M-8 -40L12 ${-112 - a}`, K, 15);
+      el(-122, -120 + a, 10, 13, BO);
+      el(12, -120 - a, 10, 13, BO);
+    }
+    x.restore();
+    // Backstage. The curtain is always open a little too far.
+    bx(40, -124, 82, 124, K);
+    pa('M36 -130H126V-118H36z', B2);
+    pa('M36 -120Q50 -60 38 0H52Q62 -60 50 -120zM126 -120Q114 -60 124 0H112Q102 -60 114 -120z', R);
+    li('M43 -118Q56 -60 45 -2M119 -118Q108 -60 118 -2', K, 1.8);
+    if (!on) return;
+    if (p.n.props) {
+      li(`M82 -118V${-66 + Math.sin(t * 3) * 4}`, BO, 3);
+      pa(`M76 ${-66 + Math.sin(t * 3) * 4}h12l-3 10h-6z`, BO);
+      pa('M58 -12L68 -44H98L108 -12z', BO);
+      pa('M64 -14L72 -40H94L102 -14z', K);
+      li('M70 -24h26M74 -33h20', B2, 2.4);
+    } else {
+      x.save();
+      x.translate(82, -58);
+      x.rotate(-0.12 + Math.sin(t * 6) * 0.04);
+      bx(-24, -32, 48, 62, BO);
+      li('M-16 -20h32M-16 -10h32M-16 0h22M-16 10h28', K, 2.6);
+      x.restore();
+      write('?', 82, -92, 34, R);
+    }
+  },
+
+  lifeboat(p, t, face) {
+    const on = p.phase === 'gather' || p.phase === 'live';
+    const cap = p.n.cap ?? 20;
+    const aboard = on ? Math.min(cap, p.n.aboard ?? 0) : 0;
+    const full = aboard / cap;
+    const deep = on ? full * 24 + (p.hot ? Math.sin(t * 9) * 2 : 0) : 0;
+    face('lifeboat', -86, 0.62, { mood: p.hot ? 0.9 : 0.5, talk: on ? Math.abs(Math.sin(t * 9)) : 0 });
+    const half = cap > 12 ? 72 : 46;
+    const X0 = 14;
+    const Y = -34 + deep;
+    const per = cap > 12 ? 10 : 5;
+    for (let i = 0; i < aboard; i++) {
+      const row = Math.floor(i / per);
+      const X = X0 - half + 13 + (i % per) * ((half * 2 - 26) / (per - 1));
+      el(X, Y - 8 - row * 15, 6.6, 7.6, i % 3 ? BO : B2);
+      if (i % 3 === 0) bx(X - 6, Y - 21 - row * 15, 12, 7, K3);
+    }
+    pa(`M${X0 - half - 12} ${Y - 4}H${X0 + half + 12}L${X0 + half - 8} ${Y + 38}H${X0 - half + 8}z`, BO);
+    pa(`M${X0 + half * 0.2} ${Y - 4}H${X0 + half + 12}L${X0 + half - 8} ${Y + 38}H${X0 + half * 0.1}z`, hK);
+    li(`M${X0 - half - 6} ${Y + 7}H${X0 + half + 6}`, K, 2.4);
+    if (on) write(`${aboard}/${cap}`, X0, Y + 28, 25, K, BO);
+    x.save();
+    x.beginPath();
+    x.rect(-122, -30, 244, 30);
+    x.clip();
+    bx(-122, -12, 244, 20, '#222a2e');
+    wave(-126, -12, 250, t * 1.5, p.strain > 0.6 ? R : BO, 5);
+    x.restore();
+    if (on) luggage(p.s.size as 's' | 'm' | 'b', 102, -26, t, p.law === 'machine' ? p.n.weight : 0);
+  },
+
+  land(p, t, face) {
+    const on = p.phase === 'gather' || p.phase === 'live';
+    face('land', -78, 0.7, { mood: on ? -0.5 : 0.2 });
+    bx(-28, -134, 148, 130, BO);
+    pa('M60 -134H120V-4H74z', hK);
+    li('M-28 -134H120V-4H-28z', K, 3);
+    const eaten = on || p.phase === 'dazed' ? (p.n.bites ?? 0) : 0;
+    x.save();
+    x.beginPath();
+    x.rect(-26, -132, 144, 126);
+    x.clip();
+    pa(
+      'M0 -24Q-18 -52 2 -70Q-6 -104 24 -112Q46 -126 64 -110Q96 -116 100 -86Q114 -64 98 -44Q96 -18 66 -20Q44 -6 26 -18Q12 -12 0 -24z',
+      K,
+    );
+    li('M22 -90q14 8 30 -2M50 -60q18 -8 30 4M20 -44q12 -6 22 2', B2, 2);
+    const bite = [
+      [96, -40, 30],
+      [88, -96, 30],
+      [34, -20, 31],
+      [10, -88, 31],
+    ];
+    for (let i = 0; i < Math.min(4, eaten); i++) {
+      const [X, Y, r] = bite[i];
+      // Rubbed out, with tooth marks.
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * TAU;
+        el(X + Math.cos(a) * r * 0.66, Y + Math.sin(a) * r * 0.66, r * 0.44, r * 0.44, BO);
+      }
+      el(X, Y, r * 0.8, r * 0.8, BO);
+    }
+    if (on && p.s.state === 'shadow' && eaten < 4) {
+      const [X, Y] = bite[eaten];
+      const u = Math.min(1, (p.phase === 'gather' ? p.age : 2) / 2);
+      x.globalAlpha = 0.82;
+      pa(
+        `M${X + 130 - u * 130} ${Y - 46}Q${X - 56} ${Y - 44} ${X - 26} ${Y + 20}Q${X - 8} ${Y + 40} ${X + 12} ${Y + 12}Q${X + 34} ${Y - 10} ${X + 130} ${Y + 8}z`,
+        R,
+      );
+      x.globalAlpha = 1;
+      for (let i = 0; i < 4; i++) el(X - 14 + i * 13, Y - 6 + Math.sin(i + t * 3) * 3, 4, 3, BO);
+    }
+    x.restore();
+    if (on && p.s.state === 'shadow') {
+      if (p.n.rumble) {
+        const j = Math.sin(t * 30) * 3;
+        li(`M-16 ${-150 + j}l9 -13l9 13l9 -13l9 13l9 -13l9 13l9 -13`, BO, 5);
+        write('grrrn', 84, -144 + j, 25, BO);
+      } else {
+        pa(`M22 -154Q46 -168 70 -154Q64 ${-134 + Math.sin(t * 6) * 5} 46 -134Q28 -138 22 -154z`, R);
+        li('M46 -158V-142', K, 2);
+      }
+    }
+  },
+
+  machine(p, t, face) {
+    const on = p.phase === 'live';
+    face('machine', -78, 0.68, { mood: on ? 0.7 : 0.1 });
+    // An easel, with whatever it has drawn so far.
+    li('M4 0L26 -140M118 0L96 -140', B2, 5);
+    bx(-20, -138, 142, 116, BO);
+    li('M-20 -138H122V-22H-20z', K, 3.4);
+    bx(-26, -24, 154, 7, B2);
+    const pic = PICTURES.find((q) => q.id === p.s.pic);
+    if (!pic || !(on || p.phase === 'dazed')) return;
+    const n = Math.min(p.n.line ?? 0, pic.lines.length);
+    let h = 0;
+    const pts: [number, number][] = [[0, 0]];
+    for (let i = 0; i < n; i++) pts.push([i + 1, (h += pic.lines[i])]);
+    const Y = (v: number) => -62 - v * 8.2;
+    const d = pts.map(([a, b], i) => `${i ? 'L' : 'M'}${-8 + a * 14.6} ${clamp(Y(b), -132, -28)}`).join('');
+    li(d, K, 6);
+    const [a, b] = pts[pts.length - 1];
+    el(-8 + a * 14.6, clamp(Y(b), -132, -28), 6, 6, R);
+    if (p.phase === 'dazed' && p.s.went === 'scribble')
+      li('M-6 -120L110 -40M4 -44L100 -124M-4 -84L112 -80M20 -126L70 -32M60 -128L20 -36', R, 5);
+  },
+};
+
+/** Something in Pip's hand. Six shapes nobody could mix up. */
+function held(id: string, X: number, Y: number, t: number): void {
+  x.save();
+  x.translate(X, Y);
+  x.rotate(Math.sin(t * 3) * 0.06);
+  el(0, 0, 43, 43, K);
+  x.strokeStyle = R;
+  x.lineWidth = 4.5;
+  x.beginPath();
+  x.arc(0, 0, 41, 0, 7);
+  x.stroke();
+  switch (id) {
+    case 'sign':
+      bx(-31, -19, 62, 32, BO);
+      li('M0 13V34', BO, 6);
+      write('FREE', 0, 6, 25, K, BO);
+      break;
+    case 'sums':
+      bx(-18, -29, 36, 56, BO, 3);
+      bx(-13, -24, 26, 13, K);
+      for (let i = 0; i < 9; i++) bx(-12 + (i % 3) * 9, -5 + Math.floor(i / 3) * 10, 6, 7, i === 8 ? R : K);
+      break;
+    case 'bucket':
+      li('M-21 -10Q0 -42 21 -10', BO, 3.4);
+      pa('M-25 -12H25L17 26H-17z', BO);
+      el(0, -12, 25, 6, '#5d6c70');
+      li('M-19 -13q6 -5 12 0t12 0t12 0', BO, 2.4);
+      break;
+    case 'watch':
+      bx(-8, -33, 16, 66, B2);
+      el(0, 0, 22, 22, BO);
+      li('M0 0V-13M0 0L10 5', K, 4);
+      break;
+    case 'suit':
+      el(0, -21, 9, 10, BO);
+      pa('M-29 28Q-27 -10 0 -10Q27 -10 29 28z', BO);
+      pa('M-9 -10L0 10L9 -10z', K);
+      pa('M0 -5l-4 7l4 19l4 -19z', R);
+      break;
+    case 'brush':
+      x.rotate(0.6);
+      bx(-5, -4, 10, 37, BO, 3);
+      bx(-11, -13, 22, 11, B2);
+      pa('M-11 -13H11Q13 -30 3 -33Q-1 -26 -5 -33Q-13 -28 -11 -13z', R);
+      break;
+  }
+  x.restore();
+}
+
+function luggage(size: 's' | 'm' | 'b', X: number, Y: number, t: number, weight: number): void {
+  const j = Math.sin(t * 7) * 2;
+  if (size === 's') {
+    el(X - 6, Y - 14 + j, 6, 7, BO);
+    pa(`M${X - 14} ${Y + 12}V${Y - 2 + j}Q${X - 6} ${Y - 12 + j} ${X + 2} ${Y - 2 + j}V${Y + 12}z`, BO);
+    li(`M${X + 2} ${Y - 2}Q${X + 10} ${Y - 24} ${X + 9} ${Y - 38}`, B2, 2);
+    el(X + 9, Y - 47 + j, 10, 12, R);
+  } else if (size === 'm') {
+    bx(X - 19, Y - 22 + j, 38, 34, BO, 3);
+    bx(X - 19, Y - 8 + j, 38, 6, K);
+    li(`M${X - 7} ${Y - 22 + j}v-8h14v8`, BO, 4);
+  } else {
+    // A grand piano, or something the shape of one.
+    pa(
+      `M${X - 30} ${Y + 4 + j}V${Y - 40 + j}Q${X - 2} ${Y - 66 + j} ${X + 8} ${Y - 40 + j}Q${X + 14} ${Y - 26 + j} ${X + 26} ${Y - 26 + j}V${Y + 4 + j}z`,
+      BO,
+    );
+    li(`M${X - 22} ${Y + 4 + j}v10M${X + 18} ${Y + 4 + j}v10`, BO, 5);
+    bx(X - 28, Y - 4 + j, 52, 7, K);
+  }
+  if (weight) write(String(weight), X, Y - 64, 26, BO);
+}
+
+/* ---------- whose stall is it? ---------- */
+
+/** Tape, candles, cables, barnacles or wet paint. Drawn on the front of the counter, from -w to w. */
+function trim(by: Owner, w: number, t: number): void {
+  switch (by) {
+    case 'council':
+      x.save();
+      x.beginPath();
+      x.rect(-w, 4, w * 2, 15);
+      x.clip();
+      bx(-w, 4, w * 2, 15, BO);
+      for (let i = -w - 20; i < w + 20; i += 24) pa(`M${i} 19l12 -15h12l-12 15z`, K);
+      x.restore();
+      break;
+    case 'church':
+      for (let i = 0; i < 7; i++) {
+        const X = -w * 0.94 + (i * w * 1.88) / 6;
+        bx(X - 4, 2, 8, 12 + (i % 3) * 5, BO);
+        flame(X, 2, 0.5, t + i);
+      }
+      break;
+    case 'machine':
+      for (let i = 0; i < 3; i++)
+        li(`M${-w} ${8 + i * 5}Q${-w * 0.4} ${26 + i * 4} 0 ${10 + i * 5}T${w} ${10 + i * 4}`, B2, 2.6);
+      for (const X of [-w * 0.7, 0, w * 0.7]) {
+        bx(X - 12, 4, 24, 16, K2);
+        li(`M${X - 12} 4h24v16h-24z`, B2, 2);
+        bx(X - 6, 9, 4, 5, Math.sin(t * 4 + X) > 0 ? R : BO);
+        bx(X + 2, 9, 4, 5, BO);
+      }
+      break;
+    case 'bay':
+      for (let i = 0; i < 15; i++) {
+        const X = -w + ((i * 37) % 100) * 0.02 * w;
+        const Y = 8 + ((i * 53) % 18);
+        el(X, Y, 8, 7, B2);
+        el(X, Y, 3.4, 3, K);
+      }
+      for (let i = 0; i < 4; i++) {
+        const u = (t * 0.6 + i * 0.27) % 1;
+        pa(`M${-w * 0.8 + i * w * 0.5} ${18 + u * 40}q-4 8 0 11q4 -3 0 -11z`, '#8f9a99');
+      }
+      break;
+    case 'pip':
+      x.save();
+      x.rotate(-0.04);
+      bx(-w * 0.96, 3, w * 1.92, 27, R);
+      for (let i = 0; i < 6; i++) bx(-w * 0.86 + i * w * 0.34, 26, 6, 8 + ((i * 7) % 14), R, 3);
+      write('PIP’S', 0, 27, 29, BO, R);
+      x.restore();
+      break;
   }
 }
+
+/* ---------- your chips ---------- */
+
+/** Bone, standing on the counter, if you bought. Black and red, hanging underneath, if you shorted. */
+function pile(p: PitStand, w: number): void {
+  const n = Math.round(p.pile);
+  if (!p.dir) return;
+  const many = Math.max(1, n);
+  const tall = many > 60 ? 10 : 5;
+  const cols = Math.min(14, Math.ceil(many / tall));
+  const show = Math.min(many, cols * tall);
+  const gap = Math.min(31, (w * 1.86) / Math.max(cols, 3));
+  const r = Math.min(14, gap * 0.46);
+  const thick = tall > 5 ? 5 : 8;
+  const up = p.dir > 0;
+  for (let c = 0; c < cols; c++) {
+    const X = (c - (cols - 1) / 2) * gap;
+    const inCol = Math.min(tall, show - c * tall);
+    if (!up) li(`M${X} 6v8`, R, 2.4);
+    for (let i = 0; i < inCol; i++) {
+      const k = up ? i : inCol - 1 - i;
+      const Y = up ? 2 - k * thick : 15 + k * thick;
+      pa(`M${X - r} ${Y}v${thick}a${r} ${r * 0.34} 0 0 0 ${r * 2} 0v${-thick}z`, up ? BO : K);
+      li(`M${X - r} ${Y}v${thick}a${r} ${r * 0.34} 0 0 0 ${r * 2} 0v${-thick}`, up ? K : R, 2);
+      el(X, Y, r, r * 0.34, up ? BO : K);
+      x.strokeStyle = up ? K : R;
+      x.lineWidth = 1.8;
+      x.stroke();
+    }
+  }
+  const tag = `${up ? '▲' : '▼'} ${n || '<1'}`;
+  if (up) write(tag, 0, -14 - Math.min(tall, show) * thick, 30, BO);
+  else write(tag, 0, 44 + Math.min(tall, show) * thick, 30, '#f2483f');
+}
+
+/** How to frame each stall when it's small: how far to slide it, and how much to grow it. */
+const CLOSE: Partial<Record<StandId, [number, number]>> = {
+  harbour: [-52, 1.7],
+  candle: [-54, 1.7],
+  lifeboat: [-30, 1.25],
+  land: [-46, 1.6],
+  machine: [-51, 1.6],
+};
+
+/* ---------- the whole floor ---------- */
 
 export function drawPit(t: number, o: { vw: number; sc: number; W: number; look: number }): void {
   const { vw, sc, W } = o;
@@ -70,9 +532,105 @@ export function drawPit(t: number, o: { vw: number; sc: number; W: number; look:
   const n = Math.max(1, view.pit.length);
   const X = (p: PitStand) => (p.at - W / 2) / sc;
   const wide = vw / n;
-  const k = clamp(wide / 240, 0.5, 1.15);
+  const k = clamp(wide / 262, 0.42, 1.62);
 
-  /* the hall */
+  hall(t, h, o);
+
+  /* the counter, and everybody behind it */
+  bx(-h, 318, 2 * h, 40, K);
+  li(`M${-h} 318H${h}`, B3, 2);
+  for (const p of view.pit) {
+    const cx = X(p);
+    x.save();
+    x.translate(cx, 338);
+    // On a phone there's no room for a seller as well, so you get the thing itself, and bigger.
+    const [shift, zoom] = wide * sc < 130 ? (CLOSE[p.id] ?? [0, 1]) : [0, 1];
+    x.beginPath();
+    x.rect(-wide / 2, -500, wide, 560);
+    x.clip();
+    x.scale(k * zoom, k * zoom);
+    x.translate(shift, 0);
+    burst(p, t);
+    const busy = p.phase === 'gather' || p.phase === 'live';
+    PROPS[p.id](p, t, (who, X_, size, m) => {
+      if (zoom > 1) return;
+      x.save();
+      x.translate(X_, 0);
+      x.scale(size, size);
+      drawFace(who, {
+        t,
+        swell: 1,
+        mood: p.phase === 'dazed' ? -0.8 : 0.2,
+        look: o.look / sc - cx - X_,
+        talk: Math.max(0, Math.sin(t * (busy ? 15 : 3) + cx)) * (busy ? 0.8 : 0.25),
+        ...(p.phase === 'dazed' ? {} : m),
+      });
+      x.restore();
+    });
+    if (p.aimed) {
+      // A shadow, getting smaller. Somebody is shelling this.
+      const z = 1 + Math.sin(t * 8) * 0.06;
+      x.globalAlpha = 0.55;
+      el(0, -70, 88 * z, 60 * z, K);
+      x.globalAlpha = 1;
+      x.strokeStyle = R;
+      x.lineWidth = 6;
+      x.beginPath();
+      x.arc(0, -70, 62 * z, 0, 7);
+      x.stroke();
+      li('M0 -150V-112M0 -28V10M-80 -70H-42M42 -70H80', R, 6);
+    }
+    if (p.shutBy === 'paint') {
+      pa('M-124 -150L124 -120V-40L-124 -66z', R);
+      write('PIP’S NOW', 0, -78, 46, BO, R);
+    }
+    x.restore();
+    const pw = Math.min(190, wide * 0.44);
+    pa(`M${cx - pw} 332H${cx + pw}L${cx + pw * 0.88} 424H${cx - pw * 0.88}z`, K);
+    pa(`M${cx - pw} 332H${cx - pw * 0.4}L${cx - pw * 0.44} 424H${cx - pw * 0.88}z`, hB);
+    li(`M${cx - pw} 332H${cx + pw}`, p.dir ? (p.dir > 0 ? BO : R) : B2, p.dir ? 6 : 3);
+    x.save();
+    x.translate(cx, 334);
+    const z = clamp(wide / 250, 0.5, 1.5);
+    x.scale(z, z);
+    if (p.law) trim(p.law, pw / z, t);
+    x.restore();
+  }
+
+  herd();
+  if (view.tea || mobs.every((m) => !m)) urn(t);
+  people(t, dt, { X, wide, h, k });
+  for (const p of view.pit) {
+    const cx = X(p);
+    const z = clamp(wide / 250, 0.5, 1.5);
+    x.save();
+    x.translate(cx, 334);
+    x.scale(z, z);
+    pile(p, Math.min(190, wide * 0.44) / z);
+    x.restore();
+    if (p.shutBy === 'man') {
+      // He's only sitting. You can't get past him, that's all.
+      x.save();
+      x.translate(cx, 424);
+      x.scale(k * 1.25, k * 1.25);
+      drawFace('six', { t, swell: 1, mood: 0.05, look: 0, talk: 0 });
+      x.restore();
+    }
+  }
+  umbrella(t, dt, X, wide, h);
+  pa(`M${-h} 500V486Q0 474 ${h} 486V500z`, K);
+
+  if (view.black > 0.01) {
+    // Father Crumb has taken his candles back. The shapes are still there, if you know them.
+    x.globalAlpha = view.black * 0.62;
+    bx(-h, -400, 2 * h, 950, '#050406');
+    x.globalAlpha = 1;
+    for (const c of crowd)
+      if ((t * 0.7 + c.seed * 5) % 3 > 0.2) for (const q of [-4, 4]) el(c.x + q, 398 + c.row * 19, 2.2, 2.8, BO);
+  }
+}
+
+function hall(t: number, h: number, o: { sc: number; look: number }): void {
   bx(-h, -400, 2 * h, 950, K2);
   x.globalAlpha = 0.45;
   bx(-h, -400, 2 * h, 950, hB2);
@@ -82,13 +640,9 @@ export function drawPit(t: number, o: { vw: number; sc: number; W: number; look:
     if (Math.abs(cx) < 150) continue;
     pa(`M${cx - 50} 260V120Q${cx - 46} 60 ${cx} 30Q${cx + 46} 60 ${cx + 50} 120V260z`, K);
     li(`M${cx - 50} 260V120Q${cx - 46} 60 ${cx} 30Q${cx + 46} 60 ${cx + 50} 120V260`, B3, 2);
-    for (let j = 0; j < 3; j++) flame(cx - 18 + j * 18, 150 + (j % 2) * 12, 0.6, t + i);
   }
   /* the round window, and who is at it */
-  const g = x.createRadialGradient(0, 110, 10, 0, 110, 120);
-  g.addColorStop(0, '#c9bfa7');
-  g.addColorStop(1, '#6d685f');
-  x.fillStyle = g;
+  x.fillStyle = '#8c8679';
   x.beginPath();
   x.arc(0, 108, 112, 0, 7);
   x.fill();
@@ -106,7 +660,7 @@ export function drawPit(t: number, o: { vw: number; sc: number; W: number; look:
       1.6,
     );
   const open = clamp(0.5 + s * 0.6) * (t % 5.3 < 0.14 && s < 0.2 ? 0.1 : 1);
-  const ex = clamp(o.look / sc, -260, 260) / 14;
+  const ex = clamp(o.look / o.sc, -260, 260) / 14;
   pa(
     `M-72 ${gy + 14}Q0 ${gy + 14 - 78 * open} 72 ${gy + 14}Q0 ${gy + 14 + 78 * open} -72 ${gy + 14}z`,
     s > 0.3 ? '#d9382f' : '#e9e0c8',
@@ -118,125 +672,87 @@ export function drawPit(t: number, o: { vw: number; sc: number; W: number; look:
   x.beginPath();
   x.arc(0, 108, 112, 0, 7);
   x.stroke();
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4 + 0.39;
-    li(`M${Math.cos(a) * 84} ${108 + Math.sin(a) * 84}L${Math.cos(a) * 112} ${108 + Math.sin(a) * 112}`, K, 6);
-  }
   x.strokeStyle = B2;
   x.lineWidth = 2;
   x.beginPath();
   x.arc(0, 108, 119, 0, 7);
   x.stroke();
+}
 
-  /* pipes, which rattle */
-  const rattle = view.smoke > 0.9 ? 0 : Math.sin(t * 60) * view.shake * 0.15;
-  for (const side of [-1, 1]) {
-    li(`M${side * (h - 60) + rattle} -400V230`, K, 22);
-    li(`M${side * (h - 66) + rattle} -400V230`, B3, 2);
-    for (let i = 0; i < 4; i++) bx(side * (h - 60) - 15 + rattle, -20 + i * 70, 30, 9, '#3a3640');
+function burst(p: PitStand, t: number): void {
+  const since = t - p.burstAt;
+  if (since >= 0.9 || since < 0) return;
+  const r = 60 + since * 190;
+  x.globalAlpha = 1 - since / 0.9;
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * TAU + p.burstAt;
+    pa(
+      `M${Math.cos(a) * r * 0.5} ${-90 + Math.sin(a) * r * 0.5}L${Math.cos(a + 0.12) * r} ${-90 + Math.sin(a + 0.12) * r}L${Math.cos(a + 0.24) * r * 0.5} ${-90 + Math.sin(a + 0.24) * r * 0.5}z`,
+      i % 2 ? R : BO,
+    );
   }
+  x.globalAlpha = 1;
+}
 
-  /* sellers */
-  bx(-h, 318, 2 * h, 40, K);
-  li(`M${-h} 318H${h}`, B3, 2);
-  for (const p of view.pit) {
-    const cx = X(p);
-    const since = t - p.burstAt;
-    const up = p.mood === 'bubble' || p.mood === 'gathering';
-    const down = p.mood === 'panic' || p.mood === 'leaving';
-    const swell =
-      p.mood === 'bubble' ? 1.04 + p.strain * 0.86 : p.mood === 'dazed' ? 0.72 : down ? 0.94 - p.strain * 0.24 : 1;
-    x.save();
-    x.translate(cx, 338);
-    x.scale(k, k);
-    if (since < 0.9 && since >= 0) {
-      // The pop.
-      const r = 60 + since * 190;
-      x.globalAlpha = 1 - since / 0.9;
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * 6.283 + p.burstAt;
-        pa(
-          `M${Math.cos(a) * r * 0.5} ${-100 + Math.sin(a) * r * 0.5}L${Math.cos(a + 0.12) * r} ${-100 + Math.sin(a + 0.12) * r}L${Math.cos(a + 0.24) * r * 0.5} ${-100 + Math.sin(a + 0.24) * r * 0.5}z`,
-          i % 2 ? R : BO,
-        );
-      }
-      x.globalAlpha = 1;
-    }
-    drawFace(p.id, {
-      t,
-      swell,
-      talk: up || p.mood === 'calm' ? Math.max(0, Math.sin(t * (up ? 15 : 3) + cx)) * (up ? 0.9 : 0.3) : 0,
-      mood:
-        p.mood === 'bubble'
-          ? 1
-          : p.mood === 'gathering'
-            ? 0.7
-            : p.mood === 'panic'
-              ? -1
-              : p.mood === 'leaving'
-                ? -0.7
-                : p.mood === 'dazed'
-                  ? -0.8
-                  : 0.1,
-      look: o.look / sc - cx,
-    });
-    if (p.mood === 'dazed')
-      for (let i = 0; i < 3; i++) el(Math.cos(t * 5 + i * 2.1) * 44, -150 + Math.sin(t * 5 + i * 2.1) * 10, 5, 5, BO);
-    if (p.mood === 'panic')
-      for (let i = 0; i < 4; i++) {
-        const d = (t * 1.7 + i * 0.25) % 1;
-        pa(`M${-48 + i * 32} ${-130 + d * 80}q-5 11 0 15q5 -4 0 -15z`, BO);
-      }
-    x.restore();
-    /* pulpit and sign */
-    const pw = Math.min(104, wide * 0.42);
-    pa(`M${cx - pw} 332H${cx + pw}L${cx + pw * 0.86} 420H${cx - pw * 0.86}z`, K);
-    pa(`M${cx - pw} 332H${cx - pw * 0.3}L${cx - pw * 0.36} 420H${cx - pw * 0.86}z`, hB);
-    li(`M${cx - pw} 332H${cx + pw}`, p.mine ? R : B2, p.mine ? 5 : 3);
-    x.font = `700 ${Math.round(clamp(wide * 0.13, 17, 34))}px "Grenze Gotisch", serif`;
-    x.textAlign = 'center';
-    x.fillStyle = BO;
-    x.lineWidth = 5;
-    x.strokeStyle = K;
-    x.strokeText(p.name, cx, 366);
-    x.fillText(p.name, cx, 366);
+/** Where everybody goes when nothing's on. */
+function urn(t: number): void {
+  x.save();
+  x.translate(0, 452);
+  pa('M-26 0Q-34 -40 -18 -58H18Q34 -40 26 0z', B2);
+  pa('M4 0Q10 -40 4 -58H18Q34 -40 26 0z', hK);
+  bx(-9, -70 - Math.abs(Math.sin(t * 22)) * 4, 18, 8, BO);
+  li('M26 -20h10v8', BO, 4);
+  for (let i = 0; i < 3; i++) {
+    const u = (t * 0.5 + i * 0.33) % 1;
+    x.globalAlpha = 0.7 * (1 - u);
+    li(`M${-8 + i * 8} ${-78 - u * 44}q7 -8 0 -16`, BO, 3);
   }
+  x.globalAlpha = 1;
+  write('TEA', 0, -18, 19, K, BO);
+  x.restore();
+}
 
-  /* the crowd */
-  herd(dt);
+interface Floor {
+  X: (p: PitStand) => number;
+  wide: number;
+  h: number;
+  k: number;
+}
+function people(t: number, dt: number, { X, wide, h, k }: Floor): void {
   for (const c of crowd) {
-    const p = view.pit[c.at];
-    if (!p) continue;
-    const goal = X(p) + c.off * Math.min(wide * 0.92, 230);
+    const at = mobs[c.mob];
+    const p = at ? view.pit.find((q) => q.id === at) : undefined;
+    const secret = p?.id === 'lemon' && p.law === 'church';
+    const busy = p && !secret && (p.phase === 'gather' || p.phase === 'live');
+    const goal = view.parade
+      ? ((t * 90 + c.off * 2 * h * 2 + c.mob * h) % (2 * h + 200)) - h - 100
+      : p && !secret
+        ? X(p) + c.off * Math.min(wide * 0.9, 400)
+        : c.off * 2 * h * (view.tea ? 0.3 : 0.86) + Math.sin(t * 0.3 + c.seed * 20) * 14;
     if (!c.x) c.x = goal;
     const gap = goal - c.x;
     c.run = Math.abs(gap) > 12 ? 1 : Math.max(0, c.run - dt * 4);
     c.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * (330 + c.slow * 260));
-    const mad = p.mood === 'bubble' || p.mood === 'gathering';
     const bob = c.run
       ? Math.abs(Math.sin(t * 13 + c.seed * 9)) * 11
-      : mad
+      : busy
         ? Math.abs(Math.sin(t * 8 + c.seed * 9)) * 9 * (0.4 + p.strain)
         : Math.sin(t * 1.5 + c.seed * 9) * 1.5;
-    const y = 398 + c.row * 19 - bob;
-    const z = c.size * clamp(k * 1.15, 0.72, 1.12);
+    const y = 408 + c.row * 18 - bob;
+    const z = c.size * clamp(k * 1.05, 0.6, 1.3);
     x.save();
     x.translate(c.x, y);
     x.scale(z, z);
     pa('M-21 60C-21 22 -14 14 0 14S21 22 21 60z', K);
     li('M-20 60C-20 23 -13 15 -2 14', B3, 1.6);
-    if (mad || c.run) {
+    if (busy && !c.run) {
       const a = Math.sin(t * 10 + c.seed * 20) * 6;
-      const hands = c.run && !mad ? 0 : 1;
-      if (hands) {
-        li(`M14 24L${21 + a * 0.5} -18`, K, 8);
-        el(21 + a * 0.5, -24, 5, 7, BO);
-        if (c.seed > 0.4) {
-          li(`M-14 24L${-20 + a * 0.4} -14`, K, 8);
-          el(-20 + a * 0.4, -20, 5, 7, BO);
-        }
-        if (c.seed > 0.7) bx(17 + a * 0.5, -38, 13, 9, BO);
-      }
+      li(`M14 24L${21 + a * 0.5} -18`, K, 8);
+      el(21 + a * 0.5, -24, 5, 7, BO);
+      if (c.seed > 0.7) bx(17 + a * 0.5, -38, 13, 9, BO);
+    } else if (!p && !view.parade && c.seed > 0.45) {
+      // A cup of tea, held the way you hold one at the end of the world.
+      bx(8, 18, 12, 10, BO, 2);
     }
     el(0, 0, 13, 15, K);
     x.strokeStyle = B2;
@@ -250,37 +766,42 @@ export function drawPit(t: number, o: { vw: number; sc: number; W: number; look:
       li('M-18 -11H18M-11 -12V-30H11', B3, 1.6);
     } else if (c.hat === 2) pa('M-14 -6Q0 -26 14 -6z', B3);
     else if (c.hat === 3) pa('M-9 -13Q0 -22 9 -13L5 -9H-5z', B2);
+    if (view.parade && c.seed > 0.55) {
+      li('M12 20V-46', B2, 2.6);
+      pa('M12 -46l26 8l-26 8z', c.seed > 0.8 ? R : BO);
+    }
     x.restore();
   }
-  pa(`M${-h} 500V486Q0 474 ${h} 486V500z`, K);
+}
 
-  if (view.smoke > 0) {
-    for (let i = 0; i < 16; i++) {
-      const a = view.smoke * 0.75;
-      const px = Math.sin(i * 91.7) * h;
-      const r = 60 + ((i * 37) % 60) + (1 - view.smoke) * 120;
-      x.globalAlpha = a * 0.8;
-      el(
-        px + Math.sin(t + i) * 12,
-        330 - (1 - view.smoke) * 260 - ((i * 53) % 130),
-        r,
-        r * 0.7,
-        i % 3 ? '#3a3640' : '#5b5548',
-      );
-      pa(`M${px - r * 0.6} 320h${r}v20h-${r}z`, hK);
-    }
-    x.globalAlpha = 1;
+/** Keith. The only umbrella in the building, and the only thing on the floor that's red. */
+function umbrella(t: number, dt: number, X: (p: PitStand) => number, wide: number, h: number): void {
+  if (!view.keithIn) return;
+  const at = view.keith && view.pit.find((p) => p.id === view.keith!.at);
+  const goal = at ? X(at) - Math.min(70, wide * 0.3) : Math.sin(t * 0.23) * h * 0.55;
+  if (!keith.seen) {
+    keith.x = -h;
+    keith.seen = true;
   }
-  if (view.black > 0.01) {
-    x.globalAlpha = Math.min(1, view.black * 0.97);
-    bx(-h, -400, 2 * h, 950, '#050406');
-    x.globalAlpha = 1;
-    if (view.black > 0.6) {
-      for (const c of crowd)
-        if ((t * 0.7 + c.seed * 5) % 3 > 0.2) for (const q of [-4, 4]) el(c.x + q, 398 + c.row * 19, 2.2, 2.8, BO);
-      for (const p of view.pit)
-        for (const q of [-9, 9])
-          el(X(p) + q * (1 + p.strain), 285, 4 + p.strain * 8, 5 + p.strain * 9, p.strain > 0.5 ? '#d9382f' : BO);
-    }
+  const gap = goal - keith.x;
+  const run = Math.abs(gap) > 8;
+  keith.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * (at ? 620 : 120));
+  x.save();
+  x.translate(keith.x, 446 - (run ? Math.abs(Math.sin(t * 14)) * 9 : 0));
+  pa('M-20 40C-20 10 -13 2 0 2S20 10 20 40z', BO);
+  pa('M2 2C14 3 20 12 20 40H6z', hK);
+  el(0, -12, 13, 15, '#e9e0c8');
+  el(-5, -13, 2, 2.6, K);
+  el(5, -13, 2, 2.6, K);
+  li('M-4 -4q4 -3 8 0', K, 2);
+  li('M18 22V-64', BO, 3.4);
+  pa('M-30 -54Q18 -112 66 -54Q55 -63 43 -54Q31 -63 18 -54Q6 -63 -7 -54Q-19 -63 -30 -54z', R);
+  li('M18 -92v-8', BO, 3);
+  if (at && view.keith && !run) {
+    const up = view.keith.dir > 0;
+    bx(-52, -50, 34, 26, BO, 2);
+    write(up ? '▲' : '▼', -35, -29, 24, up ? K : R, BO);
+    li('M-35 -24L-16 16', BO, 3.4);
   }
+  x.restore();
 }

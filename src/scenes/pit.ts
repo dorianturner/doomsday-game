@@ -1,116 +1,116 @@
 import { $, calm, clamp, esc, money } from '../ui/dom';
-import { click, drawTopBar, overlay, panel, unpinAll } from '../ui/chrome';
+import { drawTopBar, overlay, panel, unpinAll } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
 import { play, setRoar } from '../ui/audio';
 import { burst as notes, rain } from '../ui/money-rain';
 import { hush, hushAll, say } from '../ui/talk';
-import { GOOSE, LEVER } from '../ui/drawings';
-import { flash, kick, view } from '../ui/view';
+import { flash, kick, view, type PitStand } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { session } from '../app/session';
 import {
   TICK,
   apply,
+  chipsOf,
   gain,
-  gooseOn,
-  on,
-  risk,
-  running,
+  hidden,
+  ifItGoes,
+  isDark,
+  open,
+  ruleFor,
+  staring,
   step,
-  worth,
+  tell,
+  value,
+  water,
   type Command,
+  type Day,
   type DayEvent,
-  type Incident,
+  type Sabotage,
 } from '../sim/day';
-import { COVER, INCIDENTS, stand, type StandId } from '../sim/content';
-import { aftermath } from './aftermath';
-import { lever } from './lever';
-import { pullHandle } from './pull-handle';
+import { PICTURES, stand, type StandId } from '../sim/content';
+import { client } from '../story/clients';
+import { inShort } from '../story/terms';
+import { count } from './count';
 
-const BETS = [
-  ['Nibble', '10%'],
-  ['Fistful', '25%'],
-  ['Far too much', '50%'],
-];
-/** The risk at which a seller's head is as big as it gets. */
-const FULL = 0.2;
 const COLOUR = { up: '#e9e0c8', down: '#f2483f', quiet: '#857d6f' };
-
-const REROUTE = [
-  'Please hold. You are important to somebody.',
-  'Trying Grimsby…',
-  'Grimsby is also on fire.',
-  'Trying a man called Keith…',
-  'Keith is putting his shoes on.',
-  'Keith has the prices. He’s reading them out to his wife.',
-  'Connecting you to Keith’s wife…',
-];
-const ADS = [
-  ['Has YOUR exchange exploded?', 'You could be owed up to <b>some money</b>.'],
-  [
-    'Explosion cover',
-    `Pays <b>${money(COVER.pays)}</b> if the boiler goes in the next ${COVER.seconds} seconds. No reason.`,
-  ],
-  ['Were you mis-sold a god?', 'Millions were. Call now, kneeling.'],
-  ['Hot single premiums in your area', 'They want to <b>renew</b>.'],
-  ['You have won 1 (one) policy', 'Click anywhere to refuse. There is nowhere.'],
-  ['Pre-existing doom?', 'We say <b>maybe</b> when others say <b>run</b>.'],
-];
-const WARN: Record<Incident['kind'], string> = {
-  explosion: 'The boiler is making a face',
-  blackout: 'The candles don’t like it',
-  goose: 'Honking, getting closer',
-  stare: 'Something is coming to the window',
-  ads: 'Your screen feels warm',
-};
 const GOOD = ['Lovely. Awful, but lovely.', 'Someone’s worst day. Nice work.', 'I’ll put the kettle on gold.'];
 const BAD = ['Wrong way, love.', 'That’s somebody’s rent. Ours.', 'We’ll have the cheap biscuits, then.'];
+/** What a stall shouts when something happens to it. Short, and over the stall it happened to. */
+const SHOUT: Record<string, string> = {
+  wave: 'A stray wave!',
+  mind: 'Second thoughts!',
+  stopped: 'It’s stopped',
+  pump: 'The pump’s gone!',
+  out: 'Out!',
+  relit: 'Relit!',
+  heavy: 'Too heavy!',
+  stood: 'Somebody stood up!',
+  overboard: 'Overboard!',
+  sails: 'Full! She sails!',
+  nibble: 'Nibbled',
+  sign: 'Free lemonade!',
+  sums: 'Price doubled!',
+  bucket: 'Watered down',
+  watch: 'Home for tea',
+  suit: 'See you in court!',
+  brush: 'A fresh coat!',
+  miracle: 'He’s done it!',
+  flop: 'It was a parable',
+  bite: 'Munch',
+  burp: 'It came back!',
+  nothing: 'Thought better of it',
+  full: 'Full up',
+  scribble: 'Scribbled out!',
+};
+
+/** Who's coming, in as few words as will do. The whole sentence goes across the screen when they set off. */
+const COMING: Record<Sabotage['who'], string> = {
+  thrupp: 'Thrupp’s shell',
+  pip: 'Free lemonade',
+  vane: 'Vane copies you',
+  pellow: 'Man from room six',
+  crumb: 'Lights out',
+  hoshino: 'The manager looks in',
+};
 
 let unspent = 0;
 let lastBeat = 0;
 let lastRise = 0;
-let bet = 1;
+let hushed = 0;
 let armed = false;
 let picked = 0;
-let lastPress: Record<string, number> = {};
-/** The last thing you sold, so Mags can tell you what you missed. */
-let sold: { id: StandId; t: number; price: number; told: boolean } | null = null;
+/** When a pile was last taken down to nothing, so one press too many doesn't turn into a bet the other way. */
+let emptied: Record<string, number> = {};
+let sold: { id: StandId; t: number; dir: number; price: number; told: boolean } | null = null;
 
 export const pit: Scene = {
   name: 'pit',
   enter() {
     const d = session.day;
     view.stage = 'market';
-    unspent = lastBeat = lastRise = 0;
+    unspent = lastBeat = lastRise = hushed = 0;
     armed = false;
     sold = null;
-    lastPress = {};
+    emptied = {};
     overlay('');
     hushAll();
     unpinAll();
     play('bell');
     kick(8);
-    view.pit = d.board.map((id) => ({
-      id,
-      name: stand(id).short,
-      mood: 'calm',
-      strain: 0,
-      at: innerWidth / 2,
-      burstAt: -9,
-      mine: 0,
-    }));
-    panel(`<div id="jobs"></div><div id="cols" style="--n:${d.board.length}">${d.board.map(column).join('')}</div>
-      <div id="tools"><span class="label">Bet</span>${BETS.map(([n, p], i) => `<button class="bet" id="bet-${i}">${n}<small>${p}</small></button>`).join('')}
-      ${d.setup.ruins ? '<button class="bet ruin" id="ruin"></button>' : ''}<span id="keys">1 to ${d.board.length} pick, ↑ buy, ↓ short, space cash in${d.setup.ruins ? ', R ruin' : ''}</span></div>`);
-    BETS.forEach((_, i) => click(`#bet-${i}`, () => setBet(i)));
-    setBet(bet);
-    if (d.setup.ruins) click('#ruin', () => arm(!armed));
+    view.keithIn = d.setup.keith;
+    view.pit = d.board.map((id) => blank(id));
+    const keys = `1 to ${d.board.length} pick a stall. Up and down are one chip, with shift five. Space cashes out.${d.setup.ruins ? ' R ruins.' : ''}`;
+    panel(`<div id="strip"><div id="jobs"></div>${d.setup.ruins ? '<button class="bet ruin" id="ruin"></button>' : ''}</div>
+      <div id="cols" style="--n:${d.board.length}" title="${keys}">${d.board.map(column).join('')}</div>`);
+    if (d.setup.ruins) $('#ruin').onclick = () => arm(!armed);
     d.board.forEach(wire);
     arm(false);
     pick(0);
     drawJobs();
     addEventListener('keydown', onKey);
     direct([]);
+    refreshStalls();
+    if (d.setup.parade) headline('A parade is going through. Nothing starts until it’s gone by');
   },
   update(dt) {
     const d = session.day;
@@ -124,23 +124,26 @@ export const pit: Scene = {
     }
     if (d.phase !== 'market') return;
     const left = d.setup.seconds - d.t;
-    drawTopBar(`${Math.ceil(left)}s`);
+    // Counting up, so it matches what people tell you in the waiting room.
+    drawTopBar(`${Math.floor(d.t)}s of ${d.setup.seconds}`);
+    view.parade = d.t < d.setup.parade;
+    view.tea = d.resting;
+    refreshStalls();
     d.board.forEach(drawColumn);
-    const hot = Math.max(0, ...d.board.map((id) => strain(id)));
-    const busy = d.board.filter((id) => d.stands[id].mood !== 'calm').length / d.board.length;
-    setRoar(frozen || on(d, 'stare') ? 0.04 : on(d, 'explosion') ? 0.1 : 0.16 + busy * 0.3 + hot * 0.5);
-    const gap = left < 10 ? 0.25 : 0.62 - hot * 0.26;
-    if (!frozen && !on(d, 'stare') && clock.now - lastBeat > gap) {
+    const hot = Math.max(0, ...view.pit.map((p) => (p.phase === 'live' ? p.strain : 0)));
+    const busy = view.pit.filter((p) => p.mobs > 0).length / Math.max(1, d.board.length);
+    const quiet = frozen || staring(d) || clock.now < hushed;
+    setRoar(quiet ? 0.02 : d.resting ? 0.07 : 0.14 + busy * 0.34 + hot * 0.4);
+    const gap = left < 10 ? 0.25 : d.resting ? 1.1 : 0.66 - hot * 0.26;
+    if (!quiet && clock.now - lastBeat > gap) {
       lastBeat = clock.now;
       play('tick');
     }
     // While you're riding something, you can hear how high you are.
-    const ride = d.board
-      .filter((id) => d.pos[id] && running(d.stands[id]) === d.pos[id].dir)
-      .sort((a, b) => gain(d, b) - gain(d, a))[0];
-    if (ride && !frozen && clock.now - lastRise > 0.34 - strain(ride) * 0.2) {
+    const ride = d.board.filter((id) => gain(d, id) > 0).sort((a, b) => gain(d, b) - gain(d, a))[0];
+    if (ride && !quiet && clock.now - lastRise > 0.34) {
       lastRise = clock.now;
-      play('rise', clamp(Math.round((gain(d, ride) / d.pos[ride].stake) * 8), -6, 30));
+      play('rise', clamp(Math.round((gain(d, ride) / d.pos[ride].stake) * 12), -6, 30));
     }
     whatYouMissed();
   },
@@ -148,28 +151,65 @@ export const pit: Scene = {
     removeEventListener('keydown', onKey);
     setRoar(0);
     $('#tick').hidden = true;
-    $('#cols')?.classList.remove('boom');
     document.body.classList.remove('black');
-    view.holding = false;
-    view.pull = view.blackT = view.stareT = 0;
+    view.blackT = view.stareT = 0;
     view.pit = [];
+    view.keithIn = view.tea = view.parade = false;
   },
 };
 
-const strain = (id: StandId): number => {
-  const s = session.day.stands[id];
-  const age = session.day.t - s.since;
-  // While the tutorial holds a run open the risk is truly nought, but the head still has to swell.
-  if (running(s) && age < s.safe) return clamp(age / s.safe) * 0.9;
-  return clamp(risk(session.day, id) / FULL);
-};
+/* ---------- telling the picture what the rules know ---------- */
+
+const blank = (id: StandId): PitStand => ({
+  id,
+  phase: 'calm',
+  price: 100,
+  n: {},
+  s: {},
+  age: 0,
+  mobs: 0,
+  strain: 0,
+  hot: false,
+  water: 0.5,
+  law: null,
+  pile: 0,
+  dir: 0,
+  shutBy: null,
+  aimed: false,
+  at: innerWidth / 2,
+  burstAt: -9,
+});
+const at = (id: StandId): PitStand => view.pit.find((p) => p.id === id)!;
+
+function refreshStalls(): void {
+  const d = session.day;
+  for (const p of view.pit) {
+    const s = d.stands[p.id];
+    const t = tell(d, p.id);
+    const box = $(`#col-${p.id}`).getBoundingClientRect();
+    Object.assign(p, {
+      phase: s.phase,
+      price: s.price,
+      n: s.n,
+      s: s.s,
+      age: d.t - s.since,
+      mobs: s.phase === 'gather' || s.phase === 'live' ? s.mobs : 0,
+      strain: t.strain,
+      hot: Boolean(t.hot),
+      water: p.id === 'harbour' ? water(d, s) : 0,
+      law: d.setup.laws[p.id] ?? null,
+      pile: chipsOf(d, value(d, p.id)),
+      dir: d.pos[p.id]?.dir ?? 0,
+      shutBy: s.shut > d.t ? s.shutBy : null,
+      aimed: d.sabotage.some((x) => x.stage === 'warning' && x.target === p.id),
+      at: box.left + box.width / 2,
+    });
+  }
+  view.keith = d.keith && d.keith.until > d.t ? { at: d.keith.id, dir: d.keith.dir } : null;
+}
 
 /* ---------- controls ---------- */
 
-function setBet(i: number): void {
-  bet = i;
-  BETS.forEach((_, j) => $(`#bet-${j}`).setAttribute('aria-pressed', String(i === j)));
-}
 function arm(yes: boolean): void {
   const d = session.day;
   const left = d.setup.ruins - d.ruins;
@@ -178,8 +218,8 @@ function arm(yes: boolean): void {
   const b = $<HTMLButtonElement>('#ruin');
   if (!b) return;
   b.innerHTML = armed
-    ? 'Ruin which?<small>Pick one</small>'
-    : `Ruin something<small>${left ? `${left} left` : 'No more favours'}</small>`;
+    ? 'Ruin which?<small>Pick a stall</small>'
+    : `Ruin something<small>${left ? `${left} left. Bigger tides tomorrow` : 'No more favours'}</small>`;
   b.disabled = !left;
   b.setAttribute('aria-pressed', String(armed));
 }
@@ -189,41 +229,39 @@ function pick(i: number): void {
 }
 function onKey(e: KeyboardEvent): void {
   const d = session.day;
-  if (e.repeat || d.phase !== 'market') return;
+  if (d.phase !== 'market') return;
   const id = d.board[picked];
-  const n = Number(e.key);
+  const n = Number(e.code.replace('Digit', ''));
   const key = e.key.toLowerCase();
+  const many = e.shiftKey ? 5 : 1;
   if (n >= 1 && n <= d.board.length) {
     pick(n - 1);
     if (armed) press({ type: 'ruin', id: d.board[n - 1] });
   } else if (key === 'arrowright' || key === 'arrowleft') pick(picked + (key === 'arrowright' ? 1 : -1));
-  else if (key === 'arrowup' || key === 'w') press(gooseOn(d, id) ? { type: 'shoo', id } : { type: 'buy', id, bet });
-  else if (key === 'arrowdown' || key === 's') press({ type: 'short', id, bet });
-  else if (key === ' ') press({ type: 'close', id });
-  else if (key === 'r' && d.setup.ruins) arm(!armed);
-  else if (key === 'q') setBet((bet + 1) % BETS.length);
+  else if (key === 'arrowup' || key === 'w') press({ type: 'chips', id, n: many });
+  else if (key === 'arrowdown' || key === 's') press({ type: 'chips', id, n: -many });
+  else if (key === ' ' && !e.repeat) press({ type: 'close', id });
+  else if (key === 'r' && d.setup.ruins && !e.repeat) arm(!armed);
   else return;
   e.preventDefault();
 }
 
-/** Every move goes through here. A second press on the same stand within a quarter of a second is a slip, not a decision. */
+/** Every move goes through here. */
 function press(c: Command): void {
   const d = session.day;
-  if ('id' in c && c.type !== 'shoo') {
-    if (clock.now - (lastPress[c.id] ?? -9) < 0.25) return;
-    lastPress[c.id] = clock.now;
-  }
+  if (c.type === 'chips' && !d.pos[c.id] && clock.now - (emptied[c.id] ?? -9) < 0.45) return;
+  const had = 'id' in c && Boolean(d.pos[c.id]);
   if (!session.director.allows(c) || !apply(d, c)) {
     play('bad');
     if ('id' in c) jolt(c.id);
     return;
   }
+  if (c.type === 'chips' && had && !d.pos[c.id]) emptied[c.id] = clock.now;
   if (c.type === 'ruin') arm(false);
-  if (c.type === 'shoo') {
-    play('honk');
-    jolt(c.id);
+  if (c.type === 'feed') {
+    play('buy');
+    say('oswin', 'He took the chip! He’s *eating* it!', 2.6);
   }
-  if (c.type === 'takeCover') say('oswin', 'We’ve bought insurance! For a boiler! Why?', 3);
   drain();
 }
 function jolt(id: StandId): void {
@@ -235,12 +273,16 @@ function jolt(id: StandId): void {
 
 function column(id: StandId): string {
   const s = stand(id);
-  return `<div class="col" id="col-${id}"><div class="top"><b class="pr" id="price-${id}"></b><small class="trait">${esc(s.trait)}</small></div>
+  const law = session.day.setup.laws[id];
+  const rule = ruleFor(session.day, id);
+  return `<div class="col" id="col-${id}"><div class="top"><b class="name">${esc(s.short)}</b><b class="pr" id="price-${id}"></b></div>
+    <p class="rule ${law ? `law-${law}` : ''}" title="${esc(rule || s.trait)}">${esc(rule || s.trait)}</p>
     <canvas id="chart-${id}"></canvas>
+    <div class="clue" id="clue-${id}"></div>
     <div class="odds" id="odds-${id}"><i></i><span></span></div>
+    <div class="four"><button class="buy" id="buy-${id}"></button><button class="buy one" id="buy1-${id}"></button><button class="short one" id="short1-${id}"></button><button class="short" id="short-${id}"></button></div>
     <button class="cash" id="cash-${id}" disabled></button>
-    <div class="pair"><button class="buy" id="buy-${id}"></button><button class="short" id="short-${id}"></button></div>
-    <button class="goose" id="goose-${id}" hidden></button><div class="ads" id="ads-${id}"></div></div>`;
+    <button class="sitting" id="feed-${id}" hidden></button></div>`;
 }
 function wire(id: StandId): void {
   const down = (sel: string, run: () => void): void => {
@@ -255,10 +297,12 @@ function wire(id: StandId): void {
     };
     b.onclick = (e) => e.detail === 0 && run();
   };
-  down(`#buy-${id}`, () => press({ type: 'buy', id, bet }));
-  down(`#short-${id}`, () => press({ type: 'short', id, bet }));
+  down(`#buy-${id}`, () => press({ type: 'chips', id, n: 5 }));
+  down(`#buy1-${id}`, () => press({ type: 'chips', id, n: 1 }));
+  down(`#short1-${id}`, () => press({ type: 'chips', id, n: -1 }));
+  down(`#short-${id}`, () => press({ type: 'chips', id, n: -5 }));
   down(`#cash-${id}`, () => press({ type: 'close', id }));
-  down(`#goose-${id}`, () => press({ type: 'shoo', id }));
+  down(`#feed-${id}`, () => press({ type: 'feed', id }));
   $(`#col-${id}`).onpointerdown = () => {
     pick(session.day.board.indexOf(id));
     if (armed) press({ type: 'ruin', id });
@@ -275,18 +319,16 @@ function drain(): void {
 
 function direct(events: DayEvent[]): void {
   const was = session.director.blocked;
-  const now_ = session.director.feed(session.day, events);
+  const beats = session.director.feed(session.day, events);
   const now = session.director.blocked;
   if (was && !now) was.lines.forEach((l) => hush(l.who));
-  for (const b of now_) for (const l of b.lines) say(l.who, l.text, l.seconds ?? 4);
+  for (const b of beats) for (const l of b.lines) say(l.who, l.text, l.seconds ?? 4);
   document.querySelectorAll('.teach').forEach((e) => e.classList.remove('teach'));
   if (now?.until) {
     $(`#${now.until.do === 'close' ? 'cash' : now.until.do}-${now.until.id}`)?.classList.add('teach');
     pick(session.day.board.indexOf(now.until.id));
   }
 }
-
-const at = (id: StandId) => view.pit.find((p) => p.id === id)!;
 
 function headline(text: string, kind = ''): void {
   const t = $('#tick');
@@ -302,71 +344,48 @@ function headline(text: string, kind = ''): void {
 function show(e: DayEvent): void {
   const d = session.day;
   switch (e.type) {
-    case 'rush':
-      play('run');
-      headline(e.headline, e.dir < 0 ? 'down' : '');
+    case 'start':
+      if (e.mobs) {
+        play('run');
+        kick(2 + e.mobs * 2);
+      }
+      if (e.tag && e.tag !== 'lesson') {
+        headline(`That’s ${client(e.tag as never).name}’s doing`);
+        play('ding');
+      }
+      if (e.tag) drawJobs();
+      view.godT = Math.min(0.75, view.godT + 0.01);
+      break;
+    case 'go':
+      play('tell');
       kick(4);
-      view.godT = Math.min(0.75, view.godT + 0.012);
       break;
-    case 'run':
-      play(e.dir > 0 ? 'tell' : 'knock');
-      kick(6);
+    case 'beat':
+      happened(e.id, e.what, e.dir);
       break;
-    case 'burst': {
-      at(e.id).burstAt = clock.now;
-      play(e.dir > 0 ? 'pop' : 'knock');
-      kick(e.dir > 0 ? 18 : 8);
-      jolt(e.id);
-      if (e.id === 'harbour') view.hurt += 0.06;
-      const p = d.pos[e.id];
-      if (p && p.dir === e.dir) {
-        flash(0.25);
-        float(e.id, e.dir > 0 ? 'POP' : 'SAVED', false);
-        if (Math.random() < 0.6) say('mags', BAD[Math.floor(Math.random() * BAD.length)], 2.4);
-      } else if (sold?.id === e.id && clock.now - sold.t < 1.6 && !sold.told) {
+    case 'settle': {
+      at(e.id).burstAt = e.why === 'burst' ? clock.now : -9;
+      if (e.why === 'burst') {
+        play('pop');
+        kick(14);
+        jolt(e.id);
+        if (e.id === 'harbour') view.hurt += 0.06;
+      }
+      if (e.why === 'left') shout(e.id, 'They’ve all left!', -1);
+      if (sold?.id === e.id && !sold.told && clock.now - sold.t < 1.8 && sold.dir * e.change < 0 && e.why === 'burst') {
         sold.told = true;
-        say(
-          'mags',
-          `${(clock.now - sold.t).toFixed(1)} seconds. You had ${(clock.now - sold.t).toFixed(1)} seconds.`,
-          3.2,
-        );
+        const s = (clock.now - sold.t).toFixed(1);
+        say('mags', `${s} seconds. You had ${s} seconds.`, 3.2);
       }
       break;
     }
     case 'opened':
-      play('buy');
+      play('chip', (e.dir > 0 ? 4 : -4) + Math.min(8, Math.round(chipsOf(d, value(d, e.id)) / 2)));
       jolt(e.id);
-      float(e.id, `${e.added ? 'More! ' : ''}${money(e.stake)}`, true);
       break;
-    case 'closed': {
-      sold = e.wiped ? null : { id: e.id, t: clock.now, price: d.stands[e.id].price, told: false };
-      const share = e.gain / d.setup.cash;
-      float(e.id, `${e.gain >= 0 ? '+' : ''}${money(e.gain)}`, e.gain >= 0);
-      if (e.gain > 0) {
-        play('cash', clamp(Math.floor(share * 20), 0, 12));
-        notes(`#col-${e.id}`, e.gain * 1.4);
-        if (share > 0.5) {
-          play('jack');
-          flash(0.5);
-          kick(26);
-          rain(Math.round(clamp(share * 40, 20, 80)));
-          say(
-            'oswin',
-            share > 1.2
-              ? 'THAT’S ALL THE MONEY! THAT’S ALL OF IT!'
-              : `Times ${e.times.toFixed(1)}! I’ve dropped my candle!`,
-            3,
-          );
-        } else if (share > 0.15 && Math.random() < 0.5) say('mags', GOOD[Math.floor(Math.random() * GOOD.length)], 2.4);
-      } else {
-        play(e.wiped ? 'clunk' : 'bad');
-        if (e.wiped) {
-          kick(22);
-          say('mags', 'That’s gone, then.', 2.4);
-        }
-      }
+    case 'closed':
+      closed(e);
       break;
-    }
     case 'ruin':
       play('moan');
       play('clunk');
@@ -374,196 +393,208 @@ function show(e: DayEvent): void {
       view.godT = Math.min(0.9, view.godT + 0.13);
       view.sabotagedAt = clock.now;
       headline(stand(e.id).ruin, 'down');
-      say(
-        d.ruins === 1 ? 'mags' : 'oswin',
-        d.ruins === 1 ? 'You did that. And it heard you. Sea’s up a metre.' : 'It’s looking at us. It’s LOOKING at us.',
-        3.2,
-      );
+      if (d.ruins === 1) say('mags', 'You did that. And it heard you. Tides’ll be bigger tomorrow.', 3.4);
+      else say('oswin', 'It’s looking at us. It’s LOOKING at us.', 3);
       break;
     case 'warning':
-      headline(WARN[e.incident.kind], 'warn');
-      if (e.incident.kind === 'explosion')
-        for (let i = 0; i < 4; i++)
-          after(i, () => (play('rattle'), kick(6 + i * 4), headline(`The boiler is making a face. ${4 - i}`, 'warn')));
-      else if (e.incident.kind === 'goose') play('honk');
-      else if (e.incident.kind === 'stare') play('moan');
-      else play('out');
-      if (e.incident.kind === 'blackout')
-        for (let i = 0; i < 5; i++) after(i * 0.6, () => ((view.black = i % 2 ? 0.7 : 0.3), play('out')));
+      warning(e.s);
       break;
-    case 'incident':
-      began(e.incident);
+    case 'sabotage':
+      struck(e.s);
       break;
-    case 'incidentOver':
-      if (e.incident.kind === 'explosion') {
-        $('#reroute')?.remove();
-        play('bell');
-        headline('You’re through to Keith. Trading resumes');
-      }
-      if (e.incident.kind === 'blackout') {
+    case 'sabotageOver':
+      if (e.s.who === 'crumb') {
         view.blackT = 0;
         document.body.classList.remove('black');
+        headline('Lights are back. Don’t look at the floor');
       }
-      if (e.incident.kind === 'stare') {
+      if (e.s.who === 'hoshino') {
         view.stareT = 0;
         play('run');
         kick(14);
         headline('It’s gone. Everybody’s changed their mind');
       }
-      if (e.incident.kind === 'goose') {
-        $(`#goose-${e.incident.stand}`).hidden = true;
-        play('honk');
-      }
+      drawJobs();
       break;
-    case 'ad':
-      play('ding');
-      drawAds();
+    case 'vaneFooled':
+      headline('Vane copied nothing at all. He’s bought two chips’ worth of it, from you');
+      play('cash', 6);
       break;
-    case 'covered':
-      after(0.9, () => {
-        play('jack');
-        rain(50);
-        say('oswin', `It PAID! ${money(e.pays)}! We were insured!`, 4);
-      });
+    case 'keith':
+      play('knock');
+      break;
+    case 'lull':
+      play('hold');
+      break;
+    case 'tin':
+      flash(0.3);
+      play('seat');
+      headline('Mags has been in the biscuit tin');
+      say('mags', 'Three chips. From the tin. Don’t ask, and don’t do it again.', 4.5);
       break;
     case 'job':
-      play(e.job.status === 'kept' ? 'seat' : 'bad');
+      play(e.job.status === 'kept' ? 'stamp' : 'bad');
       if (e.job.status === 'kept') notes('#jobs', Math.max(2e5, e.job.reward));
+      headline(
+        `${client(e.job.client).name}: ${e.job.status === 'kept' ? `job done, ${money(e.job.reward)}` : 'promise broken'}`,
+        e.job.status === 'kept' ? '' : 'down',
+      );
       drawJobs();
       break;
     case 'bell':
-      lastCall();
+      lastBell();
       break;
   }
 }
 
-function began(i: Incident): void {
-  switch (i.kind) {
-    case 'explosion': {
+function happened(id: StandId, what: string, dir: number): void {
+  const quiet = ['tide', 'aboard', 'line'].includes(what);
+  if (what === 'aboard') play('chip', 2);
+  if (what === 'line') play('chip', dir * 4);
+  if (what === 'signed') {
+    const pic = PICTURES.find((p) => p.id === session.day.stands.machine.s.pic);
+    shout(id, `${pic?.name}. Signed`, 1);
+  }
+  if (what === 'scribble') session.day.stands.machine.s.went = 'scribble';
+  if (quiet || !SHOUT[what]) return;
+  shout(id, SHOUT[what], dir);
+  const noise: Record<string, string> = {
+    sails: 'horn',
+    miracle: 'jack',
+    burp: 'boom',
+    bite: 'thud',
+    scribble: 'flip',
+    overboard: 'clunk',
+    relit: 'tell',
+    wave: 'knock',
+    mind: 'knock',
+  };
+  if (noise[what]) play(noise[what]);
+}
+
+function closed(e: Extract<DayEvent, { type: 'closed' }>): void {
+  const d = session.day;
+  const share = e.gain / d.setup.chip;
+  if (e.why === 'you') sold = { id: e.id, t: clock.now, dir: e.dir, price: d.stands[e.id].price, told: false };
+  const n = Math.abs(share) < 10 ? share.toFixed(1).replace('.0', '') : String(Math.round(share));
+  float(e.id, `${share >= 0 ? '+' : '−'}${n.replace('-', '')} chips`, share >= 0);
+  if (e.gain > 0) {
+    // Good news is only ever played for real profit, and it gets louder with the size of it.
+    play('cash', clamp(Math.floor(share * 1.4), 0, 14));
+    notes(`#col-${e.id}`, e.gain * 1.4);
+    if (share > 6) {
+      play('jack');
+      flash(0.5);
+      kick(26);
+      rain(Math.round(clamp(share * 4, 20, 90)));
+      say(
+        'oswin',
+        share > 15 ? 'THAT’S ALL THE CHIPS! THAT’S ALL OF THEM!' : 'I’ve dropped my candle! I don’t even mind!',
+        3,
+      );
+    } else if (share > 2 && Math.random() < 0.5) say('mags', GOOD[Math.floor(Math.random() * GOOD.length)], 2.4);
+  } else if (e.why !== 'you' && share < -0.5) {
+    // A loss is silence. Everything stops for a moment, so you can hear it.
+    hushed = clock.now + 1.3;
+    flash(0.14);
+    if (e.why === 'wiped') say('mags', 'That’s gone, then.', 2.4);
+    else if (Math.random() < 0.5) after(1.1, () => say('mags', BAD[Math.floor(Math.random() * BAD.length)], 2.4));
+  } else play('clunk');
+}
+
+/* ---------- somebody you let down ---------- */
+
+function warning(s: Sabotage): void {
+  const c = client(s.who);
+  headline(`${c.sabotage}${s.target && s.who === 'thrupp' ? `: ${stand(s.target).short}` : ''}`, 'warn');
+  play(
+    s.who === 'thrupp'
+      ? 'shell'
+      : s.who === 'hoshino'
+        ? 'moan'
+        : s.who === 'pellow'
+          ? 'knock'
+          : s.who === 'pip'
+            ? 'ding'
+            : 'out',
+  );
+  if (s.who === 'crumb')
+    for (let i = 0; i < 5; i++) after(s.warn - 3 + i * 0.6, () => ((view.black = i % 2 ? 0.7 : 0.3), play('out')));
+  drawJobs();
+}
+function struck(s: Sabotage): void {
+  switch (s.who) {
+    case 'thrupp':
       play('boom');
       kick(60);
-      flash(1);
-      view.smoke = 1;
-      drawAds();
-      const box = document.createElement('div');
-      box.id = 'reroute';
-      box.innerHTML = `<h2>The exchange has exploded</h2><p id="hold"></p><div id="bar"><i></i></div><small>You can’t trade. Your bets are still out there.</small>`;
-      $('#panel').append(box);
-      REROUTE.forEach((line, n) =>
-        after(n * 1.35, () => {
-          if ($('#hold')) $('#hold').textContent = line;
-          play('hold');
-        }),
-      );
-      say('mags', session.day.ads.length ? 'Nobody touch anything that’s on fire.' : 'I’ve still got the kettle.', 3);
+      flash(0.9);
+      headline('Direct hit. Colonel Thrupp has reported a victory', 'down');
       break;
-    }
-    case 'blackout':
+    case 'pip':
+      play('ring');
+      headline('FREE LEMONADE. Every stall has emptied', 'down');
+      break;
+    case 'vane':
+      play('clunk');
+      if (s.target) headline(`Vane has dumped ${stand(s.target).short}`, 'down');
+      break;
+    case 'pellow':
+      play('thud');
+      if (s.target) headline(`The man from room six has sat down at ${stand(s.target).short}`, 'down');
+      break;
+    case 'crumb':
       view.blackT = 1;
       document.body.classList.add('black');
+      headline('The candles have gone. Play by shape', 'down');
       break;
-    case 'stare':
+    case 'hoshino':
       view.stareT = 1;
       headline('Act natural', 'warn');
       break;
-    case 'goose': {
-      const g = $(`#goose-${i.stand}`);
-      g.innerHTML = `${GOOSE}<span>Shoo</span>`;
-      g.hidden = false;
-      play('honk');
-      break;
-    }
-    case 'ads':
-      break;
   }
+  drawJobs();
 }
 
-function drawAds(): void {
-  const d = session.day;
-  for (const id of d.board) {
-    const ad = d.ads.find((a) => a.stand === id);
-    const box = $(`#ads-${id}`);
-    if (!ad) {
-      box.innerHTML = '';
-      continue;
-    }
-    if (box.dataset.n === String(ad.n) && box.innerHTML) continue;
-    box.dataset.n = String(ad.n);
-    const [title, text] = ad.cover ? ADS[1] : (ADS[ad.n === 1 ? 0 : 1 + (ad.n % (ADS.length - 1)) || 2] ?? ADS[2]);
-    box.innerHTML = `<div class="ad" style="rotate:${((ad.n * 37) % 7) - 3}deg"><button class="x" aria-label="Close advert">×</button><strong>${title}</strong><p>${text}</p>${ad.cover ? `<button class="take">Buy it, ${money(COVER.cost)}</button>` : ''}</div>`;
-    const tap = (sel: string, c: Command) => {
-      const b = box.querySelector<HTMLElement>(sel);
-      if (b)
-        b.onpointerdown = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          press(c);
-          drawAds();
-        };
-    };
-    tap('.x', { type: 'closeAd', n: ad.n });
-    tap('.take', { type: 'takeCover', n: ad.n });
-  }
-}
+/* ---------- words that fly off a stall ---------- */
 
-/** A number that flies off a stand. */
-function float(id: StandId, text: string, good: boolean): void {
+function float(id: StandId, text: string, good: boolean, kind = ''): void {
   const r = $(`#col-${id}`)?.getBoundingClientRect();
   if (!r) return;
   const e = document.createElement('div');
-  e.className = `float ${good ? '' : 'bad'}`;
+  e.className = `float ${good ? '' : 'bad'} ${kind}`;
   e.textContent = text;
-  e.style.left = `${r.left + r.width / 2}px`;
-  e.style.top = `${r.top - 10}px`;
   $('#game').append(e);
-  after(1.3, () => e.remove());
+  const half = e.offsetWidth * 0.64 + 4;
+  e.style.left = `${clamp(r.left + r.width / 2, half, innerWidth - half)}px`;
+  // Over the stall, not over the writing.
+  e.style.top = `${$('#panel').getBoundingClientRect().top - (kind ? 46 : 8)}px`;
+  after(kind ? 1.6 : 1.3, () => e.remove());
 }
+const shout = (id: StandId, text: string, dir: number): void => float(id, text, dir >= 0, 'shout');
 
-/** Gamblers remember what got away. So does Mags. */
+/** Gamblers remember what got away. Oswin does too, but only once a day. */
+let missed = 0;
 function whatYouMissed(): void {
-  if (!sold || sold.told) return;
+  if (!sold || sold.told || missed === session.campaign.day) return;
   const s = session.day.stands[sold.id];
-  if (s.mood !== 'bubble') return;
-  if (s.price > sold.price * 1.5) {
-    sold.told = true;
-    say('oswin', 'It’s still going up. Don’t look. Oh, don’t LOOK.', 3);
-  }
+  if (s.phase !== 'live' || sold.dir < 0 || s.price < sold.price * 1.5) return;
+  sold.told = true;
+  missed = session.campaign.day;
+  say('oswin', 'It’s still going up. Don’t look. Oh, don’t LOOK.', 3);
 }
 
-function lastCall(): void {
-  const d = session.day;
-  view.stage = 'last';
+function lastBell(): void {
   setRoar(0);
   play('bell');
   hushAll();
   $('#tick').hidden = true;
   document.body.classList.remove('black');
   view.blackT = view.stareT = 0;
+  view.tea = true;
   removeEventListener('keydown', onKey);
-  const all = money(worth(d));
-  say(
-    'mags',
-    session.campaign?.day === 1
-      ? 'That’s the bell. Go home. Or there’s that lever. It’s everything on one bet, and the odds are honest.'
-      : 'That’s the bell. Go home, or pull that thing.',
-    60,
-  );
-  panel(`<div id="jobs"></div><div id="mk"><div><h2 id="last">One bet left: will the sea get over the wall tonight?</h2><p>Hold the lever to put all ${all} on it.</p>
-    <div class="row"><button class="go q" id="home">Go home with ${all}</button></div></div><button id="lever" aria-label="All in lever. Hold to pull.">${LEVER}</button></div>`);
-  $<HTMLButtonElement>('#lever').disabled = worth(d) <= 0;
+  headline('That’s the bell');
   drawJobs();
-  pullHandle(() => {
-    if (!apply(d, { type: 'pull' })) return;
-    d.events.length = 0;
-    play('clunk');
-    kick(34);
-    flash(0.8);
-    go(lever);
-  });
-  click('#home', () => {
-    apply(d, { type: 'goHome' });
-    go(aftermath);
-  });
+  after(1.9, () => go(count));
 }
 
 /* ---------- drawing the columns ---------- */
@@ -578,56 +609,76 @@ function drawColumn(id: StandId): void {
   const s = d.stands[id];
   const p = d.pos[id];
   const col = $(`#col-${id}`);
-  const box = col.getBoundingClientRect();
-  Object.assign(at(id), { mood: s.mood, strain: strain(id), at: box.left + box.width / 2, mine: p?.dir ?? 0 });
-  const blind = stand(id).hidden && !p;
-  const dark = Boolean(on(d, 'blackout'));
-  const shut = Boolean(on(d, 'explosion')) || gooseOn(d, id);
+  const t = tell(d, id);
+  const blind = hidden(d, id);
+  const dark = isDark(d);
+  const shut = !open(d, id);
 
+  const falling = s.chart.length > 8 && s.price < s.chart[s.chart.length - 8] * 0.995;
   const price = $(`#price-${id}`);
-  text(`#price-${id}`, blind || dark ? '??p' : `${s.price.toFixed(0)}p`);
-  price.style.color = blind || dark ? COLOUR.quiet : running(s) < 0 || s.mood === 'leaving' ? COLOUR.down : COLOUR.up;
-  price.style.transform = calm ? '' : `scale(${1 + strain(id) * 0.35})`;
-  drawChart($<HTMLCanvasElement>(`#chart-${id}`), blind || dark ? null : s.chart, running(s), p ? p.entry : null);
+  text(`#price-${id}`, blind ? '??p' : `${s.price.toFixed(0)}p`);
+  price.style.color = blind ? COLOUR.quiet : falling ? COLOUR.down : COLOUR.up;
+  drawChart($<HTMLCanvasElement>(`#chart-${id}`), d, id, blind);
 
-  const r = risk(d, id);
-  const odds = $(`#odds-${id}`);
-  odds.style.setProperty('--r', String(strain(id)));
   text(
-    `#odds-${id} span`,
+    `#clue-${id}`,
     dark
-      ? ''
-      : s.mood === 'gathering'
-        ? 'They’re running in!'
-        : s.mood === 'leaving'
-          ? 'They’re running out!'
-          : s.mood === 'dazed'
-            ? 'Dazed'
-            : running(s) && d.t - s.since < s.safe
-              ? running(s) > 0
-                ? 'Swelling…'
-                : 'Falling…'
-              : running(s)
-                ? `${running(s) > 0 ? 'Bursts' : 'Bounces'}: ${Math.round(r * 100)}% a second`
-                : 'Quiet',
+      ? 'Too dark to read'
+      : staring(d)
+        ? 'Holding its breath'
+        : t.clue.replace(/looking at (\w+)$/, (_, w) => `looking at ${stand(w as StandId)?.short ?? w}`),
   );
-  col.dataset.mood = s.mood;
+  $(`#clue-${id}`).classList.toggle('hot', Boolean(t.hot) && !dark);
+  const odds = $(`#odds-${id}`);
+  odds.style.setProperty('--r', String(dark ? 0 : t.strain));
+  text(`#odds-${id} span`, dark ? '' : staring(d) ? 'Turns when it looks away' : t.odds);
+  col.dataset.phase = s.phase;
+  col.dataset.dir = String(p?.dir ?? 0);
+
+  // Four buttons, and what each would do right now.
+  const n = (b: string, label: string, what: string, off: boolean): void => {
+    const e = $<HTMLButtonElement>(`#${b}-${id}`);
+    const html = `${label}<small>${what}</small>`;
+    if (e.dataset.h !== html) e.innerHTML = e.dataset.h = html;
+    e.disabled = off;
+  };
+  const broke = d.cash < d.setup.chip * 0.2;
+  const up = p?.dir === -1 ? 'Buy back' : 'Buy';
+  const down = p?.dir === 1 ? 'Sell' : 'Short';
+  n('buy', '▲5', up, shut || (broke && p?.dir !== -1));
+  n('buy1', '▲1', up, shut || (broke && p?.dir !== -1));
+  n('short1', '▼1', down, shut || (broke && p?.dir !== 1));
+  n('short', '▼5', down, shut || (broke && p?.dir !== 1));
 
   const cash = $<HTMLButtonElement>(`#cash-${id}`);
-  const g = p ? gain(d, id) : 0;
-  text(`#cash-${id}`, p ? `${g >= 0 ? 'Cash in +' : 'Get out '}${money(g)}` : 'No bet');
+  const g = p ? chipsOf(d, gain(d, id)) : 0;
+  const risk = p ? chipsOf(d, ifItGoes(d, id)) : 0;
+  const signed = (v: number): string => {
+    const n = Math.abs(v) < 9.95 ? Math.abs(v).toFixed(1).replace('.0', '') : String(Math.round(Math.abs(v)));
+    return n === '0' ? n : `${v < 0 ? '−' : '+'}${n}`;
+  };
+  const html = p
+    ? `Cash out ${dark ? '?' : signed(g)}<small>${dark ? '' : `If it goes now: about ${signed(risk)}`}</small>`
+    : 'No chips here';
+  if (cash.dataset.h !== html) cash.innerHTML = cash.dataset.h = html;
   cash.disabled = !p || shut;
-  cash.classList.toggle('good', Boolean(p) && g >= 0);
-  cash.classList.toggle('bad', Boolean(p) && g < 0);
-  const buy = $<HTMLButtonElement>(`#buy-${id}`);
-  const short = $<HTMLButtonElement>(`#short-${id}`);
-  text(`#buy-${id}`, p?.dir === 1 ? 'More' : 'Buy');
-  text(`#short-${id}`, p?.dir === -1 ? 'More' : 'Short');
-  buy.disabled = shut || p?.dir === -1;
-  short.disabled = shut || p?.dir === 1 || !stand(id).canShort;
+  // In the dark, not even the colour tells you.
+  cash.classList.toggle('good', Boolean(p) && g >= 0 && !dark);
+  cash.classList.toggle('bad', Boolean(p) && g < 0 && !dark);
+
+  const feed = $(`#feed-${id}`);
+  feed.hidden = !shut;
+  if (shut)
+    text(
+      `#feed-${id}`,
+      s.shutBy === 'man'
+        ? `He’s just sitting there. Give him a chip? (${Math.ceil(s.shut - d.t)}s)`
+        : `Wet paint. Opens in ${Math.ceil(s.shut - d.t)}s`,
+    );
 }
 
-function drawChart(cv: HTMLCanvasElement, values: number[] | null, dir: number, entry: number | null): void {
+/** The price. The Machine's is a drawing, so it gets the whole page and starts again each time. */
+function drawChart(cv: HTMLCanvasElement, d: Day, id: StandId, blind: boolean): void {
   const r = devicePixelRatio || 1;
   const w = cv.clientWidth;
   const h = cv.clientHeight;
@@ -639,69 +690,88 @@ function drawChart(cv: HTMLCanvasElement, values: number[] | null, dir: number, 
   const c = cv.getContext('2d')!;
   c.setTransform(r, 0, 0, r, 0, 0);
   c.clearRect(0, 0, w, h);
-  if (!values) {
+  if (blind) {
     c.strokeStyle = '#4a4540';
     c.lineWidth = 3;
     for (let i = 0; i < 4; i++) {
       c.beginPath();
       for (let q = 0; q <= w; q += 8)
-        c.lineTo(q, h * (0.24 + i * 0.18) + Math.sin(q * 0.04 + clock.now * 1.4 + i * 2) * h * 0.07);
+        c.lineTo(q, h * (0.2 + i * 0.2) + (calm ? 0 : Math.sin(q * 0.04 + clock.now * 1.4 + i * 2) * h * 0.07));
       c.stroke();
     }
     return;
   }
-  const all = entry ? [...values, entry] : values;
-  const lo = Math.min(...all);
-  const hi = Math.max(...all);
+  const s = d.stands[id];
+  const p = d.pos[id];
+  const art = id === 'machine' && (s.phase === 'live' || s.phase === 'dazed');
+  let values = s.chart;
+  let wide = 129;
+  if (art) {
+    const secs = (s.n.secs ?? 1.3) * 8;
+    wide = secs * 10 + 4;
+    values = s.chart.slice(
+      -Math.max(2, Math.min(s.chart.length, Math.round((s.phase === 'live' ? d.t - s.since : secs) * 10) + 1)),
+    );
+  }
+  const all = p ? [...values, p.entry] : values;
+  const lo = art ? Math.min(s.from * 0.62, ...all) : Math.min(...all);
+  const hi = art ? Math.max(s.from * 1.4, ...all) : Math.max(...all);
   const span = Math.max(hi - lo, hi * 0.09);
-  const Y = (v: number) => h / 2 - ((v - (hi + lo) / 2) / span) * (h - 12);
-  const X = (i: number) => (i / 109) * (w - 8);
-  if (entry) {
-    c.strokeStyle = '#857d6f';
+  const Y = (v: number) => h / 2 - ((v - (hi + lo) / 2) / span) * (h - 14);
+  const X = (i: number) => (i / wide) * (w - 10) + 2;
+  if (art) {
+    c.fillStyle = '#d8ceb6';
+    c.fillRect(0, 0, w, h);
+  }
+  if (p) {
+    c.strokeStyle = p.dir > 0 ? (art ? '#0a090b' : '#857d6f') : '#b3141b';
     c.lineWidth = 1.5;
     c.setLineDash([4, 5]);
     c.beginPath();
-    c.moveTo(0, Y(entry));
-    c.lineTo(w, Y(entry));
+    c.moveTo(0, Y(p.entry));
+    c.lineTo(w, Y(p.entry));
     c.stroke();
     c.setLineDash([]);
   }
   const last = values[values.length - 1];
-  c.strokeStyle = c.fillStyle = dir < 0 ? COLOUR.down : COLOUR.up;
-  c.lineWidth = dir ? 4 : 2.5;
-  c.lineJoin = 'round';
+  const busy = s.phase === 'live' || s.phase === 'dark';
+  c.strokeStyle = c.fillStyle = art
+    ? '#0a090b'
+    : values.length > 8 && last < values[values.length - 8] * 0.995
+      ? COLOUR.down
+      : COLOUR.up;
+  c.lineWidth = art ? 5 : busy ? 3.5 : 2.2;
+  c.lineJoin = c.lineCap = 'round';
   c.beginPath();
   values.forEach((v, i) => c.lineTo(X(i), Y(v)));
   c.stroke();
+  if (art) c.fillStyle = '#b3141b';
   c.beginPath();
-  c.arc(X(values.length - 1), Y(last), dir ? 6 : 4, 0, 7);
+  c.arc(X(values.length - 1), Y(last), busy ? 6 : 4, 0, 7);
   c.fill();
 }
 
-/* ---------- promises ---------- */
+/* ---------- the strip above the stalls: what you promised, what you know, and who's coming ---------- */
 
 function drawJobs(): void {
+  const d = session.day;
+  const jobs = d.jobs.map(
+    (j) =>
+      `<div class="job ${j.status}"><span>${esc(client(j.client).name)}</span><b>${j.status === 'kept' ? `Done, ${money(j.reward)}` : j.status === 'broken' ? 'Broken' : esc(inShort(j))}</b></div>`,
+  );
+  // Something they told you goes away once it has happened.
   const tips = session.promises
-    .filter((p) => p.answer === 'collude')
-    .map((p) => `<div class="job tipoff"><span>${esc(p.pitch.collude!.note)}</span></div>`);
-  $('#jobs').innerHTML = session.day.jobs
+    .filter((p) => p.taken && p.deal !== 'push')
+    .filter((p) => !(p.deal === 'scheme' || p.visit.listen.plan) || d.plans.some((x) => x.tag === p.client))
     .map(
-      (j) =>
-        `<div class="job ${j.status}"><span>${esc(j.title)}</span><b>${j.status === 'kept' ? `Kept${j.reward ? `, +${money(j.reward)}` : ''}` : j.status === 'broken' ? 'Broken' : goal(j)}</b></div>`,
-    )
-    .concat(session.day.phase === 'market' ? tips : [])
-    .join('');
+      (p) =>
+        `<div class="job tipoff"><span>${esc(p.deal === 'scheme' ? p.visit.scheme.note : p.visit.listen.note)}</span></div>`,
+    );
+  const coming = d.sabotage
+    .filter((s) => s.stage !== 'over')
+    .map(
+      (s) =>
+        `<div class="job coming" title="${esc(client(s.who).sabotage)}"><span>${COMING[s.who]}</span><b>${s.stage === 'on' ? 'now' : `at about ${Math.round(s.at / 5) * 5}s`}</b></div>`,
+    );
+  $('#jobs').innerHTML = d.phase === 'market' ? [...coming, ...jobs, ...tips].join('') : jobs.join('');
 }
-function goal(j: (typeof session.day.jobs)[number]): string {
-  const n = j.target ? stand(j.target).short : '';
-  return {
-    below: `${n} under ${j.goal}p at the bell`,
-    above: `${n} at ${j.goal}p+ at the bell`,
-    cashIn: `make ${money(j.goal)} on ${n}`,
-    avoid: `never touch ${n}`,
-    inBurst: `hold ${n} when it bursts`,
-    lose: `lose ${money(j.goal)} in one go`,
-  }[j.kind];
-}
-
-export const incidentLength = INCIDENTS.explosion.lasts;
