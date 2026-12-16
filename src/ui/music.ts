@@ -27,7 +27,11 @@ const keep = () => {
 };
 
 const el = new Audio();
+let ac: AudioContext | null = null;
 let gain: GainNode | null = null;
+/** A second gain for fading under tense moments, so the player's own volume is never touched. */
+let fade: GainNode | null = null;
+let fadeTo = 1;
 let at = 0;
 let started = false;
 el.preload = 'none';
@@ -37,7 +41,7 @@ el.onended = () => next();
 function level(): void {
   const v = prefs.muted ? 0 : prefs.volume;
   if (gain) gain.gain.value = v;
-  else el.volume = v;
+  else el.volume = v * fadeTo;
 }
 
 function load(i: number): void {
@@ -47,18 +51,29 @@ function load(i: number): void {
 }
 
 /** Starts on the first click, because browsers block sound before one. Tests and filming stay quiet. */
-export function startMusic(ac: AudioContext | null): void {
+export function startMusic(context: AudioContext | null): void {
   if (started || clock.manual || !tracks.length) return;
   started = true;
-  if (ac)
+  if (context)
     try {
+      ac = context;
       gain = ac.createGain();
-      ac.createMediaElementSource(el).connect(gain).connect(ac.destination);
+      fade = ac.createGain();
+      fade.gain.value = fadeTo;
+      ac.createMediaElementSource(el).connect(fade).connect(gain).connect(ac.destination);
     } catch {
-      gain = null;
+      ac = gain = fade = null;
     }
   level();
   load(0);
+}
+
+/** How much of the music to let through, 0 to 1. Fades over about a second; safe to call every frame. */
+export function fadeMusic(to: number): void {
+  if (to === fadeTo) return;
+  fadeTo = to;
+  if (ac && fade) fade.gain.setTargetAtTime(to, ac.currentTime, to < 1 ? 0.35 : 0.8);
+  else level();
 }
 
 export function next(): void {
