@@ -1,65 +1,103 @@
 /**
  * The rules of one trading day. No drawing, no sound, no clock, no Math.random.
  *
- *   createDay(seed)        makes a day
- *   apply(day, command)    everything a player can do
- *   step(day)              moves the market on by one TICK
+ *   createDay(seed, setup)  makes a day
+ *   apply(day, command)     everything a player can do
+ *   step(day)               moves the pit on by one TICK
  *
  * Both push to day.events, which the screen reads and empties. The state is plain JSON.
+ *
+ * How the pit works: people run to a stand, and its price runs with them. The longer a run lasts the faster it goes and
+ * the likelier it is to end, badly. So: follow the crowd in, and get out before they do.
  */
-import { BULLETINS, CONTRACTS, TRADEABLES, TUNING, tradeable, type ContractKind, type TradeableId } from './content';
+import {
+  BULLETINS,
+  COVER,
+  MAX_ADS,
+  GOOSE_SHOOS,
+  INCIDENTS,
+  STANDS,
+  TUNING,
+  stand,
+  type IncidentKind,
+  type StandId,
+} from './content';
 import { chanceAtLeast, without } from './odds';
 import { pick, rnd, shuffle } from './rng';
 
 export const TICK = 0.1;
 
-export type Caller = 'mags' | 'oswin' | 'penny' | 'line';
 export type Side = 'flood' | 'hold';
 export type Phase = 'morning' | 'market' | 'lastcall' | 'lever' | 'done';
 export type Ending = 'won' | 'lost' | 'took' | 'home';
+export type Dir = 1 | -1;
+/** calm → gathering → bubble → dazed, or calm → leaving → panic → dazed. */
+export type Mood = 'calm' | 'gathering' | 'bubble' | 'leaving' | 'panic' | 'dazed';
 
+export interface Stand {
+  mood: Mood;
+  since: number;
+  /** Price when the run began. A burst lands relative to this. */
+  from: number;
+  /** Seconds of a run that cannot end. Only the tutorial uses this, and the risk shown is nought while it lasts. */
+  safe: number;
+  /** When a ruined stand collapses. */
+  doom: number | null;
+  price: number;
+  chart: number[];
+}
 export interface Position {
   stake: number;
-  dir: 1 | -1;
+  units: number;
   entry: number;
-  held: number;
-  ripe: number;
-  nerve: number;
+  dir: Dir;
 }
-export interface News {
-  id: TradeableId;
-  dir: 1 | -1;
+export interface Wave {
+  id: StandId;
+  dir: Dir;
   at: number;
-  size: number;
-  headline: string;
-  big?: boolean;
-  mine?: boolean;
-  stage: 'waiting' | 'telling' | 'landed' | 'passed';
-  landedAt: number;
-  move: number;
+  headline?: string;
+  safe?: number;
+  tag?: string;
 }
-export interface Contract {
-  kind: ContractKind;
-  from: string;
-  title: string;
-  pitch: string;
-  target?: TradeableId;
+export interface Incident {
+  kind: IncidentKind;
+  at: number;
+  stage: 'waiting' | 'warning' | 'on' | 'over';
+  until: number;
+  stand?: StandId;
+  shoos?: number;
+}
+export interface Ad {
+  n: number;
+  stand: StandId;
+  cover: boolean;
+  at: number;
+}
+
+export type JobKind = 'below' | 'above' | 'cashIn' | 'avoid' | 'inBurst' | 'lose';
+export interface Job {
+  client: string;
+  kind: JobKind;
+  target?: StandId;
+  goal: number;
   reward: number;
   forfeit: number;
-  goal: number;
-  progress: number;
-  status: 'offered' | 'open' | 'done' | 'failed';
+  title: string;
+  status: 'open' | 'kept' | 'broken';
 }
+
 export type DayEvent =
-  | { type: 'tell'; news: News }
-  | { type: 'news'; news: News }
-  | { type: 'knock'; id: TradeableId; dir: number }
-  | { type: 'nerve'; id: TradeableId; nerve: number; good: boolean }
-  | { type: 'opened'; id: TradeableId }
-  | { type: 'closed'; id: TradeableId; gain: number; nerve: number; wiped: boolean }
-  | { type: 'sabotage'; id: TradeableId }
-  | { type: 'contract'; contract: Contract }
-  | { type: 'leverLive' }
+  | { type: 'rush'; id: StandId; dir: Dir; headline: string; from?: StandId; tag?: string }
+  | { type: 'run'; id: StandId; dir: Dir }
+  | { type: 'burst'; id: StandId; dir: Dir; change: number }
+  | { type: 'opened'; id: StandId; dir: Dir; stake: number; added: boolean }
+  | { type: 'closed'; id: StandId; gain: number; times: number; wiped: boolean }
+  | { type: 'ruin'; id: StandId }
+  | { type: 'warning' | 'incident' | 'incidentOver'; incident: Incident }
+  | { type: 'ad'; ad: Ad }
+  | { type: 'covered'; pays: number }
+  | { type: 'job'; job: Job }
   | { type: 'bell' };
 
 /** Everything that can differ from one day to the next. The story hands one of these in, so a new day is data and not code. */
@@ -68,32 +106,42 @@ export interface DaySetup {
   /** Money allowed on the desk this morning. */
   cash: number;
   seatPrice: number;
-  /** Tradeables that can turn up. The harbour always does. */
-  pool: TradeableId[];
+  /** Stands that can turn up. The harbour always does. */
+  pool: StandId[];
   boardSize: number;
-  /** Leave out for a random day. Give a list to script one. */
-  news?: { id: TradeableId; dir: 1 | -1; at: number; headline?: string; big?: boolean }[];
-  callers: Caller[];
-  contracts: boolean;
-  sabotages: number;
-  /** Second at which the lever can be pulled early. null means only after the bell. */
-  leverLiveAt: number | null;
+  /** Runs that happen at set times. Clients and factions use these, and so does the tutorial. */
+  waves: Wave[];
+  /** false means only the listed waves happen. */
+  wild: boolean;
+  incidents: IncidentKind[];
+  ruins: number;
+  /** Stands that must be here today, because somebody asked. */
+  invited: StandId[];
+  /** Prices that open somewhere other than 100. */
+  opens: Partial<Record<StandId, number>>;
   /** How many metres the sea must climb to flood. Lower is more dangerous. */
   need: number[];
+  jobs: Job[];
+  /** Mags's cousin has seen the last bulletin. */
+  tip: boolean;
 }
 
 /** A full day with everything switched on. */
 export const STANDARD_DAY: DaySetup = {
-  seconds: 60,
+  seconds: 110,
   cash: 1_000_000,
   seatPrice: 2_000_000,
-  pool: TRADEABLES.map((t) => t.id),
+  pool: STANDS.map((t) => t.id),
   boardSize: 4,
-  callers: ['mags', 'oswin', 'penny', 'line'],
-  contracts: true,
-  sabotages: 2,
-  leverLiveAt: 24,
+  waves: [],
+  wild: true,
+  invited: [],
+  incidents: ['ads', 'explosion', 'goose', 'blackout', 'stare'],
+  ruins: 2,
+  opens: {},
   need: [6, 7],
+  jobs: [],
+  tip: false,
 };
 
 export interface Day {
@@ -102,21 +150,26 @@ export interface Day {
   phase: Phase;
   t: number;
   cash: number;
-  owed: number;
   seatPrice: number;
-  board: TradeableId[];
-  price: Record<string, number>;
-  chart: Record<string, number[]>;
+  board: StandId[];
+  stands: Record<string, Stand>;
   pos: Record<string, Position>;
-  news: News[];
-  dream: TradeableId;
-  calls: Caller[];
-  contracts: Contract[];
-  sabotages: number;
+  waves: Wave[];
+  quietUntil: number;
+  lastRun: StandId | null;
+  incidents: Incident[];
+  ads: Ad[];
+  adCount: number;
+  nextAd: number;
+  cover: number;
+  jobs: Job[];
+  ruins: number;
   shorted: Record<string, number>;
-  winStreak: number;
-  wonBuying: TradeableId[];
-  wonShorting: TradeableId[];
+  touched: StandId[];
+  best: number;
+  worst: number;
+  /** People put out by all this, for the bill at the end. */
+  inconvenienced: number;
   wealth: number[];
   /** Metres still needed to flood, the three hidden bulletins, and how many have been shown. */
   need: number;
@@ -132,17 +185,16 @@ export interface Day {
 }
 
 export type Command =
-  | { type: 'call'; who: Caller }
-  | { type: 'contract'; index: number }
   | { type: 'ring' }
-  | { type: 'buy' | 'short' | 'close' | 'sabotage'; id: TradeableId }
+  | { type: 'buy' | 'short'; id: StandId; bet?: number }
+  | { type: 'close' | 'ruin' | 'shoo'; id: StandId }
+  | { type: 'closeAd' | 'takeCover'; n: number }
   | { type: 'pull' }
   | { type: 'side'; side: Side }
-  | { type: 'reveal' }
-  | { type: 'cashOut' }
-  | { type: 'goHome' };
+  | { type: 'reveal' | 'cashOut' | 'goHome' };
 
 const deckValues = BULLETINS.map((b) => b[0]);
+const between = (d: Day, [a, b]: readonly [number, number]): number => a + rnd(d) * (b - a);
 
 /* ---------- setting up ---------- */
 
@@ -153,21 +205,25 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     phase: 'morning',
     t: 0,
     cash: setup.cash,
-    owed: 0,
     seatPrice: setup.seatPrice,
     board: [],
-    price: {},
-    chart: {},
+    stands: {},
     pos: {},
-    news: [],
-    dream: 'harbour',
-    calls: [],
-    contracts: [],
-    sabotages: 0,
+    waves: setup.waves.map((w) => ({ ...w })),
+    quietUntil: 5,
+    lastRun: null,
+    incidents: [],
+    ads: [],
+    adCount: 0,
+    nextAd: Infinity,
+    cover: 0,
+    jobs: setup.jobs.map((j) => ({ ...j })),
+    ruins: 0,
     shorted: {},
-    winStreak: 0,
-    wonBuying: [],
-    wonShorting: [],
+    touched: [],
+    best: 0,
+    worst: 0,
+    inconvenienced: 0,
     wealth: [setup.cash],
     need: 0,
     draw: [],
@@ -180,100 +236,76 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     ending: null,
     events: [],
   };
-  // The harbour is always on the board, because the story is about it.
-  const others = shuffle(
+  // The harbour is always there, because the story is about it. So is anything a client has asked about.
+  const wanted = new Set<StandId>([
+    'harbour',
+    ...setup.jobs.flatMap((j) => j.target ?? []),
+    ...setup.waves.map((w) => w.id),
+    ...setup.invited,
+  ]);
+  const rest = shuffle(
     d,
-    TRADEABLES.filter((t) => t.id !== 'harbour' && setup.pool.includes(t.id)),
-  ).slice(0, setup.boardSize - 1);
-  d.board = TRADEABLES.filter((t) => t.id === 'harbour' || others.includes(t)).map((t) => t.id);
+    STANDS.filter((s) => !wanted.has(s.id) && setup.pool.includes(s.id)).map((s) => s.id),
+  );
+  const here = new Set([...wanted, ...rest].slice(0, Math.max(setup.boardSize, wanted.size)));
+  d.board = STANDS.filter((s) => here.has(s.id)).map((s) => s.id);
   for (const id of d.board) {
-    let p = 100;
-    d.chart[id] = [];
-    for (let i = 0; i < 50; i++) d.chart[id].push((p *= 1 + (rnd(d) - 0.5) * 0.008));
-    d.price[id] = p;
+    let p = setup.opens[id] ?? 100;
+    const chart: number[] = [];
+    for (let i = 0; i < 40; i++) chart.push((p *= 1 + (rnd(d) - 0.5) * 0.008));
+    d.stands[id] = { mood: 'calm', since: 0, from: p, safe: 0, doom: null, price: p, chart };
   }
-  d.news = planNews(d);
+  planIncidents(d);
   d.need = pick(d, setup.need);
   d.draw = shuffle(
     d,
     deckValues.map((_, i) => i),
   ).slice(0, 3);
-  d.contracts = setup.contracts ? offerContracts(d) : [];
   return d;
 }
 
-function planNews(d: Day): News[] {
-  const [lo, hi] = TUNING.newsSize;
-  d.dream = pick(d, d.board);
-  if (d.setup.news)
-    return d.setup.news.map((n) => ({
-      ...n,
-      size: (lo + hi) / 2,
-      headline: n.headline ?? pick(d, tradeable(n.id)[n.dir > 0 ? 'up' : 'down']),
-      stage: 'waiting',
-      landedAt: 0,
-      move: 0,
-    }));
-  const times = [6, 12, 18, 23.5, 30, 36.5, 42, 47, 51.5, 56].filter((t) => t < d.setup.seconds - 2);
-  const queue: TradeableId[] = [];
-  while (queue.length < times.length) queue.push(...shuffle(d, d.board));
-  const used = new Set<string>();
-  return times.map((at, i) => {
-    const big = at === 30;
-    const id = big ? d.dream : queue[i];
-    const dir: 1 | -1 = big || rnd(d) < 0.5 ? 1 : -1;
-    const lines = tradeable(id)[dir > 0 ? 'up' : 'down'];
-    const fresh = lines.filter((l) => !used.has(l));
-    const headline = pick(d, fresh.length ? fresh : lines);
-    used.add(headline);
-    return { id, dir, at, size: lo + rnd(d) * (hi - lo), headline, big, stage: 'waiting', landedAt: 0, move: 0 };
+function planIncidents(d: Day): void {
+  const kinds = shuffle(
+    d,
+    d.setup.incidents.filter((k) => k !== 'ads'),
+  ).slice(0, 3);
+  const room = d.setup.seconds - 30;
+  kinds.forEach((kind, i) => {
+    const at = 22 + ((i + 0.25 + rnd(d) * 0.5) * room) / Math.max(1, kinds.length);
+    d.incidents.push({ kind, at, stage: 'waiting', until: 0 });
   });
-}
-
-function offerContracts(d: Day): Contract[] {
-  return shuffle(d, CONTRACTS)
-    .slice(0, 3)
-    .map((c) => {
-      const target = c.needsTarget
-        ? pick(
-            d,
-            d.board.filter((id) => !c.needsShort || tradeable(id).canShort),
-          )
-        : undefined;
-      return {
-        kind: c.kind,
-        from: c.from,
-        pitch: c.pitch,
-        target,
-        title: c.title.replace('{x}', target ? tradeable(target).name : ''),
-        reward: c.reward,
-        forfeit: c.forfeit,
-        goal: c.goal,
-        progress: 0,
-        status: 'offered',
-      };
-    });
+  // The adverts turn up before the explosion, if there is one. They know something.
+  if (d.setup.incidents.includes('ads')) {
+    const bang = d.incidents.find((i) => i.kind === 'explosion');
+    const at = bang ? Math.max(12, bang.at - 12 - rnd(d) * 12) : 18 + rnd(d) * (room - 10);
+    d.incidents.push({ kind: 'ads', at, stage: 'waiting', until: 0 });
+  }
+  d.incidents.sort((a, b) => a.at - b.at);
 }
 
 /* ---------- questions the screen and the bots can ask ---------- */
 
-export const leverLive = (d: Day): boolean => d.setup.leverLiveAt !== null && d.t >= d.setup.leverLiveAt;
-/** When this one falls, which one rises? */
-export const feeds = (d: Day, id: TradeableId): TradeableId => d.board[(d.board.indexOf(id) + 1) % d.board.length];
-export const fedBy = (d: Day, id: TradeableId): TradeableId =>
-  d.board[(d.board.indexOf(id) + d.board.length - 1) % d.board.length];
+export const running = (s: Stand): Dir | 0 => (s.mood === 'bubble' ? 1 : s.mood === 'panic' ? -1 : 0);
+/** Chance that a run ends within the next second. Shown to the player, so it must be exactly what step() uses. */
+export function risk(d: Day, id: StandId): number {
+  const s = d.stands[id];
+  if (!running(s)) return 0;
+  const age = d.t - s.since;
+  if (age < s.safe || on(d, 'stare')) return 0;
+  return Math.min(0.75, (TUNING.risk + TUNING.nerves * (age - s.safe)) * stand(id).risk);
+}
+export const on = (d: Day, kind: IncidentKind): Incident | undefined =>
+  d.incidents.find((i) => i.kind === kind && i.stage === 'on');
+export const gooseOn = (d: Day, id: StandId): boolean => on(d, 'goose')?.stand === id;
+/** Can you trade here right now? */
+export const open = (d: Day, id: StandId): boolean => d.phase === 'market' && !on(d, 'explosion') && !gooseOn(d, id);
 
-/** Profit on a position before nerve is applied. */
-export function rawGain(d: Day, id: TradeableId): number {
+export const value = (d: Day, id: StandId): number => {
   const p = d.pos[id];
-  return p ? TUNING.leverage * p.dir * (d.price[id] / p.entry - 1) * p.stake : 0;
-}
-export function gain(d: Day, id: TradeableId): number {
-  const g = rawGain(d, id);
-  return g > 0 ? g * d.pos[id].nerve : Math.max(g, -(d.pos[id]?.stake ?? 0));
-}
-export const worth = (d: Day): number =>
-  d.cash + d.board.reduce((s, id) => s + (d.pos[id] ? d.pos[id].stake + gain(d, id) : 0), 0);
+  return p ? Math.max(0, p.stake + p.dir * p.units * (d.stands[id].price - p.entry)) : 0;
+};
+export const gain = (d: Day, id: StandId): number => (d.pos[id] ? value(d, id) - d.pos[id].stake : 0);
+export const worth = (d: Day): number => d.cash + d.board.reduce((s, id) => s + value(d, id), 0);
 
 export const bulletin = (d: Day, i: number) => BULLETINS[d.draw[i]];
 export const metresLeft = (d: Day): number =>
@@ -283,7 +315,7 @@ export const metresLeft = (d: Day): number =>
 export function floodChance(d: Day, withTip = false): number {
   let deck = deckValues.slice();
   for (let i = 0; i < d.shown; i++) deck = without(deck, bulletin(d, i)[0]);
-  if (!withTip || !d.calls.includes('mags') || d.shown === 3) return chanceAtLeast(metresLeft(d), deck, 3 - d.shown);
+  if (!withTip || !d.setup.tip || d.shown === 3) return chanceAtLeast(metresLeft(d), deck, 3 - d.shown);
   const tip = bulletin(d, 2)[0];
   return chanceAtLeast(metresLeft(d) - tip, without(deck, tip), 2 - d.shown);
 }
@@ -297,48 +329,41 @@ export const willFlood = (d: Day): boolean => d.draw.reduce((s, b) => s + BULLET
 /** Returns false and changes nothing if the move isn't allowed right now. */
 export function apply(d: Day, c: Command): boolean {
   switch (c.type) {
-    case 'call':
-      if (
-        d.phase !== 'morning' ||
-        d.calls.length >= TUNING.maxCalls ||
-        !d.setup.callers.includes(c.who) ||
-        d.calls.includes(c.who)
-      )
-        return false;
-      d.calls.push(c.who);
-      if (c.who === 'penny') d.seatPrice += TUNING.pennySurcharge;
-      if (c.who === 'line') {
-        d.cash += TUNING.loan;
-        d.owed = TUNING.loanRepay;
-        d.wealth = [d.cash];
-      }
-      return true;
-    case 'contract': {
-      const k = d.contracts[c.index];
-      if (d.phase !== 'morning' || !k) return false;
-      if (k.status === 'open') k.status = 'offered';
-      else if (d.contracts.filter((x) => x.status === 'open').length >= TUNING.maxContracts) return false;
-      else k.status = 'open';
-      return true;
-    }
     case 'ring':
       if (d.phase !== 'morning') return false;
       d.phase = 'market';
       return true;
     case 'buy':
-      return open(d, c.id, 1);
+      return trade(d, c.id, 1, c.bet ?? 1);
     case 'short':
-      return tradeable(c.id).canShort && open(d, c.id, -1);
+      return trade(d, c.id, -1, c.bet ?? 1);
     case 'close':
-      if (d.phase !== 'market' || !d.pos[c.id]) return false;
+      if (!open(d, c.id) || !d.pos[c.id]) return false;
       close(d, c.id);
       return true;
-    case 'sabotage':
-      return sabotage(d, c.id);
+    case 'ruin':
+      return ruin(d, c.id);
+    case 'shoo': {
+      const g = on(d, 'goose');
+      if (d.phase !== 'market' || !g || g.stand !== c.id) return false;
+      if (--g.shoos! <= 0) g.until = d.t;
+      return true;
+    }
+    case 'closeAd': {
+      const before = d.ads.length;
+      d.ads = d.ads.filter((a) => a.n !== c.n);
+      return d.ads.length < before;
+    }
+    case 'takeCover': {
+      const ad = d.ads.find((a) => a.n === c.n);
+      if (!ad?.cover || d.phase !== 'market' || d.cash < COVER.cost || on(d, 'explosion')) return false;
+      d.cash -= COVER.cost;
+      d.cover = d.t + COVER.seconds;
+      d.ads = d.ads.filter((a) => a !== ad);
+      return true;
+    }
     case 'pull':
-      if (d.phase === 'market' ? !leverLive(d) : d.phase !== 'lastcall') return false;
-      if (d.phase === 'market') closeBook(d);
-      if (d.cash <= 0) return false;
+      if (d.phase !== 'lastcall' || d.cash <= 0) return false;
       d.phase = 'lever';
       d.stake = d.cash;
       return true;
@@ -374,191 +399,249 @@ export function apply(d: Day, c: Command): boolean {
 function finish(d: Day, ending: Ending): void {
   d.ending = ending;
   d.flooded = willFlood(d);
+  if (d.flooded) d.inconvenienced += 4000 + Math.floor(rnd(d) * 900);
   d.phase = 'done';
   d.wealth.push(d.cash);
 }
 
-function open(d: Day, id: TradeableId, dir: 1 | -1): boolean {
-  if (d.phase !== 'market' || !d.board.includes(id) || d.pos[id]) return false;
-  const stake = Math.min(d.cash, worth(d) * TUNING.stakeShare);
-  if (stake < 1) return false;
+function trade(d: Day, id: StandId, dir: Dir, bet: number): boolean {
+  if (!d.board.includes(id) || !open(d, id) || (dir < 0 && !stand(id).canShort)) return false;
+  const p = d.pos[id];
+  if (p && p.dir !== dir) return false;
+  const stake = Math.min(d.cash, worth(d) * (TUNING.bets[bet] ?? TUNING.bets[1]));
+  if (stake < 1000) return false;
+  const price = d.stands[id].price;
+  const units = (stake * TUNING.leverage) / price;
   d.cash -= stake;
-  d.pos[id] = { stake, dir, entry: d.price[id], held: 0, ripe: 0, nerve: 1 };
+  // Piling on blends the new bet with the old one.
+  d.pos[id] = p
+    ? {
+        stake: p.stake + stake,
+        units: p.units + units,
+        entry: (p.entry * p.units + price * units) / (p.units + units),
+        dir,
+      }
+    : { stake, units, entry: price, dir };
   if (dir < 0) d.shorted[id] = (d.shorted[id] ?? 0) + 1;
-  d.events.push({ type: 'opened', id });
+  if (!d.touched.includes(id)) d.touched.push(id);
+  d.events.push({ type: 'opened', id, dir, stake, added: Boolean(p) });
   return true;
 }
 
-function close(d: Day, id: TradeableId, wiped = false): void {
-  const p = d.pos[id];
-  const g = gain(d, id);
-  d.cash += p.stake + g;
+function close(d: Day, id: StandId): void {
+  const v = value(d, id);
+  const { stake } = d.pos[id];
+  const g = v - stake;
+  d.cash += v;
   delete d.pos[id];
-  d.events.push({ type: 'closed', id, gain: g, nerve: p.nerve, wiped });
-  d.winStreak = g > 0 ? d.winStreak + 1 : 0;
-  if (g > 0) (p.dir > 0 ? d.wonBuying : d.wonShorting).push(id);
-  for (const k of openContracts(d)) {
-    if (k.kind === 'nerve' && g > 0 && p.nerve >= TUNING.maxNerve) complete(d, k);
-    if (k.kind === 'throw' && -g >= k.goal) complete(d, k);
-    if (k.kind === 'streak' && (k.progress = d.winStreak) >= k.goal) complete(d, k);
-    if (k.kind === 'both' && k.target === id) {
-      k.progress = Number(d.wonBuying.includes(id)) + Number(d.wonShorting.includes(id));
-      if (k.progress >= k.goal) complete(d, k);
-    }
+  d.best = Math.max(d.best, g);
+  d.worst = Math.min(d.worst, g);
+  d.events.push({ type: 'closed', id, gain: g, times: v / stake, wiped: v <= 0 });
+  for (const j of openJobs(d)) {
+    if (j.kind === 'cashIn' && j.target === id && g >= j.goal) keep(d, j);
+    if (j.kind === 'lose' && -g >= j.goal) keep(d, j);
   }
 }
 
-function sabotage(d: Day, id: TradeableId): boolean {
-  if (d.phase !== 'market' || d.sabotages >= d.setup.sabotages || d.t > d.setup.seconds - 5 || !d.board.includes(id))
+function ruin(d: Day, id: StandId): boolean {
+  if (
+    d.phase !== 'market' ||
+    d.ruins >= d.setup.ruins ||
+    !d.board.includes(id) ||
+    d.t > d.setup.seconds - 6 ||
+    on(d, 'explosion')
+  )
     return false;
-  d.sabotages++;
+  d.ruins++;
   d.need--; // it heard you: the sea is a metre higher tonight
-  d.news.push({
-    id,
-    dir: -1,
-    at: d.t + 2.6,
-    size: TUNING.sabotageSize,
-    headline: tradeable(id).sabotage,
-    mine: true,
-    stage: 'waiting',
-    landedAt: 0,
-    move: 0,
-  });
-  for (const b of d.board) {
-    const jump = tradeable(b).onSabotage;
-    if (jump && b !== id) {
-      d.price[b] *= 1 + jump;
-      feel(d, b, 1);
-      d.events.push({ type: 'knock', id: b, dir: 1 });
-    }
-  }
-  d.events.push({ type: 'sabotage', id });
-  for (const k of openContracts(d)) if (k.kind === 'clean') fail(d, k);
+  d.inconvenienced += 300 + Math.floor(rnd(d) * 200);
+  d.events.push({ type: 'ruin', id });
+  const s = d.stands[id];
+  if (s.mood === 'bubble' || s.mood === 'gathering') s.doom = d.t + 2;
+  else if (s.mood !== 'panic') rush(d, id, -1, stand(id).ruin);
+  for (const b of d.board)
+    if (stand(b).rushOnRuin && b !== id && calm(d.stands[b])) rush(d, b, 1, pick(d, stand(b).up), id);
   return true;
 }
 
-/* ---------- contracts ---------- */
+/* ---------- jobs ---------- */
 
-const openContracts = (d: Day) => d.contracts.filter((k) => k.status === 'open');
-function complete(d: Day, k: Contract): void {
-  k.status = 'done';
-  k.progress = k.goal;
-  d.cash += k.reward;
-  d.events.push({ type: 'contract', contract: k });
+const openJobs = (d: Day) => d.jobs.filter((j) => j.status === 'open');
+function keep(d: Day, j: Job): void {
+  j.status = 'kept';
+  d.cash += j.reward;
+  d.events.push({ type: 'job', job: j });
 }
-function fail(d: Day, k: Contract): void {
-  k.status = 'failed';
-  d.cash = Math.max(0, d.cash - k.forfeit);
-  d.events.push({ type: 'contract', contract: k });
+function breakJob(d: Day, j: Job): void {
+  j.status = 'broken';
+  d.cash = Math.max(0, d.cash - j.forfeit);
+  d.events.push({ type: 'job', job: j });
 }
 
-/** Sell everything and settle every contract. Runs at the bell, or when the lever is pulled early. */
-function closeBook(d: Day): void {
+function closingBell(d: Day): void {
   for (const id of d.board) if (d.pos[id]) close(d, id);
-  for (const k of openContracts(d)) {
+  for (const j of openJobs(d)) {
+    const price = j.target ? d.stands[j.target].price : 0;
     const ok =
-      (k.kind === 'crash' && d.price[k.target!] < k.goal) ||
-      (k.kind === 'save' && d.price[k.target!] >= k.goal) ||
-      k.kind === 'clean';
-    if (ok) complete(d, k);
-    else fail(d, k);
+      (j.kind === 'below' && price < j.goal) ||
+      (j.kind === 'above' && price >= j.goal) ||
+      (j.kind === 'avoid' && !d.touched.includes(j.target!));
+    if (ok) keep(d, j);
+    else breakJob(d, j);
   }
+  d.ads = [];
+  d.phase = 'lastcall';
   d.wealth.push(d.cash);
+  d.events.push({ type: 'bell' });
 }
 
-/* ---------- the market ---------- */
+/* ---------- the pit ---------- */
 
-/** Bad news for a position puts its nerve back to one. */
-function feel(d: Day, id: TradeableId, dir: number): void {
-  const p = d.pos[id];
-  if (!p || p.dir * dir > 0) return;
-  const had = p.nerve;
-  p.ripe = 0;
-  p.nerve = 1;
-  if (had > 1) d.events.push({ type: 'nerve', id, nerve: 1, good: false });
+const calm = (s: Stand): boolean => s.mood === 'calm' || s.mood === 'dazed';
+
+/** People start running. The price follows them in a moment. */
+function rush(d: Day, id: StandId, dir: Dir, headline?: string, from?: StandId, wave?: Wave): void {
+  const s = d.stands[id];
+  Object.assign(s, {
+    mood: dir > 0 ? 'gathering' : 'leaving',
+    since: d.t,
+    from: s.price,
+    safe: wave?.safe ?? 0,
+    doom: null,
+  });
+  d.lastRun = id;
+  d.events.push({
+    type: 'rush',
+    id,
+    dir,
+    headline: headline ?? pick(d, stand(id)[dir > 0 ? 'up' : 'down']),
+    from,
+    tag: wave?.tag,
+  });
 }
 
-const sized = (id: TradeableId, move: number) => move * (move < 0 ? (tradeable(id).cushion ?? 1) : 1);
+function endRun(d: Day, id: StandId): void {
+  const s = d.stands[id];
+  const dir = (running(s) || 1) as Dir;
+  const before = s.price;
+  s.price = s.from * between(d, dir > 0 ? TUNING.burstTo : TUNING.rescueTo);
+  Object.assign(s, { mood: 'dazed', since: d.t, doom: null });
+  d.inconvenienced += dir > 0 ? 80 + Math.floor(rnd(d) * 140) : 10;
+  d.events.push({ type: 'burst', id, dir, change: s.price / before - 1 });
+  for (const j of openJobs(d))
+    if (j.kind === 'inBurst' && j.target === id && dir > 0 && d.pos[id]?.dir === 1) keep(d, j);
+  if (d.pos[id] && value(d, id) <= 0) close(d, id);
+
+  const part = d.t / d.setup.seconds;
+  d.quietUntil = d.t + (part < 0.35 ? 4.5 + rnd(d) * 3 : part < 0.75 ? 2.5 + rnd(d) * 3 : 0.8 + rnd(d) * 1.2);
+  // Burned people don't go home. They run to the next stand.
+  const free = d.board.filter((b) => b !== id && d.stands[b].mood === 'calm');
+  if (d.setup.wild && dir > 0 && free.length && d.t < d.setup.seconds - 8 && rnd(d) < TUNING.chain)
+    rush(d, pick(d, free), 1, undefined, id);
+}
+
+/** Quiet, build, frenzy, quiet again. Later in the day more can happen at once. */
+function direct(d: Day): void {
+  for (const w of d.waves) {
+    if (d.t < w.at || !calm(d.stands[w.id])) continue;
+    d.waves = d.waves.filter((x) => x !== w);
+    rush(d, w.id, w.dir, w.headline, undefined, w);
+  }
+  if (!d.setup.wild || d.t < d.quietUntil || d.t > d.setup.seconds - 7) return;
+  const part = d.t / d.setup.seconds;
+  const most = Math.min(d.board.length - 1, part < 0.35 ? 1 : part < 0.75 ? 2 : 3);
+  if (d.board.filter((id) => !calm(d.stands[id])).length >= most) return;
+  const free = d.board.filter((id) => d.stands[id].mood === 'calm' && id !== d.lastRun);
+  if (!free.length) return;
+  const id = pick(d, free);
+  const { price } = d.stands[id];
+  const up = stand(id).neverFalls || rnd(d) < (price > 150 ? 0.3 : price < 65 ? 0.8 : 0.58);
+  rush(d, id, up ? 1 : -1);
+  d.quietUntil = d.t + (part < 0.75 ? 4 + rnd(d) * 4 : 1.5 + rnd(d) * 2);
+}
+
+function incidents(d: Day): void {
+  for (const i of d.incidents) {
+    const { warn, lasts } = INCIDENTS[i.kind];
+    if (i.stage === 'waiting' && d.t >= i.at) {
+      if (i.kind === 'goose') i.stand = pick(d, d.board);
+      i.stage = 'warning';
+      d.events.push({ type: 'warning', incident: i });
+    } else if (i.stage === 'warning' && d.t >= i.at + warn) {
+      i.stage = 'on';
+      i.until = d.t + lasts;
+      if (i.kind === 'goose') i.shoos = GOOSE_SHOOS;
+      if (i.kind === 'explosion') {
+        d.inconvenienced += 60;
+        d.ads = [];
+        if (d.cover >= d.t) {
+          d.cash += COVER.pays;
+          d.cover = 0;
+          d.events.push({ type: 'covered', pays: COVER.pays });
+        }
+      }
+      if (i.kind === 'ads') {
+        d.nextAd = d.t;
+        i.stage = 'over';
+      }
+      d.events.push({ type: 'incident', incident: i });
+    } else if (i.stage === 'on' && d.t >= i.until) {
+      i.stage = 'over';
+      if (i.kind === 'stare')
+        for (const id of d.board) {
+          // It looks away, and everybody changes their mind.
+          const s = d.stands[id];
+          if (running(s) && !(s.mood === 'bubble' && stand(id).neverFalls))
+            Object.assign(s, { mood: s.mood === 'bubble' ? 'panic' : 'bubble', since: d.t, from: s.price });
+        }
+      d.events.push({ type: 'incidentOver', incident: i });
+    }
+  }
+  // Ignored adverts breed, but never cover more than half the stands.
+  if (d.t >= d.nextAd && !on(d, 'explosion')) {
+    const free = d.board.filter((id) => !d.ads.some((a) => a.stand === id));
+    if (free.length && d.ads.length < MAX_ADS && d.adCount < 6) {
+      const ad: Ad = { n: ++d.adCount, stand: pick(d, free), cover: d.adCount === 2, at: d.t };
+      d.ads.push(ad);
+      d.events.push({ type: 'ad', ad });
+      d.nextAd = d.t + (d.adCount < 3 ? 0.8 : 5);
+    } else d.nextAd = d.adCount < 6 ? d.t + 3 : Infinity;
+  }
+}
+
+function move(d: Day, id: StandId): void {
+  const s = d.stands[id];
+  const def = stand(id);
+  const age = d.t - s.since;
+  const dir = running(s);
+  let drift = (rnd(d) - 0.5) * 0.007;
+  if (on(d, 'stare')) drift *= 0.1;
+  else if (s.mood === 'calm') drift += (100 / s.price - 1) * 0.0015;
+  else if (s.mood === 'gathering') drift += 0.0022 * def.swing;
+  else if (s.mood === 'leaving') drift -= 0.0022 * def.swing;
+  else if (dir)
+    drift += dir * (TUNING.pace + TUNING.quicken * Math.min(age, 14)) * def.swing * TICK + (rnd(d) - 0.5) * 0.012;
+  s.price = Math.min(5000, Math.max(3, s.price * (1 + drift)));
+
+  if ((s.mood === 'gathering' || s.mood === 'leaving') && age >= TUNING.gather) {
+    s.mood = s.mood === 'gathering' ? 'bubble' : 'panic';
+    s.since = d.t;
+    d.events.push({ type: 'run', id, dir: running(s) as Dir });
+  } else if (dir && rnd(d) < 1 - (1 - risk(d, id)) ** TICK) endRun(d, id);
+  else if (s.mood === 'dazed' && age > 2.2) s.mood = 'calm';
+  if (s.doom !== null && d.t >= s.doom && running(s)) endRun(d, id);
+
+  s.chart.push(s.price);
+  if (s.chart.length > 110) s.chart.shift();
+  if (d.pos[id] && value(d, id) <= 0) close(d, id);
+}
 
 export function step(d: Day): void {
   if (d.phase !== 'market') return;
-  const wasLive = leverLive(d);
   d.t = Math.round((d.t + TICK) * 10) / 10;
-  if (!wasLive && leverLive(d)) d.events.push({ type: 'leverLive' });
-
-  for (const n of d.news) {
-    const def = tradeable(n.id);
-    if (n.stage === 'waiting' && d.t >= n.at - (n.mine ? 2.6 : def.tell)) {
-      n.stage = 'telling';
-      d.events.push({ type: 'tell', news: n });
-    } else if (n.stage === 'telling' && d.t >= n.at) {
-      n.stage = 'landed';
-      n.landedAt = d.t;
-      n.move = sized(n.id, n.dir * n.size * def.swing * (n.big ? 1.6 : 1));
-      d.price[n.id] *= 1 + n.move * 0.62;
-      d.events.push({ type: 'news', news: n });
-      feel(d, n.id, n.dir);
-    } else if (n.stage === 'landed' && d.t >= n.landedAt + TUNING.knockDelay) {
-      n.stage = 'passed';
-      const next = feeds(d, n.id);
-      const move = sized(next, (-n.move / def.swing) * TUNING.knockShare * tradeable(next).swing);
-      d.price[next] *= 1 + move;
-      d.events.push({ type: 'knock', id: next, dir: Math.sign(move) });
-      feel(d, next, move);
-    }
-  }
-
-  for (const id of d.board) {
-    const def = tradeable(id);
-    let drift = (rnd(d) - 0.5) * 0.0075 * (0.6 + def.swing * 0.4) + (100 - d.price[id]) * 0.00004;
-    for (const n of d.news) {
-      if (n.stage === 'telling' && n.id === id) drift += n.dir * 0.0021; // the twitch: always honest
-      if ((n.stage === 'landed' || n.stage === 'passed') && n.id === id && d.t - n.landedAt < 3)
-        drift += (n.move * 0.38) / 30;
-      if (n.stage === 'landed' && feeds(d, n.id) === id) drift -= n.dir * 0.0008;
-    }
-    d.price[id] = Math.max(8, d.price[id] * (1 + drift));
-    d.chart[id].push(d.price[id]);
-    if (d.chart[id].length > 110) d.chart[id].shift();
-
-    const p = d.pos[id];
-    if (!p) continue;
-    p.held += TICK;
-    p.ripe = rawGain(d, id) > p.stake * 0.01 ? p.ripe + TICK : Math.max(0, p.ripe - 2 * TICK);
-    const nerve = Math.min(TUNING.maxNerve, 1 + Math.floor(p.ripe / def.ripen + 1e-6));
-    if (nerve > p.nerve) {
-      p.nerve = nerve;
-      d.events.push({ type: 'nerve', id, nerve, good: true });
-    }
-    if (p.stake + gain(d, id) <= 0) close(d, id, true);
-  }
-
-  for (const k of openContracts(d)) {
-    if (k.kind === 'crash' || k.kind === 'save') k.progress = d.price[k.target!];
-    if (k.kind === 'vigil' && (k.progress = d.pos[k.target!]?.held ?? 0) >= k.goal) complete(d, k);
-  }
+  incidents(d);
+  direct(d);
+  for (const id of d.board) move(d, id);
   d.wealth.push(worth(d));
-  if (d.t >= d.setup.seconds) {
-    closeBook(d);
-    d.phase = 'lastcall';
-    d.events.push({ type: 'bell' });
-  }
-}
-
-/* ---------- night ---------- */
-
-export interface Night {
-  gross: number;
-  net: number;
-  repaid: boolean;
-  nameTaken: boolean;
-  seats: number;
-}
-
-/** What the day left you with, once Line Four has been dealt with. */
-export function night(d: Day): Night {
-  const repaid = d.owed > 0 && d.cash >= d.owed;
-  const nameTaken = d.owed > 0 && !repaid;
-  const net = repaid ? d.cash - d.owed : nameTaken ? 0 : d.cash;
-  return { gross: d.cash, net, repaid, nameTaken, seats: Math.min(3, Math.floor(net / d.seatPrice + 1e-6)) };
+  if (d.t >= d.setup.seconds) closingBell(d);
 }

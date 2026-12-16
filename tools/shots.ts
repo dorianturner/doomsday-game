@@ -48,32 +48,73 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     await pass(p, 1.5);
   };
 
+  const ev = <T>(f: string) => p.evaluate(f) as Promise<T>;
+  const until = async (test: string, limit = 60) => {
+    for (let i = 0; i < limit * 4; i++) {
+      if (await ev<boolean>(test)) return true;
+      await pass(p, 0.25);
+    }
+    errors.push(`${name}: never happened: ${test}`);
+    return false;
+  };
+  const press = (sel: string) =>
+    p.evaluate(
+      (q) =>
+        document
+          .querySelector(q)
+          ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1 })),
+      sel,
+    );
+  const meet = async (id: string, answer: string, picture = false) => {
+    await p.click(`#see-${id}`);
+    await pass(p, 1);
+    await p.click('#ask-0');
+    await pass(p, 1);
+    if (picture) await shot(`client-${id}`);
+    await p.click(`#${answer}`);
+    await pass(p, 1);
+    while (await p.$('#next')) {
+      await p.click('#next');
+      await pass(p, 0.4);
+    }
+  };
+  const D = 'game.session.day';
+
   // The story: menu, opening, skip, tutorial.
   await pass(p, 1);
   await shot('menu');
   await p.click('#new');
   await pass(p, 2);
   await expectScene('opening');
-  await shot('opening');
   await p.click('#skip');
   await pass(p, 1);
   await expectScene('paper');
   await shot('paper');
   await p.click('#down');
   await pass(p, 2);
-  await shot('tutorial-morning');
+  await shot('waiting-room');
+  await meet('pellow', 'collude', true);
+  await p.click('#read');
+  await pass(p, 0.5);
+  if (!(await p.$('.paper'))) errors.push(`${name}: the paper did not reopen`);
+  await p.click('#down');
   await p.click('#bell');
-  await pass(p, 4);
-  await shot('tutorial-frozen');
-  const stuck = await p.evaluate(() => (window as any).game.session.day.t);
+  await until(`!!game.session.director.blocked`);
+  await shot('tutorial-buy');
+  const stuck = await ev<number>(`${D}.t`);
   await pass(p, 3);
-  if (stuck !== (await p.evaluate(() => (window as any).game.session.day.t)))
-    errors.push(`${name}: tutorial did not wait`);
-  await p.click('#short-harbour');
-  await pass(p, 14);
-  await shot('tutorial-take-it');
-  await p.click('#out-harbour');
-  await pass(p, 42);
+  if (stuck !== (await ev<number>(`${D}.t`))) errors.push(`${name}: the tutorial did not wait`);
+  await press('#buy-candle');
+  await press('#buy-candle');
+  if (!(await ev<boolean>(`!!${D}.pos.candle`))) errors.push(`${name}: a double press undid the trade`);
+  await until(`!!game.session.director.blocked && ${D}.t > 8`);
+  await shot('tutorial-cash-in');
+  await press('#cash-candle');
+  await until(`!!game.session.director.blocked && ${D}.t > 20`);
+  await pass(p, 0.3);
+  await press('#short-harbour');
+  await until(`${D}.phase === 'lastcall'`, 90);
+  await pass(p, 0.5);
   await shot('last-call');
   await p.click('#home');
   await pass(p, 9);
@@ -81,58 +122,107 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#after');
   await pass(p, 1);
   await shot('night');
-  await p.click('#tomorrow');
+  await p.click('#late');
+  await pass(p, 2);
+  await expectScene('evening');
+  await shot('after-hours');
+  await p.click('#talk-deep');
   await pass(p, 1);
-  await shot('day-two-paper');
+  await p.click('#reply-0');
+  await pass(p, 1);
+  await shot('talk-hoshino');
+  await p.click('#reply-0');
+  await pass(p, 1);
+  await shot('talk-result');
+  await p.click('#done');
+  await p.click('#talk-council');
+  await pass(p, 0.5);
+  await p.click('#reply-0');
+  await p.click('#done');
   await p.reload();
   await p.waitForFunction(() => 'game' in window);
   await pass(p, 1);
-  await shot('menu-continue');
-  if (!(await p.$('#continue'))) errors.push(`${name}: the save was not found`);
+  await p.click('#continue');
+  await pass(p, 1);
+  await expectScene('evening');
+  await p.click('#light');
+  await pass(p, 2.5);
+  await expectScene('paper');
+  await shot('paper-day-two');
 
-  // One wild day: calls, contracts, full board, sabotage, lever.
-  await p.evaluate(() => ((window as any).game.session.forcedSeed = 4));
+  // One wild day, with everything going wrong.
+  await p.evaluate(() => localStorage.clear());
+  await p.reload();
+  await p.waitForFunction(() => 'game' in window);
+  await pass(p, 0.5);
+  await p.evaluate(() => ((window as any).game.session.forcedSeed = 5));
   await p.click('#practice');
   await pass(p, 0.5);
   await p.click('#down');
-  await pass(p, 2);
-  await shot('calls');
-  await p.click('#call-mags');
   await pass(p, 1);
-  await p.click('#call-penny');
-  await pass(p, 1);
-  await p.click('#offer-0');
-  await p.click('#offer-1');
-  await shot('contracts');
+  const who = await ev<string[]>('game.session.script.clients');
+  for (const [i, id] of who.entries()) await meet(id, i === 1 ? 'lie' : 'yes', true);
   await p.click('#bell');
-  await pass(p, 3);
-  await p.click('#short-harbour');
-  await p.click('#sab-harbour');
-  await pass(p, 8);
-  await shot('market');
-  await pass(p, 16);
-  await pullLever();
-  await expectScene('lever');
-  await shot('lever-choose');
-  await p.click('#flood');
-  await pass(p, 3.5);
-  await shot('lever-decide');
-  for (let i = 0; i < 40 && (await scene(p)) === 'lever'; i++) {
-    await pass(p, 1);
-    if (i === 14 || (await p.$('#big'))) {
-      await pass(p, 1.5);
-      await shot('lever-result');
-      await pass(p, 5);
+  await pass(p, 4);
+  await shot('pit-quiet');
+  const seen = new Set<string>();
+  let best = 0;
+  for (let i = 0; i < 700 && (await ev<string>(`${D}.phase`)) === 'market'; i++) {
+    // Buys every run, and stays in until it looks dangerous.
+    // Passed as text, because the tool that runs this file rewrites functions in a way the browser doesn't know.
+    await p.evaluate(`{
+      const d = game.session.day;
+      for (const id of d.board) {
+        const s = d.stands[id], age = d.t - s.since;
+        const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+        if (!d.pos[id] && (s.mood === 'gathering' || (s.mood === 'bubble' && age < 2))) b('#buy-' + id);
+        else if (!d.pos[id] && s.mood === 'leaving') b('#short-' + id);
+        else if (d.pos[id] && (age > 8 || s.mood === 'dazed' || s.mood === 'calm')) b('#cash-' + id);
+      }
+    }`);
+    await pass(p, 0.17);
+    const on = await ev<string[]>(
+      `${D}.incidents.filter(i => i.stage === 'on').map(i => i.kind).concat(${D}.ads.length > 1 ? ['ads'] : [])`,
+    );
+    for (const k of on)
+      if (!seen.has(k)) {
+        seen.add(k);
+        await pass(p, k === 'explosion' ? 2 : 0.6);
+        await shot(`pit-${k}`);
+      }
+    const strain = await ev<number>('Math.max(0, ...game.view.pit.map(s => s.strain))');
+    if (strain > 0.55 && strain > best + 0.2 && !on.length) {
+      best = strain;
+      await shot('pit-bubble');
     }
   }
+  await pass(p, 0.6);
+  await p.evaluate(() =>
+    document.querySelector('#lever')!.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1 })),
+  );
+  await pass(p, 1.5);
+  await p.evaluate(() =>
+    document.querySelector('#lever')?.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 })),
+  );
+  await pass(p, 1.5);
+  await expectScene('lever');
+  await p.click('#flood');
+  await pass(p, 3.5);
+  await shot('lever');
+  for (let i = 0; i < 40 && (await scene(p)) === 'lever'; i++) await pass(p, 1);
   await pass(p, 9);
-  await shot('window-again');
   await p.click('#after').catch(() => {});
   await pass(p, 1);
-  await shot('night-again');
-  await p.click('#sail').catch(() => {});
+  await shot('night-bill');
+  if (await p.$('#seat-0'))
+    await p.evaluate(
+      () =>
+        document.querySelector<HTMLElement>('#seat-0')!.getAttribute('aria-pressed') === 'false' &&
+        document.querySelector<HTMLElement>('#seat-0')!.click(),
+    );
+  await p.click('#sail');
   await pass(p, 1);
-  await shot('ending');
+  await expectScene('ending');
   await p.close();
 }
 await browser.close();

@@ -3,172 +3,138 @@
  * This is the file to open when you are writing the story. Each day switches on one new thing.
  * The price of a seat climbs every day. Seats are only sold on the last night, so the story is a race against that price.
  * Check any change to prices or desk money with `npm run campaign`.
- * The text is a first draft, there to prove each slot works.
  */
+import { STANDS } from '../sim/content';
 import type { DaySetup } from '../sim/day';
-import { TRADEABLES } from '../sim/content';
+import type { ClientId } from './clients';
 import type { Beat, Line } from './director';
+import type { PaperItem } from './factions';
 import { TUTORIAL } from './tutorial';
 
-export interface Paper {
-  headline: string;
-  lead: { title: string; text: string };
-  side: { title: string; text: string };
-}
 export interface DayScript {
-  paper: Paper;
-  /** Said over the desk before the bell. */
+  headline: PaperItem;
+  /** Who is in the waiting room. */
+  clients: ClientId[];
+  /** Said as you walk in. */
   morning: Line[];
   setup: DaySetup;
   beats: Beat[];
 }
 
-const everything = TRADEABLES.map((t) => t.id);
 const day = (seatPrice: number, cash: number, more: Partial<DaySetup>): DaySetup => ({
-  seconds: 60,
+  seconds: 110,
   cash,
   seatPrice,
-  pool: everything,
+  pool: STANDS.map((t) => t.id),
   boardSize: 4,
-  callers: ['mags', 'oswin', 'penny', 'line'],
-  contracts: true,
-  sabotages: 2,
-  leverLiveAt: 24,
+  waves: [],
+  wild: true,
+  invited: [],
+  incidents: ['ads', 'explosion', 'goose', 'blackout', 'stare'],
+  ruins: 2,
+  opens: {},
   need: [6, 7],
+  jobs: [],
+  tip: false,
   ...more,
 });
 
 export const DAYS: DayScript[] = [
   TUTORIAL,
   {
-    // New: phone calls, and a third thing to trade.
-    paper: {
-      headline: 'It sat up',
-      lead: {
-        title: 'Swimming lessons cancelled',
-        text: 'Organisers blame ‘the general situation’. Armbands will be refunded.',
-      },
-      side: { title: 'Machine reads your post', text: '‘Lovely handwriting,’ it says. Nobody had posted anything.' },
+    // New: a wild pit, and more than one client.
+    headline: {
+      title: 'It sat up',
+      text: 'Swimming lessons are cancelled due to ‘the general situation’. Armbands will be refunded.',
     },
-    morning: [{ who: 'mags', text: 'Phone’s working again. You’ve time for two calls before the bell.' }],
-    setup: day(3.5e6, 1.2e6, {
-      pool: ['harbour', 'candle', 'machine'],
+    clients: ['hoshino', 'pip'],
+    morning: [{ who: 'mags', text: 'Two in the waiting room. One’s dripping. One’s nine.' }],
+    setup: day(3e6, 1.2e6, {
+      pool: ['harbour', 'candle', 'lemon', 'barrel'],
       boardSize: 3,
-      callers: ['mags', 'oswin'],
-      contracts: false,
-      sabotages: 0,
+      incidents: [],
+      ruins: 0,
+      seconds: 90,
     }),
     beats: [
-      {
-        when: { event: 'tell', id: 'machine' },
-        lines: [{ who: 'mags', text: 'The Machine twitches early. It knows before the papers do.' }],
-      },
+      { when: { event: 'burst' }, lines: [{ who: 'mags', text: 'When one goes, look where they all run next.' }] },
     ],
   },
   {
-    // New: contracts.
-    paper: {
-      headline: 'Guild of Undertakers ‘hiring’',
-      lead: {
-        title: 'All positions, says Guild',
-        text: 'Lying down an advantage. Candidates should bring their own box.',
-      },
-      side: { title: 'Barrels sell out', text: 'Salt & Barrel denies panic, from inside a barrel.' },
+    // New: ruining things, and the first thing to go wrong with the building.
+    headline: {
+      title: 'Bell rung. No one admits it',
+      text: 'The thing in the bay looked round. It had been facing the other way. It is not any more.',
     },
-    morning: [{ who: 'mags', text: 'Word’s got round that you’re good. People want things done. Pick two, at most.' }],
-    setup: day(5e6, 1.4e6, {
-      pool: ['harbour', 'candle', 'machine', 'barrel'],
-      callers: ['mags', 'oswin'],
-      sabotages: 0,
-    }),
-    beats: [
-      {
-        when: { event: 'tell', id: 'barrel' },
-        lines: [
-          { who: 'oswin', text: 'Barrels hardly move! But your nerve builds twice as fast. I think. I read the side.' },
-        ],
-      },
-    ],
-  },
-  {
-    // New: sabotage, and PENNY.
-    paper: {
-      headline: 'Bell rung. No one admits it',
-      lead: { title: 'Thing in bay ‘looked round’', text: 'It had been facing the other way. It is not any more.' },
-      side: { title: 'Bone prices wild', text: 'Experts say buy, sell and please stop.' },
-    },
+    clients: ['crumb', 'pellow'],
     morning: [
-      { who: 'penny', text: 'Good morning. I can help. I would only need one small thing. :)' },
       {
         who: 'mags',
-        text: 'You can make the bad news happen, you know. It hears you, though. Sea comes up a metre every time.',
+        text: 'You can *make* things fall, you know. It hears you, though. Sea comes up a metre each time.',
+        seconds: 6,
       },
     ],
-    setup: day(6.5e6, 1.6e6, {
-      pool: ['harbour', 'candle', 'machine', 'barrel', 'bone'],
-      callers: ['mags', 'oswin', 'penny'],
-      sabotages: 1,
+    setup: day(4.5e6, 1.5e6, {
+      pool: ['harbour', 'candle', 'relic', 'barrel', 'lemon'],
+      incidents: ['goose'],
+      ruins: 1,
     }),
-    beats: [{ when: { event: 'sabotage' }, lines: [{ who: 'oswin', text: 'Was that us? Did WE do that?' }] }],
+    beats: [{ when: { event: 'ruin' }, lines: [{ who: 'oswin', text: 'Was that us? Did WE do that?' }] }],
   },
   {
-    // New: Line Four lends.
-    paper: {
-      headline: 'Lifeboats ‘mostly for show’',
-      lead: { title: 'Mayor buys eleven oars', text: 'The mayor has two arms. Questions remain.' },
-      side: { title: 'Do not answer line four', text: 'Telephone company gives no reason, hangs up.' },
+    // New: the boiler, and the people who saw it coming.
+    headline: {
+      title: 'Exchange boiler ‘character’, says landlord',
+      text: 'Traders have reported a banging. The landlord has reported the traders.',
     },
-    morning: [{ who: 'mags', text: 'If line four rings, you let it ring.' }],
-    setup: day(8e6, 1.8e6, { pool: ['harbour', 'candle', 'machine', 'barrel', 'bone', 'lifeboat'] }),
+    clients: ['thrupp', 'pip', 'hoshino'],
+    morning: [{ who: 'oswin', text: 'The boiler’s making a noise like a man being folded!' }],
+    setup: day(6e6, 1.8e6, {
+      pool: ['harbour', 'bone', 'machine', 'lemon', 'candle', 'barrel'],
+      incidents: ['ads', 'explosion'],
+    }),
     beats: [],
   },
   {
-    paper: {
-      headline: 'Saint confirmed dead, still working',
-      lead: {
-        title: 'Relics up on news of relics',
-        text: 'Nobody has dared bet against a saint. One man tried. He is fine, but he is also a pond.',
-      },
-      side: {
-        title: 'Vane buys second hat',
-        text: 'Trader Sterling Vane says the end has been ‘very good to me personally’.',
-      },
+    headline: {
+      title: 'Lifeboats ‘mostly for show’',
+      text: 'The mayor has bought eleven oars. The mayor has two arms. Questions remain.',
     },
+    clients: ['vane', 'pellow', 'crumb'],
+    morning: [{ who: 'mags', text: 'Vane’s here. He’s brought his own chair.' }],
+    setup: day(7.5e6, 2.1e6, { incidents: ['ads', 'explosion', 'blackout', 'goose'] }),
+    beats: [],
+  },
+  {
+    headline: {
+      title: 'Saint confirmed dead, still working',
+      text: 'One man tried to bet against a saint. He is fine, but he is also a pond.',
+    },
+    clients: ['hoshino', 'thrupp', 'pip'],
     morning: [{ who: 'oswin', text: 'Can I have Thursday off? Is there going to be a Thursday?' }],
-    setup: day(9.5e6, 2e6, { pool: ['harbour', 'candle', 'machine', 'barrel', 'bone', 'lifeboat', 'relic'] }),
+    setup: day(9e6, 2.4e6, { incidents: ['ads', 'explosion', 'stare', 'goose'] }),
     beats: [],
   },
   {
-    paper: {
-      headline: 'Fog',
-      lead: { title: 'Fog', text: 'Fog, said a spokesman, we think. Further details when anyone can find the desk.' },
-      side: { title: 'Page three missing', text: 'If found, please describe it to us.' },
-    },
+    headline: { title: 'Fog', text: 'Fog, said a spokesman, we think. Further details when anyone can find the desk.' },
+    clients: ['vane', 'crumb', 'pellow'],
     morning: [{ who: 'mags', text: 'You can’t see the price of fog till you own some. I don’t make the rules.' }],
-    setup: day(11e6, 2.2e6, {}),
+    setup: day(10.5e6, 2.7e6, { invited: ['fog'] }),
     beats: [],
   },
   {
-    paper: {
-      headline: 'It has learned to knock',
-      lead: { title: 'Residents advised not to answer', text: 'Three knocks means yes. Nobody has asked it anything.' },
-      side: { title: 'Machine applies for seat', text: 'Application ‘excellent’, says panel, which is the Machine.' },
-    },
-    morning: [
-      {
-        who: 'oswin',
-        text: 'I dreamt I was on the ship. You weren’t in it. Sorry.',
-      },
-    ],
-    setup: day(12.5e6, 2.4e6, { need: [5, 6] }),
+    headline: { title: 'It has learned to knock', text: 'Three knocks means yes. Nobody has asked it anything.' },
+    clients: ['pip', 'hoshino', 'thrupp'],
+    morning: [{ who: 'oswin', text: 'I dreamt I was on the ship. You weren’t in it. Sorry. There was a nice buffet.' }],
+    setup: day(12e6, 3e6, { need: [5, 6] }),
     beats: [
       {
         when: { time: 8 },
-        only: (_, c) => (c?.memory.sabotages ?? 0) >= 4,
+        only: (_, c) => (c?.memory.ruins ?? 0) >= 4,
         lines: [
           {
             who: 'mags',
-            text: 'It knows your name now. It’s been saying it. I’ve been turning the radio up.',
+            text: 'It knows your name now. It keeps saying it. I’ve been turning the radio up.',
             seconds: 5,
           },
         ],
@@ -176,29 +142,23 @@ export const DAYS: DayScript[] = [
     ],
   },
   {
-    paper: {
-      headline: 'Ship leaves tomorrow',
-      lead: { title: 'Captain asks for calm, gets none', text: 'Boarding from dawn. Queue from last Tuesday.' },
-      side: { title: 'Lost: one mother', text: 'Harbour area. Answers to Maureen. Ask for Oswin.' },
+    headline: {
+      title: 'Ship leaves tomorrow',
+      text: 'The captain has asked for calm. None could be found at short notice.',
     },
+    clients: ['crumb', 'vane', 'pellow'],
     morning: [{ who: 'mags', text: 'If it comes to it, you go. Don’t be daft about it. Now sell something.' }],
-    setup: day(14e6, 2.7e6, { need: [5, 6] }),
+    setup: day(14e6, 3.4e6, { need: [5, 6] }),
     beats: [],
   },
   {
-    paper: {
-      headline: 'This is the last one',
-      lead: {
-        title: 'Thank you for reading',
-        text: 'The Argus closes today after 211 years. The crossword will not be answered.',
-      },
-      side: { title: 'Weather', text: 'Yes.' },
+    headline: {
+      title: 'This is the last one',
+      text: 'The Argus closes today after 211 years. The crossword will not be answered.',
     },
-    morning: [
-      { who: 'mags', text: 'Well. It’s been a job.' },
-      { who: 'oswin', text: 'I made everyone a sandwich. For after.' },
-    ],
-    setup: day(16e6, 3e6, { need: [4, 5] }),
+    clients: ['pip', 'hoshino', 'thrupp'],
+    morning: [{ who: 'oswin', text: 'I made everyone a sandwich. For after.' }],
+    setup: day(16e6, 4e6, { need: [4, 5] }),
     beats: [],
   },
 ];

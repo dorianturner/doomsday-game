@@ -1,33 +1,47 @@
 import { $, esc, money } from '../ui/dom';
 import { click, drawTopBar, overlay, panel, showTopBar, unpinAll } from '../ui/chrome';
 import { play } from '../ui/audio';
-import { THING } from '../ui/drawings';
+import { PICTURES, THING } from '../ui/drawings';
 import { resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { dayLabel, session } from '../app/session';
-import { morning } from './morning';
+import { makePage } from '../story/paper';
+import { room } from './room';
 
-/** The day starts with the front page. Its words come from story/days.ts. */
+/** The page itself. Used first thing, and again whenever you pick it back up during the morning. */
+export function showPaper(done: () => void, button = 'Go in'): void {
+  const p = makePage(
+    session.script.headline,
+    session.script.clients,
+    session.campaign?.day ?? 1,
+    session.day.setup.need,
+    session.campaign,
+  );
+  const item = (i: { title: string; text: string }, c = '') =>
+    `<div class="it ${c}"><h3>${esc(i.title)}</h3><p>${esc(i.text)}</p></div>`;
+  play('thud');
+  overlay(`<article class="paper"><div class="mast"><b>The Grimble Argus</b><span>${dayLabel().join('. ')}</span><span>Seats on the ship: ${money(session.day.seatPrice)}</span></div>
+    <div class="page">
+      <div class="it lead"><h1 class="${p.headline.title.length > 14 ? 'long' : ''}">${esc(p.headline.title)}</h1><div class="pic">${THING}</div><p>${esc(p.headline.text)}</p></div>
+      ${p.yours.map((y) => `<div class="it mine"><i class="thumb" title="You did this"></i><h3>${esc(y.title)}</h3><p>${esc(y.text)}</p></div>`).join('')}
+      <div class="it sale"><div class="pic">${PICTURES[p.sale.picture]}</div><h3>${esc(p.sale.title)}</h3><p>${esc(p.sale.text)}</p><b>${esc(p.sale.price)}</b></div>
+      ${item(p.personal)}${item(p.correction)}${item({ title: 'Weather', text: p.weather })}
+    </div>
+    <div class="row"><button class="go" id="down">${button}</button>${p.yours.length ? '<span class="key"><i class="thumb"></i> means it was you</span>' : ''}</div></article>`);
+  click('#down', done);
+}
+
 export const paper: Scene = {
   name: 'paper',
   enter() {
     resetView();
     view.stage = 'paper';
-    view.godT = 0.3 + ((session.campaign?.day ?? 1) - 1) * 0.012;
+    view.godT = 0.3 + ((session.campaign?.day ?? 4) - 1) * 0.012;
     $('#after').hidden = true;
     unpinAll();
     panel('');
     showTopBar(true);
-    play('thud');
-    const p = session.script.paper;
-    const long = p.headline.length > 14 ? 'long' : '';
-    overlay(`<article class="paper"><div class="mast"><span>The Grimble Argus</span><span>${dayLabel().join('. ')}</span><span>Seats today: ${money(session.day.seatPrice)}</span></div>
-      <h1 class="${long}">${esc(p.headline)}</h1>
-      <div class="cols"><div>${THING}</div>
-        <div><h3>${esc(p.lead.title)}</h3><p>${esc(p.lead.text)}</p></div>
-        <div><h3>${esc(p.side.title)}</h3><p>${esc(p.side.text)}</p></div></div>
-      <div class="row"><button class="go" id="down">Put the paper down</button></div></article>`);
-    click('#down', () => go(morning));
+    showPaper(() => go(room));
   },
-  update: () => drawTopBar(null),
+  update: () => drawTopBar('6.59am'),
 };

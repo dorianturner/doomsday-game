@@ -12,6 +12,7 @@ import { ease, view } from './ui/view';
 import { go, sceneName, updateScene } from './app/flow';
 import { session } from './app/session';
 import { apply } from './sim/day';
+import { rules } from './story/approved';
 import { updateHandle } from './scenes/pull-handle';
 import { menu } from './scenes/menu';
 
@@ -37,6 +38,7 @@ const w = window as unknown as Record<string, unknown>;
 clock.manual = Boolean(w.__manual);
 w.game = { frame, session, view, clock, apply, sceneName, soundLog, synth };
 
+rules.approvedOnly = import.meta.env.VITE_APPROVED_ONLY === '1';
 size();
 view.sh = H;
 go(menu);

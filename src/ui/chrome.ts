@@ -31,21 +31,27 @@ export function unpinAll(): void {
 
 let shown = 0;
 let seatsFull = 0;
+/** Lets the page layout know how tall the top bar is, on any screen. */
+new ResizeObserver(() => document.documentElement.style.setProperty('--bar', `${$('#hud').offsetHeight}px`)).observe(
+  $('#hud'),
+);
+
 export function showTopBar(on: boolean): void {
   $('#hud').hidden = !on;
   if (!on) return;
   $('#day').innerHTML = dayLabel().join('<br>');
+  $('#read').hidden = true;
   shown = worth(session.day);
-  seatsFull = 0;
+  seatsFull = 3;
 }
-export function drawTopBar(seconds: number | null): void {
+export function drawTopBar(clock: string): void {
   if ($('#hud').hidden) return;
   const d = session.day;
   const w = worth(d);
   shown += (w - shown) * 0.22;
   if (Math.abs(w - shown) < 500) shown = w;
   $('#cash').textContent = money(shown);
-  $('#clock').textContent = seconds === null ? '' : `${Math.ceil(seconds)}s`;
+  $('#clock').textContent = clock;
   const share = total() / d.seatPrice;
   $('#seats').innerHTML = ['You', 'Mags', 'Oswin']
     .map((name, i) => {
@@ -54,6 +60,6 @@ export function drawTopBar(seconds: number | null): void {
     })
     .join('');
   const full = Math.min(3, Math.floor(share));
-  if (full > seatsFull && seconds !== null) play('seat');
+  if (full > seatsFull) play('seat');
   seatsFull = full;
 }

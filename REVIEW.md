@@ -25,8 +25,10 @@ Any one of these means the change can't go in.
 - `sim` or `story` using the screen, a timer or loose randomness.
 - A rule changed inside a screen, instead of through `apply()`.
 - A test loosened, skipped or deleted without a reason in the description.
-- `npm run bots` shows selling early beating holding, or random play making good money.
+- `npm run bots` shows leaving early beating holding, or random play making good money.
 - Text clipped or overlapping, or sideways scrolling, at 390px or 1280px wide.
+- Anything added to `story/approved.ts` by anyone but the owner.
+- An incident that arrives without its warning.
 - A secret, key or private file in the change.
 
 ## 3. The trading screen
@@ -41,6 +43,8 @@ This is the main game, so it gets the hardest look. Play one full day by hand.
 - **The busiest moment still draws smoothly** on an ordinary laptop.
 
 ## 4. Does it belong?
+
+New words also need the owner. List every new or changed line, so they can be read without opening the code.
 
 - Does it change what the player decides? If it only adds something to look at or remember, question it.
 - Does it connect to another part of the day? Morning should change the bell, the bell should change the night, the night should change tomorrow.
@@ -61,7 +65,7 @@ An agent must not mark these as passed. List them for the owner as things to try
 Most serious first. Each point needs the file and line, what goes wrong, and how to make it happen.
 
 ```
-BLOCKER  src/scenes/market.ts:210  A quick second press on Buy sells straight away.
+BLOCKER  src/scenes/pit.ts:210  A quick second press on Buy sells straight away.
          To see it: double-click Buy. The trade opens and closes at a loss.
 SHOULD   …worth fixing before merging
 COULD    …a suggestion, safe to ignore

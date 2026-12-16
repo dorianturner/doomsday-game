@@ -1,6 +1,7 @@
 /** Saves the story in the browser. A desktop build can swap these three functions for files without touching anything else. */
-import { SAVE_VERSION, type Campaign } from '../story/campaign';
+import { upgrade, type Campaign } from '../story/campaign';
 
+// The game's first name. Changing it would lose everybody's saves.
 const KEY = 'thirty-days-left/campaign';
 
 export function save(c: Campaign): void {
@@ -12,9 +13,7 @@ export function save(c: Campaign): void {
 }
 export function load(): Campaign | null {
   try {
-    const c = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Campaign | null;
-    // When SAVE_VERSION goes up, convert old saves here and not by throwing them away.
-    return c && c.version === SAVE_VERSION ? c : null;
+    return upgrade(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
   } catch {
     return null;
   }

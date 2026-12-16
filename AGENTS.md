@@ -1,4 +1,4 @@
-# Thirty Days Left
+# Shorting Doomsday
 
 A dark comedy trading game in TypeScript and canvas, with no game engine. You get rich from the end of the world, then buy a way out for your three-person office.
 
@@ -25,6 +25,7 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 | `npm run bots` | After changing any rule or number. Put the table in the pull request. |
 | `npm run campaign` | After changing story prices or the money between days. |
 | `npm run shots` | After changing anything visible. Then open the pictures. First time: `npx playwright install chromium`. |
+| `npm run content` | After changing any words. It rewrites `docs/CONTENT.md`. |
 | `npm run format` | Before committing. |
 
 ## Rules that are not up for debate
@@ -32,8 +33,9 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 - `src/sim` and `src/story` are pure: no DOM, no timers, no `Math.random`, no `Date`. Use `rnd(day)` for chance.
 - Players change a day only through `apply()`. Screens learn what happened only from `day.events`.
 - Timed moments use `after()` from `ui/clock.ts`, never `setTimeout`.
-- New content is data: `sim/content.ts`, `story/days.ts`, `story/tutorial.ts`, `story/opening.ts`. If content needs an `if` about one day or one tradeable inside the rules, add an option to `DaySetup` or `Tradeable` instead.
-- Any odds shown on screen come from `sim/odds.ts` and are true.
+- New content is data: `sim/content.ts`, `story/clients/`, `story/factions.ts`, `story/days.ts`, `story/paper.ts`, `story/tutorial.ts`, `story/opening.ts`. If content needs an `if` about one day or one stand inside the rules, add an option to `DaySetup` or `StandDef` instead.
+- **Never add an id to `story/approved.ts`.** Only the owner approves content. If you change the words of something approved, take it off the list and say so.
+- Any odds or risk shown on screen are true. They come from `sim/odds.ts` and `risk()` in `sim/day.ts`.
 - If the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves.
 - Never loosen a test to make it pass. Say what broke.
 
