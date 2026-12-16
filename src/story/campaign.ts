@@ -310,10 +310,14 @@ export function chipsTomorrow(c: Campaign): number {
 /* ---------- after hours ---------- */
 
 export const ownerOf = (c: Campaign, id: StandId): Owner => c.laws[id]?.by ?? STANDS.find((s) => s.id === id)!.home;
-/** The three stalls this power could do something about tonight. Tomorrow's come first, because those are the ones you'll see. */
+/** The stalls you have already stood in front of. Nobody talks to you about one you haven't. */
+export const known = (c: Campaign): StandId[] =>
+  STANDS.map((s) => s.id).filter((id) => DAYS.some((d, i) => i < c.day && d.board.includes(id)));
+/** Up to three stalls this power could do something about tonight. Tomorrow's come first, because those are the ones you'll see. */
 export function eyeing(c: Campaign, p: Power): StandId[] {
   const tomorrow = DAYS[Math.min(DAYS.length, c.day + 1) - 1].board;
-  const open_ = (id: StandId) => c.laws[id]?.by !== p;
+  const seen = known(c);
+  const open_ = (id: StandId) => c.laws[id]?.by !== p && seen.includes(id);
   const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
   const rank = (id: StandId) => (tomorrow.includes(id) ? 0 : 10) + rnd(dice);
   return STANDS.map((s) => [s.id, rank(s.id)] as const)
@@ -378,7 +382,7 @@ function overnight(c: Campaign): void {
   const rivals = ORDER.filter((p) => p !== you);
   const rival = c.rung && c.memory.hurt >= 0 && c.memory.hurt < 4 ? ORDER[c.memory.hurt] : pick(dice, rivals);
   if (rnd(dice) < (c.parade ? 1 : 0.78)) {
-    const could = STANDS.map((s) => s.id).filter((id) => id !== mine && c.laws[id]?.by !== rival);
+    const could = known(c).filter((id) => id !== mine && c.laws[id]?.by !== rival);
     const seen = could.filter((id) => tomorrow.includes(id));
     const yours = seen.filter((id) => you && c.laws[id]?.by === you);
     const id = pick(dice, yours.length && rnd(dice) < 0.5 ? yours : seen.length ? seen : could);

@@ -1,8 +1,9 @@
 import { $, calm, clamp, esc, money } from '../ui/dom';
-import { drawTopBar, overlay, panel, unpinAll } from '../ui/chrome';
+import { click, drawTopBar, overlay, panel, unpinAll } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
 import { play, setRoar } from '../ui/audio';
 import { burst as notes, rain } from '../ui/money-rain';
+import { BO, GAIN, LOSS } from '../ui/ink';
 import { hush, hushAll, say } from '../ui/talk';
 import { flash, kick, view, type PitStand } from '../ui/view';
 import { go, type Scene } from '../app/flow';
@@ -31,8 +32,9 @@ import { PICTURES, stand, type StandId } from '../sim/content';
 import { client } from '../story/clients';
 import { inShort } from '../story/terms';
 import { count } from './count';
+import { showContracts } from './contracts';
 
-const COLOUR = { up: '#e9e0c8', down: '#f2483f', quiet: '#857d6f' };
+const COLOUR = { up: GAIN, down: LOSS, flat: BO, quiet: '#857d6f' };
 const GOOD = ['Lovely. Awful, but lovely.', 'Someone’s worst day. Nice work.', 'I’ll put the kettle on gold.'];
 const BAD = ['Wrong way, love.', 'That’s somebody’s rent. Ours.', 'We’ll have the cheap biscuits, then.'];
 /** What a stall shouts when something happens to it. Short, and over the stall it happened to. */
@@ -43,6 +45,8 @@ const SHOUT: Record<string, string> = {
   pump: 'The pump’s gone!',
   out: 'Out!',
   relit: 'Relit!',
+  ducks: 'It’s ducked!',
+  caught: 'Got up again!',
   heavy: 'Too heavy!',
   stood: 'Somebody stood up!',
   overboard: 'Overboard!',
@@ -78,6 +82,8 @@ let lastBeat = 0;
 let lastRise = 0;
 let hushed = 0;
 let armed = false;
+/** You're reading your contracts, so nothing moves. */
+let reading = false;
 let picked = 0;
 /** When a pile was last taken down to nothing, so one press too many doesn't turn into a bet the other way. */
 let emptied: Record<string, number> = {};
@@ -89,7 +95,7 @@ export const pit: Scene = {
     const d = session.day;
     view.stage = 'market';
     unspent = lastBeat = lastRise = hushed = 0;
-    armed = false;
+    armed = reading = false;
     sold = null;
     emptied = {};
     overlay('');
@@ -99,7 +105,7 @@ export const pit: Scene = {
     kick(8);
     view.keithIn = d.setup.keith;
     view.pit = d.board.map((id) => blank(id));
-    const keys = `1 to ${d.board.length} pick a stall. Up and down are one chip, with shift five. Space cashes out.${d.setup.ruins ? ' R ruins.' : ''}`;
+    const keys = `1 to ${d.board.length} pick a stall. Up and down are one chip, with shift five. Space cashes out. C is your contracts.${d.setup.ruins ? ' R ruins.' : ''}`;
     panel(`<div id="strip"><div id="jobs"></div>${d.setup.ruins ? '<button class="bet ruin" id="ruin"></button>' : ''}</div>
       <div id="cols" style="--n:${d.board.length}" title="${keys}">${d.board.map(column).join('')}</div>`);
     if (d.setup.ruins) $('#ruin').onclick = () => arm(!armed);
@@ -107,6 +113,9 @@ export const pit: Scene = {
     arm(false);
     pick(0);
     drawJobs();
+    $('#deals').hidden = false;
+    click('#deals', () => read(!reading));
+    $('#jobs').onclick = () => read(true);
     addEventListener('keydown', onKey);
     direct([]);
     refreshStalls();
@@ -115,9 +124,9 @@ export const pit: Scene = {
   update(dt) {
     const d = session.day;
     if (d.phase !== 'market') return drawTopBar('');
-    const frozen = Boolean(session.director.blocked);
+    const frozen = reading || Boolean(session.director.blocked);
     unspent += frozen ? 0 : dt;
-    while (unspent >= TICK && d.phase === 'market' && !session.director.blocked) {
+    while (unspent >= TICK && d.phase === 'market' && !session.director.blocked && !reading) {
       unspent -= TICK;
       step(d);
       drain();
@@ -151,6 +160,9 @@ export const pit: Scene = {
     removeEventListener('keydown', onKey);
     setRoar(0);
     $('#tick').hidden = true;
+    $('#deals').hidden = true;
+    if (reading) overlay('');
+    reading = false;
     document.body.classList.remove('black');
     view.blackT = view.stareT = 0;
     view.pit = [];
@@ -174,6 +186,7 @@ const blank = (id: StandId): PitStand => ({
   law: null,
   pile: 0,
   dir: 0,
+  gain: 0,
   shutBy: null,
   aimed: false,
   at: innerWidth / 2,
@@ -200,6 +213,7 @@ function refreshStalls(): void {
       law: d.setup.laws[p.id] ?? null,
       pile: chipsOf(d, value(d, p.id)),
       dir: d.pos[p.id]?.dir ?? 0,
+      gain: chipsOf(d, gain(d, p.id)),
       shutBy: s.shut > d.t ? s.shutBy : null,
       aimed: d.sabotage.some((x) => x.stage === 'warning' && x.target === p.id),
       at: box.left + box.width / 2,
@@ -223,6 +237,13 @@ function arm(yes: boolean): void {
   b.disabled = !left;
   b.setAttribute('aria-pressed', String(armed));
 }
+/** Opens or closes your contracts. The pit waits. */
+function read(yes: boolean): void {
+  if (session.day.phase !== 'market' || yes === reading) return;
+  reading = yes;
+  if (yes) showContracts(() => read(false));
+  else overlay('');
+}
 function pick(i: number): void {
   picked = clamp(i, 0, session.day.board.length - 1);
   session.day.board.forEach((id, j) => $(`#col-${id}`).classList.toggle('picked', j === picked));
@@ -230,6 +251,8 @@ function pick(i: number): void {
 function onKey(e: KeyboardEvent): void {
   const d = session.day;
   if (d.phase !== 'market') return;
+  if (e.key.toLowerCase() === 'c' || (reading && e.key === 'Escape')) return read(!reading);
+  if (reading) return;
   const id = d.board[picked];
   const n = Number(e.code.replace('Digit', ''));
   const key = e.key.toLowerCase();
@@ -437,7 +460,7 @@ function show(e: DayEvent): void {
       if (e.job.status === 'kept') notes('#jobs', Math.max(2e5, e.job.reward));
       headline(
         `${client(e.job.client).name}: ${e.job.status === 'kept' ? `job done, ${money(e.job.reward)}` : 'promise broken'}`,
-        e.job.status === 'kept' ? '' : 'down',
+        e.job.status === 'kept' ? 'good' : 'down',
       );
       drawJobs();
       break;
@@ -466,6 +489,8 @@ function happened(id: StandId, what: string, dir: number): void {
     scribble: 'flip',
     overboard: 'clunk',
     relit: 'tell',
+    ducks: 'out',
+    caught: 'tell',
     wave: 'knock',
     mind: 'knock',
   };
@@ -570,7 +595,7 @@ function float(id: StandId, text: string, good: boolean, kind = ''): void {
   e.style.top = `${$('#panel').getBoundingClientRect().top - (kind ? 46 : 8)}px`;
   after(kind ? 1.6 : 1.3, () => e.remove());
 }
-const shout = (id: StandId, text: string, dir: number): void => float(id, text, dir >= 0, 'shout');
+const shout = (id: StandId, text: string, dir: number): void => float(id, text, dir >= 0, dir ? 'shout' : 'shout flat');
 
 /** Gamblers remember what got away. Oswin does too, but only once a day. */
 let missed = 0;
@@ -615,9 +640,10 @@ function drawColumn(id: StandId): void {
   const shut = !open(d, id);
 
   const falling = s.chart.length > 8 && s.price < s.chart[s.chart.length - 8] * 0.995;
+  const climbing = s.chart.length > 8 && s.price > s.chart[s.chart.length - 8] * 1.005;
   const price = $(`#price-${id}`);
   text(`#price-${id}`, blind ? '??p' : `${s.price.toFixed(0)}p`);
-  price.style.color = blind ? COLOUR.quiet : falling ? COLOUR.down : COLOUR.up;
+  price.style.color = blind ? COLOUR.quiet : falling ? COLOUR.down : climbing ? COLOUR.up : COLOUR.flat;
   drawChart($<HTMLCanvasElement>(`#chart-${id}`), d, id, blind);
 
   text(
@@ -663,8 +689,8 @@ function drawColumn(id: StandId): void {
   if (cash.dataset.h !== html) cash.innerHTML = cash.dataset.h = html;
   cash.disabled = !p || shut;
   // In the dark, not even the colour tells you.
-  cash.classList.toggle('good', Boolean(p) && g >= 0 && !dark);
-  cash.classList.toggle('bad', Boolean(p) && g < 0 && !dark);
+  cash.classList.toggle('good', Boolean(p) && g > 0.05 && !dark);
+  cash.classList.toggle('bad', Boolean(p) && g < -0.05 && !dark);
 
   const feed = $(`#feed-${id}`);
   feed.hidden = !shut;
@@ -739,7 +765,9 @@ function drawChart(cv: HTMLCanvasElement, d: Day, id: StandId, blind: boolean): 
     ? '#0a090b'
     : values.length > 8 && last < values[values.length - 8] * 0.995
       ? COLOUR.down
-      : COLOUR.up;
+      : values.length > 8 && last > values[values.length - 8] * 1.005
+        ? COLOUR.up
+        : COLOUR.flat;
   c.lineWidth = art ? 5 : busy ? 3.5 : 2.2;
   c.lineJoin = c.lineCap = 'round';
   c.beginPath();

@@ -36,6 +36,7 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--bar', `${
 
 export function showTopBar(on: boolean): void {
   $('#hud').hidden = !on;
+  $('#deals').hidden = true;
   if (!on) return;
   $('#day').innerHTML = dayLabel().join('<br>');
   $('#read').hidden = true;

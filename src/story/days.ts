@@ -30,7 +30,7 @@ const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
   wild: true,
   ruins: 2,
   keith: n >= 4,
-  tide: 0.048 + n * 0.003,
+  tide: 0.1 + n * 0.003,
   sink: Math.max(0, (n - 2) * 0.018),
   props:
     n < 4

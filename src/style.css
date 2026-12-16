@@ -7,6 +7,15 @@
   --sea: #7d0f14;
   --sick: #d8ceb6;
   --hot: #f2483f;
+  /* One meaning each. The same values are in ui/ink.ts. */
+  --gain: #8ed162;
+  --loss: #f2483f;
+  --soon: #f5c542;
+  --council: #6f9fe3;
+  --church: #b48ae6;
+  --machine: #e879b4;
+  --bay: #35b8a6;
+  --pip: #f28b3c;
   --slab: 'Grenze Gotisch', 'Old English Text MT', Georgia, serif;
   --type: Grenze, Georgia, serif;
 }
@@ -1063,19 +1072,24 @@ body.black #panel {
   padding-left: 17px;
 }
 .law-council {
-  background-image: repeating-linear-gradient(135deg, #d8ceb6 0 6px, #0a090b 6px 12px);
+  --own: var(--council);
+  background-image: repeating-linear-gradient(135deg, var(--council) 0 6px, #0a090b 6px 12px);
 }
 .law-church {
-  background-image: linear-gradient(#b3141b 0 9px, #f4ecd8 9px);
+  --own: var(--church);
+  background-image: linear-gradient(var(--soon) 0 9px, var(--church) 9px);
 }
 .law-machine {
-  background-image: repeating-linear-gradient(#a89d86 0 3px, #0a090b 3px 7px);
+  --own: var(--machine);
+  background-image: repeating-linear-gradient(var(--machine) 0 3px, #0a090b 3px 7px);
 }
 .law-bay {
-  background-image: repeating-linear-gradient(#5f8087 0 6px, #22343a 6px 11px);
+  --own: var(--bay);
+  background-image: repeating-linear-gradient(var(--bay) 0 6px, #124a45 6px 11px);
 }
 .law-pip {
-  background-image: linear-gradient(#b3141b, #b3141b);
+  --own: var(--pip);
+  background-image: linear-gradient(var(--pip), var(--pip));
 }
 
 /* ---------- the paper: what's true at the Exchange today ---------- */
@@ -1795,4 +1809,221 @@ body.black .cash:not(:disabled) {
     font-size: 13px;
     white-space: nowrap;
   }
+}
+
+/* ---------- colour for what's happening to you. Words always say it too ---------- */
+.gain {
+  color: var(--gain);
+}
+.loss {
+  color: var(--loss);
+}
+/* On paper the same colours need to be darker to read. */
+.sheet .gain {
+  color: #2f6b12;
+}
+.sheet .loss {
+  color: #a5121a;
+}
+.town i,
+.power.call strong {
+  color: var(--own);
+}
+.rule[class*='law-'] {
+  color: var(--own);
+}
+.mood.m1 {
+  box-shadow: inset 0 0 0 2px var(--pip);
+  color: var(--pip);
+}
+.mood.m3 {
+  background: var(--gain);
+}
+.clue.hot {
+  background: var(--soon);
+  box-shadow: 0 0 0 3px var(--soon);
+  color: var(--ink);
+}
+.odds i {
+  background: #8a4a12;
+}
+.col:has(.clue.hot) .odds i {
+  background: var(--red);
+}
+.cash.good {
+  background: var(--gain);
+  color: var(--ink);
+}
+.cash.bad {
+  background: #a5121a;
+  color: #fff;
+}
+.float {
+  color: var(--gain);
+}
+.float.bad {
+  color: var(--loss);
+}
+.float.flat {
+  color: var(--soon);
+}
+.job.coming {
+  background: var(--soon);
+  color: var(--ink);
+}
+.job.coming b {
+  color: var(--ink);
+}
+.job.kept {
+  background: var(--gain);
+}
+.job.broken {
+  background: #a5121a;
+}
+#jobs {
+  cursor: pointer;
+}
+#tick {
+  background: #29262d;
+}
+#tick.good {
+  background: var(--gain);
+  color: var(--ink);
+}
+#tick.down {
+  background: #a5121a;
+  color: #fff;
+}
+#tick.warn {
+  background: var(--soon);
+  color: var(--ink);
+}
+@keyframes warn {
+  to {
+    background: #fff0b8;
+    color: var(--ink);
+  }
+}
+.tr b {
+  color: var(--gain);
+}
+.tr.down b {
+  color: var(--loss);
+}
+.tr.sum b {
+  color: var(--paper);
+}
+.buyit:not([disabled]) {
+  box-shadow: 0 0 0 3px var(--gain);
+}
+.buyit:not([disabled]) b {
+  color: var(--gain);
+}
+
+/* ---------- contracts, any time ---------- */
+#deals {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 14px;
+  font: 700 19px/1 var(--slab);
+  min-height: 34px;
+}
+#deals,
+#read {
+  white-space: nowrap;
+}
+.papers {
+  width: min(980px, 100%);
+  background: #17151a;
+  box-shadow:
+    0 0 0 3px #857d6f,
+    0 0 0 999px #0a090bcc;
+  padding: 18px 22px;
+}
+.papers h1 {
+  font: 700 34px/1 var(--slab);
+  margin: 0 0 12px;
+}
+.papers h2 {
+  font: 700 20px/1 var(--slab);
+  margin: 14px 0 6px;
+}
+.papers p {
+  margin: 4px 0;
+  line-height: 1.22;
+}
+.papers .sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+.papers .sheet .must {
+  font-size: 24px;
+}
+.papers .soon {
+  color: var(--soon);
+}
+.papers b {
+  font-weight: 600;
+}
+.state {
+  font: 600 15px/1 var(--type);
+  padding: 3px 8px;
+  background: var(--soon);
+  color: var(--ink);
+  float: right;
+}
+.state.kept {
+  background: #2f6b12;
+  color: #fff;
+}
+.state.broken {
+  background: #a5121a;
+  color: #fff;
+}
+.back {
+  margin-top: 6px;
+  padding-left: 0;
+}
+#over:has(> .papers) {
+  top: var(--bar, 64px);
+  place-items: start center;
+}
+@media (max-width: 600px) {
+  .papers {
+    padding: 14px;
+  }
+  .papers .sheets {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .papers .sheet .must {
+    font-size: 20px;
+  }
+  #deals,
+  #read {
+    padding: 5px 9px;
+    font-size: 16px;
+  }
+  /* Nobody's ticket changes while the pit is open, and you'll want your contracts. */
+  body:has(#cols) #hud #seats {
+    display: none;
+  }
+  body:has(#cols) #hud #deals {
+    margin-left: auto;
+  }
+}
+
+.cash:not(:disabled) {
+  color: var(--ink);
+}
+.cash:not(.good):not(.bad):not(:disabled) {
+  background: var(--paper);
+}
+.cash.bad:not(:disabled) {
+  color: #fff;
+}
+body.black .cash:not(:disabled):not(.good):not(.bad) {
+  background: #4a4540;
+  color: var(--paper);
 }

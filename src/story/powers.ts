@@ -297,14 +297,14 @@ export const POWERS: Record<Power, PowerDef> = {
       harbour: {
         say: 'Tell him to breathe deeper.',
         back: 'He’s trying it now. Oh. Oh, that’s my car.',
-        title: 'Tides double',
+        title: 'Tides let out a size',
         text: 'Residents have been advised to own less, and higher up.',
       },
       candle: {
         say: 'Could he breathe on the candles?',
         back: 'He leaned in, and went ‘hah’. The church is *dripping*.',
         title: 'Candles damp',
-        text: 'Some relight on their own. The Church says that it’s a miracle. Barry says that it isn’t one of his.',
+        text: 'Some relight on their own. The Church says that it’s a miracle, and would like its towels back.',
       },
       lemon: {
         say: 'Put some sea in the lemonade.',

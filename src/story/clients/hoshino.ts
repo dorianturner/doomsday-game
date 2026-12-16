@@ -36,8 +36,8 @@ export const hoshino: Client = {
         plan: { id: 'candle', at: 60, n: { wax: 9 }, mobs: 3 },
       },
       listen: {
-        back: 'I watch the wax. When it’s down to the stub, I leave. I have never once left. But I would.',
-        note: 'Watch the wax. Leave before the stub.',
+        back: 'I watch the flame. Every candle ducks. A tall one gets up again. A short one doesn’t. I have never once left in time. But I would know when.',
+        note: 'Tall candles get up again. Short ones don’t.',
       },
       job: { kind: 'profit', target: 'candle', dir: 1, goal: 2, pays: 3, title: 'Worship for Mr Hoshino’s manager' },
       yes: 'Thank you. I’ll put it in the minutes. I am the minutes.',
@@ -92,7 +92,7 @@ export const hoshino: Client = {
         back: 'You may sell some and keep some. I learned that from my holidays. I have kept all of them.',
         note: 'You don’t have to sell the whole pile at once.',
       },
-      job: { kind: 'sellAt', target: 'candle', goal: 135, pays: 4, title: 'Expensive candles for Sunday' },
+      job: { kind: 'sellAt', target: 'candle', goal: 130, pays: 4, title: 'Expensive candles for Sunday' },
       yes: 'He’ll be so pleased. I’ll stand further back this time.',
       no: 'I’ll tell him you’re thinking about it. He’ll think about you too. I’m sorry.',
       paper: {

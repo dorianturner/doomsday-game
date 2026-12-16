@@ -8,6 +8,7 @@
  */
 import { pathToFileURL } from 'node:url';
 import { LUGGAGE, MIRACLES, PICTURES, PROPS, STANDS } from '../src/sim/content';
+import { duckOdds } from '../src/sim/stalls';
 import {
   STANDARD_DAY,
   apply,
@@ -36,7 +37,8 @@ export function read(d: Day, id: StandId, nerve = 5): -1 | 0 | 1 {
     }
     case 'candle':
       if (s.phase === 'dark') return t.hot || s.price < s.from * 0.8 ? 0 : -1;
-      return (s.phase === 'gather' || s.phase === 'live') && !t.hot ? 1 : 0;
+      // Sits through the early ducks, and leaves at the bad ones.
+      return (s.phase === 'gather' || s.phase === 'live') && !(t.hot && duckOdds(d, s) > 0.4) ? 1 : 0;
     case 'lifeboat': {
       if (s.phase !== 'live' && s.phase !== 'gather') return 0;
       const room = s.n.cap - s.n.aboard;

@@ -32,7 +32,7 @@ export const STANDARD_DAY: DaySetup = {
   jobs: [],
   sabotage: [],
   keith: true,
-  tide: 0.06,
+  tide: 0.12,
   sink: 0,
   props: ['sign', 'sums', 'bucket', 'watch', 'suit', 'brush'],
   safe: 0,

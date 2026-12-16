@@ -84,6 +84,17 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     await p.click(`[id^=deal-] >> nth=${deal}`);
     await pass(p, 1);
     if (picture) await look(`client-${id}-contract`);
+    // You can always go back a step, all the way out of the room, until you sign.
+    if (picture) {
+      await p.click('#back');
+      await p.click('#back');
+      await p.click('#back');
+      if (await p.$('.sheet')) errors.push(`${name}: going back left the contract up`);
+      await p.click(`#see-${id}`);
+      await p.click(`#ask-${ask}`);
+      await p.click(`[id^=deal-] >> nth=${deal}`);
+      await pass(p, 0.3);
+    }
     await p.click(take ? '#take' : '#refuse');
     await pass(p, 0.6);
     if (picture) await look(`client-${id}-${take ? 'signed' : 'refused'}`);
@@ -182,10 +193,25 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 1);
   await look('waiting-room-halfway');
   const who = await ev<string[]>('game.session.script.clients');
-  for (const [i, id] of who.entries()) await meet(id, i % 3, i % 2, i !== 1, true);
+  // Contracts open in the middle of a conversation too, and put you back where you were.
+  await meet(who[0], 0, 0, true);
+  await p.click(`#see-${who[1]}`);
+  await p.click('#deals');
+  await p.click('#shut');
+  if (!(await p.$('#ask-0'))) errors.push(`${name}: reading a contract lost the conversation`);
+  await p.click('#back');
+  for (const [i, id] of who.entries()) if (i) await meet(id, i % 3, i % 2, i !== 1, true);
   await p.click('#bell');
   await pass(p, 1);
   await look('pit-quiet');
+  const paused = await ev<number>(`${D}.t`);
+  await p.click('#deals');
+  await pass(p, 2);
+  await shot('contracts-in-the-pit');
+  if ((await ev<number>(`${D}.t`)) !== paused) errors.push(`${name}: the pit moved while you were reading`);
+  await p.click('#shut');
+  await pass(p, 0.5);
+  if ((await ev<number>(`${D}.t`)) === paused) errors.push(`${name}: the pit never started again`);
 
   // Every stall, up close and busy, four at a time. Passed as text, because the tool that runs this file rewrites functions.
   const seen = new Set<string>();

@@ -24,6 +24,8 @@ export interface PitStand {
   /** What your pile is worth, in chips, and which way you bet. */
   pile: number;
   dir: -1 | 0 | 1;
+  /** What you are up or down there, in chips. */
+  gain: number;
   shutBy: 'man' | 'paint' | null;
   /** Something is about to land on it. */
   aimed: boolean;

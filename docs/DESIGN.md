@@ -8,8 +8,8 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 | Stall | What it does | What you watch |
 |---|---|---|
-| **Harbour** | Tide out, price up. Tide in, price down | The water, and the gulls landing just before it turns |
-| **Candles** | Climbs while there's wax, then slides in the dark until somebody finds a match | The wax, and Brother Wick's pockets |
+| **Harbour** | The thing in the bay is the tide. It stands up, the water drops, and the price climbs. It sits down, and everything floods | The thing. When it stops, gulls land on it, and it looks the way it'll go next |
+| **Candles** | Climbs, fastest at the end. The flame ducks, and either gets up again or goes out. Then it slides in the dark until somebody finds a match | How much wax is left when it ducks. The chance is on screen |
 | **Lemonade** | Pip holds something up, and then does it | What he's holding |
 | **Miracles** | Barry manages it, or it was a parable | Backstage: a trapdoor, or the instructions |
 | **Lifeboats** | Climbs as it fills. Sails if it's exactly full, sinks if it's too heavy | Seats left, and the luggage that's next |
@@ -20,7 +20,8 @@ You are rewarded for the world ending, right up until it costs you someone you l
 2. **Your pile is on the counter.** Bone chips stand on it if you bought. Black and red ones hang under it if you shorted. They grow and shrink as you watch.
 3. **▼ stops at nothing.** One press too many never turns into a bet the other way.
 4. **Every clue is at its own stall, but one.** Keith, with the red umbrella, hurries to a stall just before it moves and is wrong seven times in ten.
-5. **You can always see what you'd lose.** "If it goes now" is on the button.
+5. **Your contracts are always to hand.** The button in the top bar, or C, shows them word for word, and the pit waits while you read.
+6. **You can always see what you'd lose.** "If it goes now" is on the button.
 
 **Lulls are part of it.** Twice a day everybody goes for tea. Don't fill the gaps.
 
@@ -71,4 +72,6 @@ Keep away from grief, gore, real tragedies, and jokes about who someone is. If a
 Writing is dry, short and British.
 
 ## The look
-A woodcut: ink, bone and one red. Shadows are engraved lines, never soft gradients. Red means money, danger or blood, so use it sparingly. Headings are in Grenze Gotisch. Anything that must be read quickly is in Grenze.
+A woodcut: ink, bone and one red. Shadows are engraved lines, never soft gradients.
+
+**Colour is for what's happening to you, and each one means one thing.** Green is up, red is down, yellow is about to happen. Each owner has their own: Council blue, Church violet, Machine pink, bay teal, Pip orange. The words always say it too, so nobody has to tell colours apart. The values are in `ui/ink.ts` and `style.css`. Don't add another without the owner. Headings are in Grenze Gotisch. Anything that must be read quickly is in Grenze.

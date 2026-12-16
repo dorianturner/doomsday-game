@@ -8,7 +8,7 @@ import { go, type Scene } from '../app/flow';
 import { save } from '../app/save';
 import { openDay, session } from '../app/session';
 import { RULES, STANDS, stand, type Owner, type Power, type StandId } from '../sim/content';
-import { eyeing, frontPage, nextDay, ownerOf, reallyFar, ring } from '../story/campaign';
+import { eyeing, frontPage, known, nextDay, ownerOf, reallyFar, ring } from '../story/campaign';
 import { DAYS } from '../story/days';
 import { CROSS, FOND, MOODS } from '../story/mood';
 import { roomMood } from '../story/lines';
@@ -55,10 +55,12 @@ const tomorrow = (): StandId[] => DAYS[Math.min(DAYS.length, session.campaign.da
 function town(): string {
   const c = session.campaign;
   const next = tomorrow();
-  return `<div class="town"><b>Who runs what</b>${STANDS.map((s) => {
-    const by = ownerOf(c, s.id);
-    return `<span class="law-${by} ${next.includes(s.id) ? 'next' : ''}" title="${esc(c.laws[s.id] ? RULES[s.id][by] : s.trait)}">${esc(s.short)}<i>${esc(who(by))}</i></span>`;
-  }).join('')}</div>`;
+  return `<div class="town"><b>Who runs what</b>${STANDS.filter((s) => known(c).includes(s.id))
+    .map((s) => {
+      const by = ownerOf(c, s.id);
+      return `<span class="law-${by} ${next.includes(s.id) ? 'next' : ''}" title="${esc(c.laws[s.id] ? RULES[s.id][by] : s.trait)}">${esc(s.short)}<i>${esc(who(by))}</i></span>`;
+    })
+    .join('')}</div>`;
 }
 
 function office(rung: boolean): void {

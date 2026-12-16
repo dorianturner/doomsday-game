@@ -15,12 +15,14 @@
 | Time | What happens | What it changes |
 |---|---|---|
 | **6.59am, the paper** | The world's news, what you did, what somebody did back, and every law in force at today's stalls | What you know before the bell |
-| **7am, the waiting room** | You must see everybody before the bell will ring. Each opens on what you did last time. Three replies, two deals, one contract: take the job or refuse it | Your promises, some money now, and who will come for you |
+| **7am, the waiting room** | You must see everybody before the bell will ring. Each opens on what you did last time. Three replies, two deals, one contract: take the job or refuse it. You can go back a step until it's signed | Your promises, some money now, and who will come for you |
 | **9am, the pit** | Seven stalls, at most four at once. Read the clue, put chips on, get out | Money, promises, and how big the sea is tomorrow |
 | **After the bell, the count** | Hold to tip the bag out. The tower climbs to the price of a ticket | Whose name goes in which envelope |
 | **After hours** | One call. Talk a power into a notice, a law, or a law with a parade | How a stall works, from tomorrow |
 
 ### The clients
+
+Nobody is named before you've met them, and nobody rings you about a stall you haven't seen. A test checks both.
 
 Two on the first day, three on every day after. From day three, somebody usually wants something that gets in the way of somebody else.
 

@@ -15,6 +15,7 @@ import {
   frontPage,
   grudges,
   hasTicket,
+  known,
   newCampaign,
   nextDay,
   opener,
@@ -43,6 +44,7 @@ import { OFFICE, ORDER, POWERS, type Far } from '../src/story/powers';
 import { inFull, inShort } from '../src/story/terms';
 import { TUTORIAL } from '../src/story/tutorial';
 
+const tonightOn = (day: number): Campaign => ({ ...newCampaign(7), day, evening: true });
 const DEALS: Deal[] = ['push', 'scheme', 'listen'];
 const answer = (c: Campaign, deal: (i: number) => Deal, take: (i: number) => boolean): Promise_[] =>
   script(c).clients.map((id, i) => ({ client: id, visit: visitOn(id, c.day)!, deal: deal(i), taken: take(i) }));
@@ -246,14 +248,15 @@ describe('the waiting room', () => {
 });
 
 describe('after hours', () => {
-  const tonight = (day = 3): Campaign => ({ ...newCampaign(7), day, evening: true });
-  it('gives everybody three things to talk about and words for all of them', () => {
+  const tonight = (day = 3): Campaign => tonightOn(day);
+  it('gives everybody something to talk about and words for all of them', () => {
     for (const p of ORDER) {
       for (const s of STANDS) {
         const l = POWERS[p].laws[s.id];
         expect(l.say && l.back && l.title && l.text, `${p} ${s.id}`).toBeTruthy();
       }
-      for (let day = 1; day < 10; day++) expect(eyeing(tonight(day), p)).toHaveLength(3);
+      expect(eyeing(tonight(1), p)).toHaveLength(2); // you have only seen two stalls
+      for (let day = 2; day < 10; day++) expect(eyeing(tonight(day), p)).toHaveLength(3);
     }
   });
   it('prints exactly what will be true tomorrow', () => {
@@ -353,6 +356,35 @@ describe('tickets', () => {
 });
 
 describe('words', () => {
+  it('never mentions anybody before you have met them', () => {
+    const first = (seen: (d: (typeof DAYS)[number]) => boolean) => DAYS.findIndex(seen) + 1;
+    const who: [RegExp, number][] = [
+      [/Pellow|room six/, first((d) => d.clients.includes('pellow'))],
+      [/Hoshino/, first((d) => d.clients.includes('hoshino'))],
+      [/\bPip|Arthur/, first((d) => d.clients.includes('pip'))],
+      [/Crumb|vicar/i, first((d) => d.clients.includes('crumb'))],
+      [/Thrupp|Colonel/, first((d) => d.clients.includes('thrupp'))],
+      [/Vane|Sterling/, first((d) => d.clients.includes('vane'))],
+      [/Barry|\bsaint\b/i, first((d) => d.board.includes('miracle'))],
+      [/\bSue\b/, first((d) => d.board.includes('lifeboat'))],
+      [/Edna/, first((d) => d.board.includes('land'))],
+    ];
+    const read = (day: number, where: string, text: unknown) => {
+      for (const [name, met] of who)
+        if (met > day) expect(JSON.stringify(text), `day ${day}, ${where}`).not.toMatch(name);
+    };
+    read(1, 'the opening', OPENING);
+    DAYS.forEach((d, i) => {
+      const day = i + 1;
+      read(day, 'the day', [d.headline, d.morning, d.beats, OFFICE[i]]);
+      for (const id of d.clients) read(day, id, visitOn(id, day));
+      for (const p of ORDER) {
+        read(day, p, POWERS[p].trouble[Math.min(i, 5)]);
+        const c = tonightOn(day);
+        for (const id of known(c)) read(day, `${p} on ${id}`, [POWERS[p].laws[id], RULES[id][p]]);
+      }
+    });
+  });
   it('has something to say after every kind of day', () => {
     const base = createDay(1);
     for (const s of STANDS) expect(deed({ ...base, ruined: [s.id] })).not.toBe(deed(base));

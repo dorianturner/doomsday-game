@@ -9,7 +9,7 @@ import type { Owner, StandId } from '../sim/types';
 import { clamp } from './dom';
 import { clock } from './clock';
 import { drawFace, type Mood } from './faces';
-import { B2, B3, BO, K, K2, K3, R, bx, el, flame, hB, hB2, hK, li, pa, x } from './ink';
+import { B2, B3, BO, GAIN, K, K2, K3, LOSS, OWN, R, SEA, SOON, bx, el, flame, hB, hB2, hK, li, pa, x } from './ink';
 import { view, type PitStand } from './view';
 
 interface Trader {
@@ -81,44 +81,98 @@ const wave = (X: number, Y: number, w: number, t: number, c: string, thick: numb
 type Draw = (p: PitStand, t: number, face: (who: string, X: number, size: number, m?: Partial<Mood>) => void) => void;
 const PROPS: Record<StandId, Draw> = {
   harbour(p, t, face) {
-    const lost = p.phase === 'live' && p.age < 0;
-    face('harbour', -64, 0.78, { mood: 0.5 - p.water * 1.5 });
-    // Number 9, Dunmore Road. The water comes up it.
+    // The tide is the thing in the bay, standing up and sitting down. It stands, and the water drops away from it. It
+    // sits, and the water goes over the houses. Watch what it does, and you know what the price does.
+    const rising = p.n.dir > 0;
+    const stopped = p.hot || (p.n.held ?? 0) > 0;
+    const breath = stopped ? 0 : Math.sin(t * 2.6) * 3;
+    const top = -98 - (1 - p.water) * 60 + breath;
+    const cx = -34;
+    const w = 66 + (stopped ? 5 : 0);
+    const sea = -6 - p.water * 82;
+
+    // Arms: thrown up when it's getting up, pressed down on the water when it's sitting.
+    for (const s of [-1, 1]) {
+      const sway = stopped ? 0 : Math.sin(t * 3 + s) * 7;
+      const X = cx + s * w * 0.8;
+      const d = rising
+        ? `M${X} -20Q${X + s * 34} ${top + 60} ${X + s * 20 + sway} ${top + 16}q${s * 4} -22 ${s * 16} -14`
+        : `M${X} ${top + 50}Q${X + s * 34} ${top + 40} ${X + s * 30 + sway} ${sea - 4}q${s * 4} 16 ${s * 16} 8`;
+      li(d, SEA, 21);
+      li(d, K, 14);
+    }
+    const body = `M${cx - w} 4C${cx - w + 2} ${top + 46} ${cx - w * 0.62} ${top} ${cx} ${top}S${cx + w - 2} ${top + 46} ${cx + w} 4z`;
+    pa(body, K);
+    li(body, SEA, 4);
+    for (let i = 1; i < 4; i++)
+      li(
+        `M${cx - w + i * 13} 0C${cx - w + i * 13} ${top + 56 + i * 12} ${cx - 34} ${top + 10 + i * 13} ${cx - 8} ${top + 10 + i * 13}`,
+        B3,
+        1.6,
+      );
+    // It looks where it's going next, so when it stops you can see which way it'll turn.
+    const gaze = stopped ? (p.n.held > 0 ? (rising ? -1 : 1) : rising ? 1 : -1) : rising ? -1 : 1;
+    for (const [ex, ey, er] of [
+      [-28, 34, 13],
+      [6, 24, 19],
+      [38, 40, 11],
+    ]) {
+      el(cx + ex, top + ey, er, er, p.hot ? SOON : BO);
+      el(cx + ex, top + ey + gaze * er * 0.45, er * 0.4, er * 0.5, K);
+    }
+    if (p.hot)
+      for (let i = 0; i < 3; i++) {
+        // The gulls only land on it when it's still.
+        const X = cx - 26 + i * 26;
+        const Y = top - 8 + Math.abs(i - 1) * 9;
+        pa(`M${X - 9} ${Y}q9 -12 19 -3l7 2l-7 3q-9 7 -19 -2z`, BO);
+        el(X + 8, Y - 4, 1.6, 1.6, K);
+        li(`M${X} ${Y + 3}v6`, SOON, 2.4);
+      }
+
+    // Number 9, Dunmore Road, which is where the water goes.
+    x.save();
+    x.translate(26, 0);
+    x.scale(0.86, 0.86);
     pa('M2 0V-84L52 -128L102 -84V0z', BO);
     pa('M52 -128L102 -84V0H74V-84z', hK);
     pa('M-6 -80L52 -132L110 -80L102 -74L52 -118L2 -74z', K);
+    li('M-6 -80L52 -132L110 -80', BO, 2.4);
     bx(20, -70, 22, 24, K);
     bx(62, -70, 22, 24, K);
     li('M31 -70v24M20 -58h22M73 -70v24M62 -58h22', B2, 2.4);
     bx(41, -32, 22, 32, K);
-    if (p.hot)
-      for (let i = 0; i < 3; i++) {
-        // The gulls land just before it turns.
-        const X = 28 + i * 24;
-        const Y = -118 - (i === 1 ? 18 : 0);
-        pa(`M${X - 9} ${Y}q9 -12 19 -3l7 2l-7 3q-9 7 -19 -2z`, BO);
-        el(X + 8, Y - 4, 1.6, 1.6, K);
-        li(`M${X} ${Y + 3}v6`, R, 2);
-      }
-    const top = -6 - p.water * 100;
+    x.restore();
+    face('harbour', -98, 0.46, { mood: 0.5 - p.water * 1.5 });
+
     x.save();
     x.beginPath();
-    x.rect(-122, -140, 244, 140);
+    x.rect(-124, -220, 248, 220);
     x.clip();
-    x.globalAlpha = 0.74;
-    bx(-122, top, 244, 150, '#1b2327');
+    x.globalAlpha = 0.7;
+    bx(-124, sea, 248, 150, '#14575b');
     x.globalAlpha = 1;
-    const still = p.hot ? 0.15 : 1;
-    for (let i = 1; i < 6; i++) wave(-126, top + i * 19, 250, t * still + i, '#5d6c70', 1.6);
-    wave(-126, top, 250, t * 1.4 * still, p.n.dir < 0 ? R : BO, 5);
-    if (p.water > 0.5) pa(`M74 ${top - 6}l26 -4l-4 -13l-13 2l-4 11z`, K3);
-    x.restore();
-    // Which way it's going, big enough to see from the door.
-    if (!lost && !p.hot) {
-      const up = p.n.dir < 0;
-      const Y = -150 + Math.sin(t * 5) * 3;
-      pa(up ? `M100 ${Y - 14}l15 18h-9v14h-12v-14h-9z` : `M100 ${Y + 18}l15 -18h-9v-14h-12v14h-9z`, up ? R : BO);
+    const still = stopped ? 0.12 : 1;
+    for (let i = 1; i < 6; i++) wave(-128, sea + i * 19, 252, t * still + i, '#2c8c88', 1.8);
+    wave(-128, sea, 252, t * 1.4 * still, '#a9ece0', 5);
+    const splash = Math.max(0, p.n.wave ?? 0) * 6;
+    if (splash > 0.15) {
+      // A stray wave: an arm comes down, and the sea goes everywhere.
+      const r = 40 + splash * 70;
+      for (let i = 0; i < 9; i++) {
+        const a = -2.9 + i * 0.33;
+        pa(`M${cx + Math.cos(a) * r} ${sea + Math.sin(a) * r}q-5 12 0 16q6 -4 0 -16z`, '#a9ece0');
+      }
     }
+    x.restore();
+    // Which way the price is going, big enough to see from the door.
+    const Y = -138 + (stopped ? 0 : Math.sin(t * 5) * 4);
+    if (p.hot) write('!', 98, -122, 60, SOON);
+    else if (!stopped)
+      pa(
+        rising ? `M98 ${Y - 22}l24 27h-14v20h-20v-20h-14z` : `M98 ${Y + 25}l24 -27h-14v-20h-20v20h-14z`,
+        rising ? GAIN : LOSS,
+      );
   },
 
   candle(p, t, face) {
@@ -126,7 +180,7 @@ const PROPS: Record<StandId, Draw> = {
     face('candle', -66, 0.8, { mood: dark ? -0.8 : p.hot ? -0.6 : p.phase === 'live' ? 0.8 : 0.1 });
     const electric = p.law === 'machine';
     const wax = p.phase === 'calm' || p.phase === 'dazed' ? 0 : Math.max(0, p.n.wax ?? 0);
-    const hgt = electric ? 92 : 8 + Math.min(27, wax) * 6.4;
+    const hgt = electric ? 92 : 10 + Math.min(27, wax) * 3.6;
     bx(8, -8, 92, 8, K3);
     li('M8 -8h92', B2, 2.4);
     if (dark) {
@@ -143,7 +197,7 @@ const PROPS: Record<StandId, Draw> = {
         el(-98, -24 + j, 10, 12, BO);
         el(-34, -24 - j, 10, 12, BO);
         li(`M54 -84v26`, BO, 5);
-        el(54, -90, 6, 9, R);
+        el(54, -90, 8, 12, SOON);
       }
       return;
     }
@@ -158,20 +212,21 @@ const PROPS: Record<StandId, Draw> = {
         `M30 ${-8 - hgt}q4 22 10 ${Math.min(34, hgt)}q4 -10 8 -14q6 12 10 -4q8 14 12 -2q4 -8 8 -${Math.min(16, hgt)}z`,
         BO,
       );
-      // The last three seconds of wax are marked, because that's the bit that matters.
-      if (hgt > 27) li('M28 -27h52', R, 3);
     }
     const lit = p.phase === 'live' || p.phase === 'gather';
     if (lit) {
       const flick = electric && p.hot && Math.sin(t * 40) > 0 ? 0.15 : 1;
-      const big = (1 + p.mobs * 0.75) * (p.phase === 'gather' ? 0.8 : 1) * (p.hot ? 0.8 + Math.sin(t * 30) * 0.25 : 1);
+      // Ducked: nearly nothing, and red. It either gets up again or it doesn't.
+      const big = (1 + p.mobs * 0.55) * (p.phase === 'gather' ? 0.8 : 1) * (p.hot ? 0.3 + Math.sin(t * 30) * 0.08 : 1);
+      const glow = p.hot ? LOSS : SOON;
       if (electric) {
         x.globalAlpha = flick;
-        el(54, -24 - hgt, 10 + p.mobs * 4, 13 + p.mobs * 5, R);
+        el(54, -24 - hgt, 10 + p.mobs * 4, 13 + p.mobs * 5, glow);
         el(54, -22 - hgt, 5 + p.mobs * 2, 7 + p.mobs * 3, BO);
         x.globalAlpha = 1;
-      } else flame(54, -8 - hgt, big, t);
-      if (p.phase === 'live')
+      } else flame(54, -8 - hgt, big, t, glow);
+      if (p.hot) write('!', 92, -hgt - 6, 56, SOON);
+      else if (p.phase === 'live')
         for (let i = 0; i < 4 + p.mobs * 2; i++) {
           const a = (i / (4 + p.mobs * 2)) * TAU + t * 0.4;
           const r = 34 + p.mobs * 9;
@@ -239,7 +294,7 @@ const PROPS: Record<StandId, Draw> = {
       bx(-24, -32, 48, 62, BO);
       li('M-16 -20h32M-16 -10h32M-16 0h22M-16 10h28', K, 2.6);
       x.restore();
-      write('?', 82, -92, 34, R);
+      write('?', 82, -92, 38, SOON);
     }
   },
 
@@ -268,8 +323,8 @@ const PROPS: Record<StandId, Draw> = {
     x.beginPath();
     x.rect(-122, -30, 244, 30);
     x.clip();
-    bx(-122, -12, 244, 20, '#222a2e');
-    wave(-126, -12, 250, t * 1.5, p.strain > 0.6 ? R : BO, 5);
+    bx(-122, -12, 244, 20, '#14575b');
+    wave(-126, -12, 250, t * 1.5, p.strain > 0.6 ? LOSS : '#a9ece0', 5);
     x.restore();
     if (on) luggage(p.s.size as 's' | 'm' | 'b', 102, -26, t, p.law === 'machine' ? p.n.weight : 0);
   },
@@ -320,8 +375,8 @@ const PROPS: Record<StandId, Draw> = {
     if (on && p.s.state === 'shadow') {
       if (p.n.rumble) {
         const j = Math.sin(t * 30) * 3;
-        li(`M-16 ${-150 + j}l9 -13l9 13l9 -13l9 13l9 -13l9 13l9 -13`, BO, 5);
-        write('grrrn', 84, -144 + j, 25, BO);
+        li(`M-16 ${-150 + j}l9 -13l9 13l9 -13l9 13l9 -13l9 13l9 -13`, SOON, 5);
+        write('grrrn', 84, -144 + j, 27, SOON);
       } else {
         pa(`M22 -154Q46 -168 70 -154Q64 ${-134 + Math.sin(t * 6) * 5} 46 -134Q28 -138 22 -154z`, R);
         li('M46 -158V-142', K, 2);
@@ -359,8 +414,8 @@ function held(id: string, X: number, Y: number, t: number): void {
   x.translate(X, Y);
   x.rotate(Math.sin(t * 3) * 0.06);
   el(0, 0, 43, 43, K);
-  x.strokeStyle = R;
-  x.lineWidth = 4.5;
+  x.strokeStyle = SOON;
+  x.lineWidth = 5.5;
   x.beginPath();
   x.arc(0, 0, 41, 0, 7);
   x.stroke();
@@ -435,23 +490,23 @@ function trim(by: Owner, w: number, t: number): void {
       x.beginPath();
       x.rect(-w, 4, w * 2, 15);
       x.clip();
-      bx(-w, 4, w * 2, 15, BO);
+      bx(-w, 4, w * 2, 15, OWN.council);
       for (let i = -w - 20; i < w + 20; i += 24) pa(`M${i} 19l12 -15h12l-12 15z`, K);
       x.restore();
       break;
     case 'church':
       for (let i = 0; i < 7; i++) {
         const X = -w * 0.94 + (i * w * 1.88) / 6;
-        bx(X - 4, 2, 8, 12 + (i % 3) * 5, BO);
-        flame(X, 2, 0.5, t + i);
+        bx(X - 5, 2, 10, 13 + (i % 3) * 5, OWN.church);
+        flame(X, 2, 0.6, t + i, SOON);
       }
       break;
     case 'machine':
       for (let i = 0; i < 3; i++)
-        li(`M${-w} ${8 + i * 5}Q${-w * 0.4} ${26 + i * 4} 0 ${10 + i * 5}T${w} ${10 + i * 4}`, B2, 2.6);
+        li(`M${-w} ${8 + i * 5}Q${-w * 0.4} ${26 + i * 4} 0 ${10 + i * 5}T${w} ${10 + i * 4}`, OWN.machine, 3);
       for (const X of [-w * 0.7, 0, w * 0.7]) {
         bx(X - 12, 4, 24, 16, K2);
-        li(`M${X - 12} 4h24v16h-24z`, B2, 2);
+        li(`M${X - 12} 4h24v16h-24z`, OWN.machine, 2.4);
         bx(X - 6, 9, 4, 5, Math.sin(t * 4 + X) > 0 ? R : BO);
         bx(X + 2, 9, 4, 5, BO);
       }
@@ -460,20 +515,20 @@ function trim(by: Owner, w: number, t: number): void {
       for (let i = 0; i < 15; i++) {
         const X = -w + ((i * 37) % 100) * 0.02 * w;
         const Y = 8 + ((i * 53) % 18);
-        el(X, Y, 8, 7, B2);
+        el(X, Y, 8.5, 7.5, OWN.bay);
         el(X, Y, 3.4, 3, K);
       }
       for (let i = 0; i < 4; i++) {
         const u = (t * 0.6 + i * 0.27) % 1;
-        pa(`M${-w * 0.8 + i * w * 0.5} ${18 + u * 40}q-4 8 0 11q4 -3 0 -11z`, '#8f9a99');
+        pa(`M${-w * 0.8 + i * w * 0.5} ${18 + u * 40}q-4 8 0 11q4 -3 0 -11z`, OWN.bay);
       }
       break;
     case 'pip':
       x.save();
       x.rotate(-0.04);
-      bx(-w * 0.96, 3, w * 1.92, 27, R);
-      for (let i = 0; i < 6; i++) bx(-w * 0.86 + i * w * 0.34, 26, 6, 8 + ((i * 7) % 14), R, 3);
-      write('PIP’S', 0, 27, 29, BO, R);
+      bx(-w * 0.96, 3, w * 1.92, 27, OWN.pip);
+      for (let i = 0; i < 6; i++) bx(-w * 0.86 + i * w * 0.34, 26, 6, 8 + ((i * 7) % 14), OWN.pip, 3);
+      write('PIP’S', 0, 27, 29, K, OWN.pip);
       x.restore();
       break;
   }
@@ -509,13 +564,14 @@ function pile(p: PitStand, w: number): void {
     }
   }
   const tag = `${up ? '▲' : '▼'} ${n || '<1'}`;
-  if (up) write(tag, 0, -14 - Math.min(tall, show) * thick, 30, BO);
-  else write(tag, 0, 44 + Math.min(tall, show) * thick, 30, '#f2483f');
+  // The chips say which way you bet. The number says how it's going.
+  const c = p.gain > 0.05 ? GAIN : p.gain < -0.05 ? LOSS : BO;
+  write(tag, 0, up ? -14 - Math.min(tall, show) * thick : 44 + Math.min(tall, show) * thick, 32, c);
 }
 
 /** How to frame each stall when it's small: how far to slide it, and how much to grow it. */
 const CLOSE: Partial<Record<StandId, [number, number]>> = {
-  harbour: [-52, 1.7],
+  harbour: [-8, 1.3],
   candle: [-54, 1.7],
   lifeboat: [-30, 1.25],
   land: [-46, 1.6],
@@ -581,8 +637,8 @@ export function drawPit(t: number, o: { vw: number; sc: number; W: number; look:
       li('M0 -150V-112M0 -28V10M-80 -70H-42M42 -70H80', R, 6);
     }
     if (p.shutBy === 'paint') {
-      pa('M-124 -150L124 -120V-40L-124 -66z', R);
-      write('PIP’S NOW', 0, -78, 46, BO, R);
+      pa('M-124 -150L124 -120V-40L-124 -66z', OWN.pip);
+      write('PIP’S NOW', 0, -78, 46, K, OWN.pip);
     }
     x.restore();
     const pw = Math.min(190, wide * 0.44);
@@ -651,7 +707,9 @@ function hall(t: number, h: number, o: { sc: number; look: number }): void {
   x.arc(0, 108, 112, 0, 7);
   x.clip();
   const s = view.stare;
-  const gy = 190 - view.god * 70 - s * 70;
+  // The same thing as at the Harbour stall, doing the same thing at the same time.
+  const tide = view.pit.find((p) => p.id === 'harbour')?.water ?? 0.5;
+  const gy = 190 - view.god * 70 - s * 70 + (tide - 0.5) * 80;
   pa(`M-190 260C-180 ${gy + 40} -90 ${gy - 60} 0 ${gy - 60}S180 ${gy + 40} 190 260z`, K);
   for (let i = 0; i < 9; i++)
     li(

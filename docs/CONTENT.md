@@ -121,7 +121,7 @@ If you let them down: **Mr Hoshino’s manager is coming to have a look.** “He
 - *Who is he?* You’ll have seen him. He’s most of the bay. (opens push, scheme)
 - *Can he pay more?* He doesn’t understand money. I could write down any number. Please don’t tell him. Please don’t tell *me*.
 - *What if we worked together?* He surfaces for his quarterly review at sixty seconds. People will want candles. [He surfaces at 60s. Everyone runs to Candles.]
-- *Sit down a minute, Mr Hoshino.* I watch the wax. When it’s down to the stub, I leave. I have never once left. But I would. [Watch the wax. Leave before the stub.]
+- *Sit down a minute, Mr Hoshino.* I watch the flame. Every candle ducks. A tall one gets up again. A short one doesn’t. I have never once left in time. But I would know when. [Tall candles get up again. Short ones don’t.]
 - Contract: **Worship for Mr Hoshino’s manager.** Win 2 chips or more buying Candles, in one go.
 - Take it: Thank you. I’ll put it in the minutes. I am the minutes. / Refuse it: I understand. I’ll stand in the corridor for a while.
 - Paper if kept: **Thing in bay ‘pleased’.** A spokesman confirmed that his employer is pleased. The spokesman was then allowed to sit down.
@@ -142,7 +142,7 @@ If you let them down: **Mr Hoshino’s manager is coming to have a look.** “He
 - *Can he pay more?* I’ve written down a larger number. I felt something. I think it was the desk.
 - *What if we worked together?* I’ve ordered a tall one. It’s coming at fifty-five seconds. I signed for it as ‘urgent’. I sign everything that way. [A very tall candle at 55s.]
 - *Sit down a minute, Mr Hoshino.* You may sell some and keep some. I learned that from my holidays. I have kept all of them. [You don’t have to sell the whole pile at once.]
-- Contract: **Expensive candles for Sunday.** Buy Candles, and sell at 135p or more.
+- Contract: **Expensive candles for Sunday.** Buy Candles, and sell at 130p or more.
 - Take it: He’ll be so pleased. I’ll stand further back this time. / Refuse it: I’ll tell him you’re thinking about it. He’ll think about you too. I’m sorry.
 - Paper if kept: **Thing in bay ‘looks nice’.** Residents say it has made an effort. One of the larger eyes has been done.
 - Paper if broken: **Bay ‘a bit down’.** It went about eight feet. Boats that were on it are now under it.
@@ -404,7 +404,7 @@ If you let them down: **Father Crumb is taking his candles back. The lights will
 - *Bless me with a bit more.* Anything. They’ve left a collection. It’s Peru.
 - *What if we worked together?* We’re lighting the big one at forty-five seconds. It took six of us, and a ladder, and the ladder’s still up there. [The big candle at 45s.]
 - *Confession goes both ways, Father.* The Colonel will fire at something. Do let him stand near a candle. It calms him. [Keep some chips in as it goes out, and the Colonel’s happy too.]
-- Contract: **The big day.** Buy Candles, and sell at 140p or more.
+- Contract: **The big day.** Buy Candles, and sell at 130p or more.
 - Take it: I’m going to cry. I’ll do it now, and get it over with. / Refuse it: I’ll put the hymn books on the seats, and draw faces on them.
 - Paper if kept: **Gods wed.** The bride wore the fog. So did the groom. The cake has been declared a hill.
 - Paper if broken: **Gods wed quietly.** It was heard in four counties. They had expected six.
@@ -632,7 +632,7 @@ By mood: Oswin has his back to you / Oswin is holding his candle in front of his
 > He says it’s nearly the end, and he hasn’t done anything *big* yet.
 
 - *Couldn’t he tell the sea to wait?* He says somebody did it once before! He’s going to try holding his arms up! → **Sea stops to listen.** The Bishop spoke for some minutes. It carried on, but thoughtfully. Rule: One tide in four stops dead for a while, then carries on.
-- *Taller candles. Nearer to whoever’s up there.* He’s ordered them as tall as the door! We’ve had to leave the door open! → **Church orders taller candles.** They are lit from a ladder. The draught is described as ‘spiritual’. Rule: Extra tall candles. They’re draughty, and may go out at any time.
+- *Taller candles. Nearer to whoever’s up there.* He’s ordered them as tall as the door! We’ve had to leave the door open! → **Church orders taller candles.** They are lit from a ladder. The draught is described as ‘spiritual’. Rule: Extra tall candles. They’re draughty, and may go out with no warning.
 - *Is lemonade a sin?* He’s looked it up! It isn’t! But he’s going to *say* it is! → **Lemonade ‘a sin’.** Nobody was seen buying any. The queue went round the church, facing the other way. Rule: A sin. Only customers can see the price.
 - *Tell Barry he’s marvellous.* He’s told him! Barry’s crying! He says he’s going to do the *hard ones*! → **Saint ‘believes in himself’.** Barry will skip the water, the loaves and the stretching. Rule: Barry believes in himself. Only the hardest miracles.
 - *Why not bless the boats?* He’s run out of holy water, so he’s doing them in order of *niceness*! → **Lifeboats blessed.** One in four, until the water ran out. Passengers are asked not to enquire which. Rule: Blessed. One boat in four floats however full it is. You can’t tell which.
@@ -657,7 +657,7 @@ By mood: PENNY’s screen says ‘Everything is fine’ / PENNY is typing, and y
 > I have calculated what happens next. I would rather do some tidying.
 
 - *You could put in some pumps.* I have put in nine. Eight are excellent. I will not say which one isn’t. → **Sea now pumped.** The system is described as ‘unsinkable’ by the part of it that talks. Rule: Pumps. No stray waves and no second thoughts, until a pump fails. One will.
-- *Electric candles would be safer.* They are. They are also better. They flicker when they are unhappy. I know how they feel. → **Candles now electric.** Brother Wick has been given a switch. He is praying at it. Rule: Electric candles. No wax to watch. They flicker when they’re low.
+- *Electric candles would be safer.* They are. They are also better. They flicker when they are unhappy. I know how they feel. → **Candles now electric.** Brother Wick has been given a switch. He is praying at it. Rule: Electric candles. No wax to judge them by, only the flicker.
 - *Does Pip need an assistant?* I have sent him one. It holds things up. It has not been told why. → **Boy hires machine.** It picks up whatever he doesn’t. Staff describe the mood as ‘confusing, but tidy’. Rule: Pip has an assistant. He picks up two things, and only means one.
 - *Barry could use some effects.* Smoke. Wires. Two trapdoors. They will come out every time. He will never know if he needed them. → **Miracles get special effects.** Barry rose eleven feet during the notices. He had only stood up to read them. Rule: Special effects. The props come out whether he needs them or not, so they tell you less.
 - *Somebody should weigh that luggage.* I have weighed all of it. I have weighed the people. They did not enjoy it, and will fidget. → **All luggage to be weighed.** Each bag now has an honest label. So does each passenger. Rule: Luggage is weighed and labelled honestly. Nothing may go overboard, and people fidget more.
@@ -681,8 +681,8 @@ By mood: Line Four is ringing, and the glass is shaking / Line Four is ringing, 
 > He can’t sleep. He has tried counting people. He gets to the end of them.
 > He is nervous. I’ve told him it will all be over soon. That was the wrong thing to say.
 
-- *Tell him to breathe deeper.* He’s trying it now. Oh. Oh, that’s my car. → **Tides double.** Residents have been advised to own less, and higher up. Rule: Tides are twice the size, and half as often.
-- *Could he breathe on the candles?* He leaned in, and went ‘hah’. The church is *dripping*. → **Candles damp.** Some relight on their own. The Church says that it’s a miracle. Barry says that it isn’t one of his. Rule: Damp candles. They go out sooner, and half of them relight at once.
+- *Tell him to breathe deeper.* He’s trying it now. Oh. Oh, that’s my car. → **Tides let out a size.** Residents have been advised to own less, and higher up. Rule: Tides are half as big again, and half as often.
+- *Could he breathe on the candles?* He leaned in, and went ‘hah’. The church is *dripping*. → **Candles damp.** Some relight on their own. The Church says that it’s a miracle, and would like its towels back. Rule: Damp candles. More likely to go out, and half of them relight at once.
 - *Put some sea in the lemonade.* He’s put in a finger. They’ll need a bigger jug. → **Lemonade ‘saltier’.** Customers report strong feelings in both directions. Rule: Salted. Everything goes nearly twice as far, either way.
 - *Tell him to clap until Barry gets it right.* He’s clapping. I’ve lost a tooth. Barry’s doing it again. → **Encore demanded.** If a miracle fails, it will now be tried again at once. The front row has been moved to the hospital. Rule: If he fails, he tries again at once.
 - *Does he like boats?* He does. He likes the edges. I’ve asked him to leave the middles. → **Lifeboats nibbled.** Passengers are asked to keep their hands, seats and friends inside the boat. Rule: Something is nibbling seats off as it fills.
@@ -706,7 +706,7 @@ Tide out, price up. Tide in, price down. Ruined: Someone has opened the sluice
 ### [Draft] Candle & Robe, sold by Brother Wick
 `stand:candle`
 
-Climbs while there’s wax. Slides in the dark. Ruined: Church candle blown out. By whom?
+Climbs till it goes out. A ducking flame may be the end. Ruined: Church candle blown out. By whom?
 
 - Pip’s: Under new management. Pip keeps one chip in ten you win here.
 
@@ -765,6 +765,7 @@ The thing in the bay raised a limb at 6.12am. The council will reply in writing.
 - mags: Watch the wax. Never mind the price.
 - mags: Down to the stub. Out. *Now.*
 - mags: And that’s why you leave early.
+- mags: It’s ducked. It might get up, it might not. The less wax, the worse.
 - mags: Your turn. I’m having a biscuit.
 - Clients: hoshino, pellow
 - Stalls: harbour, candle

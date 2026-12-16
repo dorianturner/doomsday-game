@@ -62,5 +62,5 @@ Stop and ask about these. Offer two or three options and say which you would pic
 ## Taste
 
 - Writing is dry, short and British. Don't explain jokes.
-- The picture is ink, bone and one red. No gradients for shading, no emoji.
+- The picture is ink, bone and one red, with colour only for effects, one meaning each (`docs/DESIGN.md`). No gradients for shading, no emoji.
 - Cut before you add.

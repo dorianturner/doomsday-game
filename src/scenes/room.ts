@@ -10,6 +10,7 @@ import { clash, gossip, opener, terms, type Promise_ } from '../story/campaign';
 import { client, visitOn, type ClientId, type Deal, type Visit } from '../story/clients';
 import { CROSS, FOND, MOODS } from '../story/mood';
 import { inFull, inShort } from '../story/terms';
+import { showContracts } from './contracts';
 import { pit } from './pit';
 import { showPaper } from './paper';
 
@@ -36,6 +37,8 @@ export const room: Scene = {
       hushAll();
       showPaper(back, 'Put it down');
     });
+    $('#deals').hidden = !session.promises.some((p) => p.taken);
+    click('#deals', () => showContracts(() => overlay('')));
     if (!session.promises.length) {
       let at = 0.3;
       for (const l of session.script.morning) {
@@ -52,7 +55,7 @@ export const room: Scene = {
   },
   exit() {
     view.visitor = null;
-    $('#read').hidden = true;
+    $('#read').hidden = $('#deals').hidden = true;
   },
 };
 
@@ -110,22 +113,34 @@ function meet(id: ClientId): void {
   };
   const choose = (html: string): void => void ($('#choices').innerHTML = html);
 
-  const talk = (): void => {
-    speak([opener(camp, v, id), v.want]);
+  // Nothing is settled until it's signed, so you can always go back a step.
+  const back = (label: string, to: () => void): void => {
+    $('#choices').insertAdjacentHTML('beforeend', `<button class="link back" id="back">← ${label}</button>`);
+    click('#back', to);
+  };
+  const talk = (again = false): void => {
+    speak([again ? '' : opener(camp, v, id), v.want]);
     choose(
       `<div class="asks">${v.ask.map((a, i) => `<button class="ask" id="ask-${i}">${esc(a.say)}</button>`).join('')}</div>`,
     );
     v.ask.forEach((a, i) => click(`#ask-${i}`, () => deals(a.back, a.opens)));
+    back('Ask them to wait', () => {
+      hushAll();
+      waiting();
+    });
   };
-  const deals = (back: string, opens: [Deal, Deal]): void => {
-    speak([back], 0.25);
+  const deals = (reply: string, opens: [Deal, Deal]): void => {
+    speak([reply], 0.25);
     choose(
       `<div class="deal">${opens.map((d) => `<button class="go q" id="deal-${d}">${esc(c.deals[d])}<span>${DEALS[d]}</span></button>`).join('')}</div>`,
     );
-    for (const d of opens) click(`#deal-${d}`, () => contract(d));
+    for (const d of opens) click(`#deal-${d}`, () => contract(d, () => deals(reply, opens)));
+    back('Ask something else', () => talk(true));
   };
-  const contract = (deal: Deal): void => {
-    const said = deal === 'push' ? v.push : deal === 'scheme' ? v.scheme.back : v.listen.back;
+  const contract = (deal: Deal, undo: () => void): void => {
+    // What they know, they tell you once you've signed. Otherwise you could ask, go back, and owe them nothing.
+    const said =
+      deal === 'push' ? v.push : deal === 'scheme' ? v.scheme.back : 'Sign first. Then I’ll tell you something.';
     if (deal === 'push') play('cash');
     speak([said], deal === 'push' ? 0.6 : 0.3);
     const t = terms(camp, id, v, deal);
@@ -138,10 +153,11 @@ function meet(id: ClientId): void {
           ? `Already ${MOODS[mood]}. ${c.sabotage}, today.`
           : `${c.name} will be ${MOODS[mood - 1]}.`;
     const note = deal === 'scheme' ? v.scheme.note : deal === 'listen' ? v.listen.note : '';
+    const shown = deal === 'listen' ? '' : note;
     play('flip');
     choose(`<div class="contract"><div class="sheet"><h3>${esc(v.job.title)}</h3><p class="must">${esc(inFull(goalOf(v)))}</p>
-        <p>Pays <b>${money(t.reward)}</b>. ${money(t.advance)} of it now.<br>Fail, and you give that back and lose ${money(t.forfeit)} more.</p>
-        ${note ? `<p class="tipoff">${esc(note)}</p>` : ''}${mood === FOND ? '<p class="fond">A fifth extra, because they like you.</p>' : ''}
+        <p>Pays <b class="gain">${money(t.reward)}</b>. ${money(t.advance)} of it now.<br>Fail, and you give that back and lose <b class="loss">${money(t.forfeit)}</b> more.</p>
+        ${shown ? `<p class="tipoff">${esc(shown)}</p>` : ''}${mood === FOND ? '<p class="fond">A fifth extra, because they like you.</p>' : ''}
         ${against
           .map((p) => {
             const worst = clash(p.visit, v) === 'never';
@@ -150,7 +166,9 @@ function meet(id: ClientId): void {
           .join('')}</div>
       <div class="stamps"><button class="go" id="take">Take the job<span>${money(t.advance)} on your desk now</span></button>
       <button class="go q" id="refuse">Refuse the job<span>${esc(no)}</span></button></div></div>`);
+    back('Talk about the deal again', undo);
     const decide = (taken: boolean): void => {
+      $('#back')?.remove();
       const p: Promise_ = { client: id, visit: v, deal, taken };
       session.promises.push(p);
       refresh();
@@ -161,8 +179,13 @@ function meet(id: ClientId): void {
         `<b class="stamp ${taken ? '' : 'no'}">${taken ? 'Signed' : 'Refused'}</b>`,
       );
       const threat = !taken && camp.day >= 3 && mood <= CROSS ? c.threat : '';
-      speak([taken ? v.yes : v.no, threat || gossip(camp, id)], taken ? 0.8 : threat ? -1 : -0.6);
+      speak(
+        [taken && deal === 'listen' ? v.listen.back : '', taken ? v.yes : v.no, threat || gossip(camp, id)],
+        taken ? 0.8 : threat ? -1 : -0.6,
+      );
       if (taken && note) pin(note);
+      if (taken && deal === 'listen') $('.sheet').insertAdjacentHTML('beforeend', `<p class="tipoff">${esc(note)}</p>`);
+      $('#deals').hidden = !session.promises.some((q) => q.taken);
       $('.stamps').innerHTML = `<button class="go" id="next">Next</button>`;
       click('#next', waiting);
     };

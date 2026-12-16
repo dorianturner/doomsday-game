@@ -13,6 +13,16 @@ export const K = '#0a090b',
   B3 = '#5b5548',
   R = '#b3141b',
   R2 = '#6f0d12';
+/*
+ * The world is ink, bone and red. Colour is kept for what's happening to you, and each one means one thing.
+ * The same values are in style.css, as --gain, --loss, --soon and one for each owner.
+ */
+export const GAIN = '#8ed162',
+  LOSS = '#f2483f',
+  /** Something is about to happen. */
+  SOON = '#f5c542',
+  SEA = '#35b8a6';
+export const OWN = { council: '#6f9fe3', church: '#b48ae6', machine: '#e879b4', bay: SEA, pip: '#f28b3c' };
 /* engraving lines: wobbly hatches drawn once into tiles, used as fills for every shadow */
 export const hatch = (col: string, gap: number, w: number, ang: number) => {
   const c = document.createElement('canvas'),
@@ -68,11 +78,11 @@ export const el = (X: number, Y: number, a: number, b: number, c: Paint) => {
     x.lineJoin = 'round';
     x.stroke(new Path2D(d));
   };
-export const flame = (X: number, Y: number, s: number, t: number) => {
+export const flame = (X: number, Y: number, s: number, t: number, c: string = R) => {
   const j = Math.sin(t * 13 + X) * 1.6;
   pa(
     `M${X} ${Y}c${-7 * s} ${-8 * s} ${-3 * s} ${-16 * s} ${j} ${-25 * s}c${5 * s} ${9 * s} ${8 * s} ${17 * s} ${-j} ${25 * s}z`,
-    R,
+    c,
   );
   pa(
     `M${X} ${Y - 1}c${-3 * s} ${-5 * s} ${-1 * s} ${-9 * s} 0 ${-13 * s}c${3 * s} ${5 * s} ${4 * s} ${9 * s} 0 ${13 * s}z`,

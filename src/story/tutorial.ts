@@ -28,7 +28,7 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     wild: false,
     ruins: 0,
     keith: false,
-    tide: 0.11,
+    tide: 0.18,
     sink: 0,
     props: [],
     safe: 46,
@@ -81,6 +81,12 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     {
       when: { event: 'settle', id: 'candle' },
       lines: [{ who: 'mags', text: 'And that’s why you leave early.', seconds: 3.5 }],
+    },
+    {
+      when: { event: 'beat', id: 'candle', what: 'ducks' },
+      lines: [
+        { who: 'mags', text: 'It’s ducked. It might get up, it might not. The less wax, the worse.', seconds: 5 },
+      ],
     },
     { when: { time: 47 }, lines: [{ who: 'mags', text: 'Your turn. I’m having a biscuit.', seconds: 3 }] },
   ],

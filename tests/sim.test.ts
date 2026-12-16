@@ -26,7 +26,7 @@ import {
   type DaySetup,
 } from '../src/sim/day';
 import type { ClientId, Job, Plan } from '../src/sim/types';
-import { candleRisk } from '../src/sim/stalls';
+import { duckOdds } from '../src/sim/stalls';
 import { perBet } from '../tools/bots';
 
 const IDS = STANDS.map((s) => s.id);
@@ -231,26 +231,51 @@ describe('every stall', () => {
   });
 });
 
+describe('harbour', () => {
+  it('swings a long way, and never runs away', () => {
+    let low = 999;
+    let high = 0;
+    for (let s = 1; s < 150; s++)
+      run(
+        { board: ['harbour'] },
+        (d) => {
+          low = Math.min(low, d.stands.harbour.price);
+          high = Math.max(high, d.stands.harbour.price);
+        },
+        s,
+      );
+    expect(low).toBeGreaterThan(50);
+    expect(high).toBeLessThan(150);
+    expect(high - low).toBeGreaterThan(40);
+  });
+});
+
 describe('what the stalls say is true', () => {
-  it('candles: the chance of going out is the chance of going out', () => {
-    let said = 0;
-    let went = 0;
-    for (let s = 1; s < 900; s++) {
+  it('candles: a ducked flame goes out as often as it says, and never without ducking', () => {
+    const said: Record<string, [number, number]> = {};
+    for (let s = 1; s < 500; s++) {
       const d = createDay(s, { ...STANDARD_DAY, board: ['candle'], keith: false });
       apply(d, { type: 'ring' });
       while (d.phase === 'market') {
-        const was = d.stands.candle;
-        const live = was.phase === 'live' && was.n.wax > 0.2;
-        const p = live ? 1 - (1 - candleRisk(d, was)) ** 0.1 : 0;
+        const c = d.stands.candle;
+        const { duck, wax } = c.n;
+        const shown = c.phase === 'live' && duck ? tell(d, 'candle').odds : '';
+        const p = duckOdds(d, c);
         step(d);
-        if (!live) continue;
-        said += p;
-        if (d.stands.candle.phase !== 'live') went++;
+        const out = d.events.splice(0).some((e) => e.type === 'beat' && e.what === 'out');
+        // Nobody gets caught by a candle that looked well, unless it simply ran out.
+        if (out && !duck) expect(wax).toBeLessThan(0.5);
+        if (!shown || d.t < duck || wax < 0.5) continue;
+        expect(shown).toContain(`${Math.round(p * 10)} times in 10`);
+        const k = p.toFixed(1);
+        said[k] ??= [0, 0];
+        said[k][0]++;
+        if (out) said[k][1]++;
       }
     }
-    // Guttering is part of the shown risk only as it gets close, so allow a little.
-    expect(went / said).toBeGreaterThan(0.85);
-    expect(went / said).toBeLessThan(1.35);
+    const enough = Object.entries(said).filter(([, [n]]) => n > 120);
+    expect(enough.length).toBeGreaterThan(2);
+    for (const [p, [n, out]] of enough) expect(Math.abs(out / n - Number(p)), p).toBeLessThan(0.1);
   });
   it('lifeboats: luggage is what it looks like about seven times in eight, and always once it has been weighed', () => {
     const honest = (laws: DaySetup['laws']): number => {

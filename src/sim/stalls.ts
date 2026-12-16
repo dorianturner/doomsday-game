@@ -61,7 +61,7 @@ const beat = (d: Day, s: Stand, what: string, dir: Dir | 0 = 0): void =>
 /** Begins the next tide. It is never finished: Harbour has no rounds. */
 export function nextTide(d: Day, s: Stand): void {
   const l = law(d, s);
-  const size = d.setup.tide * (l === 'council' ? 0.5 : l === 'bay' ? 2 : 1);
+  const size = d.setup.tide * (l === 'council' ? 0.5 : l === 'bay' ? 1.5 : 1);
   const slow = l === 'council' ? 0.5 : l === 'bay' ? 2 : 1;
   const dir = (s.n.dir = s.n.dir > 0 ? -1 : 1);
   const base = 100 * (1 - (d.setup.sink * d.t) / d.setup.seconds);
@@ -71,7 +71,7 @@ export function nextTide(d: Day, s: Stand): void {
   s.n.len = between(d, 8, 16) * slow;
   const steady = calmly(d) || (l === 'machine' && !s.n.broke);
   // Some tides have second thoughts part of the way there.
-  s.n.turn = !steady && rnd(d) < 0.3 ? between(d, 0.28, 0.6) : 0;
+  s.n.turn = !steady && rnd(d) < 0.36 ? between(d, 0.28, 0.6) : 0;
   s.n.stop = l === 'church' && !calmly(d) && rnd(d) < 0.25 ? between(d, 0.3, 0.6) : 0;
   s.n.held = 0;
   s.since = d.t;
@@ -99,7 +99,9 @@ export function stepHarbour(d: Day, s: Stand): void {
   if (s.n.turn && u >= s.n.turn) {
     const now = s.n.a + (s.n.b - s.n.a) * ease(u);
     // It lurches back past where it started, all at once. Whoever was riding it finds out together.
-    const back = s.n.a - (s.n.b - s.n.a) * 0.4;
+    // Never further than a big tide, or several in a row would run away with the price.
+    const most = 100 * d.setup.tide * 2;
+    const back = clamp(s.n.a - (s.n.b - s.n.a) * 0.4, 100 - most, 100 + most);
     const left = 0.7;
     s.n.turn = 0;
     s.n.a = now;
@@ -125,8 +127,6 @@ export function stepHarbour(d: Day, s: Stand): void {
 
 /* ---------- The other six ---------- */
 
-const candleWax = (s: Stand): number => s.n.wax / s.n.burn;
-
 const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
   candle: {
     begin(d, s) {
@@ -138,10 +138,26 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
         [0.034, 0.034, 0.058, 0.092][s.mobs] * (l === 'council' ? 1.75 : l === 'church' ? 0.85 : l === 'bay' ? 1.2 : 1);
     },
     live(d, s, h) {
-      s.price *= 1 + (s.n.grow + (rnd(d) - 0.5) * 0.05) * TICK;
+      // It climbs fastest at the end, which is when it's least safe.
+      const gone = 1 - clamp(s.n.wax / s.n.full);
+      s.price *= 1 + (s.n.grow * (0.6 + 0.9 * gone) + (rnd(d) - 0.5) * 0.05) * TICK;
       s.n.wax -= s.n.burn * TICK;
-      const risk = candleRisk(d, s);
-      if (s.n.wax <= 0 || (!calmly(d) && rnd(d) < 1 - (1 - risk) ** TICK)) out(d, s, h);
+      if (s.n.wax <= 0) return out(d, s, h);
+      if (calmly(d)) return;
+      if (law(d, s) === 'church' && rnd(d) < 0.02 * TICK) return out(d, s, h);
+      if (s.n.duck) {
+        if (d.t < s.n.duck) return;
+        s.n.duck = 0;
+        s.n.steady = d.t + 1.5;
+        if (rnd(d) < duckOdds(d, s)) return out(d, s, h);
+        s.price *= 1.15;
+        beat(d, s, 'caught', 1);
+      } else if (d.t > (s.n.steady || 0) && rnd(d) < (0.1 + 0.22 * gone) * Math.sqrt(s.n.burn) * TICK) {
+        // The flame ducks. Sometimes that's the end of it, and sometimes it's only somebody opening a door.
+        s.n.duck = d.t + between(d, 1.2, 2.1);
+        s.price *= 0.96;
+        beat(d, s, 'ducks');
+      }
     },
     dark(d, s, h) {
       s.price *= 1 - 0.028 * TICK;
@@ -163,25 +179,39 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
           hot,
         };
       }
-      const secs = candleWax(s);
       const size = ['', 'A small crowd', 'A big crowd', 'Everyone’s here'][s.mobs] ?? '';
-      const low = s.n.wax <= 3;
-      const left = l === 'machine' ? (low ? 'Flickering' : 'Electric') : low ? 'Down to the stub' : wax(s.n.wax);
+      const electric = l === 'machine';
+      const ducking = s.phase === 'live' && Boolean(s.n.duck);
+      const last = calmly(d) && s.n.wax <= 3;
+      const left = electric ? 'Electric' : s.n.wax <= 3 ? 'Down to the stub' : wax(s.n.wax);
+      const odds = `${Math.round(duckOdds(d, s) * 10)} times in 10`;
       return {
-        clue: s.phase === 'calm' ? (l === 'machine' ? 'Electric' : 'Waiting for a new candle') : `${left}. ${size}`,
+        clue:
+          s.phase === 'calm'
+            ? electric
+              ? 'Electric'
+              : 'Waiting for a new candle'
+            : ducking
+              ? electric
+                ? 'It’s flickering!'
+                : 'The flame’s ducked!'
+              : `${left}. ${size}`,
         odds:
           s.phase === 'calm' || s.phase === 'dazed'
             ? 'Not lit'
             : s.phase === 'gather'
               ? 'They’re running in!'
-              : l === 'machine'
-                ? low
-                  ? 'Could go any moment'
-                  : 'Lit'
-                : `Goes out: ${Math.round(candleRisk(d, s) * 100)}% a second`,
-        strain: s.phase === 'live' ? clamp(1 - (secs - 0.5) / 7) : 0.1,
-        bad: { buy: s.price * 0.7, short: s.price * 1.1 },
-        hot: low && s.phase === 'live',
+              : ducking
+                ? `Goes out ${odds}`
+                : last
+                  ? 'Nearly gone'
+                  : electric
+                    ? 'Lit, for now'
+                    : `If it ducks, it goes out ${odds}`,
+        strain:
+          s.phase !== 'live' ? 0.1 : ducking || last ? 0.95 : electric ? 0.4 : clamp(1 - s.n.wax / s.n.full) * 0.85,
+        bad: { buy: s.price * 0.7, short: s.price * 1.15 },
+        hot: ducking || (last && s.phase === 'live'),
       };
     },
   },
@@ -481,11 +511,11 @@ const oneIn = (p: number): string => `${Math.round(p * 10)} times in 10`;
 const wax = (w: number): string =>
   w > 12 ? 'A tall candle' : w > 7 ? 'Half a candle' : w > 4.5 ? 'A short candle' : 'A thumb of wax';
 
-/** Chance each second that the candle goes out. Shown to the player, so it must be exactly what live() uses. */
-export function candleRisk(d: Day, s: Stand): number {
-  const l = law(d, s);
-  const draught = l === 'church' ? 0.062 : l === 'bay' ? 0.07 : 0.035;
-  return s.n.wax > 3 ? draught : 0.12 + 0.3 * (1 - Math.max(0, s.n.wax) / 3);
+/** When the flame ducks, the chance that it's the end. The less wax, the worse. Shown to the player, so it's exactly what live() uses. */
+export function duckOdds(d: Day, s: Stand): number {
+  const gone = 1 - clamp(s.n.wax / (s.n.full || 1));
+  const p = 0.25 + 0.5 * gone + (law(d, s) === 'bay' ? 0.15 : 0);
+  return Math.round(p * 10) / 10;
 }
 function out(d: Day, s: Stand, h: Hands): void {
   s.price *= between(d, 0.64, 0.76);

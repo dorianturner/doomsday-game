@@ -223,7 +223,7 @@ export const crumb: Client = {
         back: 'The Colonel will fire at something. Do let him stand near a candle. It calms him.',
         note: 'Keep some chips in as it goes out, and the Colonel’s happy too.',
       },
-      job: { kind: 'sellAt', target: 'candle', goal: 140, pays: 6, title: 'The big day' },
+      job: { kind: 'sellAt', target: 'candle', goal: 130, pays: 6, title: 'The big day' },
       yes: 'I’m going to cry. I’ll do it now, and get it over with.',
       no: 'I’ll put the hymn books on the seats, and draw faces on them.',
       paper: {
