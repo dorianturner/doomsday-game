@@ -14,6 +14,7 @@ import {
   proposals,
   ring,
   setupFor,
+  visitPower,
   visitsToday,
   whoRunsGrimble,
   type Promise_,
@@ -77,7 +78,8 @@ for (const [name, way] of Object.entries(WAYS)) {
       b.push(c.bank + TICKETS.slice(0, c.tickets.length).reduce((s, t) => s + t, 0));
       if (!isLastDay(c)) {
         const who = ORDER[(i + c.day) % 4];
-        const id = proposals(c)[who];
+        visitPower(c, who);
+        const id = proposals(c)[who][(i >> 2) % 2];
         if (id) ring(c, who, id);
       }
     } while (nextDay(c));

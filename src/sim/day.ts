@@ -14,10 +14,10 @@
  */
 import { SABOTAGE, TUNING, type StandId } from './content';
 import { pick, rnd, shuffle } from './rng';
-import { TICK, begin, dark, gatherFor, live, nextTide, stepHarbour, type Hands } from './stalls';
+import { TICK, asks, begin, crowded, dark, full, gatherFor, live, nextTide, stepHarbour, type Hands } from './stalls';
 import type { Command, Day, DaySetup, Dir, Job, Plan, Sabotage, Stand, Why } from './types';
 
-export { TICK, risk, ruleFor, tell, water } from './stalls';
+export { TICK, asks, risk, ruleFor, tell, water } from './stalls';
 export type * from './types';
 
 /** A full day with everything switched on. */
@@ -36,6 +36,7 @@ export const STANDARD_DAY: DaySetup = {
   sink: 0,
   props: ['sign', 'sums', 'bucket', 'watch', 'suit', 'brush'],
   safe: 0,
+  asks: 99,
 };
 
 /* ---------- setting up ---------- */
@@ -54,6 +55,7 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     pos: {},
     plans: setup.plans.map((p) => ({ ...p })),
     quietUntil: 0,
+    breather: 0,
     rests: [],
     resting: false,
     lastRun: null,
@@ -66,6 +68,7 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     shorted: {},
     bought: {},
     net: {},
+    calls: { n: 0, won: 0, best: null },
     bailed: false,
     wealth: [setup.chips],
     events: [],
@@ -134,12 +137,20 @@ function planSabotage(d: Day): void {
 export const openStalls = (d: Day): StandId[] => d.board.slice(0, d.opened);
 /** How many chips you put on this one. */
 export const placed = (d: Day, id: StandId): number => d.pos[id]?.at.length ?? 0;
-/** What you'd get back if you cashed out this instant. The pile you can see is exactly this many. */
-export function worth(d: Day, id: StandId): number {
+/** What your pile has come to, to the last crumb. The picture shows the part of a chip that isn't one yet. */
+export function exactly(d: Day, id: StandId): number {
   const p = d.pos[id];
   if (!p) return 0;
   const { price } = d.stands[id];
-  return Math.round(p.at.reduce((sum, at) => sum + Math.max(0, 1 + p.dir * (price / at - 1) * TUNING.swing), 0));
+  return p.at.reduce((sum, at) => sum + Math.max(0, 1 + p.dir * (price / at - 1) * TUNING.swing), 0);
+}
+/**
+ * What you'd get back if you cashed out this instant. A chip is won only once it has filled, and lost only once it has
+ * drained, so going in and straight out again costs you nothing.
+ */
+export function worth(d: Day, id: StandId): number {
+  const n = placed(d, id);
+  return n + Math.trunc(exactly(d, id) - n + (exactly(d, id) > n ? 1e-9 : -1e-9));
 }
 /** Everything you have, in your hand and on the stalls. */
 export const total = (d: Day): number => d.hand + d.board.reduce((s, id) => s + worth(d, id), 0);
@@ -151,10 +162,6 @@ export const staring = (d: Day): boolean => d.t < d.stareUntil;
 /** Can you trade here right now? */
 export const open = (d: Day, id: StandId): boolean =>
   d.phase === 'market' && openStalls(d).includes(id) && d.stands[id].shut <= d.t;
-/** Can you see this chart? */
-export const hidden = (d: Day, id: StandId): boolean =>
-  isDark(d) || (id === 'lemon' && d.setup.laws.lemon === 'church' && !d.pos.lemon);
-
 /* ---------- what the player can do ---------- */
 
 /** Returns false and changes nothing if the move isn't allowed right now. */
@@ -210,6 +217,9 @@ function take(d: Day, id: StandId, why: Why): number {
   delete d.pos[id];
   d.hand += got;
   const gain = got - had;
+  d.calls.n++;
+  if (gain > 0) d.calls.won++;
+  if (gain > (d.calls.best?.gain ?? 0)) d.calls.best = { id, gain };
   d.net[id] = (d.net[id] ?? 0) + gain;
   d.events.push({ type: 'took', id, dir: p.dir, put: had, got, why });
   const s = d.stands[id];
@@ -235,7 +245,9 @@ function keep(d: Day, j: Job): void {
 }
 function breakJob(d: Day, j: Job): void {
   j.status = 'broken';
-  d.hand = Math.max(0, d.hand - j.costs);
+  // Nobody can take what you haven't got.
+  j.costs = Math.min(j.costs, d.hand);
+  d.hand -= j.costs;
   d.events.push({ type: 'job', job: j });
 }
 
@@ -306,6 +318,7 @@ function direct(d: Day): void {
   for (const p of d.plans) {
     const s = d.stands[p.id];
     if (d.t < p.at || !up.includes(p.id)) continue;
+    if (d.setup.wild && d.t < p.at + 3 && full(d, p.id)) continue;
     if (p.id !== 'harbour' && (!(quiet(s) || (s.phase === 'dark' && p.tag)) || s.shut > d.t)) continue;
     d.plans = d.plans.filter((x) => x !== p);
     if (p.id === 'harbour') {
@@ -322,6 +335,8 @@ function direct(d: Day): void {
   const rest = inRest(d, d.t);
   if (rest && !d.resting) d.events.push({ type: 'lull' });
   d.resting = rest;
+  // Somebody new shouting counts as something to decide, so it waits its turn.
+  if (crowded(d)) return;
   if (rest || d.t < d.quietUntil || d.t > d.setup.seconds - 8) return;
   const part = d.t / d.setup.seconds;
   const stalls = up.filter((id) => id !== 'harbour');
@@ -510,6 +525,7 @@ export function step(d: Day): void {
     direct(d);
     moveAll(d);
   } else for (const id of d.board) d.stands[id].chart.push(d.stands[id].price);
+  if (openStalls(d).some((id) => asks(d, id))) d.breather = d.t + TUNING.breather;
   for (const j of openJobs(d))
     if (j.kind === 'park' && j.target && placed(d, j.target) >= j.goal && (!j.dir || d.pos[j.target].dir === j.dir)) {
       j.have += TICK;

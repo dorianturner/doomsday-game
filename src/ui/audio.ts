@@ -4,7 +4,14 @@ import { startMusic } from './music';
 
 let ac: AudioContext | null = null;
 let out: AudioNode | null = null;
-let muted = false;
+let volume: GainNode | null = null;
+const KEY = 'shorting-doomsday/sound';
+const prefs = { volume: 0.8, muted: false };
+try {
+  Object.assign(prefs, JSON.parse(localStorage.getItem(KEY) ?? '{}'));
+} catch {
+  /* blocked storage: use the defaults */
+}
 /** What was played and when, in game time. Used to add sound to filmed gameplay. */
 export const soundLog: [number, string, number][] = [];
 
@@ -12,8 +19,8 @@ export function startAudio(): void {
   try {
     ac = new AudioContext();
     const squash = ac.createDynamicsCompressor();
-    const volume = ac.createGain();
-    volume.gain.value = 0.8;
+    volume = ac.createGain();
+    level();
     squash.connect(volume).connect(ac.destination);
     out = squash;
   } catch {
@@ -21,15 +28,29 @@ export function startAudio(): void {
   }
   startMusic(ac);
 }
-export const toggleMute = (): boolean => {
-  muted = !muted;
-  setRoar(0);
-  return muted;
-};
+function level(): void {
+  if (volume) volume.gain.value = prefs.muted ? 0 : prefs.volume;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(prefs));
+  } catch {
+    /* the game still plays, it just won't remember */
+  }
+}
+export const soundState = () => ({ ...prefs });
+export function setSound(v: number): void {
+  prefs.volume = v;
+  prefs.muted = v === 0;
+  level();
+}
+export function toggleSound(): void {
+  prefs.muted = !prefs.muted;
+  if (!prefs.muted && !prefs.volume) prefs.volume = 0.8;
+  level();
+}
 
 let roar: GainNode | null = null;
 /** The noise of the crowd, 0 to 1. It is always there in the pit, so that silence means something. */
-export function setRoar(level: number): void {
+export function setRoar(loud: number): void {
   if (!ac || !out || clock.manual) return;
   if (!roar) {
     const len = ac.sampleRate * 3;
@@ -50,12 +71,19 @@ export function setRoar(level: number): void {
     src.connect(f).connect(roar).connect(out);
     src.start();
   }
-  roar.gain.setTargetAtTime(muted ? 0 : level * 0.8, ac.currentTime, 0.12);
+  roar.gain.setTargetAtTime(loud * 0.8, ac.currentTime, 0.12);
 }
 
-export function play(name: string, a = 0): void {
+/** `side` is where it comes from, -1 on the left to 1 on the right. */
+export function play(name: string, a = 0, side = 0): void {
   soundLog.push([clock.now, name, a]);
-  if (ac && out && !muted && !clock.manual) synth(ac, out, ac.currentTime, name, a);
+  if (!ac || !out || prefs.muted || clock.manual) return;
+  if (!side) return synth(ac, out, ac.currentTime, name, a);
+  // From the same side as the stall it came from.
+  const pan = ac.createStereoPanner();
+  pan.pan.value = side;
+  pan.connect(out);
+  synth(ac, pan, ac.currentTime, name, a);
 }
 
 export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string, a = 0): void {
@@ -194,6 +222,43 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
         o('sine', f, f * 0.985, 2.3, v);
       }
       noise(180, 1.6, 0.12);
+    },
+    /* One sound for each stall that wants you. You should be able to play with your eyes on another one. */
+    'ask-harbour': () => {
+      for (let i = 0; i < 3; i++) o('sawtooth', 1250 - i * 90, 780, 0.16, 0.05, i * 0.17);
+    },
+    'ask-candle': () => {
+      for (let i = 0; i < 6; i++) noise(3200 - i * 260, 0.07, 0.4, i * 0.055, 3);
+    },
+    'ask-lemon': () => {
+      o('sine', 1568, 1560, 0.35, 0.14);
+      o('sine', 2093, 2080, 0.4, 0.12, 0.12);
+    },
+    'ask-miracle': () => {
+      for (const f of [392, 494, 587]) o('triangle', f, f, 0.7, 0.07);
+    },
+    'ask-lifeboat': () => {
+      for (const t of [0, 0.22]) o('square', 620, 600, 0.12, 0.07, t);
+    },
+    'ask-land': () => {
+      for (let i = 0; i < 5; i++) o('sawtooth', 95 - i * 6, 58, 0.14, 0.2, i * 0.1);
+    },
+    'ask-machine': () => {
+      for (let i = 0; i < 4; i++) noise(5200, 0.035, 0.35, i * 0.07, 6);
+    },
+    /** A chip filling up, and one running out. */
+    whole: () => {
+      o('triangle', 880 * 2 ** (a / 12), 880 * 2 ** (a / 12), 0.12, 0.16);
+      o('sine', 1320 * 2 ** (a / 12), 1320 * 2 ** (a / 12), 0.22, 0.12, 0.05);
+    },
+    crack: () => {
+      noise(1500, 0.07, 0.6, 0, 2);
+      o('triangle', 260, 130, 0.16, 0.14);
+    },
+    /** A page landing on a desk. */
+    page: () => {
+      noise(900, 0.1, 0.5);
+      o('sine', 110, 50, 0.16, 0.4);
     },
     shell: () => {
       o('sine', 1900, 420, 1.5, 0.1);

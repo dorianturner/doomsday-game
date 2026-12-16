@@ -5,17 +5,16 @@
 import { RULES, STANDS, TUNING, type Owner, type Power, type StandId } from '../sim/content';
 import { pick, rnd, type HasRng } from '../sim/rng';
 import type { Day, DaySetup, Job, Plan } from '../sim/types';
-import { CLIENTS, client, visitOn, type ClientId, type Visit } from './clients';
+import { CLIENTS, client, visitOn, type ClientId, type Outcome, type Visit } from './clients';
 import { DAYS, type DayScript } from './days';
 import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { CROSS, FINE, FOND, FURIOUS, shift, type Mood } from './mood';
 import { ORDER, PAINTED, POWERS, type Far } from './powers';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
-export type Outcome = 'kept' | 'broken' | 'refused';
 export interface Law {
   by: Owner;
   /** How many goes it takes to overturn. */
@@ -23,11 +22,13 @@ export interface Law {
   /** Comes down again after this day. */
   until: number | null;
 }
-/** Something for tomorrow's paper. */
+/** Something that happened, for the overnight news. */
 export interface Story {
   title: string;
-  /** Your thumbprint goes on this one. */
+  /** You did this. */
   mine: boolean;
+  /** Whose picture goes with it: a face, or one of the five who can own a stall. */
+  face?: string;
   /** Which stall it changed, and for whom. */
   law?: { id: StandId; by: Owner; rule: string };
 }
@@ -44,15 +45,17 @@ export interface Campaign {
   day: number;
   /** The day is done and you are still in the office. */
   evening: boolean;
-  /** You have said yes to somebody tonight. */
+  /** You have had your evening with somebody, whatever came of it. */
   rung: boolean;
+  /** Who you're spending tonight with. Once it's settled there's no going back. */
+  with: Power | null;
+  /** How many evenings you've spent with each of them. */
+  evenings: Record<Power, number>;
   /** Pounds. */
   bank: number;
   clients: Record<ClientId, { mood: Mood; last: Outcome | null }>;
   powers: Record<Power, Mood>;
   laws: Partial<Record<StandId, Law>>;
-  /** How many times you have said yes to each of them. */
-  calls: Record<Power, number>;
   tickets: Name[];
   parade: boolean;
   /** What was done last night, until the paper has been printed. */
@@ -77,7 +80,8 @@ export const newCampaign = (seed: number): Campaign => ({
   ),
   powers: everyone(ORDER, () => FINE as Mood),
   laws: {},
-  calls: everyone(ORDER, () => 0),
+  with: null,
+  evenings: everyone(ORDER, () => 0),
   tickets: [],
   parade: false,
   last: null,
@@ -90,6 +94,8 @@ export function upgrade(saved: unknown): Campaign | null {
   const c = saved as Campaign | null;
   if (!c || typeof c.day !== 'number' || typeof c.bank !== 'number') return null;
   if (c.version === SAVE_VERSION) return c;
+  // Version 4 only lacked the evenings.
+  if (c.version === 4) return { ...newCampaign(c.seed), ...c, version: SAVE_VERSION, news: [] };
   return { ...newCampaign(c.seed ?? 1), day: c.day, bank: c.bank };
 }
 
@@ -174,19 +180,36 @@ export function setupFor(c: Campaign, promises: Promise_[] = [], most = 99): Day
 
 /* ---------- the end of the day ---------- */
 
+const takings = (made: number): string => {
+  const n = `£${
+    made >= 1e6 || made <= -1e6
+      ? `${Math.abs(made / 1e6)
+          .toFixed(1)
+          .replace('.0', '')}m`
+      : `${Math.abs(Math.round(made / 1e3))}k`
+  }`;
+  return made > 0
+    ? `Small desk makes ${n} in a day`
+    : made < 0
+      ? `Small desk mislays ${n}`
+      : 'Small desk breaks even. Nobody hurt';
+};
+
 /** Pays for the chips, sells back whatever is left, and settles up with everybody. Call once, when the day is done. */
 export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
+  const before = c.bank;
   c.bank = Math.max(0, c.bank - buyIn(c.day)) + d.hand * chipWorth(c.day);
   // Anybody who came for you today has got it out of their system.
   for (const g of d.setup.sabotage) if (g.furious) c.clients[g.who].mood = CROSS;
-  c.news = [];
+  c.news = [{ title: takings(c.bank - before), mine: true, face: 'mags' }];
   for (const p of promises) {
     const j = d.jobs.find((x) => x.client === p.client);
     const what: Outcome = !p.taken ? 'refused' : j?.status === 'kept' ? 'kept' : 'broken';
     const r = c.clients[p.client];
     r.last = what;
     r.mood = shift(r.mood, what === 'kept' ? 1 : what === 'refused' ? -1 : -2);
-    if (what !== 'refused') c.news.push({ title: p.visit[what], mine: true });
+    const title = what === 'refused' ? client(p.client).snubbed[c.day % 2] : p.visit[what];
+    c.news.push({ title, mine: true, face: p.client });
   }
   c.history.push({
     day: c.day,
@@ -198,10 +221,17 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
   for (const s of STANDS) if (c.laws[s.id]?.until === c.day) delete c.laws[s.id];
   c.evening = true;
   c.rung = false;
+  c.with = null;
   c.last = null;
 }
 
 /* ---------- tickets ---------- */
+
+const BOARDED: Record<Name, string> = {
+  You: 'Trader books seat on last ship',
+  Mags: 'Seat booked for woman who says she isn’t going',
+  Oswin: 'Seat booked for young man with candle',
+};
 
 /** What the next ticket costs, whether or not they're on sale yet. Null if there are none left to buy. */
 export const nextTicket = (c: Campaign): number | null => TICKETS[c.tickets.length] ?? null;
@@ -212,6 +242,7 @@ export function buyTicket(c: Campaign, name: Name): boolean {
   if (price === null || !onSale(c) || price > c.bank || hasTicket(c, name)) return false;
   c.bank -= price;
   c.tickets.push(name);
+  c.news.push({ title: BOARDED[name], mine: true, face: name.toLowerCase() });
   return true;
 }
 /** On the last night a name can be crossed out, and another written in. */
@@ -228,27 +259,40 @@ export const ownerOf = (c: Campaign, id: StandId): Owner => c.laws[id]?.by ?? ST
 /** The stalls you have already stood in front of. Nobody talks to you about one you haven't. */
 export const known = (c: Campaign): StandId[] =>
   STANDS.map((s) => s.id).filter((id) => DAYS.some((d, i) => i < c.day && d.board.includes(id)));
-/** What each power wants to change tonight. One stall each, and never the same one twice if it can be helped. */
-export function proposals(c: Campaign): Partial<Record<Power, StandId>> {
+/** The two stalls each power has its eye on tonight. No two of them want the same pair. */
+export function proposals(c: Campaign): Record<Power, StandId[]> {
   // The first three tomorrow are the ones you're sure to see.
   const tomorrow = DAYS[Math.min(DAYS.length, c.day + 1) - 1].board;
   const seen = known(c);
-  const out: Partial<Record<Power, StandId>> = {};
+  const out = everyone(ORDER, () => [] as StandId[]);
+  const taken = new Map<StandId, number>();
   for (let i = 0; i < ORDER.length; i++) {
     const p = ORDER[(i + c.day) % ORDER.length];
     const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
     const rank = (id: StandId) => {
       const at = tomorrow.indexOf(id);
-      return (at < 0 ? 10 : at < 3 ? 0 : 2) + (Object.values(out).includes(id) ? 100 : 0) + rnd(dice) * 3;
+      return (at < 0 ? 10 : at < 3 ? 0 : 2) + (taken.get(id) ?? 0) * 8 + rnd(dice) * 3;
     };
     const best = seen
       .filter((id) => c.laws[id]?.by !== p)
       .map((id) => [id, rank(id)] as const)
-      .sort((a, b) => a[1] - b[1])[0];
-    if (best) out[p] = best[0];
+      .sort((a, b) => a[1] - b[1]);
+    const pairs = Object.values(out).map((x) => x.slice().sort().join());
+    const [first, ...rest] = best.map(([id]) => id);
+    if (!first) continue;
+    const second = rest.find((id) => !pairs.includes([first, id].sort().join())) ?? rest[0];
+    out[p] = second ? [first, second] : [first];
+    for (const id of out[p]) taken.set(id, (taken.get(id) ?? 0) + 1);
   }
   return out;
 }
+/** You've chosen who to see. Nobody else will be in. */
+export function visitPower(c: Campaign, p: Power): void {
+  c.with = p;
+  c.evenings[p]++;
+}
+/** You heard them out, and left with nothing. */
+export const leave = (c: Campaign): void => void (c.rung = true);
 /** How far they'll go for you. It depends on how you've treated them. */
 export const farFor = (c: Campaign, p: Power): Far =>
   c.powers[p] === FOND ? 'parade' : c.powers[p] === FINE ? 'law' : 'notice';
@@ -256,6 +300,7 @@ export const farFor = (c: Campaign, p: Power): Far =>
 export const frontPage = (p: Power, id: StandId): Story => ({
   title: POWERS[p].laws[id],
   mine: true,
+  face: p,
   law: { id, by: p, rule: RULES[id][p] },
 });
 
@@ -279,11 +324,10 @@ export function ring(c: Campaign, p: Power, id: StandId): Story {
   c.powers[p] = shift(c.powers[p], 1);
   if (hurt !== p && hurt !== 'pip') c.powers[hurt] = shift(c.powers[hurt], -1);
   c.parade = far === 'parade';
-  c.calls[p]++;
   c.rung = true;
   c.last = { set: id, by: p, hurt: hurt === p || hurt === 'pip' ? null : hurt };
-  const story: Story = done ? frontPage(p, id) : { title: 'Law loosened. Once more will do it', mine: true };
-  c.news.unshift(story);
+  const story: Story = done ? frontPage(p, id) : { title: 'Law loosened. Once more will do it', mine: true, face: p };
+  c.news.push(story);
   return story;
 }
 
@@ -298,7 +342,7 @@ function overnight(c: Campaign): void {
     const seen = could.filter((id) => tomorrow.includes(id));
     const yours = seen.filter((id) => by && c.laws[id]?.by === by);
     const id = pick(dice, yours.length && rnd(dice) < 0.5 ? yours : seen.length ? seen : could);
-    if (id && nail(c, id, rival, 1, null)) c.news.splice(c.rung ? 1 : 0, 0, { ...frontPage(rival, id), mine: false });
+    if (id && nail(c, id, rival, 1, null)) c.news.push({ ...frontPage(rival, id), mine: false });
   }
   const nth = [4, 7, 9].indexOf(c.day);
   if (nth >= 0) {
@@ -306,7 +350,7 @@ function overnight(c: Campaign): void {
     const id = could.length ? pick(dice, could) : undefined;
     if (id) {
       nail(c, id, 'pip', 1, null);
-      c.news.splice(1, 0, { title: PAINTED[nth], mine: false, law: { id, by: 'pip', rule: RULES[id].pip } });
+      c.news.push({ title: PAINTED[nth], mine: false, face: 'pip', law: { id, by: 'pip', rule: RULES[id].pip } });
     }
   }
 }
@@ -318,6 +362,7 @@ export function nextDay(c: Campaign): boolean {
   c.day++;
   c.evening = false;
   c.rung = false;
+  c.with = null;
   return true;
 }
 

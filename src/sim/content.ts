@@ -12,7 +12,7 @@ export const TUNING = {
   open: 3,
   opensAt: [8, 10, 12, 15],
   /** A 10% move is this many times 10% of a chip. Whole chips need something to move them. */
-  swing: 2.5,
+  swing: 3.5,
   /** Seconds of people running before anything happens. This is your warning. */
   gather: 2.6,
   /** Seconds a stall sulks for afterwards. */
@@ -22,6 +22,8 @@ export const TUNING = {
   busy: [2, 3, 5],
   /** Under 1 is less waiting between things. */
   gap: 0.6,
+  /** On the early days, seconds between one decision and the next. */
+  breather: 1.4,
   /** How often a burned crowd runs straight to another stall. */
   chain: 0.45,
   keithWrong: 0.7,
@@ -119,7 +121,7 @@ export const RULES: Record<StandId, Record<Owner, string>> = {
   },
   lemon: {
     council: 'Licensed. Twice the warning, and everything moves about half as far.',
-    church: 'A sin. Only customers can see the price.',
+    church: 'A sin. He trades in secret: no crowd, and no light in the window.',
     machine: 'Pip has an assistant. He picks up two things, and only means one.',
     bay: 'Salted. Everything goes nearly twice as far, either way.',
     pip: 'Nobody tells Pip what to do.',

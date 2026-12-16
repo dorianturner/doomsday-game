@@ -5,11 +5,11 @@
 | Part | State |
 |---|---|
 | Menu, opening, tutorial day | Working. Story mode and Day select. The tutorial teaches buying, cashing out and shorting on Harbour, then leaves you with a candle. No settings or credits. |
-| The paper | Working. One headline, what you did, and the law today. |
-| Waiting room | Six clients, 29 visits, one choice each. Then the bell. |
-| The pit | Whole chips. Seven stalls that open as your pile grows, five possible owners each, six ways to be sabotaged. Every clue is drawn. Balanced by robots. Not yet played by strangers. |
-| The count | Working. One press. Tickets from the third night. |
-| After hours | Four powers, 28 laws, one favour a night. Rivals answer. Pip paints. |
+| Overnight and the paper | Working. What you did, then one headline and the law today. |
+| Waiting room | Six clients with an introduction and a story each, 29 visits, one choice each. Colleagues every morning. Then the bell. |
+| The pit | Whole chips. Seven stalls in a ring that open as your pile grows, five possible owners each, six ways to be sabotaged. Every clue is drawn. Balanced by robots. Not yet played by strangers. |
+| The count | Working. A line for every stall and every promise. The ship comes in on the third night. |
+| After hours | Four people, 28 laws, one evening a night, two front pages. Rivals answer. Pip paints. |
 | Ten days and endings | All playable. Who sailed, and who runs Grimble. |
 
 **Every word is a draft** until the owner approves it. See `docs/CONTENT.md`.

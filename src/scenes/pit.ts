@@ -3,7 +3,6 @@ import { overlay, panel, showTopBar } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
 import { play, setRoar } from '../ui/audio';
 import { chipIcon } from '../ui/drawings';
-import { BO, GAIN, LOSS } from '../ui/ink';
 import { hush, hushAll, say } from '../ui/talk';
 import { flash, kick, view, type Box, type PitStand } from '../ui/view';
 import { go, type Scene } from '../app/flow';
@@ -11,7 +10,8 @@ import { session, small } from '../app/session';
 import {
   TICK,
   apply,
-  hidden,
+  exactly,
+  asks,
   isDark,
   open,
   openStalls,
@@ -23,7 +23,6 @@ import {
   water,
   worth,
   type Command,
-  type Day,
   type DayEvent,
   type Sabotage,
 } from '../sim/day';
@@ -32,8 +31,6 @@ import { client } from '../story/clients';
 import { inShort, onTheClock } from '../story/terms';
 import { count } from './count';
 import { showContracts } from './contracts';
-
-const COLOUR = { up: GAIN, down: LOSS, flat: BO };
 
 let unspent = 0;
 let lastBeat = 0;
@@ -56,17 +53,16 @@ export const pit: Scene = {
     view.pit = d.board.map(blank);
     view.flying = [];
     const n = d.board.length;
+    $('#hud').classList.add('in-pit');
     panel(
       `<div id="cells" class="${small() ? 'small' : ''}" data-n="${n}">${d.board.map(cell).join('')}
-      <div id="self"><div class="pills" id="pills-self"></div><button id="deals2">Contracts</button></div></div>`,
+      <div id="self"><div class="pills" id="pills-self"></div></div></div>`,
       'pit',
     );
     d.board.forEach(wire);
-    // On a phone there's only room for it in the top bar.
     const any = d.jobs.length > 0 || Object.keys(d.setup.laws).length > 0;
-    $('#deals2').hidden = small() || !any;
-    $('#deals').hidden = !small() || !any;
-    $('#deals').onclick = $('#deals2').onclick = () => read(!reading);
+    $('#deals').hidden = !any;
+    $('#deals').onclick = () => read(!reading);
     pick(0);
     addEventListener('keydown', onKey);
     addEventListener('resize', measure);
@@ -101,6 +97,7 @@ export const pit: Scene = {
   exit() {
     removeEventListener('keydown', onKey);
     removeEventListener('resize', measure);
+    $('#hud').classList.remove('in-pit');
     setRoar(0);
     $('#tick').hidden = true;
     if (reading) overlay('');
@@ -122,7 +119,7 @@ function cell(id: StandId, i: number): string {
   const name = esc(stand(id).short);
   const at = TUNING.opensAt[i - TUNING.open];
   return `<div class="cell" id="col-${id}"><b class="name">${name}</b><div class="art" id="art-${id}"></div>
-    <div class="pills" id="pills-${id}"></div><canvas id="chart-${id}"></canvas>
+    <div class="pills" id="pills-${id}"></div>
     <div class="acts"><button class="buy" id="buy-${id}">Buy<i></i></button><button class="short" id="short-${id}">Short<i></i></button><button class="cash" id="cash-${id}" disabled>Cash out</button></div>
     <button class="feed" id="feed-${id}" hidden>Give him a chip</button>
     ${i >= session.day.opened ? `<div class="shutter" id="shutter-${id}" aria-label="Opens at ${at} chips">${chipIcon(at)}</div>` : ''}</div>`;
@@ -157,6 +154,9 @@ const blank = (id: StandId): PitStand => ({
   water: 0.5,
   law: null,
   risk: 0,
+  ask: false,
+  exact: 0,
+  popAt: -9,
   pile: 0,
   placed: 0,
   dir: 0,
@@ -167,6 +167,8 @@ const blank = (id: StandId): PitStand => ({
   box: { x: 0, y: 0, w: 0, h: 0 },
   burstAt: -9,
 });
+/** -1 to 1, for where its noises come from. */
+const side = (p: PitStand): number => clamp(((p.box.x + p.box.w / 2) / innerWidth) * 2 - 1, -1, 1) * 0.8;
 const at = (id: StandId): PitStand => view.pit.find((p) => p.id === id)!;
 
 /** The pictures are drawn on the canvas behind, so it needs to know where the windows are. They only move if the screen does. */
@@ -177,7 +179,7 @@ function measure(): void {
   };
   for (const p of view.pit) p.box = box(`#art-${p.id}`);
   const s = box('#self');
-  const foot = ($('#pills-self').offsetHeight || 0) + (small() ? 2 : ($('#deals2').offsetHeight || 0) + 14);
+  const foot = ($('#pills-self').offsetHeight || 0) + 4;
   view.self.box = { ...s, h: s.h - foot };
 }
 
@@ -192,7 +194,17 @@ function refresh(): void {
     const t = tell(d, p.id);
     const q = d.pos[p.id];
     const n = placed(d, p.id);
+    const ask = asks(d, p.id);
+    const pile = dark ? n : worth(d, p.id);
+    if (ask && !p.ask && !dark) play(`ask-${p.id}`, 0, side(p));
+    // A whole chip, won or lost. You should hear it as well as see it.
+    if (n && n === p.placed && pile !== p.pile) {
+      p.popAt = clock.now;
+      play(pile > p.pile ? 'whole' : 'crack', Math.max(0, pile - n) * 2, side(p));
+    }
     Object.assign(p, {
+      ask,
+      exact: dark ? n : exactly(d, p.id),
       phase: s.phase,
       price: s.price,
       n: s.n,
@@ -204,7 +216,7 @@ function refresh(): void {
       water: p.id === 'harbour' ? water(d, s) : 0,
       law: d.setup.laws[p.id] ?? null,
       risk: risk(d, p.id),
-      pile: dark ? n : worth(d, p.id),
+      pile,
       placed: n,
       dir: q?.dir ?? 0,
       shutBy: s.shut > d.t ? s.shutBy : null,
@@ -213,7 +225,6 @@ function refresh(): void {
       open: openStalls(d).includes(p.id),
     });
     buttons(p, dark);
-    drawChart($<HTMLCanvasElement>(`#chart-${p.id}`), d, p.id, hidden(d, p.id));
   }
   view.keith = d.keith && d.keith.until > d.t ? { at: d.keith.id, dir: d.keith.dir } : null;
   view.self.left = d.setup.seconds - d.t;
@@ -359,7 +370,6 @@ const NOISE: Record<string, string> = {
   scribble: 'flip',
   overboard: 'clunk',
   relit: 'tell',
-  ducks: 'out',
   caught: 'tell',
   wave: 'knock',
   mind: 'knock',
@@ -385,7 +395,6 @@ function show(e: DayEvent): void {
       if (e.tag && e.tag !== 'lesson') play('ding');
       break;
     case 'go':
-      play('tell');
       break;
     case 'beat':
       if (e.what === 'scribble') d.stands.machine.s.went = 'scribble';
@@ -447,7 +456,8 @@ function show(e: DayEvent): void {
       const { status, target, pays, costs } = e.job;
       play(status === 'kept' ? 'stamp' : 'bad');
       const id = target && d.board.includes(target) ? target : 'self';
-      float(id, status === 'kept' ? `+${pays}` : `−${costs}`, status === 'kept', 'job');
+      const n = status === 'kept' ? pays : costs;
+      if (n) float(id, `${status === 'kept' ? '+' : '−'}${n}`, status === 'kept', 'job');
       if (status === 'kept') send(id === 'self' ? view.self.box : at(id).box, view.self.box, pays, false);
       break;
     }
@@ -524,84 +534,4 @@ function lastBell(): void {
   removeEventListener('keydown', onKey);
   $('#cells').classList.add('shut');
   after(1.6, () => go(count));
-}
-
-/* ---------- the charts ---------- */
-
-/** The price. The Machine's is a drawing, so it gets the whole page and starts again each time. */
-function drawChart(cv: HTMLCanvasElement, d: Day, id: StandId, blind: boolean): void {
-  const r = devicePixelRatio || 1;
-  const w = cv.clientWidth;
-  const h = cv.clientHeight;
-  if (!w || !h) return;
-  if (cv.width !== Math.floor(w * r) || cv.height !== Math.floor(h * r)) {
-    cv.width = w * r;
-    cv.height = h * r;
-  }
-  const c = cv.getContext('2d')!;
-  c.setTransform(r, 0, 0, r, 0, 0);
-  c.clearRect(0, 0, w, h);
-  if (blind) {
-    c.strokeStyle = '#4a4540';
-    c.lineWidth = 3;
-    for (let i = 0; i < 4; i++) {
-      c.beginPath();
-      for (let q = 0; q <= w; q += 8)
-        c.lineTo(q, h * (0.2 + i * 0.2) + (calm ? 0 : Math.sin(q * 0.04 + clock.now * 1.4 + i * 2) * h * 0.07));
-      c.stroke();
-    }
-    return;
-  }
-  const s = d.stands[id];
-  const p = d.pos[id];
-  const art = id === 'machine' && (s.phase === 'live' || s.phase === 'dazed');
-  let values = s.chart;
-  let wide = 129;
-  if (art) {
-    const secs = (s.n.secs ?? 1.3) * 8;
-    wide = secs * 10 + 4;
-    values = s.chart.slice(
-      -Math.max(2, Math.min(s.chart.length, Math.round((s.phase === 'live' ? d.t - s.since : secs) * 10) + 1)),
-    );
-  }
-  // What you paid, on average.
-  const paid = p ? p.at.reduce((a, b) => a + b, 0) / p.at.length : 0;
-  const all = p ? [...values, paid] : values;
-  const lo = art ? Math.min(s.from * 0.62, ...all) : Math.min(...all);
-  const hi = art ? Math.max(s.from * 1.4, ...all) : Math.max(...all);
-  const span = Math.max(hi - lo, hi * 0.09);
-  const Y = (v: number) => h / 2 - ((v - (hi + lo) / 2) / span) * (h - 14);
-  const X = (i: number) => (i / wide) * (w - 10) + 2;
-  if (art) {
-    c.fillStyle = '#d8ceb6';
-    c.fillRect(0, 0, w, h);
-  }
-  if (p) {
-    c.strokeStyle = p.dir > 0 ? (art ? '#0a090b' : '#857d6f') : '#b3141b';
-    c.lineWidth = 1.5;
-    c.setLineDash([4, 5]);
-    c.beginPath();
-    c.moveTo(0, Y(paid));
-    c.lineTo(w, Y(paid));
-    c.stroke();
-    c.setLineDash([]);
-  }
-  const last = values[values.length - 1];
-  const busy = s.phase === 'live' || s.phase === 'dark';
-  c.strokeStyle = c.fillStyle = art
-    ? '#0a090b'
-    : values.length > 8 && last < values[values.length - 8] * 0.995
-      ? COLOUR.down
-      : values.length > 8 && last > values[values.length - 8] * 1.005
-        ? COLOUR.up
-        : COLOUR.flat;
-  c.lineWidth = art ? 5 : busy ? 3.5 : 2.2;
-  c.lineJoin = c.lineCap = 'round';
-  c.beginPath();
-  values.forEach((v, i) => c.lineTo(X(i), Y(v)));
-  c.stroke();
-  if (art) c.fillStyle = '#b3141b';
-  c.beginPath();
-  c.arc(X(values.length - 1), Y(last), busy ? 6 : 4, 0, 7);
-  c.fill();
 }

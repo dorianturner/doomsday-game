@@ -17,12 +17,14 @@ You are rewarded for the world ending, right up until it costs you someone you l
 | **The Machine** | Draws a picture with its own price | The first few lines. Name the picture. The shakier the pencil, the nearer it is to scribbling it out |
 
 1. **Whole chips, and nothing else.** There are no pounds, pence or percentages in the pit. You buy in for five chips every morning, and they turn back into money at the count.
-2. **One press, one chip. Three to a stall.** Cash out takes the whole pile. Everything is instant. A pile is worth two and a half times whatever the price has done, rounded to a whole chip, and never less than nothing.
-3. **The pit gets as busy as you can handle.** Three stalls are open at the bell. More open at 8, 10, 12 and 15 chips, and stay open. With three to a stall, a bigger pile means watching more stalls, so the skill is choosing which few to follow.
-4. **Everything you need is drawn.** No clue text, no odds, no bars. If a stall knows something you should know, it's in the picture: how low the flame ducks, how much the pencil shakes, what Barry's thinking about. `tell()` still says it in words, for robots, tests and screen readers.
-5. **Every clue is at its own stall, but one.** Keith, with the red umbrella, hurries to a stall just before it moves and is wrong seven times in ten.
-6. **Your promises are pinned to the stall they're about.** Contracts, or C, shows them in full with today's laws, and the pit waits while you read.
-7. **You're never out of it.** Lose every chip and Mags finds five more, once a day. Can't afford the buy-in and she covers it. She never asks for it back.
+2. **One press, one chip. Three to a stall.** Cash out takes the whole pile. Everything is instant. Under your stall there's a row of chips, and the last one is never quite finished: winning fills it like a clock face, and when it's full it's yours. Losing drains one the same way. A chip you haven't filled can't be cashed, and a chip that hasn't drained can't be taken.
+3. **One look from the middle.** The stalls stand in a ring round your clock and chips. When one wants a decision its whole window lights up, and it makes a noise of its own from its own side. Quiet ones go dark. So you find out *where* without looking, and *what* by looking. There are no charts: the picture is the price. Only the Machine draws a line, because that's what it does.
+4. **It starts slowly.** Every warning lasts about two and a half seconds or more. On days one to three nothing asks while something else is asking, on four to six two things can, and after that it's everything at once. `npm run pace` measures it, and the tests hold it there.
+5. **The pit gets as busy as you can handle.** Three stalls are open at the bell. More open at 8, 10, 12 and 15 chips, and stay open. With three to a stall, a bigger pile means watching more stalls, so the skill is choosing which few to follow.
+6. **Everything you need is drawn.** No clue text, no odds, no bars. If a stall knows something you should know, it's in the picture: how low the flame ducks, how much the pencil shakes, what Barry's thinking about. `tell()` still says it in words, for robots, tests and screen readers.
+7. **Every clue is at its own stall, but one.** Keith, with the red umbrella, hurries to a stall just before it moves and is wrong seven times in ten.
+8. **Your promises are pinned to the stall they're about.** Contracts, or C, shows them in full with today's laws, and the pit waits while you read.
+9. **You're never out of it.** Lose every chip and Mags finds five more, once a day. Can't afford the buy-in and she covers it. She never asks for it back.
 
 **Lulls are part of it.** Twice a day nothing new starts. Don't fill the gaps.
 
@@ -41,16 +43,27 @@ There are no random disasters. Everything that goes wrong in the pit is a person
 Never more than two in a day, and never in a lull.
 
 ## The count
-One press empties the bag. Every chip lands a note higher than the last and turns into money, under a line marked with the price of a ticket. A second press skips it. The ship's horn is kept for the moment you cross the line, and is never used for being close.
+The day is counted out one stall at a time, worst first, then the people you promised, then the good ones, so it ends on your best. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
+
+The ship comes in on night three, and nobody mentions it before then. Three round windows with a face in each: you, Mags and Oswin. Buy somebody a seat and their light goes on.
 
 ## The money
 A chip is worth more every day, and you always buy in for five, so every chip hurts more and none of them ever stops mattering. Tickets cost £3m, £12m and £32m, and never change. All of it is in `story/money.ts`, and `npm run campaign` plays it as five kinds of player. The aim: somebody who never improves gets one ticket or two, somebody steady gets two or three, and somebody good gets all three, late.
 
 ## Talking to people
-Everybody works the same way, morning and night. Click on them, they talk in a speech bubble, you get two buttons, and they say one more thing. Two short sentences at the most. The contract is four boxes: Task, Pays, Failure and Info. Never a menu of replies. If a conversation needs a third choice, it's two conversations.
+Everybody works the same way, morning and night. They talk one bubble at a time, you click for the next, and there's never anything to answer until the contract is on the desk. Then it's two buttons, and they say one more thing. Never a menu of replies.
+
+- **The first time**, they tell you who they are. Three or four bubbles, and nothing to sign yet.
+- **After that**, two: what came of what you did last time, and how they've been. Then what they want.
+- **Every morning**, Mags, Oswin and PENNY have a line each about how the end of the world is treating them.
+- Skip is always there.
 
 ## The evening
-Four powers each want to change one stall. Say yes to one, and it's **true in the morning**. You see the front page before you answer, and the faces show who it pleases and who it upsets. How long it lasts depends on how they feel about you: a day if they're Cross, for good if they're Fine, and for good with a parade if they're Fond. Whoever you took the stall from usually answers while you sleep.
+Four doors. You can see who's behind each, how they feel about you, and the two stalls they have their eye on. You can't see what they'd do to them. **Once you go in there's no going back**, so the little pictures are the decision. Inside, they talk, and then you get two front pages. Print one, or leave with nothing. What it says is exactly what will be true in the morning.
+
+How long it lasts depends on how they feel about you: a day if they're Cross, for good if they're Fine, and for good with a parade if they're Fond. Whoever you took the stall from usually answers while you sleep.
+
+Then the lamp goes out, and the night's news lands one cutting at a time: everything you did, and in red, everything somebody did about it.
 
 ## Rules to protect
 - **Quiet, quiet, dread, then everything at once.** The horn at the count is the loudest moment. Nothing else may compete with it.

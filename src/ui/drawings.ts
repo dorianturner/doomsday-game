@@ -1,5 +1,5 @@
 /** Small pictures used inside the HTML screens. A picture that stands for a word always carries that word for screen readers. */
-import type { Owner } from '../sim/types';
+import type { Owner, StandId } from '../sim/types';
 import { drawFace } from './faces';
 import { drawOn, x } from './ink';
 
@@ -66,6 +66,37 @@ const MARK: Record<Owner, [string, string, string]> = {
 export const ownerMark = (o: Owner): string =>
   svg('0 0 48 48', `<g fill="${MARK[o][1]}">${MARK[o][2]}</g>`, MARK[o][0], 'mark');
 
+const STALLS: Record<StandId, [string, string]> = {
+  harbour: [
+    'Harbour',
+    '<path d="M6 30L24 12l18 18v4H6z"/><path d="M4 39q5-6 10 0t10 0 10 0 10 0" fill="none" stroke="#35b8a6" stroke-width="4"/>',
+  ],
+  candle: ['Candles', '<path d="M17 20h14v22H17z"/><path d="M24 3c-7 9-5 14 0 14s7-5 0-14z" fill="#f5c542"/>'],
+  lemon: [
+    'Lemonade',
+    '<path d="M11 14h26l-5 30H16z"/><path d="M26 13l6-10" stroke="#d8ceb6" stroke-width="4"/><path d="M14 22h20l-1 6H15z" fill="#f5c542"/>',
+  ],
+  miracle: [
+    'Miracles',
+    '<ellipse cx="24" cy="10" rx="14" ry="5" fill="none" stroke="#f5c542" stroke-width="4"/><path d="M12 44c0-20 4-24 12-24s12 4 12 24z"/>',
+  ],
+  lifeboat: [
+    'Lifeboats',
+    '<path d="M4 24h40l-7 14H11z"/><circle cx="15" cy="17" r="5"/><circle cx="26" cy="17" r="5"/><circle cx="36" cy="18" r="4"/>',
+  ],
+  land: [
+    'Dry Land',
+    '<path d="M5 10l12-4 14 4 12-4v32l-12 4-14-4-12 4z"/><circle cx="34" cy="32" r="9" fill="#b3141b"/>',
+  ],
+  machine: [
+    'Machine',
+    '<path d="M6 8h36v26H6z"/><path d="M11 28l7-9 6 5 10-12" fill="none" stroke="#0a090b" stroke-width="3"/><path d="M12 44l5-10M36 44l-5-10" stroke="#d8ceb6" stroke-width="3"/>',
+  ],
+};
+/** A stall, as small as it can be and still be itself. */
+export const stallIcon = (id: StandId): string =>
+  svg('0 0 48 48', `<g fill="#d8ceb6">${STALLS[id][1]}</g>`, STALLS[id][0], 'stall');
+
 export const BELL = `<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M52 4h16v16H52z" fill="#a89d86"/><path d="M60 14C30 14 30 46 28 66 26 84 20 92 10 102h100C100 92 94 84 92 66 90 46 90 14 60 14z" fill="#d8ceb6"/><path d="M66 15c24 4 24 33 26 51 2 18 8 26 18 36H76c8-30 2-60-10-87z" fill="#a89d86"/><path d="M8 102h104v8H8z" fill="#b3141b"/><circle cx="60" cy="117" r="11" fill="#a89d86"/></svg>`;
 
 /** Draws somebody's head and shoulders on every canvas marked `data-who`. Call it once a frame while they're on screen. */
@@ -75,8 +106,10 @@ export function portraits(t: number): void {
     const h = cv.clientHeight;
     if (!w || !h) return;
     drawOn(cv, w, h, () => {
-      x.translate(w / 2, h);
-      const k = h / 190;
+      // Head and shoulders if there's room, and only the head if there isn't.
+      const near = h < 90;
+      const k = near ? h / 128 : h / (cv.dataset.tall ? 236 : 200);
+      x.translate(w / 2, near ? h * 1.27 : h);
       x.scale(k, k);
       drawFace(cv.dataset.who!, { t, swell: 1, talk: 0, look: 0, mood: Number(cv.dataset.mood ?? 0) });
     });

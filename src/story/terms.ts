@@ -26,23 +26,24 @@ export function inFull(j: Goal): string {
       return `Finish with ${chips(j.goal)}`;
   }
 }
-/** A few words, for when it's pinned to the stall it's about. */
+/** As short as it can be, for when it's pinned to the stall it's about. ▲ is a buy and ▼ is a short, as they are on your chips. */
 export function inShort(j: Goal): string {
+  const way = j.dir === -1 ? ' ▼' : j.dir === 1 ? ' ▲' : '';
   switch (j.kind) {
     case 'win':
-      return `Win ${j.goal}${j.dir === -1 ? ' short' : j.dir === 1 ? ' buying' : ''}`;
+      return `Win ${j.goal}${way}`;
     case 'lose':
       return `Lose ${j.goal}`;
     case 'hold':
-      return `${j.goal} on as it goes out`;
+      return `Hold ${j.goal}`;
     case 'avoid':
-      return `Don’t ${DONT(j.dir)}`;
+      return way ? `No${way}` : 'Hands off';
     case 'park':
-      return `Keep ${j.goal} on, ${j.secs}s`;
+      return `Keep ${j.goal}, ${j.secs}s`;
     case 'room':
-      return `Out at ${j.goal} seats`;
+      return `Out at ${j.goal}`;
     case 'finish':
-      return `Finish with ${j.goal}`;
+      return `End on ${j.goal}`;
   }
 }
 /** The stopwatch counts down, so every time anybody tells you is a time on it. */

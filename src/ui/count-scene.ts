@@ -73,7 +73,8 @@ export function drawCount(t: number, vw: number, bar: number): void {
       // Straight down, faster as it goes, on to the top of the pile.
       const Y = top - 210 * (1 - u * u);
       chip(X(a.col) + (1 - u) * a.off * 22, Y, r, Math.max(h, 7));
-    } else
+    } else if (a.way === 'lost') chip(X(a.col) - u * u * vw * 0.5, top + u * 40, r, Math.max(h, 7), true);
+    else
       chip(
         X(a.col) + (a.off * 230 - X(a.col)) * u,
         top + (560 - top) * u * u - Math.sin(u * 3.1) * 90,

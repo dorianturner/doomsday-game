@@ -1,5 +1,5 @@
 /** Any day, as a steady player might reach it: the town already changed, and a believable amount in the bank. For the day select. */
-import { newCampaign, nextDay, proposals, ring, type Campaign } from './campaign';
+import { newCampaign, nextDay, proposals, ring, visitPower, type Campaign } from './campaign';
 import { visitors } from './clients';
 import { shift } from './mood';
 import { ORDER } from './powers';
@@ -18,7 +18,8 @@ export function sampleDay(day: number, seed: number): Campaign {
     });
     c.evening = true;
     const p = ORDER[(seed + c.day) % 4];
-    const id = proposals(c)[p];
+    visitPower(c, p);
+    const [id] = proposals(c)[p];
     if (id) ring(c, p, id);
     nextDay(c);
     if (c.day < day) {

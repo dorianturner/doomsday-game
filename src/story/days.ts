@@ -29,6 +29,8 @@ const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
   sink: 0,
   props: PROPS.slice(0, n < 4 ? 3 : n < 5 ? 5 : 6),
   safe: 0,
+  // One thing to decide at a time, then two, then everything at once.
+  asks: n < 4 ? 1 : n < 7 ? 2 : 99,
   ...more,
 });
 

@@ -162,7 +162,7 @@ svg.mark {
 /* ---------- the top bar ---------- */
 #hud {
   position: absolute;
-  z-index: 3;
+  z-index: 8;
   inset: 0 0 auto;
   display: flex;
   align-items: center;
@@ -174,9 +174,6 @@ svg.mark {
 #hud b {
   font: 700 30px/1 var(--slab);
 }
-#mute {
-  margin-left: auto;
-}
 #hud #deals,
 #hud #read {
   background: var(--bone);
@@ -184,21 +181,96 @@ svg.mark {
   padding: 6px 16px;
   font-weight: 600;
 }
-#mute,
-#music button {
-  background: none;
-  padding: 8px;
-  font-size: 17px;
-  text-decoration: underline;
+#player {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-#music {
+#player button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: none;
+}
+#player svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.deck {
   display: flex;
   align-items: center;
 }
-#music-vol {
-  width: 76px;
-  accent-color: var(--bone);
+.now {
+  width: 170px;
+  margin: 0 10px;
+  font-size: 16px;
+  line-height: 1.1;
+}
+#song {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#player input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background:
+    linear-gradient(var(--bone) 0 0) 0 50% / var(--at, 0%) 4px no-repeat,
+    linear-gradient(#4a4540 0 0) 0 50% / 100% 4px no-repeat;
   cursor: pointer;
+}
+#player input::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bone);
+}
+#player input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bone);
+}
+.vol {
+  position: relative;
+}
+.drop {
+  position: absolute;
+  z-index: 12;
+  top: 100%;
+  right: 0;
+  padding: 12px 14px;
+  width: 150px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--line);
+  visibility: hidden;
+}
+.vol:has(:focus-visible) .drop,
+.vol.open .drop {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .vol:hover .drop {
+    visibility: visible;
+  }
+}
+#veil {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
 }
 #tick {
   position: absolute;
@@ -249,18 +321,25 @@ svg.mark {
   border-right: 26px solid var(--bone);
 }
 .bub.corner {
-  max-width: none;
+  z-index: 10;
+  right: 0;
+  width: fit-content;
+  max-width: min(600px, 100vw);
+  margin: auto;
+  min-height: var(--bar, 52px);
+  padding: 8px 18px;
   transform: none;
 }
 .bub.corner::after {
   display: none;
 }
 .bub.corner::before {
-  content: attr(data-who);
-  font: 700 22px/1.1 var(--slab);
+  content: attr(data-who) ' ';
+  float: left;
+  margin-right: 9px;
+  font: 700 25px/1.15 var(--slab);
   color: var(--red);
 }
-
 /* ---------- the desk ---------- */
 #panel {
   position: absolute;
@@ -383,6 +462,40 @@ svg.mark {
   font-size: 30px;
 }
 
+/* ---------- just talking ---------- */
+#chat {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  max-width: 900px;
+  min-height: 96px;
+  margin: auto;
+}
+#chat > div {
+  flex: 1;
+}
+#chat h2 {
+  font: 700 38px/1 var(--slab);
+}
+#dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--line);
+}
+#dots i.on {
+  background: var(--bone);
+}
+.link {
+  background: none;
+  text-decoration: underline;
+}
+
 /* ---------- the bell ---------- */
 #panel.belfry {
   inset: var(--bar, 52px) 0 0;
@@ -438,23 +551,51 @@ svg.mark {
   background: none;
 }
 #cells {
-  --cols: 4;
+  /* In a ring round your own window, so that everything is one look away from the middle. */
+  --high: calc((100vh - 70px) / 3);
+  --wide: min(100vw - 16px, (100vh - 70px) * 1.3);
   display: grid;
+  width: var(--wide);
   height: 100%;
-  gap: 5px;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
+  margin: auto;
+  gap: 6px;
+  align-content: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: var(--high);
 }
+#cells > :nth-child(1) {
+  grid-area: 2 / 1;
+}
+#cells > :nth-child(2) {
+  grid-area: 2 / 3;
+}
+#cells > :nth-child(3) {
+  grid-area: 1 / 2;
+}
+#cells > :nth-child(4) {
+  grid-area: 3 / 2;
+}
+#cells > :nth-child(5) {
+  grid-area: 1 / 1;
+}
+#cells > :nth-child(6) {
+  grid-area: 1 / 3;
+}
+#cells > :nth-child(7) {
+  grid-area: 3 / 1;
+}
+#cells > #self {
+  grid-area: 2 / 2;
+}
+/* With only a few open there's room for them to be bigger. */
 #cells[data-n='2'] {
-  --cols: 3;
+  --wide: min(1080px, 100vw - 16px);
+  --high: min(54vh, 34vw);
+  grid-template-rows: 0;
 }
-#cells[data-n='4'],
-#cells[data-n='5'] {
-  --cols: 3;
-}
-#cells[data-n='4'] #self,
-#cells[data-n='6'] #self {
-  grid-column: span 2;
+#cells[data-n='3'] {
+  --wide: min(100vw - 16px, (100vh - 70px) * 1.75);
+  --high: min((100vh - 70px) / 2, 30vw);
 }
 .cell,
 #self {
@@ -462,13 +603,14 @@ svg.mark {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 3px solid var(--ink);
 }
 .cell {
   container-type: inline-size;
 }
-.cell.picked {
-  border-color: var(--line);
+.cell.picked .name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
 }
 .name {
   position: absolute;
@@ -481,15 +623,8 @@ svg.mark {
   pointer-events: none;
 }
 .art {
-  flex: 0 1 auto;
-  aspect-ratio: 258 / 250;
+  flex: 1;
   min-height: 0;
-}
-.cell > canvas {
-  width: 100%;
-  flex: 1 0 44px;
-  min-height: 44px;
-  background: var(--ink);
 }
 .acts {
   display: grid;
@@ -500,9 +635,9 @@ svg.mark {
 }
 .acts button,
 .feed {
-  min-height: 44px;
+  min-height: 42px;
   padding: 2px 4px;
-  font: 700 23px/1 var(--slab);
+  font: 700 21px/1 var(--slab);
   white-space: nowrap;
 }
 .acts i {
@@ -555,13 +690,17 @@ svg.mark {
   background: var(--soon);
   color: var(--ink);
 }
-/* Between the picture and the chart, so they never cover a clue. */
+/* Down the side, where the picture never reaches. */
 .pills {
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  top: 38px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  padding: 0 4px;
-  background: var(--ink);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
 }
 .pill {
   display: inline-flex;
@@ -604,21 +743,14 @@ svg.mark {
   color: var(--bone);
   text-decoration: line-through;
 }
+#self .pills {
+  position: static;
+  order: 2;
+  flex-flow: row wrap;
+  justify-content: center;
+}
 #self {
   justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 8px;
-}
-#self .pills {
-  justify-content: center;
-  background: none;
-}
-#self button {
-  background: none;
-  font-size: 18px;
-  padding: 4px 10px;
-  text-decoration: underline;
 }
 .shutter {
   position: absolute;
@@ -729,97 +861,238 @@ svg.mark {
   height: 72px;
   display: block;
 }
-#envs {
+.counting #rows {
   display: flex;
-  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 112px;
+  margin-bottom: 14px;
 }
-.env {
-  width: 132px;
-  text-align: center;
+.tr {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 92px;
+  height: 112px;
+  padding: 6px 4px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--line);
 }
-.env b {
-  font: 700 23px/1.1 var(--slab);
+.tr svg,
+.tr canvas {
+  width: 44px;
+  height: 44px;
+}
+.tr b {
+  font: 700 34px/1 var(--slab);
   color: var(--gain);
 }
-.buyit {
+.tr.down b {
+  color: var(--loss);
+}
+.tr span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tr.in {
+  box-shadow: inset 0 0 0 2px var(--bone);
+}
+.calls {
+  display: flex;
+  gap: 34px;
+}
+.best {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: center;
+  gap: 0 8px;
+}
+.best small {
+  grid-column: 1 / -1;
+  font-size: 17px;
+}
+.best svg {
+  width: 36px;
+  height: 36px;
+}
+.best b {
+  font: 700 32px/1 var(--slab);
+}
+/* The last ship out. */
+#ship:empty {
+  display: none;
+}
+#ship {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  padding: 10px 44px 8px 30px;
+  background: #222a2e;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 22px 100%);
+}
+.berth {
+  width: 88px;
+  text-align: center;
+  line-height: 1.1;
+}
+.berth b {
+  display: block;
+  font: 700 22px/1.1 var(--slab);
+}
+.berth i {
+  font-size: 17px;
+}
+.port {
+  display: block;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 2px;
+  padding: 0;
+  overflow: hidden;
+  border: 5px solid var(--line);
+  border-radius: 50%;
+  background: var(--ink);
+}
+.port canvas {
   display: block;
   width: 100%;
-  padding: 0;
-  background: none;
+  height: 100%;
 }
-.buyit svg {
-  display: block;
+.berth:not(.has) canvas {
+  opacity: 0.35;
 }
-.env:not(.has, .can) .buyit {
-  opacity: 0.4;
+.berth.has .port {
+  border-color: var(--bone);
+  background: #c9951a;
 }
-.env.can .buyit {
-  box-shadow: 0 0 0 4px var(--gain);
+.berth.can .port {
+  border-color: var(--gain);
+}
+.berth.can i {
+  color: var(--gain);
 }
 .swap {
   background: none;
-  font-size: 18px;
-  padding: 5px 8px;
+  font-size: 17px;
+  padding: 2px 6px;
   text-decoration: underline;
 }
 
 /* ---------- after hours ---------- */
-#calls.four {
-  max-width: 1240px;
+#panel.office {
+  inset: var(--bar, 52px) 0 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  border: 0;
+  background: #0a090bcc;
 }
-.call.power {
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  box-shadow: inset 0 0 0 2px var(--own);
+.doors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 250px));
+  gap: 22px;
 }
-.call.power > b {
-  flex-basis: 100%;
-  font-size: 24px;
-  font-weight: 600;
-}
-.foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
-  max-width: 1240px;
-  margin: 16px auto 0;
-}
-.town {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-}
-.town span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.town .mark {
-  width: 22px;
-  height: 22px;
-}
-#press {
+.door {
   position: relative;
-  padding: 14px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 10px 14px;
+  background: var(--ink);
+  border: 4px solid var(--own);
+  border-radius: 130px 130px 0 0;
+  transition: opacity 0.2s;
+}
+.door canvas {
+  width: 100%;
+  height: min(270px, 38vh);
+}
+.door .face {
+  position: absolute;
+  right: -8px;
+  top: 22px;
+  width: 56px;
+  height: 56px;
+}
+.door strong {
+  width: 100%;
+  padding: 9px 4px;
+  background: var(--own);
+  color: var(--ink);
+  font: 700 clamp(17px, 1.9vw, 24px)/1 var(--slab);
+}
+.door span {
+  display: flex;
+  gap: 20px;
+  padding-top: 13px;
+}
+.door .stall {
+  width: 52px;
+  height: 52px;
+}
+.door.off,
+.door:disabled {
+  opacity: 0.3;
+}
+@media (hover: hover) {
+  .door:not(:disabled):hover {
+    opacity: 1;
+    background: #221e26;
+  }
+}
+.sure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 58px;
+}
+.sure b {
+  font: 700 30px/1.1 var(--slab);
+}
+#fronts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto 14px;
+}
+.front {
+  position: relative;
+  padding: 12px 18px 14px;
   background: var(--bone);
   color: var(--ink);
+  text-align: left;
 }
-#press h3 {
-  font: 700 34px/1.02 var(--slab);
+.front h3 {
+  font: 700 31px/1.02 var(--slab);
   margin: 6px 0;
 }
-#press p {
-  font-size: 22px;
+.front p {
+  font-size: 21px;
   font-weight: 600;
+  line-height: 1.2;
 }
-#press .stamp {
+.front.off {
+  opacity: 0.3;
+}
+.front .stamp {
   top: auto;
   bottom: 12px;
   translate: none;
 }
-#press.off {
-  opacity: 0.35;
+@media (hover: hover) {
+  .front:not(:disabled):hover {
+    outline: 5px solid var(--red);
+  }
 }
 .law {
   display: flex;
@@ -833,6 +1106,7 @@ svg.mark {
   background: var(--ink);
   color: var(--bone);
 }
+.law .stall,
 .law .mark,
 .feels .mark,
 .paper .mark,
@@ -1043,6 +1317,79 @@ svg.mark {
   flex: none;
 }
 
+/* overnight */
+#over.black {
+  background: var(--ink);
+}
+#night {
+  width: min(1000px, 100%);
+  max-height: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+#night h1 {
+  font: 700 50px/1 var(--slab);
+}
+.moon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: inset -15px -4px 0 0 var(--bone);
+}
+.cuttings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.cutting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(470px, 100%);
+  min-height: 78px;
+  padding: 8px 14px;
+  background: var(--bone);
+  color: var(--ink);
+  rotate: var(--tilt);
+  animation: land 0.22s ease-in;
+}
+.cutting.theirs {
+  background: var(--blood);
+  color: var(--bone);
+}
+.cutting h3 {
+  flex: 1;
+  font: 700 27px/1.05 var(--slab);
+}
+.cutting canvas,
+.cutting .mark {
+  width: 58px;
+  height: 62px;
+  flex: none;
+  padding: 0;
+  background: var(--ink);
+}
+.cutting .mark {
+  padding: 9px;
+}
+.cutting .stall {
+  width: 46px;
+  height: 46px;
+  padding: 5px;
+  background: var(--ink);
+}
+@keyframes land {
+  from {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
+#newday {
+  font: 700 clamp(90px, 20vw, 220px)/1 var(--slab);
+}
+
 /* the opening */
 #over.cine {
   place-items: end center;
@@ -1079,18 +1426,23 @@ svg.mark {
 
 /* ---------- small screens ---------- */
 #cells.small {
-  --cols: 2;
-  gap: 3px;
+  width: 100%;
+  gap: 4px;
+  align-content: stretch;
+  grid-template-columns: 1fr 1fr;
   grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
 }
-#cells.small #self {
+#cells.small > .cell {
+  grid-area: auto;
+}
+#cells.small > #self {
   order: -1;
-  grid-column: 1 / -1;
-  padding: 80px 0 2px;
-  gap: 0;
+  grid-area: 1 / 1 / 2 / -1;
+  padding-top: 84px;
 }
 #cells.small[data-n='2'] {
-  --cols: 1;
+  grid-template-columns: 1fr;
 }
 #cells.small .pill.kept {
   display: none;
@@ -1110,23 +1462,34 @@ svg.mark {
   #hud b {
     font-size: 26px;
   }
-  #music-next,
-  #music-vol {
-    display: none;
+  #player {
+    gap: 0;
   }
-  #mute,
-  #music button {
-    font-size: 16px;
-    padding: 8px 4px;
+  /* The player folds away under the note. */
+  .deck {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    width: 100%;
+    padding: 10px;
+    background: var(--ink);
+    visibility: hidden;
+  }
+  .deck .now {
+    flex: 1;
+  }
+  .deck:focus-within,
+  .deck:has(~ #vol-music.open) {
+    visibility: visible;
+  }
+  #vol-music .drop {
+    top: calc(100% + 60px);
   }
   #panel {
     padding: 12px;
   }
   #calls {
     gap: 8px;
-  }
-  #deals:not([hidden]) ~ #music {
-    display: none;
   }
   #hud {
     white-space: nowrap;
@@ -1137,10 +1500,6 @@ svg.mark {
     right: 8px;
     top: 5px;
     translate: none;
-  }
-  .foot .go {
-    white-space: nowrap;
-    flex: none;
   }
   .tile em {
     flex-wrap: wrap;
@@ -1236,42 +1595,103 @@ svg.mark {
   .float {
     font-size: 60px;
   }
-  #calls.four {
-    grid-auto-flow: row;
-    grid-template-columns: 1fr 1fr;
-  }
-  .call.power {
-    padding: 9px 10px;
-  }
-  .call.power strong {
-    font-size: 20px;
-    flex: 1;
-  }
-  .call.power > b {
-    font-size: 20px;
-  }
-  .foot {
-    margin-top: 10px;
-  }
-  .town {
-    gap: 4px 10px;
-    font-size: 16px;
-  }
-  .foot .go {
-    padding: 8px 16px;
-    font-size: 23px;
-  }
   #press {
     padding: 10px 14px 12px;
   }
   #press h3 {
     font-size: 27px;
   }
-  #press .stamp {
+  .front {
+    padding: 8px 12px 10px;
+  }
+  .front .stamp {
     display: none;
   }
-  #press p {
-    font-size: 19px;
+  .front h3 {
+    font-size: 24px;
+    margin: 4px 0;
+  }
+  .front p {
+    font-size: 18px;
+  }
+  #fronts {
+    grid-auto-flow: row;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .feels {
+    margin-top: 7px;
+  }
+  #chat h2 {
+    font-size: 28px;
+  }
+  #chat {
+    gap: 8px;
+    min-height: 74px;
+    margin-bottom: 8px;
+  }
+  .doors {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 18px;
+  }
+  .door {
+    padding: 12px 6px 8px;
+    border-radius: 90px 90px 0 0;
+  }
+  .door canvas {
+    height: 19vh;
+  }
+  .door .face {
+    width: 40px;
+    height: 40px;
+    top: 12px;
+  }
+  .door .stall {
+    width: 38px;
+    height: 38px;
+  }
+  .sure b {
+    width: 100%;
+    font-size: 24px;
+    text-align: center;
+  }
+  .cutting {
+    min-height: 60px;
+    padding: 5px 9px;
+  }
+  .cutting h3 {
+    font-size: 21px;
+  }
+  .cutting canvas,
+  .cutting .mark {
+    width: 44px;
+    height: 48px;
+  }
+  .cuttings {
+    gap: 8px;
+  }
+  .tr {
+    width: 68px;
+    height: 74px;
+    padding: 3px;
+  }
+  .tr svg,
+  .tr canvas {
+    width: 28px;
+    height: 28px;
+  }
+  .tr b {
+    font-size: 26px;
+  }
+  .tr span {
+    font-size: 12px;
+  }
+  .counting #rows {
+    gap: 5px;
+    min-height: 74px;
+  }
+  #ship {
+    gap: 8px;
   }
   #tally {
     flex-direction: column;
@@ -1283,9 +1703,6 @@ svg.mark {
   .sum .chip {
     width: 56px;
     height: 56px;
-  }
-  .env {
-    width: 106px;
   }
   .tiles {
     grid-template-columns: repeat(2, 1fr);
@@ -1316,8 +1733,8 @@ svg.mark {
     grid-auto-columns: minmax(0, 1fr);
     grid-template-columns: none;
   }
-  #cells.small #self {
-    grid-column: auto;
+  #cells.small > #self {
+    grid-area: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

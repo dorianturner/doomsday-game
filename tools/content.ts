@@ -4,7 +4,7 @@ import { PICTURES, RULES, STANDS, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
 import { DAYS } from '../src/story/days';
-import { GRIMBLE } from '../src/story/lines';
+import { GRIMBLE, MORNINGS, SHIP } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
 import { ORDER, PAINTED, POWERS } from '../src/story/powers';
 import { inFull } from '../src/story/terms';
@@ -25,10 +25,22 @@ for (const c of CLIENTS) {
   head(`client:${c.id}`, `${c.name}. ${c.about}`);
   p(`If you let them down: **${c.sabotage}.**`);
   p();
+  for (const t of c.meet) p(`> ${t}`);
+  p();
+  p(`- Paper if turned away: **${c.snubbed.join('** / **')}**`);
+  p();
   for (const v of c.visits) {
     p(`**Day ${v.day}**`);
     p();
-    p(`> ${v.says}`);
+    if (v.after) {
+      p(`> (kept) ${v.after.kept}`);
+      p(`> (broken) ${v.after.broken}`);
+      p(`> (refused) ${v.after.refused}`);
+      p('>');
+      p(`> ${v.life}`);
+      p('>');
+    }
+    p(`> **${v.says}**`);
     p();
     p(
       `- Task: **${inFull(v.job)}.** Pays ${v.job.pays}. Info: ${v.info.text.replace('{t}', `${v.info.plan.at} seconds in`)}`,
@@ -42,8 +54,10 @@ p('## After hours');
 p();
 for (const id of ORDER) {
   const P = POWERS[id];
-  head(`power:${id}`, `${P.name}, through ${P.through}`);
-  for (const t of P.asks) p(`> ${t}`);
+  head(`power:${id}`, `${P.name}: ${P.who}`);
+  for (const t of P.meet) p(`> ${t}`);
+  p();
+  for (const t of P.chats) p(`> ${t.join(' / ')}\n`);
   p();
   p(`- Yes: ${P.yes} / No: ${P.no}`);
   for (const s of STANDS) p(`- **${P.laws[s.id]}.** ${RULES[s.id][id]}`);
@@ -63,11 +77,16 @@ p('## The ten days');
 p();
 DAYS.forEach((d, i) => {
   head(`day:${i + 1}`, d.headline);
+  for (const l of MORNINGS[i]) p(`- ${l.who} (morning): ${l.text}`);
   for (const l of d.beats.flatMap((b) => b.lines)) p(`- ${l.who}: ${l.text}`);
   p(`- Clients: ${d.clients.join(', ')}`);
   p(`- Stalls: ${d.board.join(', ')}`);
   p();
 });
+p('## When the ship comes in');
+p();
+for (const l of SHIP) p(`- ${l.who}: ${l.text}`);
+p();
 p('## Pip’s brush');
 p();
 for (const x of PAINTED) p(`- **${x}**`);

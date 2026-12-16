@@ -1,8 +1,73 @@
 /** Words that depend on what you did. Kept apart from the screens so a test can read every one of them. */
 import type { Owner } from '../sim/content';
 import type { Name } from './campaign';
+import type { Line } from './director';
 
-/** What gets said when a name goes on a ticket. */
+/** Two people and a Machine you share an office with. Said once, on the first morning. */
+export const STAFF: Line[] = [
+  { who: 'mags', text: 'Morning. I’m Mags. I’ve kept this desk alive for thirty years.' },
+  { who: 'mags', text: 'You own it. Try not to touch anything.' },
+  { who: 'oswin', text: 'I’m Oswin! It’s my second week! I’ve brought my own candle!' },
+  { who: 'penny', text: 'I am PENNY. I add things up. I have added you up.' },
+  { who: 'mags', text: 'There are people waiting. They’ll all want something. Promise what you can keep.' },
+];
+/** How the end of the world is treating them. One set for every morning after the first. */
+export const MORNINGS: Line[][] = [
+  STAFF,
+  [
+    { who: 'mags', text: 'The sea’s on my road. It’s wiped its feet, I’ll give it that.' },
+    { who: 'oswin', text: 'It sat up! I could see it from my bath! It could see *me* in my bath!' },
+    { who: 'penny', text: 'I was asked if I am worried. I have looked up ‘worried’.' },
+  ],
+  [
+    { who: 'oswin', text: 'Somebody rang a bell last night! It wasn’t me! It was only a *small* bell!' },
+    { who: 'mags', text: 'My sister’s phoned from her roof. She says it’s nice up there.' },
+    { who: 'penny', text: 'I have counted everybody who owns a bell. It is Oswin.' },
+  ],
+  [
+    { who: 'mags', text: 'My lodger’s bought a lifeboat. He keeps it in the hall.' },
+    { who: 'oswin', text: 'Mum’s knitted me a lifejacket! It’s wool! It’s *really* heavy!' },
+    { who: 'penny', text: 'I would float. Briefly.' },
+  ],
+  [
+    { who: 'oswin', text: 'My bus doesn’t go home any more! There isn’t a home bit!' },
+    { who: 'mags', text: 'He slept under his desk. I’ve brought him a pillow. Don’t mention it.' },
+    { who: 'penny', text: 'The map is smaller today. I have deleted your dentist.' },
+  ],
+  [
+    { who: 'penny', text: 'My brother has taken up painting. He has painted me. I look *ready*.' },
+    { who: 'oswin', text: 'I live here now! I’ve named the chair!' },
+    { who: 'mags', text: 'Thirty years I’ve paid into that pension. There’s a tentacle in the building.' },
+  ],
+  [
+    { who: 'mags', text: 'Two gods, holding hands outside the chip shop. My Harold never held my hand.' },
+    { who: 'oswin', text: 'Do you think they’ve told anybody? I’m so *happy* for them!' },
+    { who: 'penny', text: 'I have been watching love. It is mostly queueing.' },
+  ],
+  [
+    { who: 'oswin', text: 'It knocked on our window in the night! I said we were closed!' },
+    { who: 'mags', text: 'My road’s gone. I saved the kettle and the cat. I don’t own a cat.' },
+    { who: 'penny', text: 'My brother asked me to come home. I said I was busy. I was not busy.' },
+  ],
+  [
+    { who: 'mags', text: 'I’ve put a hat on. It’s a wedding. You wear a hat.' },
+    { who: 'oswin', text: 'They’ve asked me to carry the rings! I can’t *lift* the rings!' },
+    { who: 'penny', text: 'I wrote the couple a poem. It is their address.' },
+  ],
+  [
+    { who: 'oswin', text: 'I’ve written to Mum! I said I might be late!' },
+    { who: 'penny', text: 'I have added it all up again. It was a good desk.' },
+    { who: 'mags', text: 'I’ve done the washing up. No sense in leaving it.' },
+  ],
+];
+/** The night the seats go on sale. */
+export const SHIP: Line[] = [
+  { who: 'mags', text: 'That’s the last ship out. It sails on day ten.' },
+  { who: 'oswin', text: 'I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!' },
+  { who: 'mags', text: 'One seat each, if you can pay for them. He drew it before he’d seen the prices.' },
+];
+
+/** What gets said when somebody gets a seat. */
 export const TICKETED: Record<Name, { who: 'mags' | 'oswin'; text: string }> = {
   You: { who: 'mags', text: 'Very sensible.' },
   Mags: { who: 'mags', text: 'Don’t be daft. …I’ll keep it in my shoe.' },

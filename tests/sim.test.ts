@@ -14,7 +14,9 @@ import {
 import {
   STANDARD_DAY,
   apply,
+  asks,
   createDay,
+  exactly,
   nextOpens,
   open,
   openStalls,
@@ -29,6 +31,7 @@ import {
 } from '../src/sim/day';
 import type { ClientId, Job, Plan } from '../src/sim/types';
 import { duckOdds } from '../src/sim/stalls';
+import { pace } from '../tools/pace';
 import { PLAYERS, perBet, play, quantiles } from '../tools/bots';
 
 const IDS = STANDS.map((s) => s.id);
@@ -165,20 +168,25 @@ describe('chips', () => {
     expect(apply(d, { type: 'cash', id: 'candle' })).toBe(true);
     expect(d.hand).toBe(5);
   });
-  it('are worth two and a half times the move, rounded over the whole pile, and never less than nothing', () => {
+  it('are won only when one has filled, and lost only when one has drained', () => {
     const d = createDay(1, { ...STANDARD_DAY, ...calm });
     apply(d, { type: 'ring' });
     bet(d, 'candle', 3);
     bet(d, 'lemon', -2);
     const was = { candle: d.stands.candle.price, lemon: d.stands.lemon.price };
+    // How far the price has gone, in whole chips on that pile.
     const at = (c: number, l: number) => {
-      d.stands.candle.price = was.candle * c;
-      d.stands.lemon.price = was.lemon * l;
+      d.stands.candle.price = was.candle * (1 + c / 3 / TUNING.swing);
+      d.stands.lemon.price = was.lemon * (1 - l / 2 / TUNING.swing);
       return [worth(d, 'candle'), worth(d, 'lemon')];
     };
-    expect(at(1.2, 0.8)).toEqual([5, 3]); // 4.5 and 3
-    expect(at(1.05, 1.05)).toEqual([3, 2]); // 3.4 and 1.75
-    expect(at(0.5, 3)).toEqual([0, 0]);
+    expect(at(0, 0)).toEqual([3, 2]);
+    expect(at(0.9, 0.9)).toEqual([3, 2]);
+    expect(exactly(d, 'candle')).toBeCloseTo(3.9);
+    expect(at(1.01, 1.01)).toEqual([4, 3]);
+    expect(at(-0.9, -0.9)).toEqual([3, 2]);
+    expect(at(-1.01, -1.01)).toEqual([2, 1]);
+    expect(at(-9, -9)).toEqual([0, 0]);
   });
   it('pay out exactly the pile you could see', () => {
     for (let s = 1; s < 25; s++) {
@@ -400,6 +408,47 @@ describe('what the stalls say is true', () => {
     expect(n).toBeGreaterThan(300);
     expect(right / n).toBeGreaterThan(0.2);
     expect(right / n).toBeLessThan(0.42);
+  });
+});
+
+describe('how much it asks of you', () => {
+  it('wants one thing at a time on the first days, and gets busier', () => {
+    const early = pace(2);
+    const middle = pace(5);
+    const late = pace(9);
+    expect(early.together).toBeLessThan(0.08);
+    expect(early.every).toBeGreaterThan(4.5);
+    expect(late.together).toBeGreaterThan(early.together + 0.2);
+    expect(late.every).toBeLessThan(early.every);
+    for (const p of [early, middle, late]) expect(p.lasts).toBeGreaterThan(2.4);
+  });
+  it('gives you two and a half seconds to see a candle duck or a tide stop', () => {
+    for (let s = 1; s < 40; s++) {
+      const d = createDay(s, { ...STANDARD_DAY, board: ['candle', 'harbour'], keith: false });
+      apply(d, { type: 'ring' });
+      let still = 0;
+      let ducked = 0;
+      while (d.phase === 'market') {
+        step(d);
+        const h = d.stands.harbour;
+        const c = d.stands.candle;
+        if (asks(d, 'harbour')) still ||= d.t;
+        else {
+          // A stray wave or a change of heart gives no warning, and the Council isn't here to hurry it.
+          if (still) expect(d.t - still).toBeGreaterThan(2.3);
+          still = 0;
+        }
+        for (const e of d.events.splice(0)) {
+          if (e.type !== 'beat') continue;
+          if (e.what === 'ducks') ducked = d.t;
+          if (e.what === 'caught') expect(d.t - ducked).toBeGreaterThanOrEqual(2.4);
+        }
+        expect(h.price > 0 && c.price > 0).toBe(true);
+      }
+    }
+  });
+  it('never lights a window for a stall the Church has hidden', () => {
+    run({ laws: { lemon: 'church' } }, (d) => expect(asks(d, 'lemon')).toBe(false));
   });
 });
 

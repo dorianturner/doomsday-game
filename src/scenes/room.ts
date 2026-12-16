@@ -12,14 +12,16 @@ import { client, visitOn, type ClientId, type Visit } from '../story/clients';
 import { CROSS } from '../story/mood';
 import { buyIn } from '../story/money';
 import { inFull, told } from '../story/terms';
+import { MORNINGS } from '../story/lines';
 import { showContracts } from './contracts';
+import { converse, stopTalking, type Said } from './converse';
 import { pit } from './pit';
 import { showPaper } from './paper';
 
 const PITCH: Record<ClientId, number> = { pellow: 330, hoshino: 170, pip: 520, crumb: 260, thrupp: 130, vane: 210 };
 let seeing: ClientId | null = null;
 
-/** You see everybody, one at a time. Then there's a bell. */
+/** Your colleagues first, then everybody who's waiting, one at a time. Then there's a bell. */
 export const room: Scene = {
   name: 'room',
   enter() {
@@ -30,9 +32,11 @@ export const room: Scene = {
     click('#read', () => showPaper(() => overlay(''), 'Put it down'));
     $('#deals').hidden = !session.promises.some((p) => p.taken);
     click('#deals', () => showContracts(() => overlay('')));
-    waiting();
+    // The three you share an office with get a word in before anybody's let through the door.
+    converse(session.promises.length ? [] : MORNINGS[session.campaign.day - 1], waiting);
   },
   exit() {
+    stopTalking();
     view.visitor = seeing = null;
     $('#read').hidden = $('#deals').hidden = true;
   },
@@ -83,8 +87,27 @@ function bell(): void {
 
 const chips = (n: number): string => `${n} chip${n === 1 ? '' : 's'}`;
 
-/** They talk, the contract is on the desk, and you take it or you don't. Then they say one more thing. */
+/** The first time, they tell you who they are. After that, it's what came of last time, and how they've been. */
+function smallTalk(id: ClientId): Said[] {
+  const { last } = session.campaign.clients[id];
+  const v = visit(id);
+  if (!last || !v.after) return client(id).meet.map((text) => ({ who: 'visitor', text }));
+  return [
+    { who: 'visitor', text: v.after[last], feeling: last === 'kept' ? 0.7 : last === 'broken' ? -0.8 : -0.3 },
+    { who: 'visitor', text: v.life! },
+  ];
+}
+
 function meet(id: ClientId): void {
+  const c = client(id);
+  hushAll();
+  play('ring');
+  view.visitor = seeing = id;
+  converse(smallTalk(id), () => business(id), { name: c.name, about: c.about, pitch: PITCH[id] });
+}
+
+/** What they want. The contract is on the desk, and you take it or you don't. Then they say one more thing. */
+function business(id: ClientId): void {
   const c = client(id);
   const v = visit(id);
   const camp = session.campaign;
@@ -93,10 +116,6 @@ function meet(id: ClientId): void {
     say('visitor', text, 99, PITCH[id]);
     view.visitorMood = feeling;
   };
-  hushAll();
-  play('ring');
-  view.visitor = seeing = id;
-
   const info = helps(camp, id)
     ? told(v.info.text, v.info.plan.at, session.day.setup.seconds)
     : `${c.name} isn’t telling`;

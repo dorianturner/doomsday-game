@@ -4,8 +4,9 @@ import '@fontsource/grenze/latin-600.css';
 import './style.css';
 import { $ } from './ui/dom';
 import { advance, clock } from './ui/clock';
-import { soundLog, synth, toggleMute } from './ui/audio';
-import { fadeMusic, musicState, next, setVolume, toggleMusic, tracks } from './ui/music';
+import { soundLog, synth } from './ui/audio';
+import { mountPlayer, showPlayer } from './ui/player';
+import { fadeMusic } from './ui/music';
 import { portraits } from './ui/drawings';
 import { drawNotes } from './ui/money-rain';
 import { H, W, fx, measure, place, scene, size } from './ui/scene';
@@ -42,22 +43,11 @@ function frame(dt: number): void {
   measure();
   place();
   portraits(clock.now);
+  showPlayer();
+  $('#veil').style.opacity = view.veil.toFixed(3);
 }
 
-$('#mute').onclick = () => void ($('#mute').textContent = toggleMute() ? 'Sound off' : 'Sound on');
-
-const vol = $('#music-vol') as HTMLInputElement;
-function showMusic(): void {
-  const m = musicState();
-  $('#music-on').textContent = m.muted ? 'Music off' : 'Music on';
-  vol.value = String(m.muted ? 0 : m.volume);
-  $('#music-next').title = m.track ? `Playing: ${m.track}` : '';
-}
-$('#music').hidden = !tracks.length;
-$('#music-on').onclick = () => (toggleMusic(), showMusic());
-vol.oninput = () => (setVolume(Number(vol.value)), showMusic());
-$('#music-next').onclick = () => (next(), showMusic());
-showMusic();
+mountPlayer();
 
 // Tests and filming drive the game by hand through this. Nothing in the game itself uses it.
 const w = window as unknown as Record<string, unknown>;

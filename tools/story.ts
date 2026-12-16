@@ -69,20 +69,21 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#card #skip',
       '#down',
       turn % 4 === 3 ? '#refuse' : '#take',
+      '#hurry',
       '#next',
       '[id^=see-]:not(:disabled)',
       '#bell',
       '#pour',
-      '.buyit:not([disabled])',
+      '.port:not([disabled])',
       '#on',
-      turn % 5 === 4 ? '#no' : '#agree',
-      '#done',
+      '#enter',
+      turn % 5 === 4 ? '#nothing' : turn % 2 ? '.front:nth-child(2):not([disabled])' : '.front:not([disabled])',
       '#light.go:not(.q)',
-      `#talk-${['council', 'church', 'machine', 'bay'][day % 4]}:not(:disabled)`,
-      '[id^=talk-]:not(:disabled)',
+      `#door-${['council', 'church', 'machine', 'bay'][day % 4]}:not(:disabled)`,
+      '#dawn',
       '#light',
     );
-    if (/take|refuse|agree|no$/.test(did)) turn++;
+    if (/take|refuse|front|nothing/.test(did)) turn++;
     await pass(0.5);
   }
   const state = (await p.evaluate(`game.sceneName() + game.session.day.t + document.body.innerText`)) as string;

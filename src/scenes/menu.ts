@@ -13,6 +13,7 @@ import { sampleDay } from '../story/sample';
 import { opening } from './opening';
 import { count } from './count';
 import { evening } from './evening';
+import { night } from './night';
 import { paper } from './paper';
 
 const seed = () => session.forcedSeed ?? (Math.random() * 1e9) | 0;
@@ -52,7 +53,7 @@ function begin(): void {
 function resume(c: Campaign): void {
   startAudio();
   openDay(c, false);
-  go(!c.evening ? paper : c.rung ? evening : count);
+  go(!c.evening ? (c.news.length ? night : paper) : c.rung || c.with ? evening : count);
 }
 
 /** Ten days. A new stall is new every time you play it, so any of them can be played again. */
