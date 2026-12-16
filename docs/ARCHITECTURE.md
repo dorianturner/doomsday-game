@@ -6,10 +6,10 @@ That is what lets robots play thousands of days to test the balance, and lets yo
 
 ```mermaid
 flowchart TD
-  scenes["scenes/<br>menu, opening, paper, morning,<br>market, lever, aftermath, night, ending"]
+  scenes["scenes/<br>menu, opening, paper, room, pit,<br>lever, aftermath, night, evening, ending"]
   app["app/<br>which scene, which day, saving"]
   ui["ui/<br>drawing, sound, speech, clock"]
-  story["story/<br>ten days, tutorial, opening,<br>who says what, money between days"]
+  story["story/<br>ten days, clients, factions, paper,<br>tutorial, money between days"]
   sim["sim/<br>the rules of one day"]
   bots["tools/<br>bots, campaign, pictures"]
   scenes --> app & ui & story & sim
@@ -52,12 +52,24 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 | Change the tutorial | `story/tutorial.ts` | It is just a day with scripted news and freezing beats |
 | Change the opening | `story/opening.ts` | A list of cards. Skipping already works |
 | Add a menu item | `scenes/menu.ts` | Add a button, and a scene for it to open |
-| Add a thing to trade | `TRADEABLES` in `sim/content.ts` | Then add its id to the days that use it |
-| Add a kind of contract | `CONTRACTS` in `sim/content.ts`, and its check in `sim/day.ts` | Add its short label in `progress()` in `scenes/market.ts` |
+| Add a client | Copy a file in `story/clients/` | Then: id in `types.ts`, list in `index.ts`, face in `ui/faces.ts`, voice in `scenes/room.ts`, advert in `story/paper.ts`, and a day in `story/days.ts` |
+| Add an evening conversation | `TALKS` in `story/factions.ts` | Every reply leads to another step or ends with `back`. `tomorrow` changes the next day. |
+| Add a newspaper item | `story/paper.ts` | |
+| Add a stand | `STANDS` in `sim/content.ts` | Then a face in `ui/faces.ts`, and the days that use it |
+| Add a kind of promise | `JobKind` in `sim/day.ts` | And its short label in `scenes/pit.ts` |
 | Change any number | `TUNING` in `sim/content.ts` | Then run `npm run bots` |
-| Change how something feels | `show()` in `scenes/market.ts` | Every event's shake, sound and reaction is in one place |
-| Change the drawing | `ui/scene.ts` | It reads `view` and knows no rules |
+| Change how something feels | `show()` in `scenes/pit.ts` | Every event's shake, sound and reaction is in one place |
+| Change the drawing | `ui/scene.ts` (the office), `ui/pit-scene.ts` (the pit) | It reads `view` and knows no rules |
 | Add a new screen | new file in `scenes/`, then `go(it)` | Clean up in `exit()` |
+
+## What gets into the game
+
+Words are cheap to make, so the gate is approval.
+
+1. An agent writes a draft as data, in one of the files above.
+2. `npm run content` puts every line of it on one page, `docs/CONTENT.md`.
+3. The owner reads that page and adds the ids they like to `story/approved.ts`.
+4. A build with `VITE_APPROVED_ONLY=1` leaves out every client and conversation not on the list. Stands and days are listed for reading but not filtered, because the game can't run without them.
 
 ## Choices worth knowing about
 

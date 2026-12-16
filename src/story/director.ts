@@ -1,27 +1,32 @@
 /**
- * Decides who says what, and when. A day's script is a list of beats. Each waits for something to happen in the day,
- * then speaks, and can stop the market until the player does one particular thing. The tutorial is nothing more than this.
+ * Decides who says what, and when. A day's script is a list of beats. Each waits for something to happen in the pit,
+ * then speaks, and can stop the pit until the player does one particular thing. The tutorial is nothing more than this.
  */
-import type { Command, Day, DayEvent, Phase } from '../sim/day';
-import type { TradeableId } from '../sim/content';
+import type { Command, Day, DayEvent, Dir, Phase } from '../sim/day';
+import type { StandId } from '../sim/content';
 import type { Campaign } from './campaign';
 
-export type Speaker = 'mags' | 'oswin' | 'penny' | 'line';
+export type Speaker = 'mags' | 'oswin' | 'penny' | 'hoshino';
 export interface Line {
   who: Speaker;
   text: string;
   seconds?: number;
 }
 
-export type When = { phase: Phase } | { time: number } | { event: DayEvent['type']; id?: TradeableId; good?: boolean };
+export type When =
+  | { phase: Phase }
+  | { time: number }
+  /** Seconds into a run on this stand. */
+  | { run: StandId; age: number }
+  | { event: DayEvent['type']; id?: StandId; dir?: Dir };
 
 export interface Beat {
   when: When;
   /** Extra condition, for example on what the player did days ago. */
   only?: (day: Day, campaign: Campaign | null) => boolean;
   lines: Line[];
-  /** Freeze the market until this trade is opened or closed. */
-  until?: { id: TradeableId; do: 'buy' | 'short' | 'close' };
+  /** Freeze the pit until this is done. */
+  until?: { id: StandId; do: 'buy' | 'short' | 'close' };
 }
 
 export class Director {
@@ -43,11 +48,13 @@ export class Director {
     this.lastPhase = day.phase;
     const fired = this.waiting.filter((b) => this.matches(b, day, events, newPhase));
     this.waiting = this.waiting.filter((b) => !fired.includes(b));
-    for (const b of fired) if (b.until && !this.satisfied(day, b)) this.blocked = b;
-    return fired;
+    // Something the player has already done doesn't need teaching.
+    const needed = fired.filter((b) => !b.until || !this.satisfied(day, b));
+    for (const b of needed) if (b.until) this.blocked = b;
+    return needed;
   }
 
-  /** While the market is frozen, only the move being taught is allowed. */
+  /** While the pit is frozen, only the move being taught is allowed. */
   allows(c: Command): boolean {
     const u = this.blocked?.until;
     return !u || (c.type === u.do && 'id' in c && c.id === u.id);
@@ -55,16 +62,17 @@ export class Director {
 
   private matches(b: Beat, day: Day, events: readonly DayEvent[], newPhase: boolean): boolean {
     const w = b.when;
-    const hit =
-      'phase' in w
-        ? newPhase && w.phase === day.phase
-        : 'time' in w
-          ? day.phase === 'market' && day.t >= w.time
-          : events.some((e) => {
-              if (e.type !== w.event) return false;
-              const id = 'news' in e ? e.news.id : 'id' in e ? e.id : undefined;
-              return (!w.id || w.id === id) && (w.good === undefined || ('good' in e && e.good === w.good));
-            });
+    let hit = false;
+    if ('phase' in w) hit = newPhase && w.phase === day.phase;
+    else if ('time' in w) hit = day.phase === 'market' && day.t >= w.time;
+    else if ('run' in w) {
+      const s = day.stands[w.run];
+      hit = Boolean(s) && (s.mood === 'bubble' || s.mood === 'panic') && day.t - s.since >= w.age;
+    } else
+      hit = events.some(
+        (e) =>
+          e.type === w.event && (!w.id || ('id' in e && e.id === w.id)) && (!w.dir || ('dir' in e && e.dir === w.dir)),
+      );
     return hit && (!b.only || b.only(day, this.campaign));
   }
 

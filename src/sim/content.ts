@@ -1,89 +1,95 @@
 /**
- * Everything you would tune or write by hand lives in this file: tradeables, headlines, contracts, bulletins, numbers.
- * Adding a tradeable or a headline should never need a change to the rules in day.ts.
+ * Everything you would tune or write by hand lives in this file: numbers, the stands in the pit, their headlines, bulletins.
+ * Adding a stand or a headline should never need a change to the rules in day.ts.
  */
 export const TUNING = {
   pennySurcharge: 250_000,
-  loan: 1_000_000,
-  loanRepay: 1_500_000,
-  /** Each trade uses this share of what you are worth. */
-  stakeShare: 1 / 3,
-  /** A 10% price move pays this many times 10% of the stake. */
-  leverage: 1.6,
-  maxNerve: 3,
-  newsSize: [0.105, 0.155] as const,
-  sabotageSize: 0.115,
-  sabotages: 2,
-  /** How hard the next tradeable moves the other way, and how long that takes. */
-  knockShare: 0.55,
-  knockDelay: 2.4,
+  /** The three sizes of bet, as a share of what you are worth. */
+  bets: [0.1, 0.25, 0.5] as const,
+  /** A 10% price move pays this many times 10% of your bet. */
+  leverage: 2,
+  /** Seconds of people running to a stand before its price really goes. This is the player's warning. */
+  gather: 2.8,
+  /** How fast a run moves, as a share of the price each second, and how that grows. */
+  pace: 0.045,
+  quicken: 0.005,
+  /** Chance each second that a run ends, and how that grows. The player is shown this number. */
+  risk: 0.02,
+  nerves: 0.013,
+  /** Where a burst bubble lands, compared with where it started. */
+  burstTo: [0.62, 0.74] as const,
+  /** Where a panic lands when somebody rich steps in. */
+  rescueTo: [1.02, 1.12] as const,
+  /** How often a crowd that has just been burned runs straight to another stand. */
+  chain: 0.55,
   cashOutShare: 0.95,
-  maxCalls: 2,
-  maxContracts: 2,
 };
 
-export type TradeableId = 'harbour' | 'candle' | 'machine' | 'bone' | 'barrel' | 'lifeboat' | 'relic' | 'fog';
+export type StandId = 'harbour' | 'candle' | 'machine' | 'bone' | 'barrel' | 'lifeboat' | 'relic' | 'fog' | 'lemon';
 
-export interface Tradeable {
-  id: TradeableId;
+export interface StandDef {
+  id: StandId;
   name: string;
-  /** One line on the card. Every tradeable must play differently, not just have a different name. */
+  short: string;
+  /** Who is shouting. */
+  seller: string;
+  /** One line. Every stand must play differently, not just look different. */
   trait: string;
-  /** Seconds of warning before its news lands. */
-  tell: number;
-  /** Size of its moves, 1 is normal. */
+  /** Speed of its runs. 1 is normal. */
   swing: number;
-  /** Seconds of holding a winner for each step of nerve. */
-  ripen: number;
+  /** How nervous its runs are. 1 is normal. */
+  risk: number;
   canShort: boolean;
-  /** Price is hidden until you own it. */
+  /** It never has a panic. */
+  neverFalls?: boolean;
+  /** Price is hidden until you own some. */
   hidden?: boolean;
-  /** Share of a fall that it really suffers. */
-  cushion?: number;
-  /** Jumps by this much whenever you sabotage anything. */
-  onSabotage?: number;
+  /** A crowd rushes here whenever you ruin something. */
+  rushOnRuin?: boolean;
   up: string[];
   down: string[];
-  sabotage: string;
+  ruin: string;
 }
 
-/** The order matters. On any board, when one falls the next one along rises, and the last feeds the first. */
-export const TRADEABLES: Tradeable[] = [
+export const STANDS: StandDef[] = [
   {
     id: 'harbour',
     name: 'Harbour Homes',
-    trait: 'Oswin’s mum lives here',
-    tell: 2.6,
+    short: 'Harbour',
+    seller: 'Desmond',
+    trait: 'Steady, for a place that’s sinking',
     swing: 1,
-    ripen: 4.5,
+    risk: 1,
     canShort: true,
     up: [
       'Sea wall ‘probably fine’, says council',
       'Seafront now closer to sea. Buyers thrilled',
-      'Waves smaller than yesterday',
+      'Every room now has a pool',
     ],
     down: ['Sea found in kitchens', 'Local pier missing. So are witnesses', 'Estate agent starts praying on air'],
-    sabotage: 'Someone rang the sea wall bell',
+    ruin: 'Someone rang the sea wall bell',
   },
   {
     id: 'candle',
     name: 'Candle & Robe',
-    trait: 'Big swings when people pray',
-    tell: 2.6,
-    swing: 1.2,
-    ripen: 4.5,
+    short: 'Candles',
+    seller: 'Brother Wick',
+    trait: 'Big, slow, holy bubbles',
+    swing: 1.1,
+    risk: 0.9,
     canShort: true,
     up: ['God names favourite candle', 'Robes are back, says everyone in a robe', 'Power cut in six counties'],
     down: ['Wrong god, church admits', 'Cult goes electric', 'Choir asks for money back'],
-    sabotage: 'Church shut. ‘Too many candles’',
+    ruin: 'Church shut. ‘Too many candles’',
   },
   {
     id: 'machine',
     name: 'The Machine',
-    trait: 'Twitches early. It already knows',
-    tell: 4.2,
-    swing: 1,
-    ripen: 4.5,
+    short: 'Machine',
+    seller: 'Unit 4',
+    trait: 'Goes up fast. Goes off early',
+    swing: 1.55,
+    risk: 1.7,
     canShort: true,
     up: ['Computer apologises in advance', 'Machine promoted. By Machine', 'Machine passes exam it wrote'],
     down: [
@@ -91,15 +97,16 @@ export const TRADEABLES: Tradeable[] = [
       'Data centre underwater, literally',
       'Machine takes up painting. Refuses to stop',
     ],
-    sabotage: 'Machine unplugged by hand. Whose hand?',
+    ruin: 'Machine unplugged by hand. Whose hand?',
   },
   {
     id: 'bone',
     name: 'Bone Futures',
-    trait: 'Wild. Moves twice as far',
-    tell: 2.2,
-    swing: 1.8,
-    ripen: 5.5,
+    short: 'Bones',
+    seller: 'Gerald',
+    trait: 'Wild, both ways',
+    swing: 1.35,
+    risk: 1.2,
     canShort: true,
     up: [
       'Graveyard reports record footfall',
@@ -107,53 +114,56 @@ export const TRADEABLES: Tradeable[] = [
       'Nation’s dead ‘surprisingly organised’',
     ],
     down: ['Too many bones, say experts', 'Femur bubble bursts', 'Bones were wood, buyers learn'],
-    sabotage: 'Crypt left open overnight. Stock walks out',
+    ruin: 'Crypt left open overnight. Stock walks out',
   },
   {
     id: 'barrel',
     name: 'Salt & Barrel',
-    trait: 'Slow and steady. Nerve builds fast',
-    tell: 2.6,
+    short: 'Barrels',
+    seller: 'Big Norman',
+    trait: 'Slow. Hardly ever bursts',
     swing: 0.6,
-    ripen: 2.2,
+    risk: 0.45,
     canShort: true,
     up: ['Family of four moves into barrel', 'Salt is the new gold, says salt man', 'Nation discovers pickling'],
     down: ['Fresh fish walks into town', 'Barrel found to contain previous owner', 'Man eats last turnip, feels fine'],
-    sabotage: 'Salt found to be sand',
+    ruin: 'Salt found to be sand',
   },
   {
     id: 'lifeboat',
     name: 'Lifeboats Ltd',
-    trait: 'Jumps when anyone commits sabotage',
-    tell: 2.6,
-    swing: 1,
-    ripen: 4.5,
+    short: 'Lifeboats',
+    seller: 'Cap’n Sue',
+    trait: 'Everyone runs here when you ruin something',
+    swing: 1.1,
+    risk: 1,
     canShort: true,
-    onSabotage: 0.09,
+    rushOnRuin: true,
     up: ['Lifeboat drill ends with no one coming back', 'Mayor seen buying oars', 'Boat with roof called ‘a house’'],
     down: ['Lifeboats ‘mostly for show’', 'Oars sold separately', 'Holes were a feature, says maker'],
-    sabotage: 'Lifeboats painted on wall, police say',
+    ruin: 'Lifeboats painted on wall, police say',
   },
   {
     id: 'relic',
     name: 'Saintly Relics',
-    trait: 'Nobody dares short it. Falls half as far',
-    tell: 2.6,
-    swing: 1,
-    ripen: 5.5,
+    short: 'Relics',
+    seller: 'Sister Pru',
+    trait: 'Nobody dares short it',
+    swing: 0.95,
+    risk: 0.9,
     canShort: false,
-    cushion: 0.5,
     up: ['Finger points at buyer. Price doubles', 'Saint confirmed dead, still working', 'Relic blinks'],
     down: ['Saint had eleven toes, all for sale', 'Holy tooth was a mint', 'Relic asks to go home'],
-    sabotage: 'Saint’s hand caught in till',
+    ruin: 'Saint’s hand caught in till',
   },
   {
     id: 'fog',
     name: 'Fog',
-    trait: 'You can’t see the price until you own it',
-    tell: 3,
-    swing: 1.4,
-    ripen: 3.5,
+    short: 'Fog',
+    seller: 'Nobody',
+    trait: 'No price till you own some',
+    swing: 1.25,
+    risk: 1,
     canShort: true,
     hidden: true,
     up: [
@@ -162,11 +172,45 @@ export const TRADEABLES: Tradeable[] = [
       'Something in fog pays well',
     ],
     down: ['Brief sunshine. Panic', 'Fog was smoke all along', 'Fog lifts. Wish it hadn’t'],
-    sabotage: 'Lighthouse switched on. Fog embarrassed',
+    ruin: 'Lighthouse switched on. Fog embarrassed',
+  },
+  {
+    id: 'lemon',
+    name: 'Pip’s Lemonade',
+    short: 'Lemonade',
+    seller: 'A smaller child',
+    trait: 'Never falls. He won’t allow it',
+    swing: 0.85,
+    risk: 1.25,
+    canShort: true,
+    neverFalls: true,
+    up: ['Boy, nine, buys Portugal', 'Lemonade now accepted as tax', 'All other drinks withdrawn. No reason given'],
+    down: ['Lemon found to be a small melon', 'Bedtime moved to seven', 'Boy’s mother asks for a word'],
+    ruin: 'Lemonade is ‘mostly sink’, says sink',
   },
 ];
 
-export const tradeable = (id: TradeableId): Tradeable => TRADEABLES.find((t) => t.id === id)!;
+export const stand = (id: StandId): StandDef => STANDS.find((t) => t.id === id)!;
+
+/** Things that go wrong in the building. Each one warns you first, then changes what you should do. */
+export const INCIDENTS = {
+  /** The boiler goes. Nobody can trade while you are put through to somewhere else. Prices carry on. */
+  explosion: { warn: 4, lasts: 10 },
+  /** Lights out. You can still trade, if you can remember where everything was. */
+  blackout: { warn: 3, lasts: 6 },
+  /** It sits on a stand until shooed. */
+  goose: { warn: 1.5, lasts: 9 },
+  /** The thing in the bay looks in. Everything holds its breath, then every run turns round. */
+  stare: { warn: 3, lasts: 3.5 },
+  /** Insurance pop-ups. One of them is real. */
+  ads: { warn: 1, lasts: 0 },
+} as const;
+export type IncidentKind = keyof typeof INCIDENTS;
+export const GOOSE_SHOOS = 3;
+/** The most adverts on screen at once. */
+export const MAX_ADS = 2;
+
+export const COVER = { cost: 60_000, pays: 500_000, seconds: 45 };
 
 /** The nine bulletins the lever draws three from. The player sees these numbers, and the odds shown are worked out from them. */
 export const BULLETINS: readonly (readonly [number, string])[] = [
@@ -179,105 +223,4 @@ export const BULLETINS: readonly (readonly [number, string])[] = [
   [3, 'It has stood up'],
   [4, 'It has seen us'],
   [5, 'It is running'],
-];
-
-export type ContractKind = 'crash' | 'save' | 'nerve' | 'clean' | 'throw' | 'both' | 'vigil' | 'streak';
-
-export interface ContractDef {
-  kind: ContractKind;
-  from: string;
-  /** {x} is replaced by the tradeable's name. */
-  title: string;
-  pitch: string;
-  reward: number;
-  /** Lost at the bell if you took it and did not do it. */
-  forfeit: number;
-  goal: number;
-  needsTarget: boolean;
-  needsShort?: boolean;
-}
-
-/** A good contract makes you play the same market in a way you otherwise would not. */
-export const CONTRACTS: ContractDef[] = [
-  {
-    kind: 'crash',
-    from: 'The Undertakers’ Guild',
-    title: 'Ruin {x}',
-    pitch: 'Below 85p at the bell. They won’t ask how.',
-    reward: 550_000,
-    forfeit: 150_000,
-    goal: 85,
-    needsTarget: true,
-  },
-  {
-    kind: 'save',
-    from: 'A worried widow',
-    title: 'Keep {x} afloat',
-    pitch: 'At 105p or more at the bell. It’s all she has.',
-    reward: 450_000,
-    forfeit: 100_000,
-    goal: 105,
-    needsTarget: true,
-  },
-  {
-    kind: 'nerve',
-    from: 'Mags',
-    title: 'Show some spine',
-    pitch: 'Cash in one trade at times three.',
-    reward: 300_000,
-    forfeit: 100_000,
-    goal: 1,
-    needsTarget: false,
-  },
-  {
-    kind: 'clean',
-    from: 'The Regulator',
-    title: 'Behave yourself',
-    pitch: 'No sabotage all day. He’ll be watching.',
-    reward: 250_000,
-    forfeit: 250_000,
-    goal: 1,
-    needsTarget: false,
-  },
-  {
-    kind: 'throw',
-    from: 'Sterling Vane',
-    title: 'Lose to me',
-    pitch: 'Close a trade at least £60k down. He wants to enjoy it.',
-    reward: 350_000,
-    forfeit: 100_000,
-    goal: 60_000,
-    needsTarget: false,
-  },
-  {
-    kind: 'both',
-    from: 'The Twins',
-    title: 'Both sides of {x}',
-    pitch: 'Make money buying it and make money shorting it.',
-    reward: 500_000,
-    forfeit: 100_000,
-    goal: 2,
-    needsTarget: true,
-    needsShort: true,
-  },
-  {
-    kind: 'vigil',
-    from: 'The Church',
-    title: 'Keep faith with {x}',
-    pitch: 'Hold it 18 seconds without letting go.',
-    reward: 300_000,
-    forfeit: 100_000,
-    goal: 18,
-    needsTarget: true,
-  },
-  {
-    kind: 'streak',
-    from: 'PENNY',
-    title: 'Be like me',
-    pitch: 'Three winning trades in a row. No mistakes. :)',
-    reward: 350_000,
-    forfeit: 100_000,
-    goal: 3,
-    needsTarget: false,
-  },
 ];

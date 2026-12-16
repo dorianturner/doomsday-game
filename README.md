@@ -1,10 +1,12 @@
-# Thirty Days Left
+# Shorting Doomsday
+
+**Play it: https://shorting-doomsday.vercel.app**
 
 Get rich from the end of the world, then buy a way out for your three-person office.
 
 A dark comedy trading game. The old gods are rising, the Machine is taking over, and the market is open as normal.
 
-![The market, with the thing in the bay behind it](docs/pictures/market.png)
+![The pit, where four sellers are swelling and the thing in the bay is watching](docs/pictures/pit.png)
 
 ## Run it
 
@@ -21,6 +23,7 @@ npm run dev        # play at http://localhost:5173
 | `npm run bots` | Robots play 500 days each way and report the money. Run after changing any number or rule. |
 | `npm run campaign` | Robots play the whole ten days. Run after changing prices in the story. |
 | `npm run shots` | Plays every screen, saves pictures to `shots/`, fails on errors. First time: `npx playwright install chromium`. |
+| `npm run content` | Writes every line in the game to `docs/CONTENT.md`, with what the owner has approved. |
 | `npm run build` | Website build in `dist/`. |
 | `npm run build:single` | The whole game as one HTML file in `dist-single/`. |
 

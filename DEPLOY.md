@@ -1,6 +1,8 @@
 # Deploying
 
-**Today there is no live site and no automatic deployment.** Pushing to GitHub runs the checks and nothing else. An agent must not publish anything unless the owner asks for that release.
+**The live game is https://shorting-doomsday.vercel.app**, hosted on Vercel.
+
+**Anything that lands on `main` is meant to go live**, so `main` must always be playable. Work on a branch, open a pull request, and merge when the checks are green. Merging is the owner's call.
 
 ## Before any release
 
@@ -12,6 +14,7 @@ npm run bots
 npm run campaign
 npm run shots     # then look at the pictures
 npm run build
+npm run story     # clicks through all ten days in the real build
 npm run preview   # play one story day and one wild day in the real build
 ```
 
@@ -26,13 +29,28 @@ Then raise the version with `npm version patch` (fixes) or `npm version minor` (
 
 ## Where it can go
 
-### A private link, for playtests
+### Vercel, the live playtest
+
+**Connect it once.** Until this is done, pushing does not update the live game.
+1. In the Vercel dashboard, open the project `shorting-doomsday`, then Settings, then Git.
+2. Choose GitHub, install the Vercel app when asked, and give it access to `dorianturner/game`.
+3. Connect that repository. Keep `main` as the production branch.
+
+**After that:**
+- A push to `main` builds and replaces the live game.
+- A push to any other branch gets its own preview address. Only people on the Vercel team can open previews.
+- The settings are in `vercel.json`. No keys or environment settings are needed.
+- If a release is bad, use Instant Rollback in the Vercel dashboard, then fix it on a branch.
+
+To put out only what the owner has approved, set `VITE_APPROVED_ONLY=1` in the project's environment settings.
+
+### One file, to send to someone
 `npm run build:single` puts the whole game in one file, `dist-single/index.html`. Send that file, or host it anywhere.
 
 ### itch.io, for public playtests
 ```bash
 npm run build
-cd dist && zip -r ../thirty-days-left.zip . && cd ..
+cd dist && zip -r ../shorting-doomsday.zip . && cd ..
 ```
 Upload the zip as an HTML project and tick "This file will be played in the browser". `index.html` must be at the top of the zip, which is why you zip from inside `dist`. Set it to 1280 × 720 with the fullscreen button on.
 

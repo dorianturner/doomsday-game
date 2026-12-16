@@ -1,5 +1,5 @@
 {
-  "name": "thirty-days-left",
+  "name": "shorting-doomsday",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,9 @@
     "build:single": "vite build --mode single",
     "format": "prettier --write src tools tests",
     "campaign": "tsx tools/campaign.ts",
-    "shots": "tsx tools/shots.ts"
+    "shots": "tsx tools/shots.ts",
+    "story": "tsx tools/story.ts",
+    "content": "tsx tools/content.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

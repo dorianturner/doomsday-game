@@ -1,34 +1,43 @@
 /** Words that depend on what you did. Kept apart from the screens so a test can read every one of them. */
-import { worth, willFlood, type Day, type Night } from '../sim/day';
+import { worth, willFlood, type Day } from '../sim/day';
 import type { Line } from './director';
 
-/** What people say at the window once it's over. The more exactly they remember, the better this works. */
+/** What people say at the window once it's over. Nobody is mourned. Everybody is inconvenienced. */
 export function aftermathLines(d: Day): Line[] {
   const l: Line[] = [];
   const say = (who: Line['who'], text: string) => l.push({ who, text });
   if (d.flooded) {
-    say('mags', 'There go the lights.');
-    say('oswin', d.side === 'flood' ? 'Mum’s not picking up.' : 'I’ll try Mum again in a minute.');
-    const shorts = d.shorted.harbour ?? 0;
-    if (d.sabotages)
+    say('mags', 'There goes the high street.');
+    say('oswin', 'Mum’s on the roof. She says the view’s lovely.');
+    if (d.ruins)
       say(
         'mags',
-        d.sabotages > 1 ? 'Two metres of that was you.' : 'It heard you, earlier. That last metre was yours.',
+        d.ruins > 1 ? `${d.ruins} metres of that was you.` : 'It heard you, earlier. That last metre was yours.',
       );
-    else if (d.side === 'flood')
-      say(
-        'mags',
-        shorts > 1
-          ? `You shorted her street ${shorts} times today, too.`
-          : 'You won, love. This is what it looks like.',
-      );
+    else if (d.side === 'flood') say('mags', 'You made a fortune on that, you know. She’s waving at you.');
   } else {
     say('mags', 'It’s turned round. It’s going up the coast.');
     say('oswin', 'What’s up the coast?');
-    say('mags', d.side === 'hold' ? 'My sister.' : 'Little Tidmouth. Was.');
+    say(
+      'mags',
+      d.side === 'hold' ? 'My sister. She’ll give it what for.' : 'Little Tidmouth. They’d just had it painted.',
+    );
   }
   if (d.ending === 'lost') say('oswin', 'I’ve packed my things. I’ve taken the stapler.');
   return l;
+}
+
+/** The cheerful bill. Always on the same page as the profit. */
+export function bill(d: Day): [string, string][] {
+  const n = d.inconvenienced;
+  const rows: [string, string][] = [['Persons inconvenienced', n.toLocaleString('en-GB')]];
+  if (d.incidents.some((i) => i.kind === 'goose' && i.stage === 'over'))
+    rows.push(['Persons now geese', String(3 + (n % 9))]);
+  if (d.incidents.some((i) => i.kind === 'explosion' && i.stage === 'over'))
+    rows.push(['Eyebrows lost', String(40 + (n % 60))]);
+  if (d.flooded) rows.push(['Houses now boats', String(200 + (n % 190))]);
+  else if (n > 600) rows.push(['Letters of complaint', String(80 + (n % 70))]);
+  return rows;
 }
 
 export const nightTitle = (d: Day): string =>
@@ -57,27 +66,25 @@ export interface Aboard {
   oswin: boolean;
 }
 
-export function epilogue(a: Aboard, n: Pick<Night, 'nameTaken'>): { title: string; text: string } {
-  const o = n.nameTaken ? 'the junior' : 'Oswin';
-  const O = n.nameTaken ? 'The junior' : 'Oswin';
+export function epilogue(a: Aboard): { title: string; text: string } {
   if (a.you && a.mags && a.oswin)
     return {
       title: 'Everyone got out',
-      text: `Mags counts the lifeboats twice. ${O} asks if his mum can still catch up. PENNY is already in the captain’s chair.`,
+      text: `Mags counts the lifeboats twice. Oswin asks if his mum can still catch up. PENNY is already in the captain’s chair.`,
     };
   if (a.you && !a.mags && !a.oswin)
     return {
       title: 'You got out',
-      text: `Mags shakes your hand and says she’d have done the same. She wouldn’t have. ${O} waves from the window until the window goes dark.`,
+      text: `Mags shakes your hand and says she’d have done the same. She wouldn’t have. Oswin waves from the window until the water gets to it, then from the roof.`,
     };
   if (!a.you) {
     const who =
       a.mags && a.oswin
-        ? `Mags and ${o} go`
+        ? `Mags and Oswin go`
         : a.mags
           ? 'Mags goes'
           : a.oswin
-            ? `${O} goes`
+            ? `Oswin goes`
             : 'Nobody goes. The ship leaves';
     return {
       title: 'You stayed',
@@ -85,6 +92,6 @@ export function epilogue(a: Aboard, n: Pick<Night, 'nameTaken'>): { title: strin
     };
   }
   return a.mags
-    ? { title: `You left ${o}`, text: 'He said he understood. He gave you his candle, for the trip.' }
+    ? { title: `You left Oswin`, text: 'He said he understood. He gave you his candle, for the trip.' }
     : { title: 'You left Mags', text: 'She said, “Good call.” She was always right, and she hated it.' };
 }

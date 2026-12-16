@@ -19,7 +19,37 @@ export function startAudio(): void {
     ac = null;
   }
 }
-export const toggleMute = (): boolean => (muted = !muted);
+export const toggleMute = (): boolean => {
+  muted = !muted;
+  setRoar(0);
+  return muted;
+};
+
+let roar: GainNode | null = null;
+/** The noise of the crowd, 0 to 1. It is always there in the pit, so that silence means something. */
+export function setRoar(level: number): void {
+  if (!ac || !out || clock.manual) return;
+  if (!roar) {
+    const len = ac.sampleRate * 3;
+    const b = ac.createBuffer(1, len, ac.sampleRate);
+    const d = b.getChannelData(0);
+    let v = 0;
+    for (let i = 0; i < len; i++)
+      d[i] = v = v * 0.96 + (Math.random() * 2 - 1) * 0.2 * (0.7 + 0.3 * Math.sin(i / 2600) * Math.sin(i / 910));
+    const src = ac.createBufferSource();
+    const f = ac.createBiquadFilter();
+    roar = ac.createGain();
+    src.buffer = b;
+    src.loop = true;
+    f.type = 'bandpass';
+    f.frequency.value = 620;
+    f.Q.value = 0.6;
+    roar.gain.value = 0;
+    src.connect(f).connect(roar).connect(out);
+    src.start();
+  }
+  roar.gain.setTargetAtTime(muted ? 0 : level * 0.8, ac.currentTime, 0.12);
+}
 
 export function play(name: string, a = 0): void {
   soundLog.push([clock.now, name, a]);
@@ -131,6 +161,36 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     knock: () => {
       o('sine', 210, 70, 0.18, 0.4);
       noise(900, 0.06, 0.3);
+    },
+    run: () => {
+      for (let i = 0; i < 9; i++) noise(260 + (i % 3) * 120, 0.06, 0.3, i * 0.055, 2);
+    },
+    rise: () => o('triangle', 220 * 2 ** (a / 12), 226 * 2 ** (a / 12), 0.1, 0.09),
+    pop: () => {
+      o('sine', 900, 60, 0.16, 0.7);
+      noise(1400, 0.22, 0.9);
+      noise(300, 0.5, 0.5, 0.04);
+      o('sawtooth', 320, 70, 0.6, 0.1, 0.06);
+    },
+    boom: () => {
+      o('sine', 90, 20, 1.8, 1);
+      noise(120, 1.6, 1.4);
+      noise(900, 0.5, 0.9);
+      for (let i = 0; i < 7; i++) noise(2000 + i * 300, 0.08, 0.2, 0.4 + i * 0.13, 5);
+    },
+    rattle: () => {
+      for (let i = 0; i < 6; i++) o('square', 170 + (i % 2) * 40, 120, 0.04, 0.08, i * 0.07);
+    },
+    honk: () => {
+      o('sawtooth', 330, 290, 0.16, 0.16);
+      o('sawtooth', 350, 260, 0.26, 0.18, 0.2);
+    },
+    ding: () => {
+      o('sine', 1320, 1320, 0.18, 0.12);
+      o('sine', 1760, 1760, 0.3, 0.12, 0.1);
+    },
+    hold: () => {
+      [392, 494, 587, 494].forEach((f, i) => o('sine', f, f, 0.22, 0.05, i * 0.24));
     },
     seat: () => {
       o('square', 196, 196, 0.1, 0.1);

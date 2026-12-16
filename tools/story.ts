@@ -1,0 +1,106 @@
+/**
+ * Clicks through the whole ten-day story in the real build, taking every client and staying late every night.
+ * Fails if anything breaks, gets stuck or says "undefined". Run `npm run build` first, then `npm run story`.
+ * Give it a web address to test the live site instead: `npm run story -- https://…`
+ */
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+const server = process.argv[2] ? null : await preview({ preview: { port: 5198 }, logLevel: 'error' });
+const address = process.argv[2] ?? 'http://localhost:5198/';
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors: string[] = [];
+p.on('pageerror', (e) => errors.push(e.message));
+await p.addInitScript(`window.__manual = true`);
+await p.goto(address);
+await p.waitForFunction(`'game' in window`);
+await p.evaluate(`game.session.forcedSeed = ${process.env.SEED ?? 3}`);
+
+const pass = (s: number) => p.evaluate(`for (let i = 0; i < ${s * 12}; i++) game.frame(1 / 12)`);
+const scene = () => p.evaluate(`game.sceneName()`) as Promise<string>;
+/** Presses the first of these that is there and can be pressed. */
+const press = (...q: string[]) =>
+  p.evaluate(`(() => {
+    for (const q of ${JSON.stringify(q)}) {
+      const e = document.querySelector(q);
+      if (!e || e.disabled || !e.getClientRects().length) continue;
+      e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1 }));
+      e.click();
+      return q;
+    }
+    return '';
+  })()`) as Promise<string>;
+
+const answers = ['#yes', '#collude', '#lie', '#no'];
+const seen = new Set<string>();
+let last = '';
+let still = 0;
+let turn = 0;
+let trail = '';
+await pass(1);
+for (let i = 0; i < 6000 && !errors.length; i++) {
+  const now = await scene();
+  const text = (await p.evaluate(`document.body.innerText`)) as string;
+  if (/undefined|NaN|\[object/.test(text))
+    errors.push(`bad text in ${now}: ${text.match(/.{0,40}(undefined|NaN|\[object).{0,40}/)?.[0]}`);
+  const day = (await p.evaluate(`game.session.campaign?.day ?? 0`)) as number;
+  if (`${day} ${now}` !== trail) console.log((trail = `${day} ${now}`));
+  seen.add(now);
+  if (now === 'ending') break;
+  let did = '';
+  if (now === 'pit' && (await p.evaluate(`game.session.day.phase`)) === 'market') {
+    did = (await p.evaluate(`(() => {
+      const d = game.session.day, u = game.session.director.blocked?.until;
+      const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+      if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
+      for (const id of d.board) {
+        const s = d.stands[id], age = d.t - s.since;
+        if (!d.pos[id] && s.mood === 'gathering') b('#buy-' + id);
+        else if (d.pos[id] && (age > 7 || s.mood === 'dazed' || s.mood === 'calm')) b('#cash-' + id);
+      }
+      return 'trade';
+    })()`)) as string;
+    await pass(0.25);
+  } else {
+    did = await press(
+      '#new',
+      '#skip',
+      '#down',
+      '#next',
+      answers[turn % 4],
+      '#yes',
+      '[id^=see-]:not(:disabled)',
+      '#bell',
+      '#home',
+      '#after',
+      '.who:not(:has([aria-pressed=true])) [id^=seat-]',
+      '#late',
+      '#sail',
+      '#sleep',
+      `#reply-${turn % 3}`,
+      '#reply-0',
+      '#done',
+      '[id^=talk-]:not(:disabled)',
+      '#light',
+    );
+    if (answers.includes(did) || did.startsWith('#reply')) turn++;
+    await pass(0.5);
+  }
+  const state = (await p.evaluate(`game.sceneName() + game.session.day.t + document.body.innerText`)) as string;
+  still = state === last ? still + 1 : 0;
+  last = state;
+  if (still > 60)
+    errors.push(
+      `stuck in ${now} on day ${day}. Last press: ${did || 'nothing to press'}. Screen says: ${text.slice(0, 400)}`,
+    );
+}
+if (!seen.has('ending')) errors.push('never reached the ending');
+else console.log(await p.evaluate(`document.body.innerText`));
+await browser.close();
+await server?.close();
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}
+console.log('The whole story played through.');

@@ -4,51 +4,45 @@ import { play } from '../ui/audio';
 import { view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { clearSave, save } from '../app/save';
-import { openDay, session } from '../app/session';
-import { floodChance, night as settle, type Day } from '../sim/day';
-import { bankDay, isLastDay, nextDay, script, seatsAffordable } from '../story/campaign';
-import { nightNote, nightTitle } from '../story/lines';
+import { session } from '../app/session';
+import { floodChance, type Day } from '../sim/day';
+import { bankDay, isLastDay, script, seatsAffordable } from '../story/campaign';
+import { bill, nightNote, nightTitle } from '../story/lines';
 import { ending } from './ending';
-import { paper } from './paper';
+import { evening } from './evening';
 
-/** The ledger. In the story it leads to tomorrow, and on the last night it sells you seats. */
+/** The ledger. In the story it leads to the evening, and on the last night it sells you seats. */
 export const night: Scene = {
   name: 'night',
   enter() {
     view.stage = 'night';
     const d = session.day;
     const c = session.campaign;
-    const n = settle(d);
     const lastNight = !c || isLastDay(c);
     const price = d.seatPrice;
     if (c) bankDay(c, d);
-    const seats = c ? seatsAffordable(c, price) : n.seats;
+    const seats = c ? seatsAffordable(c, price) : Math.min(3, Math.floor(d.cash / price + 1e-6));
     const wall = floodChance({ ...d, shown: 0 });
     const tomorrow = c && !lastNight ? script({ ...c, day: c.day + 1 }).setup.seatPrice : 0;
-    const names = ['You', 'Mags', n.nameTaken ? 'The junior' : 'Oswin'];
+    const names = ['You', 'Mags', 'Oswin'];
+    const row = ([a, b]: [string, string]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`;
 
     overlay(`<section class="end"><h1>${nightTitle(d)}</h1><p>${nightNote(d, money, d.cash / (d.flooded ? wall : 1 - wall))}</p>${chart(d)}
-      <div class="led"><span>The desk finished with</span><b>${money(n.gross)}</b>
-        ${d.owed ? `<span>${n.nameTaken ? 'Line Four couldn’t be paid. It took Oswin’s name instead. Nobody can remember it.' : 'Line Four, repaid'}</span><b>${n.repaid ? `-${money(d.owed)}` : ''}</b>` : ''}
-        ${c ? `<span>In the bank</span><b>${money(c.bank)}</b>` : ''}
-        <span>${lastNight ? 'A seat on the ship' : 'A seat today, and tomorrow'}${d.calls.includes('penny') ? '. PENNY booked one too, so it costs more' : ''}</span><b>${money(price)}${tomorrow ? ` → ${money(tomorrow)}` : ''}</b></div>
+      <div class="led">${row(['The desk finished with', money(d.cash)])}${c ? row(['In the bank', money(c.bank)]) : ''}
+        ${row([lastNight ? 'A seat on the ship' : 'A seat today, and tomorrow', `${money(price)}${tomorrow ? ` → ${money(tomorrow)}` : ''}`])}${bill(d).map(row).join('')}</div>
       ${
         lastNight
           ? `<p><b>${seats === 3 ? 'You can save everyone.' : seats ? `You can afford ${seats === 1 ? 'one seat' : 'two seats'}. Who goes?` : 'You can’t afford a single seat.'}</b></p>
            ${seats ? `<div class="who">${names.map((x, i) => `<button id="seat-${i}">${esc(x)}<small></small></button>`).join('')}</div>` : ''}
            <div class="row"><button class="go" id="sail">${seats ? 'Sail' : 'Watch it leave'}</button></div>`
           : `<p><b>${seats === 3 ? 'Today, that would save everyone. The ship doesn’t sail until day 30.' : seats ? `Today, that would buy ${seats === 1 ? 'one seat' : 'two seats'}.` : 'Not enough for a seat yet.'}</b></p>
-           <div class="row"><button class="go" id="tomorrow">Come in tomorrow</button></div>`
+           <div class="row"><button class="go" id="late">Stay late</button></div>`
       }
       </section>`);
 
     if (!lastNight && c) {
-      nextDay(c);
       save(c);
-      click('#tomorrow', () => {
-        openDay(c);
-        go(paper);
-      });
+      click('#late', () => go(evening));
       return;
     }
     if (c) clearSave();
@@ -72,7 +66,7 @@ export const night: Scene = {
       );
     click('#sail', () => {
       if (seats && !aboard.some(Boolean)) return play('bad');
-      go(ending({ you: aboard[0], mags: aboard[1], oswin: aboard[2] }, n));
+      go(ending({ you: aboard[0], mags: aboard[1], oswin: aboard[2] }));
     });
   },
 };

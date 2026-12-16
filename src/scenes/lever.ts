@@ -56,7 +56,7 @@ function heartbeats(seconds: number, faster = false): void {
 
 function draw(step: 'choose' | 'wait' | 'decide'): void {
   const d = session.day;
-  const tipped = d.calls.includes('mags') && d.shown < 3;
+  const tipped = d.setup.tip && d.shown < 3;
   const chance = winChance(d, true);
   const head = d.side
     ? `${money(d.stake)} says it ${d.side === 'hold' ? 'holds' : 'floods'}`
@@ -65,12 +65,12 @@ function draw(step: 'choose' | 'wait' | 'decide'): void {
     .map((i) =>
       i < d.shown
         ? `<div class="nc up">${esc(bulletin(d, i)[1])}<b>+${bulletin(d, i)[0]}m</b></div>`
-        : `<div class="nc ${i === d.shown ? 'next' : ''}">${i === 2 && tipped ? `Mags says<br>+${bulletin(d, 2)[0]}m` : `Bulletin ${i + 1}`}</div>`,
+        : `<div class="nc ${i === d.shown ? 'next' : ''}">${i === 2 && tipped ? `Hoshino says<br>+${bulletin(d, 2)[0]}m` : `Bulletin ${i + 1}`}</div>`,
     )
     .join('');
   const middle = d.side
-    ? `<div id="odds">${pct(chance)}<small>${tipped ? `your real chance, knowing what Mags knows. Vane thinks ${pct(winChance(d))}` : 'chance you win'}</small></div><div id="news">${cards}</div>`
-    : `<p>${d.sabotages ? `Your sabotage has already raised the sea ${d.sabotages} metre${d.sabotages > 1 ? 's' : ''}. ` : ''}Three bulletins will land. Each one raises it more. They’re drawn from these nine:</p>
+    ? `<div id="odds">${pct(chance)}<small>${tipped ? `your real chance, knowing what Mr Hoshino knows. Vane thinks ${pct(winChance(d))}` : 'chance you win'}</small></div><div id="news">${cards}</div>`
+    : `<p>${d.ruins ? `What you ruined has already raised the sea ${d.ruins} metre${d.ruins > 1 ? 's' : ''}. ` : ''}Three bulletins will land. Each one raises it more. They’re drawn from these nine:</p>
        <div class="chips">${BULLETINS.map((b) => `<span>+${b[0]}m</span>`).join('')}</div>`;
   overlay(`<section id="lv"><h1>${head}</h1>${gauge(d)}${middle}<div id="act"></div></section>`, 'dark');
 
@@ -79,7 +79,7 @@ function draw(step: 'choose' | 'wait' | 'decide'): void {
   if (step === 'choose') {
     const p = floodChance(d);
     const mine = floodChance(d, true);
-    const tip = (f: number) => (tipped ? `<span>Mags’s tip makes it ${pct(f)}</span>` : '');
+    const tip = (f: number) => (tipped ? `<span>Mr Hoshino’s note makes it ${pct(f)}</span>` : '');
     act.innerHTML = `<button class="go" id="flood">It floods<span>${pct(p)} likely. Win ${money(d.stake / p)}</span>${tip(mine)}</button>
       <button class="go q" id="hold">It holds<span>${pct(1 - p)} likely. Win ${money(d.stake / (1 - p))}</span>${tip(1 - mine)}</button>
       <p class="full">Sterling Vane is on the line. He’ll take whichever side you don’t.</p>`;
