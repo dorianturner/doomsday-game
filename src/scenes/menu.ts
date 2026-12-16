@@ -1,4 +1,3 @@
-import { $ } from '../ui/dom';
 import { click, overlay, panel, showTopBar, unpinAll } from '../ui/chrome';
 import { startAudio } from '../ui/audio';
 import { resetView, view } from '../ui/view';
@@ -8,6 +7,7 @@ import { openDay, session } from '../app/session';
 import { newCampaign } from '../story/campaign';
 import { HALFWAY_DAY, halfway } from '../story/demo';
 import { opening } from './opening';
+import { count } from './count';
 import { evening } from './evening';
 import { paper } from './paper';
 
@@ -20,7 +20,6 @@ export const menu: Scene = {
     showTopBar(false);
     panel('');
     unpinAll();
-    $('#after').hidden = true;
     const saved = load();
     overlay(`<section id="title"><h1>Shorting<br>Doomsday</h1><div>
       <p>The world is ending. You run a tiny trading desk. Promise everyone everything, get filthy rich, and buy a way out for your three-person office.</p>
@@ -35,7 +34,7 @@ export const menu: Scene = {
       const c = saved ?? halfway(seed());
       if (!saved) save(c);
       openDay(c);
-      go(c.evening ? evening : paper);
+      go(!c.evening ? paper : c.rung ? evening : count);
     });
     click('#new', () => {
       startAudio();

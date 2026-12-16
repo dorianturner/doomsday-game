@@ -1,30 +1,50 @@
 /**
- * The waiting room. Each client has three visits: the first, one after you kept your promise, and one after you didn't.
- * What they say next time depends on what you did in the pit, not on how polite you were.
+ * The waiting room. A visit is a short conversation that writes a contract:
  *
- * Money is a share of what's on the desk that day, so a job is worth the same effort on day two and day nine.
+ *   1. They say what they want. The first line depends on how you treated them last time.
+ *   2. You say one of three things. What you say decides which two deals they will offer.
+ *   3. You pick a deal: push for more, scheme with them, or listen. Then the contract goes on the desk.
+ *
+ * Money is counted in chips, so a job is worth the same effort on day two and day nine.
  */
-import type { StandId } from '../../sim/content';
-import type { JobKind, Wave } from '../../sim/day';
-import type { PaperItem } from '../factions';
+import type { ClientId, Dir, JobKind, Plan, StandId } from '../../sim/types';
 
-export type ClientId = 'pellow' | 'hoshino' | 'pip' | 'crumb' | 'thrupp' | 'vane';
-export type Answer = 'yes' | 'collude' | 'lie' | 'no';
+export type { ClientId } from '../../sim/types';
+export type Deal = 'push' | 'scheme' | 'listen';
 
-export interface Pitch {
-  hello: string;
-  /** Things you can ask. Each can be asked once. `pays` raises the fee. */
-  asks: { say: string; back: string; pays?: number }[];
-  job: { kind: JobKind; target?: StandId; goal: number; reward: number; title: string };
-  /** They do something at a set time, and you know about it first. Pays less, because you'll make it back. */
-  collude?: { offer: string; wave: Omit<Wave, 'tag'> & { headline: string }; note: string };
-  kept: PaperItem;
-  broken: PaperItem;
+export interface PaperItem {
+  title: string;
+  text: string;
+}
+export interface Visit {
+  day: number;
+  /** What they want. Said every time. */
+  want: string;
+  /** Said first, depending on what you did last time. Left out on a first visit. */
+  after?: { kept: string; broken: string; refused: string };
+  ask: { say: string; back: string; opens: [Deal, Deal] }[];
+  /** They agree to pay a quarter more. */
+  push: string;
+  /** They make something happen in the Pit, and tell you when. It costs you two fifths of the pay. */
+  scheme: { back: string; note: string; plan: Omit<Plan, 'tag'> };
+  /** They let something slip. It is true. */
+  listen: { back: string; note: string; plan?: Omit<Plan, 'tag'> };
+  job: { kind: JobKind; target?: StandId; dir?: Dir; goal?: number; secs?: number; pays: number; title: string };
+  yes: string;
+  no: string;
+  paper: { kept: PaperItem; broken: PaperItem; refused: PaperItem };
 }
 export interface Client {
   id: ClientId;
   name: string;
   about: string;
-  replies: Record<Answer, string>;
-  visits: { first: Pitch; kept: Pitch; broken: Pitch };
+  /** How you put each deal to them. */
+  deals: Record<Deal, string>;
+  /** Said as they leave, if you refuse them when they're already cross. Something is going to happen in the Pit. */
+  threat: string;
+  /** What the sabotage is, in one line, for the strip above the stalls. */
+  sabotage: string;
+  /** Who they have an opinion about, and what they say if that person was looked after, or let down. */
+  gossip: { about: ClientId; kept: string; broken: string };
+  visits: Visit[];
 }

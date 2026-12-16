@@ -6,7 +6,7 @@ Get rich from the end of the world, then buy a way out for your three-person off
 
 A dark comedy trading game. The old gods are rising, the Machine is taking over, and the market is open as normal.
 
-![The pit, where four sellers are swelling and the thing in the bay is watching](docs/pictures/pit.png)
+![The pit: four stalls, a crowd, a man with a red umbrella, and the thing in the bay watching](docs/pictures/pit.png)
 
 ## Run it
 
@@ -22,7 +22,7 @@ The first run installs what the game needs. If your Node is too old, it says so 
 | Command | What it does |
 |---|---|
 | `npm run check` | Types and tests. Run before every commit. |
-| `npm run bots` | Robots play 500 days each way and report the money. Run after changing any number or rule. |
+| `npm run bots` | Robots play hundreds of days each way, on every stall under every law, and report the money. Run after changing any number or rule. |
 | `npm run campaign` | Robots play the whole ten days. Run after changing prices in the story. |
 | `npm run shots` | Plays every screen, saves pictures to `shots/`, fails on errors. First time: `npx playwright install chromium`. |
 | `npm run content` | Writes every line in the game to `docs/CONTENT.md`, with what the owner has approved. |

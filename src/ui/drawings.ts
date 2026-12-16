@@ -1,6 +1,4 @@
 /** Small pictures used inside the HTML screens. */
-export const LEVER = `<svg viewBox="0 0 110 190" aria-hidden="true"><rect x="22" y="78" width="66" height="106" rx="9" fill="#0a090b"/><rect x="28" y="84" width="54" height="94" rx="6" fill="#3a3640"/><rect x="48" y="90" width="14" height="80" rx="7" fill="#0a090b"/><g id="arm"><rect x="49" y="26" width="12" height="104" rx="5" fill="#a89d86"/><rect x="57" y="26" width="4" height="104" fill="#6a6252"/><circle cx="55" cy="26" r="23" fill="#6f0d12"/><circle cx="55" cy="24" r="21" fill="#b3141b"/><ellipse cx="47" cy="15" rx="7" ry="5" fill="#f3a79c"/></g><text x="55" y="188" text-anchor="middle" fill="#d8ceb6" font-size="22" font-family="Grenze Gotisch,serif" font-weight="700" id="levt">All in</text></svg>`;
-
 export const THING = `<svg viewBox="0 0 220 130" aria-hidden="true"><rect width="220" height="130" fill="#a89d86"/><circle cx="178" cy="28" r="14" fill="#d8ceb6"/><path d="M48 104C44 40 76 14 108 14s66 26 60 90z" fill="#0a090b"/><path d="M168 100c26-8 30-40 14-58 16 2 34 34 18 62z" fill="#0a090b"/><g fill="#d8ceb6"><circle cx="90" cy="54" r="9"/><circle cx="122" cy="50" r="12"/><circle cx="106" cy="78" r="6"/></g><g fill="#0a090b"><circle cx="91" cy="55" r="4"/><circle cx="123" cy="52" r="5"/></g><path d="M0 98q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v32H0z" fill="#5b5548"/></svg>`;
 
 const pic = (inside: string) =>
@@ -23,6 +21,3 @@ export const PICTURES = {
     '<ellipse cx="60" cy="48" rx="26" ry="33" fill="#0a090b"/><path d="M42 40l8 8 8-10 8 12 8-10 6 6" stroke="#d8ceb6" stroke-width="3" fill="none"/><path d="M40 78h40l8 8H32z" fill="#5b5548"/>',
   ),
 };
-
-export const GOOSE =
-  '<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M18 62Q14 92 56 92T104 62Q98 46 74 52T40 48L44 18Q42 4 30 8 20 12 22 22z" fill="#d8ceb6"/><path d="M22 14L2 20l20 6z" fill="#b3141b"/><circle cx="31" cy="16" r="3.4" fill="#0a090b"/><path d="M27 10l10 3" stroke="#0a090b" stroke-width="2.6"/><path d="M50 60q24-6 42 6-20 16-42-6z" fill="#a89d86"/><path d="M50 92v8M66 92v8" stroke="#b3141b" stroke-width="4"/></svg>';

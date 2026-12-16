@@ -1,0 +1,572 @@
+/**
+ * How each of the seven stalls behaves. One entry per stall: what happens when its crowd arrives, what happens every
+ * tenth of a second after that, and what the player can truthfully be told. day.ts decides when a round starts.
+ */
+import { LOOKS, LUGGAGE, MIRACLES, PICTURES, PLACES, PROPS, RULES, TUNING, type StandId } from './content';
+import { pick, rnd } from './rng';
+import type { Day, Dir, Stand, Why } from './types';
+
+export const TICK = 0.1;
+export interface Hands {
+  /** Ends the round and pays everybody out at whatever the price is now. */
+  settle(d: Day, s: Stand, why: Why): void;
+  /** Moves everything you have on one stall to another. */
+  carry(d: Day, from: StandId, to: StandId): void;
+}
+export interface Told {
+  /** What a careful player should be looking at. */
+  clue: string;
+  /** A true number, or the nearest thing this stall has to one. */
+  odds: string;
+  /** How close it is to going, 0 to 1. */
+  strain: number;
+  /** Where the price lands if it goes against a buyer, or against a short, right now. */
+  bad: { buy: number; short: number };
+  /** Someone is giving the game away. */
+  hot?: boolean;
+}
+interface Stall {
+  begin(d: Day, s: Stand): void;
+  live(d: Day, s: Stand, h: Hands): void;
+  dark?(d: Day, s: Stand, h: Hands): void;
+  tell(d: Day, s: Stand): Told;
+}
+
+const between = (d: Day, a: number, b: number): number => a + rnd(d) * (b - a);
+const clamp = (v: number, a = 0, b = 1): number => Math.max(a, Math.min(b, v));
+const ease = (u: number): number => (1 - Math.cos(Math.PI * clamp(u))) / 2;
+const law = (d: Day, s: Stand) => d.setup.laws[s.id];
+const calmly = (d: Day): boolean => d.t < d.setup.safe;
+/** Sends the price somewhere over a few seconds. */
+const glide = (d: Day, s: Stand, to: number, len: number): void => {
+  s.glide = { a: s.price, b: Math.max(5, to), at: d.t, len };
+};
+/** True while it is still on its way. */
+const gliding = (d: Day, s: Stand): boolean => {
+  const g = s.glide;
+  if (!g) return false;
+  const u = (d.t - g.at) / g.len;
+  s.price = g.a + (g.b - g.a) * ease(u);
+  if (u < 1) return true;
+  s.glide = null;
+  return false;
+};
+/** How long a sudden move takes. Too quick to chase: you have to have been there already. */
+const SNAP = 0.4;
+const beat = (d: Day, s: Stand, what: string, dir: Dir | 0 = 0): void =>
+  void d.events.push({ type: 'beat', id: s.id, what, dir });
+
+/* ---------- Harbour: the tide, which is something breathing ---------- */
+
+/** Begins the next tide. It is never finished: Harbour has no rounds. */
+export function nextTide(d: Day, s: Stand): void {
+  const l = law(d, s);
+  const size = d.setup.tide * (l === 'council' ? 0.5 : l === 'bay' ? 2 : 1);
+  const slow = l === 'council' ? 0.5 : l === 'bay' ? 2 : 1;
+  const dir = (s.n.dir = s.n.dir > 0 ? -1 : 1);
+  const base = 100 * (1 - (d.setup.sink * d.t) / d.setup.seconds);
+  s.n.a = s.n.b || s.price;
+  s.n.b = base * (1 + dir * size * between(d, 0.6, 1.4));
+  s.n.at = d.t;
+  s.n.len = between(d, 8, 16) * slow;
+  const steady = calmly(d) || (l === 'machine' && !s.n.broke);
+  // Some tides have second thoughts part of the way there.
+  s.n.turn = !steady && rnd(d) < 0.3 ? between(d, 0.28, 0.6) : 0;
+  s.n.stop = l === 'church' && !calmly(d) && rnd(d) < 0.25 ? between(d, 0.3, 0.6) : 0;
+  s.n.held = 0;
+  s.since = d.t;
+  beat(d, s, 'tide', dir as Dir);
+}
+/** How far through this tide we are, 0 to 1. */
+const tideAt = (d: Day, s: Stand): number => (s.n.len ? clamp((d.t - s.n.at) / s.n.len) : 0);
+/** Where the water is, 0 at low tide to 1 at high. */
+export const water = (d: Day, s: Stand): number => {
+  const u = ease(tideAt(d, s));
+  return clamp(s.n.dir > 0 ? 1 - u : u);
+};
+export function stepHarbour(d: Day, s: Stand): void {
+  if (!s.n.len) nextTide(d, s);
+  const l = law(d, s);
+  if (s.n.held > 0) {
+    s.n.held -= TICK;
+    s.n.at += TICK;
+  } else if (s.n.stop && tideAt(d, s) >= s.n.stop) {
+    s.n.stop = 0;
+    s.n.held = between(d, 3, 6);
+    beat(d, s, 'stopped');
+  }
+  const u = tideAt(d, s);
+  if (s.n.turn && u >= s.n.turn) {
+    const now = s.n.a + (s.n.b - s.n.a) * ease(u);
+    // It lurches back past where it started, all at once. Whoever was riding it finds out together.
+    const back = s.n.a - (s.n.b - s.n.a) * 0.4;
+    const left = 0.7;
+    s.n.turn = 0;
+    s.n.a = now;
+    s.n.b = back;
+    s.n.at = d.t;
+    s.n.len = left;
+    s.n.dir = -s.n.dir;
+    beat(d, s, 'mind', s.n.dir as Dir);
+  } else if (u >= 1) nextTide(d, s);
+  if (l === 'machine' && !s.n.broke && s.n.fails && d.t >= s.n.fails) {
+    s.n.broke = 1;
+    s.n.wave = 0.26;
+    beat(d, s, 'pump', -1);
+  }
+  const stray = l === 'machine' && !s.n.broke ? 0 : 0.022;
+  if (!calmly(d) && rnd(d) < stray * TICK) {
+    s.n.wave = 0.16;
+    beat(d, s, 'wave', -1);
+  }
+  s.n.wave = (s.n.wave || 0) * 0.991;
+  s.price = (s.n.a + (s.n.b - s.n.a) * ease(tideAt(d, s))) * (1 - s.n.wave) * (1 + (rnd(d) - 0.5) * 0.01);
+}
+
+/* ---------- The other six ---------- */
+
+const candleWax = (s: Stand): number => s.n.wax / s.n.burn;
+
+const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
+  candle: {
+    begin(d, s) {
+      const l = law(d, s);
+      s.n.wax ??= between(d, 5, 18) * (l === 'council' ? 0.5 : l === 'church' ? 1.5 : 1);
+      s.n.full = Math.max(s.n.full || 0, s.n.wax);
+      s.n.burn = [1, 1, 1.7, 2.6][s.mobs];
+      s.n.grow =
+        [0.034, 0.034, 0.058, 0.092][s.mobs] * (l === 'council' ? 1.75 : l === 'church' ? 0.85 : l === 'bay' ? 1.2 : 1);
+    },
+    live(d, s, h) {
+      s.price *= 1 + (s.n.grow + (rnd(d) - 0.5) * 0.05) * TICK;
+      s.n.wax -= s.n.burn * TICK;
+      const risk = candleRisk(d, s);
+      if (s.n.wax <= 0 || (!calmly(d) && rnd(d) < 1 - (1 - risk) ** TICK)) out(d, s, h);
+    },
+    dark(d, s, h) {
+      s.price *= 1 - 0.028 * TICK;
+      if (d.t >= s.n.relight || rnd(d) < 0.05 * TICK) {
+        s.price *= 1.2;
+        beat(d, s, 'relit', 1);
+        h.settle(d, s, 'good');
+      }
+    },
+    tell(d, s) {
+      const l = law(d, s);
+      if (s.phase === 'dark') {
+        const hot = d.t > s.n.relight - 1.3;
+        return {
+          clue: hot ? 'He’s patting his pockets' : 'Out. He’s looking for a match',
+          odds: 'Sliding in the dark',
+          strain: hot ? 0.9 : 0.4,
+          bad: { buy: s.price * 0.9, short: s.price * 1.2 },
+          hot,
+        };
+      }
+      const secs = candleWax(s);
+      const size = ['', 'A small crowd', 'A big crowd', 'Everyone’s here'][s.mobs] ?? '';
+      const low = s.n.wax <= 3;
+      const left = l === 'machine' ? (low ? 'Flickering' : 'Electric') : low ? 'Down to the stub' : wax(s.n.wax);
+      return {
+        clue: s.phase === 'calm' ? (l === 'machine' ? 'Electric' : 'Waiting for a new candle') : `${left}. ${size}`,
+        odds:
+          s.phase === 'calm' || s.phase === 'dazed'
+            ? 'Not lit'
+            : s.phase === 'gather'
+              ? 'They’re running in!'
+              : l === 'machine'
+                ? low
+                  ? 'Could go any moment'
+                  : 'Lit'
+                : `Goes out: ${Math.round(candleRisk(d, s) * 100)}% a second`,
+        strain: s.phase === 'live' ? clamp(1 - (secs - 0.5) / 7) : 0.1,
+        bad: { buy: s.price * 0.7, short: s.price * 1.1 },
+        hot: low && s.phase === 'live',
+      };
+    },
+  },
+
+  lifeboat: {
+    begin(d, s) {
+      const l = law(d, s);
+      s.n.cap = l === 'council' ? 10 : 20;
+      s.n.aboard ??= Math.floor(l === 'council' ? between(d, 1, 5) : between(d, 6, l === 'bay' ? 13 : 14));
+      s.n.gap = l === 'council' ? 1.1 : 1.9;
+      s.n.floats = l === 'church' && rnd(d) < 0.25 ? 1 : 0;
+      nextAboard(d, s);
+    },
+    live(d, s, h) {
+      s.price *= 1 + (rnd(d) - 0.5) * 0.006;
+      if (d.t < s.n.next) return;
+      const l = law(d, s);
+      const w = s.n.weight;
+      const room = s.n.cap - s.n.aboard;
+      if (l === 'bay' && rnd(d) < 0.42 && room > 2) {
+        s.n.cap--;
+        beat(d, s, 'nibble');
+      }
+      if (!calmly(d) && rnd(d) < (l === 'machine' ? 0.15 : l === 'council' ? 0.065 : 0.08)) {
+        beat(d, s, 'stood', -1);
+        return sink(d, s, h);
+      }
+      if (w > room && !s.n.floats) {
+        if (l !== 'machine' && rnd(d) < 0.3) {
+          s.n.aboard = Math.min(s.n.cap - 1, Math.max(0, s.n.aboard - 6) + Math.min(w, 6));
+          s.price *= 1.08;
+          beat(d, s, 'overboard', 1);
+          return nextAboard(d, s);
+        }
+        beat(d, s, 'heavy', -1);
+        return sink(d, s, h);
+      }
+      s.n.aboard += w;
+      const g = { council: 0.021, church: 0.009, machine: 0.027, bay: 0.016, pip: 0.0165 }[l ?? 'pip'];
+      s.price *= 1 + g * w * (s.n.aboard > s.n.cap * 0.7 ? 1.5 : 1);
+      beat(d, s, 'aboard', 1);
+      if (s.n.aboard >= s.n.cap) {
+        s.price *= 1.2;
+        beat(d, s, 'sails', 1);
+        return h.settle(d, s, 'good');
+      }
+      nextAboard(d, s);
+    },
+    tell(d, s) {
+      const room = s.n.cap - s.n.aboard;
+      const on = s.phase === 'gather' || s.phase === 'live';
+      return {
+        clue: on
+          ? `Next: ${law(d, s) === 'machine' ? `${s.s.what} (${s.n.weight})` : s.s.look}`
+          : 'A new boat’s coming',
+        odds: on ? `${s.n.aboard} of ${s.n.cap}. Room for ${room}` : 'Tied up',
+        strain: on ? clamp(s.n.aboard / s.n.cap) ** 2 : 0,
+        bad: { buy: s.price * 0.66, short: s.price * 1.2 },
+        hot: on && room <= 3,
+      };
+    },
+  },
+
+  lemon: {
+    begin(d, s) {
+      const l = law(d, s);
+      const known = PROPS.filter((p) => d.setup.props.includes(p.id) && (p.id !== 'brush' || neighbour(d, s)));
+      const p = known.find((q) => q.id === s.s.prop) ?? pick(d, known);
+      s.s.prop = p.id;
+      s.n.usual ??= rnd(d) < (s.n.odds ?? 0.68) ? 1 : 0;
+      s.n.stage = 0;
+      s.n.wait = l === 'council' ? 4.4 : 2.2;
+      s.s.other =
+        l === 'machine'
+          ? (
+              pick(
+                d,
+                known.filter((q) => q.id !== p.id),
+              ) ?? p
+            ).id
+          : '';
+      s.n.first = rnd(d) < 0.5 ? 1 : 0;
+      s.s.target = (p.id === 'brush' ? neighbour(d, s) : p.id === 'suit' ? (other(d, s) ?? '') : '') ?? '';
+    },
+    live(d, s, h) {
+      const p = PROPS.find((q) => q.id === s.s.prop)!;
+      const steps = s.n.usual ? p.usual : p.odd;
+      if (s.glide) {
+        if (!gliding(d, s)) s.n.stage++;
+        return;
+      }
+      s.price *= 1 + (rnd(d) - 0.5) * 0.008;
+      if (d.t < (s.n.next || 0)) return;
+      if (s.n.stage >= steps.length) return h.settle(d, s, s.price < s.from * 0.95 ? 'burst' : 'good');
+      const far = { council: 0.55, bay: 1.8 }[law(d, s) as string] ?? 1;
+      const [by, secs] = steps[s.n.stage];
+      if (s.n.stage === 0) {
+        if (p.id === 'brush' && s.n.usual && s.s.target) {
+          const t = d.stands[s.s.target];
+          t.shut = d.t + 12;
+          t.shutBy = 'paint';
+          h.carry(d, t.id, 'lemon');
+          beat(d, s, 'painted', 1);
+        }
+        if (p.id === 'suit' && s.n.usual && s.s.target) {
+          const t = d.stands[s.s.target];
+          t.price *= 0.86;
+          if (t.id === 'harbour') t.n.wave = Math.max(t.n.wave || 0, 0.16);
+          beat(d, s, 'sued', 1);
+        }
+        beat(d, s, p.id, by > 0 ? 1 : -1);
+      }
+      glide(d, s, s.price * (1 + clamp(by * far * (by < 0 ? 0.94 : 1), -0.8, 2)), SNAP);
+      s.n.next = d.t + secs;
+    },
+    tell(d, s) {
+      const p = PROPS.find((q) => q.id === s.s.prop);
+      const o = PROPS.find((q) => q.id === s.s.other);
+      const at = s.s.target ? `. He’s looking at ${s.s.target}` : '';
+      const two = o && p ? (s.n.first ? `${p.clue}, and ${lower(o.clue)}` : `${o.clue}, and ${lower(p.clue)}`) : '';
+      const on = s.phase === 'gather' || s.phase === 'live';
+      return {
+        clue: on && p ? two || p.clue + at : 'Thinking',
+        odds: on ? 'Does the usual thing 7 times in 10' : 'Open for business',
+        strain: s.phase === 'live' ? 0.6 : 0.2,
+        bad: { buy: s.price * 0.8, short: s.price * 1.25 },
+        hot: s.phase === 'gather',
+      };
+    },
+  },
+
+  miracle: {
+    begin(d, s) {
+      const l = law(d, s);
+      s.n.hard ??=
+        l === 'council'
+          ? Math.floor(between(d, 0, 2))
+          : l === 'church'
+            ? Math.floor(between(d, 3, 5))
+            : Math.floor(between(d, 0, 5));
+      const m = MIRACLES[s.n.hard];
+      s.n.rigged ??= rnd(d) < (s.n.odds ?? m.chance) ? 1 : 0;
+      const honest = rnd(d) < (l === 'machine' ? 0.6 : 0.75);
+      s.n.props = honest === Boolean(s.n.rigged) ? 1 : 0;
+      s.n.wait = 2.6;
+    },
+    live(d, s, h) {
+      const m = MIRACLES[s.n.hard];
+      // Hush. He's concentrating.
+      if (d.t - s.since < 2.4) {
+        s.price *= 1 + (rnd(d) - 0.5) * 0.012;
+        return;
+      }
+      const down = (m.up * m.chance) / (1 - m.chance);
+      s.price = s.from * (s.n.rigged ? 1 + m.up : 1 - Math.min(0.5, down));
+      beat(d, s, s.n.rigged ? 'miracle' : 'flop', s.n.rigged ? 1 : -1);
+      h.settle(d, s, s.n.rigged ? 'good' : 'burst');
+      if (!s.n.rigged && law(d, s) === 'bay' && d.t < d.setup.seconds - 10) s.n.again = s.n.hard + 1;
+    },
+    tell(d, s) {
+      const on = s.phase === 'gather' || s.phase === 'live';
+      const m = MIRACLES[s.n.hard ?? 0];
+      const down = Math.min(0.5, (m.up * m.chance) / (1 - m.chance));
+      return {
+        clue: !on
+          ? 'Barry is having a sit down'
+          : s.n.props
+            ? 'Backstage: a wire and a trapdoor'
+            : 'Backstage: he’s reading the instructions',
+        odds: on ? `${m.name}. Manages it ${oneIn(m.chance)}` : 'Between miracles',
+        strain: s.phase === 'live' ? clamp((d.t - s.since) / 2.4) : 0.2,
+        bad: { buy: s.from * (1 - down), short: s.from * (1 + m.up) },
+        hot: s.phase === 'gather',
+      };
+    },
+  },
+
+  land: {
+    begin(d, s) {
+      const l = law(d, s);
+      s.n.bites = 0;
+      s.n.acc = l === 'machine' ? 0.64 : 0.76;
+      s.n.k = l === 'bay' ? 1.75 : l === 'council' ? 1.35 : 1;
+      s.n.wait = 2;
+      shadow(d, s);
+    },
+    live(d, s, h) {
+      s.price *= 1 + (rnd(d) - 0.5) * 0.006;
+      if (s.s.state === 'chewing') {
+        if (d.t < s.n.next) return;
+        if (s.n.bites >= 4) {
+          beat(d, s, 'full');
+          return h.settle(d, s, 'end');
+        }
+        shadow(d, s);
+        return;
+      }
+      if (d.t < s.n.next) return;
+      const l = law(d, s);
+      s.s.state = 'chewing';
+      s.n.next = d.t + between(d, 2, 3.6) * (l === 'council' ? 1.8 : 1);
+      if (s.n.skip) return beat(d, s, 'nothing');
+      if (s.n.burp) {
+        s.price *= 1 + (0.2 + 0.1 * s.n.bites + rnd(d) * 0.14) * s.n.k;
+        beat(d, s, 'burp', 1);
+        return h.settle(d, s, 'good');
+      }
+      s.n.bites++;
+      s.price *= 1 - Math.min(0.6, (0.08 + rnd(d) * 0.11) * s.n.k);
+      beat(d, s, 'bite', -1);
+    },
+    tell(d, s) {
+      const on = s.phase === 'gather' || s.phase === 'live';
+      const up = landBack(d, s);
+      const over = s.s.state === 'shadow';
+      return {
+        clue: !on
+          ? 'Edna is drawing a new map'
+          : over
+            ? s.n.rumble
+              ? `Over ${s.s.place}. His stomach’s rumbling`
+              : `Over ${s.s.place}. He’s licking his lips`
+            : 'Chewing',
+        odds: on ? `Brings it back: ${Math.round(up * 100)}%. ${s.n.bites} of 4 eaten` : 'All still there',
+        strain: on ? clamp((s.n.bites + (over ? 0.6 : 0)) / 4) : 0,
+        bad: {
+          buy: s.price * (1 - 0.14 * (s.n.k || 1)),
+          short: s.price * (1 + (0.27 + 0.1 * (s.n.bites || 0)) * (s.n.k || 1)),
+        },
+        hot: on && over,
+      };
+    },
+  },
+
+  machine: {
+    begin(d, s) {
+      const l = law(d, s);
+      const set = PICTURES.filter((p) =>
+        l === 'council' || l === 'bay' ? p.set === l : l === 'church' ? p.set === l || p.also === l : !p.set,
+      );
+      s.s.pic = (PICTURES.find((p) => p.id === s.s.pic) ?? pick(d, set)).id;
+      s.n.line = 0;
+      s.n.high = 0;
+      s.n.secs = l === 'machine' ? 0.85 : 1.3;
+    },
+    live(d, s, h) {
+      if (s.glide) {
+        gliding(d, s);
+        return;
+      }
+      // It draws fast, then lifts its pencil and thinks. The thinking is when you have to decide.
+      if (d.t < (s.n.next || 0)) return;
+      const p = PICTURES.find((q) => q.id === s.s.pic)!;
+      if (s.n.line >= p.lines.length) {
+        beat(d, s, 'signed');
+        return h.settle(d, s, 'end');
+      }
+      const by = p.lines[s.n.line];
+      if (!calmly(d) && rnd(d) < scribble(s)) {
+        s.price *= by >= 0 ? 0.78 : 1.22;
+        beat(d, s, 'scribble', by >= 0 ? -1 : 1);
+        return h.settle(d, s, by >= 0 ? 'burst' : 'turned');
+      }
+      s.n.line++;
+      s.n.high += by;
+      beat(d, s, 'line', (Math.sign(by) || 0) as Dir | 0);
+      glide(d, s, s.from * Math.max(0.15, 1 + 0.06 * s.n.high), SNAP);
+      s.n.next = d.t + s.n.secs;
+    },
+    tell(_d, s) {
+      const on = s.phase === 'gather' || s.phase === 'live';
+      return {
+        clue: !on
+          ? 'Cleaning its brushes'
+          : s.phase === 'gather'
+            ? 'It’s picking a pencil'
+            : `Line ${s.n.line} of 8. What is it?`,
+        odds:
+          s.phase === 'live' ? `Scribbles it out: ${Math.round(scribble(s) * 100)}% on the next line` : 'A blank page',
+        strain: s.phase === 'live' ? clamp(s.n.line / 8) : 0,
+        bad: { buy: s.price * 0.78, short: s.price * 1.22 },
+        hot: false,
+      };
+    },
+  },
+};
+
+/* ---------- helpers for the six ---------- */
+
+const LAND_BACK = [0.2, 0.28, 0.36, 0.45];
+const landBack = (d: Day, s: Stand): number =>
+  LAND_BACK[Math.min(3, s.n.bites ?? 0)] * (law(d, s) === 'machine' ? 0.8 : 1);
+const SCRIBBLE = [0, 0, 0.07, 0.1, 0.15, 0.21, 0.28, 0.36];
+const scribble = (s: Stand): number => SCRIBBLE[Math.min(7, s.n.line)];
+const lower = (t: string): string => t[0].toLowerCase() + t.slice(1);
+const oneIn = (p: number): string => `${Math.round(p * 10)} times in 10`;
+const wax = (w: number): string =>
+  w > 12 ? 'A tall candle' : w > 7 ? 'Half a candle' : w > 4.5 ? 'A short candle' : 'A thumb of wax';
+
+/** Chance each second that the candle goes out. Shown to the player, so it must be exactly what live() uses. */
+export function candleRisk(d: Day, s: Stand): number {
+  const l = law(d, s);
+  const draught = l === 'church' ? 0.062 : l === 'bay' ? 0.07 : 0.035;
+  return s.n.wax > 3 ? draught : 0.12 + 0.3 * (1 - Math.max(0, s.n.wax) / 3);
+}
+function out(d: Day, s: Stand, h: Hands): void {
+  s.price *= between(d, 0.64, 0.76);
+  beat(d, s, 'out', -1);
+  h.settle(d, s, 'burst');
+  s.phase = 'dark';
+  s.from = s.price;
+  s.n.relight = d.t + (law(d, s) === 'bay' && rnd(d) < 0.5 ? between(d, 1.4, 2.2) : between(d, 3, 13));
+}
+function nextAboard(d: Day, s: Stand): void {
+  const r = rnd(d) * (s.n.heavy ? 1.35 : 1);
+  const real = r < 0.45 ? 's' : r < 0.8 ? 'm' : 'b';
+  const [what, w] = LUGGAGE[real][rnd(d) < 0.5 ? 0 : 1];
+  const honest = law(d, s) === 'machine' || rnd(d) > 0.2;
+  const look = honest ? real : (['s', 'm', 'b'] as const)[Math.floor(rnd(d) * 3)];
+  s.n.weight = w;
+  s.s.what = what;
+  s.s.size = look;
+  s.s.look = LOOKS[look];
+  s.n.next = Math.max(d.t, s.phase === 'gather' ? s.since + TUNING.gather : 0) + s.n.gap;
+}
+function sink(d: Day, s: Stand, h: Hands): void {
+  s.price *= 0.66;
+  h.settle(d, s, 'burst');
+}
+function shadow(d: Day, s: Stand): void {
+  const l = law(d, s);
+  s.s.state = 'shadow';
+  s.s.place = pick(d, PLACES);
+  // `sure` is a tip-off: somebody has told you which bite he'll regret. They're usually right.
+  s.n.burp = rnd(d) < (s.n.sure === s.n.bites ? 0.72 : landBack(d, s)) ? 1 : 0;
+  s.n.rumble = rnd(d) < s.n.acc === Boolean(s.n.burp) ? 1 : 0;
+  s.n.skip = !s.n.burp && rnd(d) < (l === 'church' ? 0.2 : l === 'machine' ? 0.25 : 0) ? 1 : 0;
+  const from = s.phase === 'gather' ? s.since + s.n.wait : d.t;
+  s.n.next = from + (l === 'church' ? 3.6 : 2.2);
+}
+/** The stall next door, if Pip could paint it. */
+function neighbour(d: Day, s: Stand): StandId | '' {
+  const i = d.board.indexOf(s.id);
+  return [d.board[i + 1], d.board[i - 1]].find((id) => id && id !== 'lemon' && d.stands[id].shut <= d.t) ?? '';
+}
+const other = (d: Day, s: Stand): StandId | undefined =>
+  pick(
+    d,
+    d.board.filter((id) => id !== s.id),
+  );
+
+/* ---------- what day.ts calls ---------- */
+
+export const gatherFor = (s: Stand): number => TUNING.gather + (s.n.wait || 0);
+
+export function begin(d: Day, s: Stand): void {
+  if (s.id !== 'harbour') STALLS[s.id].begin(d, s);
+}
+export function live(d: Day, s: Stand, h: Hands): void {
+  if (s.id !== 'harbour') STALLS[s.id].live(d, s, h);
+}
+export function dark(d: Day, s: Stand, h: Hands): void {
+  if (s.id !== 'harbour') STALLS[s.id].dark?.(d, s, h);
+}
+
+export function tell(d: Day, id: StandId): Told {
+  const s = d.stands[id];
+  if (id !== 'harbour') return STALLS[id].tell(d, s);
+  const left = s.n.len ? s.n.len - (d.t - s.n.at) : 9;
+  // The water goes still before a tide that was always going to end. A tide that changes its mind gives no warning.
+  const still = left < 1.4 && !s.n.held;
+  const outward = s.n.dir > 0;
+  return {
+    clue:
+      s.n.held > 0
+        ? 'The water has stopped'
+        : still
+          ? 'Still. The gulls are landing'
+          : outward
+            ? 'Tide going out'
+            : 'Tide coming in',
+    odds: s.n.held > 0 ? 'It’ll carry on' : still ? 'About to turn' : outward ? 'Drying out' : 'Getting wetter',
+    strain: water(d, s) * 0.7,
+    bad: { buy: s.price * 0.86, short: s.price * (1 + d.setup.tide) },
+    hot: still,
+  };
+}
+export const ruleFor = (d: Day, id: StandId): string => (d.setup.laws[id] ? RULES[id][d.setup.laws[id]!] : '');

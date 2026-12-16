@@ -1,5 +1,5 @@
 /** Speech bubbles and the mumbled voices. */
-import { $ } from './dom';
+import { $, esc } from './dom';
 import { after, clock } from './clock';
 import { play } from './audio';
 
@@ -13,7 +13,8 @@ export function say(who: Who, text: string, seconds = 3.6): void {
   if (innerWidth < 720) hushAll();
   const e = document.createElement('div');
   e.className = 'bub';
-  e.textContent = text;
+  // *Stars* mean the voice goes up.
+  e.innerHTML = esc(text).replace(/\*(.+?)\*/g, '<em>$1</em>');
   $('#bubs').append(e);
   bubs[who] = {
     e,

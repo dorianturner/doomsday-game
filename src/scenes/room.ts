@@ -3,19 +3,25 @@ import { click, drawTopBar, overlay, panel, pin } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
 import { play } from '../ui/audio';
 import { hushAll, mumble, say } from '../ui/talk';
-import { view } from '../ui/view';
+import { kick, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { refresh, ringBell, session } from '../app/session';
-import { ADVANCE, FORFEIT, pitchFor, type Promise_ } from '../story/campaign';
-import { client, type Answer, type ClientId } from '../story/clients';
-import { stand } from '../sim/content';
+import { clash, gossip, opener, terms, type Promise_ } from '../story/campaign';
+import { client, visitOn, type ClientId, type Deal, type Visit } from '../story/clients';
+import { CROSS, FOND, MOODS } from '../story/mood';
+import { inFull, inShort } from '../story/terms';
 import { pit } from './pit';
 import { showPaper } from './paper';
 
 const PITCH: Record<ClientId, number> = { pellow: 330, hoshino: 170, pip: 520, crumb: 260, thrupp: 130, vane: 210 };
-const SAID: Record<Answer, string> = { yes: 'Promised', collude: 'In it together', lie: 'Lied to', no: 'Sent away' };
+const DEALS: Record<Deal, string> = {
+  push: 'A quarter more pay. A bigger penalty',
+  scheme: 'They help in the Pit. Two fifths less pay',
+  listen: 'Normal pay, and something true',
+};
+const goalOf = (v: Visit) => ({ ...v.job, goal: v.job.goal ?? 0 });
 
-/** 7am to 9am. See as many people as you like. The clock moves when you talk, and never shuts anyone out. */
+/** 7am to 9am. You see everybody. There's no clock, and the bell won't ring until they've all been heard. */
 export const room: Scene = {
   name: 'room',
   enter() {
@@ -25,7 +31,6 @@ export const room: Scene = {
     click('#read', () => {
       const back = () => {
         overlay('');
-        click('#read', () => room.enter());
         room.enter();
       };
       hushAll();
@@ -51,112 +56,118 @@ export const room: Scene = {
   },
 };
 
+const visit = (id: ClientId): Visit => visitOn(id, session.campaign.day)!;
+
 function waiting(): void {
   view.visitor = null;
-  const left = session.script.clients.filter((id) => !session.promises.some((p) => p.client === id));
-  const cards = session.script.clients
+  const ids = session.script.clients;
+  const left = ids.filter((id) => !session.promises.some((p) => p.client === id));
+  const cards = ids
     .map((id) => {
       const done = session.promises.find((p) => p.client === id);
       const c = client(id);
-      return `<button class="call" id="see-${id}" ${done ? 'disabled' : ''}><strong>${esc(c.name)}</strong>${done ? esc(SAID[done.answer]) : esc(c.about)}</button>`;
+      const r = session.campaign.clients[id];
+      const mood = r.last ? `<i class="mood m${r.mood}">${MOODS[r.mood]}</i>` : '';
+      return `<button class="call" id="see-${id}" ${done ? 'disabled' : ''}><strong>${esc(c.name)} ${mood}</strong>${
+        done
+          ? `<b>${done.taken ? 'Signed' : 'Refused'}.</b> ${esc(inShort(goalOf(visit(id))))}`
+          : `Wants: ${esc(inShort(goalOf(visit(id))))}`
+      }</button>`;
     })
     .join('');
-  panel(`<div id="say"><h2>${left.length ? 'Waiting to see you' : 'That’s everyone'}</h2><div id="calls" style="--n:${session.script.clients.length}">${cards}</div>
-    <div class="row"><button class="go ${left.length ? 'q' : ''}" id="bell">Ring the bell</button><span>${left.length ? 'See them all, or don’t.' : 'It’s nine o’clock.'}</span></div></div>`);
+  panel(`<div id="say"><h2>${left.length ? 'Waiting to see you' : 'That’s everyone'}</h2><div id="calls" style="--n:${ids.length}">${cards}</div>
+    <div class="row"><button class="go ${left.length ? 'q' : ''}" id="bell" ${left.length ? 'disabled' : ''}>Ring the bell</button><span>${
+      left.length
+        ? `The bell won’t ring till you’ve seen ${left.length === 1 ? esc(client(left[0]).name) : 'them all'}.`
+        : 'It’s nine o’clock.'
+    }</span></div></div>`);
   for (const id of left) click(`#see-${id}`, () => meet(id));
   click('#bell', () => {
+    if (left.length) return;
     ringBell();
     go(pit);
   });
 }
 
+/** A short conversation that writes a contract. */
 function meet(id: ClientId): void {
   const c = client(id);
-  const pitch = pitchFor(session.campaign, id);
-  const asked = new Set<number>();
-  let fee = 1;
+  const v = visit(id);
+  const camp = session.campaign;
   hushAll();
   play('ring');
   view.visitor = id;
   view.visitorMood = 0.15;
-  const speak = (text: string, mood = 0.1): void => {
-    $('#words').innerHTML = esc(text).replace(/\*(.+?)\*/g, '<em>$1</em>');
-    view.visitorTalk = clock.now + Math.min(3, text.length * 0.045);
-    view.visitorMood = mood;
-    mumble(PITCH[id], text);
-  };
-  const cash = session.campaign ? session.day.setup.cash : 1_000_000;
-  const pay = (share: number) => money(Math.round((cash * share) / 1000) * 1000);
+  panel(`<div id="say" class="meet"><h2>${esc(c.name)}</h2><div id="words"></div><div id="choices"></div></div>`);
 
-  const options = (): void => {
-    const asks = pitch.asks
-      .map((a, i) => (asked.has(i) ? '' : `<button class="ask" id="ask-${i}">${esc(a.say)}</button>`))
-      .join('');
-    const full = pitch.job.reward * fee;
-    $('#choices').innerHTML = `${asks ? `<div class="asks">${asks}</div>` : ''}<div class="deal">
-      <button class="go" id="yes">I’ll do it<span>${esc(goal(id))}. Pays ${pay(full)}. Let them down, lose ${pay(full * FORFEIT)}</span></button>
-      ${pitch.collude ? `<button class="go q" id="collude">What if we worked together?<span>You’ll know when it happens. Pays ${pay(full * 0.6)}</span></button>` : ''}
-      <button class="go q" id="lie">Yes (you’re lying)<span>Take ${pay(ADVANCE)} now. Don’t bother doing it</span></button>
-      <button class="go q" id="no">No</button></div>`;
-    pitch.asks.forEach((a, i) => {
-      if (!asked.has(i))
-        click(`#ask-${i}`, () => {
-          asked.add(i);
-          if (a.pays) {
-            fee *= a.pays;
-            play('cash');
-          }
-          speak(a.back, a.pays ? 0.7 : i % 2 ? 0.3 : -0.1);
-          options();
-        });
-    });
-    const decide = (answer: Answer): void => {
-      const p: Promise_ = { client: id, answer, pitch, fee };
+  const speak = (lines: string[], mood = 0.1): void => {
+    const said = lines.filter(Boolean);
+    $('#words').innerHTML = said.map((l) => `<p>${esc(l).replace(/\*(.+?)\*/g, '<em>$1</em>')}</p>`).join('');
+    const all = said.join(' ');
+    view.visitorTalk = clock.now + Math.min(3, all.length * 0.04);
+    view.visitorMood = mood;
+    mumble(PITCH[id], all);
+  };
+  const choose = (html: string): void => void ($('#choices').innerHTML = html);
+
+  const talk = (): void => {
+    speak([opener(camp, v, id), v.want]);
+    choose(
+      `<div class="asks">${v.ask.map((a, i) => `<button class="ask" id="ask-${i}">${esc(a.say)}</button>`).join('')}</div>`,
+    );
+    v.ask.forEach((a, i) => click(`#ask-${i}`, () => deals(a.back, a.opens)));
+  };
+  const deals = (back: string, opens: [Deal, Deal]): void => {
+    speak([back], 0.25);
+    choose(
+      `<div class="deal">${opens.map((d) => `<button class="go q" id="deal-${d}">${esc(c.deals[d])}<span>${DEALS[d]}</span></button>`).join('')}</div>`,
+    );
+    for (const d of opens) click(`#deal-${d}`, () => contract(d));
+  };
+  const contract = (deal: Deal): void => {
+    const said = deal === 'push' ? v.push : deal === 'scheme' ? v.scheme.back : v.listen.back;
+    if (deal === 'push') play('cash');
+    speak([said], deal === 'push' ? 0.6 : 0.3);
+    const t = terms(camp, id, v, deal);
+    const against = session.promises.filter((p) => p.taken && clash(p.visit, v));
+    const mood = camp.clients[id].mood;
+    const no =
+      camp.day < 3
+        ? `${c.name} won’t forget it.`
+        : mood === CROSS || mood === 0
+          ? `Already ${MOODS[mood]}. ${c.sabotage}, today.`
+          : `${c.name} will be ${MOODS[mood - 1]}.`;
+    const note = deal === 'scheme' ? v.scheme.note : deal === 'listen' ? v.listen.note : '';
+    play('flip');
+    choose(`<div class="contract"><div class="sheet"><h3>${esc(v.job.title)}</h3><p class="must">${esc(inFull(goalOf(v)))}</p>
+        <p>Pays <b>${money(t.reward)}</b>. ${money(t.advance)} of it now.<br>Fail, and you give that back and lose ${money(t.forfeit)} more.</p>
+        ${note ? `<p class="tipoff">${esc(note)}</p>` : ''}${mood === FOND ? '<p class="fond">A fifth extra, because they like you.</p>' : ''}
+        ${against
+          .map((p) => {
+            const worst = clash(p.visit, v) === 'never';
+            return `<p class="clash ${worst ? '' : 'careful'}">You have already promised ${esc(client(p.client).name)}: ${esc(inFull(goalOf(p.visit)))} <b>${worst ? 'You can’t keep both.' : 'You can do both, but not at once.'}</b></p>`;
+          })
+          .join('')}</div>
+      <div class="stamps"><button class="go" id="take">Take the job<span>${money(t.advance)} on your desk now</span></button>
+      <button class="go q" id="refuse">Refuse the job<span>${esc(no)}</span></button></div></div>`);
+    const decide = (taken: boolean): void => {
+      const p: Promise_ = { client: id, visit: v, deal, taken };
       session.promises.push(p);
       refresh();
-      play(answer === 'no' ? 'bad' : answer === 'lie' ? 'cash' : 'clunk');
-      if (answer !== 'no' && answer !== 'lie') pin(goal(id));
-      speak(answer === 'collude' ? `${pitch.collude!.offer}` : c.replies[answer], answer === 'no' ? -0.8 : 0.8);
-      if (answer === 'collude') pin(pitch.collude!.note);
-      $('#choices').innerHTML =
-        `<div class="deal"><button class="go" id="next">${answer === 'no' ? 'Next' : answer === 'lie' ? 'Show them out' : 'Shake on it'}</button></div>`;
-      click('#next', () => {
-        if (answer === 'collude' && $('#next').textContent !== 'Next') {
-          speak(c.replies.collude, 0.9);
-          $('#next').textContent = 'Next';
-          return;
-        }
-        waiting();
-      });
+      play('stamp');
+      kick(9);
+      $('.sheet').insertAdjacentHTML(
+        'beforeend',
+        `<b class="stamp ${taken ? '' : 'no'}">${taken ? 'Signed' : 'Refused'}</b>`,
+      );
+      const threat = !taken && camp.day >= 3 && mood <= CROSS ? c.threat : '';
+      speak([taken ? v.yes : v.no, threat || gossip(camp, id)], taken ? 0.8 : threat ? -1 : -0.6);
+      if (taken && note) pin(note);
+      $('.stamps').innerHTML = `<button class="go" id="next">Next</button>`;
+      click('#next', waiting);
     };
-    click('#yes', () => decide('yes'));
-    if (pitch.collude) click('#collude', () => decide('collude'));
-    click('#lie', () => decide('lie'));
-    click('#no', () => decide('no'));
+    click('#take', () => decide(true));
+    click('#refuse', () => decide(false));
   };
-
-  panel(`<div id="say" class="meet"><h2>${esc(c.name)}</h2><p id="words"></p><div id="choices"></div></div>`);
-  speak(pitch.hello);
-  options();
-}
-
-/** What they want, as plainly as possible. */
-function goal(id: ClientId): string {
-  const { job } = pitchFor(session.campaign, id);
-  const name = job.target ? stand(job.target).short : '';
-  const cash = session.campaign ? session.day.setup.cash : 1_000_000;
-  switch (job.kind) {
-    case 'below':
-      return `${name} under ${job.goal}p at the bell`;
-    case 'above':
-      return `${name} at ${job.goal}p or more at the bell`;
-    case 'cashIn':
-      return `Make ${money(job.goal * cash)} on ${name} in one go`;
-    case 'avoid':
-      return `Never touch ${name}`;
-    case 'inBurst':
-      return `Be holding ${name} when it bursts`;
-    case 'lose':
-      return `Lose ${money(job.goal * cash)} in one go`;
-  }
+  talk();
 }

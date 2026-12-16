@@ -1,20 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Shorting Doomsday</title>
-<meta name="claude:search" content="A dark comedy trading game. Promise everything to a waiting room of odd clients, trade in a gothic trading pit where sellers' heads swell until they pop, then stay late to bargain with a church, a council, a machine and a sea god. Drawn like a woodcut in ink, bone and blood red. Genre: trading sim, arcade gambling, comedy, cosmic horror.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-</head>
-<body>
-<main id="game">
-<canvas id="c" aria-label="A trading office with a window over a harbour. Something large is in the sea."></canvas>
-<div id="hud" hidden><span id="day"></span><b id="cash"></b><b id="clock"></b><div id="seats"></div><button id="read" hidden>Paper</button><button id="mute">Sound on</button><span id="music"><button id="music-on">Music on</button><input id="music-vol" type="range" min="0" max="1" step="0.05" aria-label="Music volume"><button id="music-next">Next tune</button></span></div>
-<div id="notes"></div><div id="bubs"></div><div id="tick" hidden role="status"></div>
-<section id="panel" hidden></section>
-<div id="over" hidden></div>
-<button id="after" class="go q" hidden></button>
-<canvas id="fx"></canvas></main>
-<script type="module" src="/src/main.ts"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Shorting Doomsday</title>
+    <meta
+      name="claude:search"
+      content="A dark comedy trading game. Promise everything to a waiting room of odd clients, trade at seven stalls that each go wrong in their own way, then stay late and talk a church, a council, a machine or a sea god into changing the rules. Drawn like a woodcut in ink, bone and blood red. Genre: trading sim, arcade gambling, comedy, cosmic horror."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+  </head>
+  <body>
+    <main id="game">
+      <canvas
+        id="c"
+        aria-label="A trading office with a window over a harbour. Something large is in the sea."
+      ></canvas>
+      <div id="hud" hidden>
+        <span id="day"></span><b id="cash"></b><b id="clock"></b>
+        <div id="seats"></div>
+        <button id="read" hidden>Paper</button><button id="mute">Sound on</button
+        ><span id="music"
+          ><button id="music-on">Music on</button
+          ><input id="music-vol" type="range" min="0" max="1" step="0.05" aria-label="Music volume" /><button
+            id="music-next"
+          >
+            Next tune
+          </button></span
+        >
+      </div>
+      <div id="notes"></div>
+      <div id="bubs"></div>
+      <div id="tick" hidden role="status"></div>
+      <section id="panel" hidden></section>
+      <div id="over" hidden></div>
+      <canvas id="fx"></canvas>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

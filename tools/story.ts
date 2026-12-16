@@ -1,5 +1,5 @@
 /**
- * Clicks through the whole ten-day story in the real build, taking every client and staying late every night.
+ * Clicks through the whole ten-day story in the real build, answering every client and ringing somebody every night.
  * Fails if anything breaks, gets stuck or says "undefined". Run `npm run build` first, then `npm run story`.
  * Give it a web address to test the live site instead: `npm run story -- https://…`
  */
@@ -32,7 +32,6 @@ const press = (...q: string[]) =>
     return '';
   })()`) as Promise<string>;
 
-const answers = ['#yes', '#collude', '#lie', '#no'];
 const seen = new Set<string>();
 let last = '';
 let still = 0;
@@ -56,8 +55,8 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
       for (const id of d.board) {
         const s = d.stands[id], age = d.t - s.since;
-        if (!d.pos[id] && s.mood === 'gathering') b('#buy-' + id);
-        else if (d.pos[id] && (age > 7 || s.mood === 'dazed' || s.mood === 'calm')) b('#cash-' + id);
+        if (!d.pos[id] && s.phase === 'gather') b((id === 'land' || (id === 'harbour' && s.n.dir < 0) ? '#short-' : '#buy-') + id);
+        else if (d.pos[id] && (age > 6 || s.phase === 'dazed' || s.phase === 'calm')) b('#cash-' + id);
       }
       return 'trade';
     })()`)) as string;
@@ -65,26 +64,25 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
   } else {
     did = await press(
       '#new',
-      '#skip',
+      '#card #skip',
       '#down',
       '#next',
-      answers[turn % 4],
-      '#yes',
+      turn % 4 === 3 ? '#refuse' : '#take',
+      turn % 2 ? '[id^=deal-]:last-child' : '[id^=deal-]',
+      `#ask-${turn % 3}`,
       '[id^=see-]:not(:disabled)',
-      '#bell',
-      '#home',
-      '#after',
-      '.who:not(:has([aria-pressed=true])) [id^=seat-]',
-      '#late',
-      '#sail',
-      '#sleep',
-      `#reply-${turn % 3}`,
-      '#reply-0',
-      '#done',
+      '#bell:not(:disabled)',
+      '#skip',
+      '.buyit:not([disabled])',
+      '#on',
+      `#far-${['notice', 'law', 'parade'][turn % 3]}`,
+      '[id^=about-]',
+      '#light.go:not(.q)',
+      `#talk-${['council', 'church', 'machine', 'bay'][day % 4]}:not(:disabled)`,
       '[id^=talk-]:not(:disabled)',
       '#light',
     );
-    if (answers.includes(did) || did.startsWith('#reply')) turn++;
+    if (/take|refuse|ask|far/.test(did)) turn++;
     await pass(0.5);
   }
   const state = (await p.evaluate(`game.sceneName() + game.session.day.t + document.body.innerText`)) as string;

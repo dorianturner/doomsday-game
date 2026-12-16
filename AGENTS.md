@@ -34,9 +34,9 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 - `src/sim` and `src/story` are pure: no DOM, no timers, no `Math.random`, no `Date`. Use `rnd(day)` for chance.
 - Players change a day only through `apply()`. Screens learn what happened only from `day.events`.
 - Timed moments use `after()` from `ui/clock.ts`, never `setTimeout`.
-- New content is data: `sim/content.ts`, `story/clients/`, `story/factions.ts`, `story/days.ts`, `story/paper.ts`, `story/tutorial.ts`, `story/opening.ts`. If content needs an `if` about one day or one stand inside the rules, add an option to `DaySetup` or `StandDef` instead.
+- New content is data: `sim/content.ts`, `story/clients/`, `story/powers.ts`, `story/days.ts`, `story/paper.ts`, `story/tutorial.ts`, `story/opening.ts`. If content needs an `if` about one day or one stand inside the rules, add an option to `DaySetup` or `StandDef` instead. How one stall behaves lives in `sim/stalls.ts`, and what a law does to it is a line in `RULES` plus the code that makes that line true.
 - **Never add an id to `story/approved.ts`.** Only the owner approves content. If you change the words of something approved, take it off the list and say so.
-- Any odds or risk shown on screen are true. They come from `sim/odds.ts` and `risk()` in `sim/day.ts`.
+- Any odds or risk shown on screen are true. They come from `tell()` in `sim/stalls.ts`. A law's line in `RULES` is true as well, and never says which way a price will go.
 - If the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves.
 - Never loosen a test to make it pass. Say what broke.
 

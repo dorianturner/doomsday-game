@@ -119,14 +119,6 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       [523, 786, 1318, 1890].forEach((f, i) => o('sine', f, f * 0.995, 1.5, 0.2 / (i + 1)));
       [523, 786, 1318].forEach((f, i) => o('sine', f, f * 0.995, 1.5, 0.18 / (i + 1), 0.28));
     },
-    heart: () => {
-      o('sine', 62, 38, 0.2, 0.75);
-      o('sine', 54, 34, 0.22, 0.55, 0.2);
-    },
-    pull: () => {
-      o('sawtooth', 60 + a * 190, 64 + a * 200, 0.07, 0.09);
-      noise(240 + a * 900, 0.05, 0.3);
-    },
     clunk: () => {
       o('sine', 95, 24, 0.9, 0.9);
       noise(200, 0.3, 0.9);
@@ -136,7 +128,6 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       noise(1700, 0.09, 0.6);
       o('sine', 170, 55, 0.35, 0.5);
     },
-    count: () => o('triangle', 260 * 2 ** (a / 12), 260 * 2 ** (a / 12), 0.08, 0.13),
     jack: () => {
       [0, 3, 7, 12, 15, 19, 24].forEach((s, i) => {
         o('triangle', 262 * 2 ** (s / 12), 262 * 2 ** (s / 12), 1, 0.16, i * 0.06);
@@ -152,13 +143,6 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     out: () => {
       o('square', 70, 48, 0.11, 0.1);
       noise(900, 0.04, 0.25);
-    },
-    tone: () => o('sine', 3100, 3080, 3.6, 0.012),
-    nerve: () => {
-      [0, 4, 7].forEach((s, i) =>
-        o('square', 330 * 2 ** ((s + a * 3) / 12), 330 * 2 ** ((s + a * 3) / 12), 0.12, 0.09, i * 0.06),
-      );
-      noise(4000, 0.2, 0.15);
     },
     knock: () => {
       o('sine', 210, 70, 0.18, 0.4);
@@ -180,19 +164,40 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       noise(900, 0.5, 0.9);
       for (let i = 0; i < 7; i++) noise(2000 + i * 300, 0.08, 0.2, 0.4 + i * 0.13, 5);
     },
-    rattle: () => {
-      for (let i = 0; i < 6; i++) o('square', 170 + (i % 2) * 40, 120, 0.04, 0.08, i * 0.07);
-    },
-    honk: () => {
-      o('sawtooth', 330, 290, 0.16, 0.16);
-      o('sawtooth', 350, 260, 0.26, 0.18, 0.2);
-    },
     ding: () => {
       o('sine', 1320, 1320, 0.18, 0.12);
       o('sine', 1760, 1760, 0.3, 0.12, 0.1);
     },
     hold: () => {
       [392, 494, 587, 494].forEach((f, i) => o('sine', f, f, 0.22, 0.05, i * 0.24));
+    },
+    /** A chip going down. `a` is how high the pile is: it climbs, so you can hear it. */
+    chip: () => {
+      const f = 900 * 2 ** (a / 24);
+      noise(f * 3, 0.03, 0.4, 0, 6);
+      o('triangle', f, f * 0.92, 0.06, 0.16);
+      o('sine', f * 2.02, f * 2, 0.04, 0.05);
+    },
+    stamp: () => {
+      o('sine', 130, 38, 0.22, 0.8);
+      noise(700, 0.08, 0.9);
+      noise(2400, 0.04, 0.3);
+    },
+    /** The ship. You'll know it. */
+    horn: () => {
+      for (const [f, v] of [
+        [87, 0.3],
+        [110, 0.24],
+        [131, 0.18],
+      ]) {
+        o('sawtooth', f, f * 0.985, 2.1, v * 0.5);
+        o('sine', f, f * 0.985, 2.3, v);
+      }
+      noise(180, 1.6, 0.12);
+    },
+    shell: () => {
+      o('sine', 1900, 420, 1.5, 0.1);
+      o('triangle', 1880, 410, 1.5, 0.05);
     },
     seat: () => {
       o('square', 196, 196, 0.1, 0.1);

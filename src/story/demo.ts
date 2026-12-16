@@ -1,6 +1,6 @@
 /**
- * The demo starts halfway: morning of day 26, five days in, everybody met at least once.
- * The bank is behind a player who holds their nerve, so the race for seats is still on.
+ * The demo starts halfway: morning of day 26, five days in, everybody met at least once, and the town already changed.
+ * The bank is behind a player who reads the stalls well, so the race for tickets is still on.
  */
 import { newCampaign, type Campaign } from './campaign';
 
@@ -9,15 +9,23 @@ export const HALFWAY_DAY = 6;
 export const halfway = (seed: number): Campaign => ({
   ...newCampaign(seed),
   day: HALFWAY_DAY,
-  bank: 12_000_000,
-  favour: { council: 1, church: -1, machine: 0, deep: 1 },
+  bank: 9_000_000,
   clients: {
-    hoshino: { visits: 3, last: 'kept' },
-    pip: { visits: 3, last: 'broken' },
-    crumb: { visits: 2, last: 'kept' },
-    pellow: { visits: 2, last: 'broken' },
-    thrupp: { visits: 2, last: 'kept' },
-    vane: { visits: 1, last: 'broken' },
+    hoshino: { mood: 3, last: 'kept' },
+    pip: { mood: 1, last: 'broken' },
+    crumb: { mood: 3, last: 'kept' },
+    pellow: { mood: 1, last: 'refused' },
+    thrupp: { mood: 2, last: 'kept' },
+    vane: { mood: 0, last: 'broken' },
   },
-  memory: { ruins: 3, inconvenienced: 2, shortedHarbour: 2 },
+  powers: { council: 3, church: 1, machine: 2, bay: 2 },
+  laws: {
+    lifeboat: { by: 'council', hold: 1, until: null },
+    harbour: { by: 'bay', hold: 1, until: null },
+    miracle: { by: 'church', hold: 1, until: null },
+  },
+  calls: { council: 2, church: 0, machine: 1, bay: 1 },
+  tickets: [{ name: 'Oswin', paid: 3_000_000 }],
+  forPip: 1,
+  memory: { ruins: 3, inconvenienced: 1800, shortedHarbour: 2 },
 });

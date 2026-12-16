@@ -13,20 +13,16 @@ import { ease, view } from './ui/view';
 import { go, sceneName, updateScene } from './app/flow';
 import { session } from './app/session';
 import { apply } from './sim/day';
-import type { IncidentKind } from './sim/content';
+import { isDark, staring } from './sim/day';
 import { rules } from './story/approved';
-import { updateHandle } from './scenes/pull-handle';
 import { menu } from './scenes/menu';
 
-/** The music steps back for tension and goes for a loss, so the game's own sounds carry those moments. */
-const TENSE: IncidentKind[] = ['explosion', 'stare', 'blackout'];
+/** The music steps back for tension and goes for the count, so the game's own sounds carry those moments. */
 function musicLevel(): number {
-  const s = view.stage;
-  if (s === 'lever' || s === 'won' || s === 'lost') return 0;
-  if (s === 'after') return view.ending === 'lost' ? 0 : 0.35;
-  if (s === 'last') return 0.25;
+  if (view.stage === 'count') return 0;
+  if (view.stage === 'evening') return 0.5;
   const d = session.day;
-  if (s === 'market' && d.incidents.some((i) => TENSE.includes(i.kind) && (i.stage === 'warning' || i.stage === 'on')))
+  if (view.stage === 'market' && (isDark(d) || staring(d) || d.sabotage.some((s) => s.stage === 'warning')))
     return 0.15;
   return 1;
 }
@@ -36,7 +32,6 @@ function frame(dt: number): void {
   advance(dt);
   expire();
   updateScene(dt);
-  updateHandle(dt);
   fadeMusic(musicLevel());
   ease(dt);
   if (clock.now - view.headlineAt > 3.2) $('#tick').hidden = true;
