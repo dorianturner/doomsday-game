@@ -5,6 +5,7 @@ import './style.css';
 import { $ } from './ui/dom';
 import { advance, clock } from './ui/clock';
 import { soundLog, synth, toggleMute } from './ui/audio';
+import { musicState, next, setVolume, toggleMusic, tracks } from './ui/music';
 import { drawNotes } from './ui/money-rain';
 import { H, W, fx, measure, place, scene, size } from './ui/scene';
 import { expire } from './ui/talk';
@@ -32,6 +33,19 @@ function frame(dt: number): void {
 }
 
 $('#mute').onclick = () => void ($('#mute').textContent = toggleMute() ? 'Sound off' : 'Sound on');
+
+const vol = $('#music-vol') as HTMLInputElement;
+function showMusic(): void {
+  const m = musicState();
+  $('#music-on').textContent = m.muted ? 'Music off' : 'Music on';
+  vol.value = String(m.muted ? 0 : m.volume);
+  $('#music-next').title = m.track ? `Playing: ${m.track}` : '';
+}
+$('#music').hidden = !tracks.length;
+$('#music-on').onclick = () => (toggleMusic(), showMusic());
+vol.oninput = () => (setVolume(Number(vol.value)), showMusic());
+$('#music-next').onclick = () => (next(), showMusic());
+showMusic();
 
 // Tests and filming drive the game by hand through this. Nothing in the game itself uses it.
 const w = window as unknown as Record<string, unknown>;
