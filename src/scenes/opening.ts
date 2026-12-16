@@ -1,4 +1,4 @@
-import { esc } from '../ui/dom';
+import { $, esc } from '../ui/dom';
 import { click, overlay } from '../ui/chrome';
 import { after } from '../ui/clock';
 import { play } from '../ui/audio';
@@ -9,11 +9,20 @@ import { OPENING } from '../story/opening';
 import { paper } from './paper';
 
 const skip = (): void => go(paper);
+let hurry = (): void => {};
 const onKey = (e: KeyboardEvent): void => {
   if (e.key === 'Escape') skip();
+  // A focused button already turns Space and Enter into a click.
+  else if (
+    (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') &&
+    !(e.target as HTMLElement).closest('button')
+  ) {
+    e.preventDefault();
+    hurry();
+  }
 };
 
-/** Plays the cards in story/opening.ts. Click to hurry one along, Skip or Escape to leave. */
+/** Plays the cards in story/opening.ts. Click anywhere (or Space) to hurry one along, Skip or Escape to leave. */
 export const opening: Scene = {
   name: 'opening',
   enter() {
@@ -33,11 +42,16 @@ export const opening: Scene = {
         'cine',
       );
       if (card.sound) play(card.sound);
-      if (card.line) after(1.2, () => mine === turn && say(card.line!.who, card.line!.text, card.seconds - 1.4));
+      if (card.line) after(0.5, () => mine === turn && say(card.line!.who, card.line!.text, card.seconds - 0.6));
       const next = (): void => {
         if (mine === turn) show(i + 1);
       };
-      click('#next', next);
+      hurry = next;
+      // Only clicks on the card itself: the menu click that started the opening must not skip its first card.
+      $('#over').onclick = (e) => {
+        const t = e.target as HTMLElement;
+        if ($('#over').contains(t) && !t.closest('#skip')) next();
+      };
       click('#skip', skip);
       after(card.seconds, next);
     };
@@ -45,5 +59,7 @@ export const opening: Scene = {
   },
   exit() {
     removeEventListener('keydown', onKey);
+    $('#over').onclick = null;
+    hurry = () => {};
   },
 };

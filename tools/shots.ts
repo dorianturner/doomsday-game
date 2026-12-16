@@ -150,13 +150,13 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await expectScene('paper');
   await shot('paper-day-two');
 
-  // One wild day, with everything going wrong.
+  // Continue with no save: halfway through the story, with everything going wrong.
   await p.evaluate(() => localStorage.clear());
   await p.reload();
   await p.waitForFunction(() => 'game' in window);
   await pass(p, 0.5);
   await p.evaluate(() => ((window as any).game.session.forcedSeed = 5));
-  await p.click('#practice');
+  await p.click('#continue');
   await pass(p, 0.5);
   await p.click('#down');
   await pass(p, 1);
@@ -220,9 +220,10 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
         document.querySelector<HTMLElement>('#seat-0')!.getAttribute('aria-pressed') === 'false' &&
         document.querySelector<HTMLElement>('#seat-0')!.click(),
     );
-  await p.click('#sail');
+  // Halfway, the ship hasn't come yet: stay late. `npm run story` sails it on the last day.
+  await p.click('#late');
   await pass(p, 1);
-  await expectScene('ending');
+  await expectScene('evening');
   await p.close();
 }
 await browser.close();
