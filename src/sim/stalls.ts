@@ -148,7 +148,8 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
   candle: {
     begin(d, s) {
       const l = law(d, s);
-      s.n.wax ??= between(d, 5, 18) * (l === 'council' ? 0.5 : l === 'church' ? 1.5 : 1);
+      // A candle somebody has told you about still keeps the law.
+      s.n.wax = (s.n.wax ?? between(d, 5, 18)) * (l === 'council' ? 0.5 : l === 'church' ? 1.5 : 1);
       s.n.full = Math.max(s.n.full || 0, s.n.wax);
       s.n.burn = [1, 1, 1.7, 2.6][s.mobs];
       s.n.grow =
@@ -237,7 +238,9 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
     begin(d, s) {
       const l = law(d, s);
       s.n.cap = l === 'council' ? 10 : 20;
-      s.n.aboard ??= Math.floor(l === 'council' ? between(d, 1, 5) : between(d, 6, l === 'bay' ? 13 : 14));
+      s.n.aboard = s.n.aboard
+        ? Math.round((s.n.aboard * s.n.cap) / 20)
+        : Math.floor(l === 'council' ? between(d, 1, 5) : between(d, 6, l === 'bay' ? 13 : 14));
       s.n.gap = l === 'council' ? 1.1 : 1.9;
       s.n.floats = l === 'church' && rnd(d) < 0.25 ? 1 : 0;
       nextAboard(d, s);
@@ -573,13 +576,16 @@ function shadow(d: Day, s: Stand): void {
 }
 /** The stall next door, if Pip could paint it. */
 function neighbour(d: Day, s: Stand): StandId | '' {
-  const i = d.board.indexOf(s.id);
-  return [d.board[i + 1], d.board[i - 1]].find((id) => id && id !== 'lemon' && d.stands[id].shut <= d.t) ?? '';
+  const up = d.board.slice(0, d.opened);
+  const i = up.indexOf(s.id);
+  // Not one where somebody has been told to expect something.
+  const kept = (id: StandId) => d.plans.some((p) => p.id === id && p.at < d.t + 22);
+  return [up[i + 1], up[i - 1]].find((id) => id && id !== 'lemon' && !kept(id) && d.stands[id].shut <= d.t) ?? '';
 }
 const other = (d: Day, s: Stand): StandId | undefined =>
   pick(
     d,
-    d.board.filter((id) => id !== s.id),
+    d.board.slice(0, d.opened).filter((id) => id !== s.id),
   );
 
 /* ---------- what day.ts calls ---------- */
@@ -627,4 +633,10 @@ export function tell(d: Day, id: StandId): Told {
     hot: still,
   };
 }
+/** How likely it is to go wrong in the next moment, 0 to 1, for the two stalls where that changes all the time. The picture shows it. */
+export const risk = (d: Day, id: StandId): number => {
+  const s = d.stands[id];
+  if (id === 'candle') return duckOdds(d, s);
+  return id === 'machine' && s.phase === 'live' ? scribble(s) : 0;
+};
 export const ruleFor = (d: Day, id: StandId): string => (d.setup.laws[id] ? RULES[id][d.setup.laws[id]!] : '');

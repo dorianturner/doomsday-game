@@ -4,22 +4,24 @@
  *   1. There are no sure things. A player who has read the front page, and nothing else, makes next to nothing.
  *   2. Reading the stalls pays. A player who watches for the clues does well, and still loses a fair share of the time.
  *
- * Run `npm run bots` after any change to sim/. Readers only use what is on the screen.
+ * The five players differ in how much they can watch at once, how fast they are, and how often they misread a stall.
+ * Run `npm run bots` after any change to sim/. Nobody uses anything that isn't on the screen.
  */
 import { pathToFileURL } from 'node:url';
-import { LUGGAGE, MIRACLES, PICTURES, PROPS, STANDS } from '../src/sim/content';
+import { LUGGAGE, MIRACLES, PICTURES, PROPS, STANDS, TUNING } from '../src/sim/content';
 import { duckOdds } from '../src/sim/stalls';
 import {
   STANDARD_DAY,
   apply,
   createDay,
   open,
-  pips,
+  openStalls,
+  placed,
   step,
   tell,
-  worth,
   type Day,
   type DaySetup,
+  type Dir,
   type Owner,
   type StandId,
 } from '../src/sim/day';
@@ -78,101 +80,81 @@ export function read(d: Day, id: StandId, nerve = 5): -1 | 0 | 1 {
   }
 }
 
-export interface Style {
-  /** Share of everything you own that goes on one stall. */
-  share: number;
-  /** Ignores the stalls and always bets this way. */
-  blind?: 1 | -1;
-  /** Only ever buys, and only the gentle ones. */
-  timid?: boolean;
-  nerve?: number;
-  /** Slams it all down at once. */
-  rush?: boolean;
-  ruins?: boolean;
-  /** Seconds to notice something. */
-  slow?: number;
-  only?: StandId;
-  /** Tries to do what it has promised. */
-  keeps?: boolean;
+export interface Player {
+  /** How many stalls they can have chips on at once and still keep up. */
+  eyes: number;
+  /** Seconds to get in, and to get out. */
+  react: number;
+  late: number;
+  /** How often they get the wrong idea about a round altogether. */
+  wrong: number;
+  /** Doesn't look. Always bets this way. */
+  blind?: Dir;
 }
+export const PLAYERS: Record<string, Player> = {
+  new: { eyes: 1, react: 1.3, late: 1.5, wrong: 0.38 },
+  casual: { eyes: 2, react: 0.9, late: 1.0, wrong: 0.27 },
+  steady: { eyes: 2, react: 0.7, late: 0.7, wrong: 0.17 },
+  good: { eyes: 3, react: 0.5, late: 0.45, wrong: 0.1 },
+  great: { eyes: 4, react: 0.35, late: 0.3, wrong: 0.04 },
+};
 
-/** Bends what a robot wants towards what it has promised. Returns chips it must hold here, whatever it thinks. */
+/** What they've promised, bent into what they want on this stall: which way, and the least to have down. */
 function dutiful(d: Day, id: StandId, want: -1 | 0 | 1): { want: -1 | 0 | 1; least: number } {
   const s = d.stands[id];
   const on = s.phase === 'gather' || s.phase === 'live';
-  const open_ = d.jobs.filter((j) => j.status === 'open');
   let least = 0;
-  if (
-    open_.some(
-      (j) =>
-        (j.kind === 'avoid' && j.target === id && (!j.dir || j.dir === want)) || (j.kind === 'only' && !pips(d, id)),
-    )
-  )
-    return { want: 0, least: 0 };
-  for (const j of open_) {
-    if (j.target && j.target !== id) continue;
-    const late = d.t > d.setup.seconds * 0.4;
-    if (j.kind === 'hold' && on && late) return { want: 1, least: j.goal };
-    if (j.kind === 'park' && on) return { want: 1, least: j.goal + 2 };
-    if (
-      j.kind === 'lose' &&
-      late &&
-      (on || id === 'harbour') &&
-      (j.target || id === 'lifeboat' || id === 'candle' || id === 'land')
-    )
-      return { want: id === 'harbour' ? (-s.n.dir as 1 | -1) : 1, least: j.goal * 2 };
-    if (j.kind === 'sellAt' && s.phase === 'live' && d.pos[id]?.dir === 1 && s.price < j.goal) want = 1;
-    if (j.kind === 'room' && s.phase === 'live' && d.pos[id]?.dir === 1 && s.n.cap - s.n.aboard > j.goal) want = 1;
-    if (j.kind === 'profit') least = Math.max(least, j.goal * 3.5);
+  for (const j of d.jobs) {
+    if (j.status !== 'open' || (j.target && j.target !== id)) continue;
+    if (j.kind === 'avoid' && (!j.dir || j.dir === want)) return { want: 0, least: 0 };
+    if (j.kind === 'hold' && on) return { want: 1, least: j.goal };
+    if (j.kind === 'park' && (on || placed(d, id))) return { want: 1, least: j.goal };
+    if (j.kind === 'room' && s.phase === 'live' && placed(d, id) && s.n.cap - s.n.aboard > j.goal) want = 1;
+    if (j.kind === 'lose' && d.t > d.setup.seconds * 0.4 && (id === 'harbour' || on) && d.hand + placed(d, id) >= 3)
+      return { want: id === 'harbour' ? (-s.n.dir as Dir) : want ? (-want as Dir) : 0, least: 3 };
+    if (j.kind === 'win' && want && (!j.dir || j.dir === want)) least = 3;
   }
   return { want, least };
 }
-/** Ruins what it said it would, once anybody who wanted it standing has been paid. */
-function ruinous(d: Day): void {
-  for (const j of d.jobs)
-    if (j.kind === 'ruin' && j.status === 'open' && j.target && !d.pos[j.target]) {
-      const first = d.jobs.some(
-        (o) => o.status === 'open' && o.target === j.target && (o.kind === 'sellAt' || o.kind === 'room'),
-      );
-      if (d.t > d.setup.seconds * (first ? 0.86 : 0.45)) apply(d, { type: 'ruin', id: j.target });
-    }
-}
 
-/** Plays a whole day. Player randomness is separate from the day's, so every robot sees the same days. */
-export function play(seed: number, s: Style | 'random', setup: DaySetup = STANDARD_DAY): Day {
+/** Plays a whole day. Player randomness is separate from the day's, so everybody sees the same days. */
+export function play(seed: number, w: Player | 'random', setup: DaySetup = STANDARD_DAY): Day {
   const d = createDay(seed, setup);
   let r = (seed * 48271) % 2147483647;
   const roll = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const since: Record<string, [number, number]> = {};
+  const mind: Record<string, { want: number; t: number; key: string; bad: boolean; skip: boolean }> = {};
   const fed: Record<string, number> = {};
   apply(d, { type: 'ring' });
   while (d.phase === 'market') {
-    if (s !== 'random' && s.keeps) ruinous(d);
-    for (const id of d.board) {
-      const p = d.pos[id];
+    for (const id of openStalls(d)) {
       if (!open(d, id)) continue;
-      if (s === 'random') {
-        if (roll() < 0.03) apply(d, p ? { type: 'close', id } : { type: 'chips', id, n: (roll() < 0.5 ? 1 : -1) * 3 });
+      const p = d.pos[id];
+      if (w === 'random') {
+        if (roll() < 0.03)
+          apply(d, p && roll() < 0.6 ? { type: 'cash', id } : { type: roll() < 0.5 ? 'buy' : 'short', id });
         continue;
       }
-      if (s.only && s.only !== id) continue;
-      let want = s.blind ? (['gather', 'live'].includes(d.stands[id].phase) ? s.blind : 0) : read(d, id, s.nerve);
-      if (s.timid && (want < 0 || id === 'machine' || id === 'miracle')) want = 0;
-      let least = 0;
-      if (s.keeps) ({ want, least } = dutiful(d, id, want));
-      const was = since[id];
-      if (!was || was[0] !== want) since[id] = [want, d.t];
-      if (d.t - since[id][1] < (s.slow ?? 0.4)) continue;
-      if (p && p.dir !== want) apply(d, { type: 'close', id });
-      const n = Math.max(1, Math.ceil(least), Math.round((worth(d) * s.share) / d.setup.chip));
-      // Puts it down a chip at a time, the way anybody would who's seen what five at once does to the price.
-      const down = d.pos[id] ? d.pos[id].stake / d.setup.chip : 0;
-      const last = fed[id] ?? -9;
-      if (want && down < n - 0.5 && d.t - last > (s.rush ? 0 : 0.35)) {
+      const s = d.stands[id];
+      let want = w.blind ? (id === 'harbour' || s.phase === 'gather' || s.phase === 'live' ? w.blind : 0) : read(d, id);
+      const key = id === 'harbour' ? `h${s.n.at}` : `${s.rounds}${s.phase === 'dark'}`;
+      const m = (mind[id] ??= { want: 0, t: 0, key: '', bad: false, skip: false });
+      if (m.key !== key) Object.assign(m, { key, bad: roll() < w.wrong, skip: roll() < 0.15 });
+      if (m.bad) want = -want as Dir;
+      const duty = dutiful(d, id, want);
+      want = duty.want;
+      if (m.want !== want) Object.assign(m, { want, t: d.t });
+      if (d.t - m.t < (p ? w.late : w.react)) continue;
+      if (p && p.dir !== want) {
+        apply(d, { type: 'cash', id });
+        continue;
+      }
+      if (!want || m.skip || d.t > d.setup.seconds - 3) continue;
+      if (!p && Object.keys(d.pos).length >= w.eyes) continue;
+      // Half of what's in hand, one press at a time.
+      if (!p) fed[`${id}n`] = Math.max(duty.least, Math.ceil(d.hand / 2));
+      if (placed(d, id) < Math.min(TUNING.cap, fed[`${id}n`]) && d.t - (fed[id] ?? -9) > 0.15) {
         fed[id] = d.t;
-        apply(d, { type: 'chips', id, n: (s.rush ? n : 1) * want });
-        // The wicked one: ruin whatever you are betting against.
-        if (!down && s.ruins && want < 0 && id !== 'harbour' && roll() < 0.4) apply(d, { type: 'ruin', id });
+        apply(d, { type: want > 0 ? 'buy' : 'short', id });
       }
     }
     step(d);
@@ -181,35 +163,21 @@ export function play(seed: number, s: Style | 'random', setup: DaySetup = STANDA
   return d;
 }
 
-export const STYLES: Record<string, Style | 'random'> = {
-  'clicks at random': 'random',
-  'always buys': { share: 0.25, blind: 1 },
-  'always shorts': { share: 0.25, blind: -1 },
-  'first-timer': { share: 0.1, timid: true, slow: 1.4 },
-  'careful reader': { share: 0.2, slow: 0.8 },
-  'good reader': { share: 0.4, slow: 0.5 },
-  'the same, all at once': { share: 0.4, slow: 0.5, rush: true },
-  'all of it, every time': { share: 1, slow: 0.5, rush: true },
-  'reads and ruins': { share: 0.4, slow: 0.5, ruins: true },
-};
-
 export function quantiles(values: number[]): [number, number, number] {
   const v = values.slice().sort((a, b) => a - b);
   return [0.1, 0.5, 0.9].map((q) => v[Math.floor(v.length * q)]) as [number, number, number];
 }
 
-/** Average return on one bet, and how often it loses, over many rounds on one stall under one law. */
+/** Average move in the price on one bet, and how often it loses, over many rounds on one stall under one law. */
 export function perBet(
   id: StandId,
   law: Owner | undefined,
-  s: Style,
+  blind?: Dir,
   days = 220,
-  size = 1,
 ): { avg: number; loses: number; n: number } {
   const setup: DaySetup = {
     ...STANDARD_DAY,
-    cash: 1e9,
-    chip: 1e5,
+    chips: 99,
     board:
       id === 'harbour'
         ? ['harbour']
@@ -223,16 +191,21 @@ export function perBet(
   for (let seed = 1; seed <= days; seed++) {
     const d = createDay(seed, setup);
     apply(d, { type: 'ring' });
-    const since: [number, number] = [0, 0];
+    let since: [number, number] = [0, 0];
+    let paid = 0;
+    let dir: -1 | 0 | 1 = 0;
+    // Everything on one round counts as one bet, however many times you got in and out.
     let round = -1;
-    let total = 0;
+    let made = 0;
+    let bet = false;
     const bank = () => {
-      if (total) {
-        sum += total;
-        if (total < 0) lost++;
+      if (bet) {
+        sum += made;
+        if (made < 0) lost++;
         n++;
       }
-      total = 0;
+      made = 0;
+      bet = false;
     };
     while (d.phase === 'market') {
       const st = d.stands[id];
@@ -241,79 +214,68 @@ export function perBet(
         if (id !== 'harbour' || !d.pos[id]) bank();
         round = key;
       }
-      const want =
-        s.blind && id !== 'harbour'
-          ? ['gather', 'live'].includes(st.phase)
-            ? s.blind
-            : 0
-          : s.blind
-            ? s.blind
-            : read(d, id, s.nerve);
-      if (since[0] !== want) since.splice(0, 2, want, d.t);
-      if (open(d, id) && d.t - since[1] >= (s.blind ? 0 : 0.4)) {
-        if (d.pos[id] && d.pos[id].dir !== want) apply(d, { type: 'close', id });
-        if (want && !d.pos[id]) apply(d, { type: 'chips', id, n: want * size });
+      const want = blind ? (id === 'harbour' || st.phase === 'gather' || st.phase === 'live' ? blind : 0) : read(d, id);
+      if (since[0] !== want) since = [want, d.t];
+      if (open(d, id) && d.t - since[1] >= (blind ? 0 : 0.4)) {
+        if (d.pos[id] && d.pos[id].dir !== want) apply(d, { type: 'cash', id });
+        if (want && !d.pos[id] && apply(d, { type: want > 0 ? 'buy' : 'short', id })) {
+          paid = d.stands[id].price;
+          dir = want;
+          bet = true;
+        }
       }
       step(d);
-      for (const e of d.events.splice(0)) if (e.type === 'closed' && e.id === id) total += e.gain / (size * 1e5);
+      for (const e of d.events.splice(0))
+        if (e.type === 'took' && e.id === id) made += dir * (d.stands[id].price / paid - 1);
     }
     bank();
   }
   return { avg: sum / Math.max(1, n), loses: lost / Math.max(1, n), n };
 }
 
-export const LAWS_FOR = (id: StandId): (Owner | undefined)[] =>
-  id === 'lemon'
-    ? [undefined, 'council', 'church', 'machine', 'bay']
-    : [undefined, 'council', 'church', 'machine', 'bay'];
+export const LAWS: (Owner | undefined)[] = [undefined, 'council', 'church', 'machine', 'bay'];
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const only = process.argv[2];
   const pc = (n: number) => `${Math.round(n * 100)}%`.padStart(5);
   if (only !== 'days') {
-    console.log('Average return on one bet. The first two columns should be near nought.\n');
-    console.log(
-      'stall'.padEnd(10),
-      'law'.padEnd(9),
-      ' buys',
-      'shorts',
-      '| reads',
-      'loses',
-      ' bets',
-      '| five',
-      '  ten at once',
-    );
+    console.log('How far the price goes your way on one bet. The first two columns should be near nought.\n');
+    console.log('stall'.padEnd(10), 'law'.padEnd(9), ' buys', 'shorts', '| reads', 'loses', ' bets');
     for (const { id } of STANDS.filter((s) => !only || s.id === only))
-      for (const law of LAWS_FOR(id)) {
-        const [b, h, r] = [{ share: 1, blind: 1 as const }, { share: 1, blind: -1 as const }, { share: 1 }].map((s) =>
-          perBet(id, law, s),
-        );
+      for (const law of LAWS) {
+        const r = perBet(id, law);
         console.log(
           id.padEnd(10),
           (law ?? '-').padEnd(9),
-          pc(b.avg),
-          pc(h.avg),
+          pc(perBet(id, law, 1).avg),
+          pc(perBet(id, law, -1).avg),
           ' |',
           pc(r.avg),
           pc(r.loses),
           String(r.n).padStart(5),
-          ' |',
-          pc(perBet(id, law, { share: 1 }, 220, 5).avg),
-          pc(perBet(id, law, { share: 1 }, 220, 10).avg),
         );
       }
   }
   if (!only || only === 'days') {
     const days = 300;
-    console.log(`\n${days} full days each, starting with ${TUNED(STANDARD_DAY.cash)}\n`);
-    console.log('style'.padEnd(24), 'bad day', 'typical', 'great day', ' tin');
-    for (const [name, style] of Object.entries(STYLES)) {
-      const runs = Array.from({ length: days }, (_, i) => play(i + 1, style));
-      const q = quantiles(runs.map(worth)).map((x) => (x / 1e6).toFixed(2).padStart(7));
-      console.log(name.padEnd(24), q.join(' '), pc(runs.filter((r) => r.tin).length / days).padStart(7));
+    console.log(`\n${days} full days each. Everybody starts with ${STANDARD_DAY.chips} chips.\n`);
+    console.log('player'.padEnd(16), 'bad day', 'typical', 'great day', ' all seven open', ' bailed out');
+    const all: Record<string, Player | 'random'> = {
+      'clicks at random': 'random',
+      'always buys': { ...PLAYERS.steady, blind: 1 },
+      'always shorts': { ...PLAYERS.steady, blind: -1 },
+      ...PLAYERS,
+    };
+    for (const [name, w] of Object.entries(all)) {
+      const runs = Array.from({ length: days }, (_, i) => play(i + 1, w));
+      console.log(
+        name.padEnd(16),
+        quantiles(runs.map((r) => r.hand))
+          .map((x) => String(x).padStart(7))
+          .join(' '),
+        pc(runs.filter((r) => r.opened === r.board.length).length / days).padStart(16),
+        pc(runs.filter((r) => r.bailed).length / days).padStart(12),
+      );
     }
   }
-}
-function TUNED(n: number): string {
-  return `£${n / 1e6}m`;
 }

@@ -1,17 +1,23 @@
-import { click, overlay, panel, showTopBar, unpinAll } from '../ui/chrome';
+import { $, esc, money } from '../ui/dom';
+import { click, overlay, panel, showTopBar } from '../ui/chrome';
 import { startAudio } from '../ui/audio';
+import { ownerMark } from '../ui/drawings';
 import { resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { load, save } from '../app/save';
 import { openDay, session } from '../app/session';
-import { newCampaign } from '../story/campaign';
-import { HALFWAY_DAY, halfway } from '../story/demo';
+import { STANDS } from '../sim/content';
+import { newCampaign, type Campaign } from '../story/campaign';
+import { DAYS } from '../story/days';
+import { sampleDay } from '../story/sample';
 import { opening } from './opening';
 import { count } from './count';
 import { evening } from './evening';
 import { paper } from './paper';
 
-/** Story mode from the start, or Continue: your save, or halfway through if there isn't one. To add an item, add a button and a scene. */
+const seed = () => session.forcedSeed ?? (Math.random() * 1e9) | 0;
+
+/** Story mode starts from the beginning. Day select has every day, and your own story is marked on the day it's got to. */
 export const menu: Scene = {
   name: 'menu',
   enter() {
@@ -19,29 +25,61 @@ export const menu: Scene = {
     view.stage = 'title';
     showTopBar(false);
     panel('');
-    unpinAll();
-    const saved = load();
-    overlay(`<section id="title"><h1>Shorting<br>Doomsday</h1><div>
-      <p>The world is ending. You run a tiny trading desk. Promise everyone everything, get filthy rich, and buy a way out for your three-person office.</p>
-      <nav>
-        <button class="go" id="new">Story mode</button>
-        <button class="go q" id="continue">Continue</button>
-      </nav>
-      <small id="warn">${saved ? `Continue picks up on day ${20 + saved.day}. Story mode starts again.` : `Continue starts halfway, on day ${20 + HALFWAY_DAY}.`} Best with sound.</small></div></section>`);
-    const seed = () => session.forcedSeed ?? (Math.random() * 1e9) | 0;
-    click('#continue', () => {
-      startAudio();
-      const c = saved ?? halfway(seed());
-      if (!saved) save(c);
-      openDay(c);
-      go(!c.evening ? paper : c.rung ? evening : count);
-    });
-    click('#new', () => {
-      startAudio();
-      const c = newCampaign(seed());
-      save(c);
-      openDay(c);
-      go(opening);
-    });
+    front();
   },
 };
+
+function front(): void {
+  const saved = load();
+  overlay(`<section id="title"><h1>Shorting<br>Doomsday</h1>
+    <nav><button class="go" id="new">Story mode</button><button class="go q" id="pick">Day select</button></nav></section>`);
+  click('#pick', days);
+  click('#new', () => {
+    if (!saved || (saved.day === 1 && !saved.evening)) return begin();
+    $('#title nav').innerHTML =
+      `<p>You’re on day ${saved.day}.</p><button class="go" id="carry">Carry on</button><button class="go q" id="again">Start again</button>`;
+    click('#carry', () => resume(saved));
+    click('#again', begin);
+  });
+}
+function begin(): void {
+  startAudio();
+  const c = newCampaign(seed());
+  save(c);
+  openDay(c, false);
+  go(opening);
+}
+function resume(c: Campaign): void {
+  startAudio();
+  openDay(c, false);
+  go(!c.evening ? paper : c.rung ? evening : count);
+}
+
+/** Ten days. A new stall is new every time you play it, so any of them can be played again. */
+function days(): void {
+  const saved = load();
+  const tiles = DAYS.map((_, i) => {
+    const n = i + 1;
+    if (saved?.day === n)
+      return `<button class="tile mine" data-day="${n}"><b>${n}</b><span>Your story</span><i>${money(saved.bank)}</i></button>`;
+    const c = sampleDay(n, 7);
+    const marks = STANDS.filter((s) => c.laws[s.id])
+      .map((s) => ownerMark(c.laws[s.id]!.by))
+      .join('');
+    const boats = c.tickets.length ? `${c.tickets.length} ticket${c.tickets.length > 1 ? 's' : ''}` : '';
+    return `<button class="tile" data-day="${n}"><b>${n}</b><span>${esc(boats)}</span><i>${money(c.bank)}</i><em>${marks}</em></button>`;
+  }).join('');
+  overlay(
+    `<section id="days"><h1>Pick a day</h1><div class="tiles">${tiles}</div><button class="go q" id="back">Back</button></section>`,
+  );
+  click('#back', front);
+  document.querySelectorAll<HTMLElement>('[data-day]').forEach((b) => {
+    b.onclick = () => {
+      const n = Number(b.dataset.day);
+      if (saved?.day === n) return resume(saved);
+      startAudio();
+      openDay(sampleDay(n, seed()), true);
+      go(paper);
+    };
+  });
+}

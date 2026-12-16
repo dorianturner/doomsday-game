@@ -1,71 +1,54 @@
-/** What a contract says, exactly. Used on the paper you sign and on the strip above the stalls, so the two always agree. */
+/** What a contract says. The same words on the paper you sign, on the stall, and in the list you can open at any time. */
 import { stand } from '../sim/content';
 import type { Job } from '../sim/types';
 
-const chips = (n: number): string =>
-  n === 0.5 ? 'half a chip' : n === 1 ? '1 chip' : n === 1.5 ? 'a chip and a half' : `${n} chips`;
 type Goal = Pick<Job, 'kind' | 'target' | 'dir' | 'goal' | 'secs'>;
+const DONT = (dir?: number): string => (dir === -1 ? 'short' : dir === 1 ? 'buy' : 'touch');
+const chips = (n: number): string => `${n} chip${n === 1 ? '' : 's'}`;
 
 export function inFull(j: Goal): string {
   const n = j.target ? stand(j.target).short : '';
-  const how = j.dir === -1 ? `betting against ${n}` : j.dir === 1 ? `buying ${n}` : n ? `on ${n}` : 'on anything';
-  switch (j.kind) {
-    case 'profit':
-      return `Win ${chips(j.goal)} or more ${how}, in one go.`;
-    case 'lose':
-      return `Lose ${chips(j.goal)} or more ${how}, in one go.`;
-    case 'sellAt':
-      return `Buy ${n}, and sell at ${j.goal}p or more.`;
-    case 'room':
-      return `Buy ${n}, and sell with room for ${j.goal} or fewer left in the boat.`;
-    case 'hold':
-      return j.target === 'candle'
-        ? `Have ${chips(j.goal)} or more in ${n} when one goes out.`
-        : `Have ${chips(j.goal)} or more in ${n} when it goes.`;
-    case 'ruin':
-      return `Ruin ${n} before the bell.`;
-    case 'leave':
-      return j.target ? `Don’t ruin ${n}. Anything else is fine.` : 'Don’t ruin anything.';
-    case 'avoid':
-      return `Don’t buy, short or ruin ${n}. At all.`;
-    case 'only':
-      return `Trade nothing but ${n}. Anything with Pip’s name painted on it counts.`;
-    case 'richer':
-      return 'Finish the day richer than you start it.';
-    case 'park':
-      return `Keep ${chips(j.goal)} or more in ${n} for ${j.secs} seconds, all told.`;
-    case 'bursts':
-      return `See ${j.goal} stalls go.`;
-  }
-}
-/** The same thing in a few words, for when there's no time to read. */
-export function inShort(j: Goal): string {
-  const n = j.target ? stand(j.target).short : '';
   const how = j.dir === -1 ? `shorting ${n}` : j.dir === 1 ? `buying ${n}` : n ? `on ${n}` : 'in one go';
   switch (j.kind) {
-    case 'profit':
-      return `Win ${j.goal === 0.5 ? 'half' : j.goal} ${how}`;
+    case 'win':
+      return `Win ${chips(j.goal)} ${how}`;
     case 'lose':
-      return `Lose ${j.goal} ${how}`;
-    case 'sellAt':
-      return `Sell ${n} at ${j.goal}p+`;
-    case 'room':
-      return `Sell with ${j.goal} seats or fewer`;
+      return `Lose ${chips(j.goal)} ${how}`;
     case 'hold':
-      return `Hold ${j.goal} as ${n === 'Candles' ? 'a candle goes out' : `${n} goes`}`;
-    case 'ruin':
-      return `Ruin ${n}`;
-    case 'leave':
-      return j.target ? `Don’t ruin ${n}` : 'Ruin nothing';
+      return `Have ${chips(j.goal)} on ${n} as one goes out`;
     case 'avoid':
-      return `Hands off ${n}`;
-    case 'only':
-      return `Only ${n}`;
-    case 'richer':
-      return 'Finish richer';
+      return n ? `Don’t ${DONT(j.dir)} ${n}` : 'Don’t short anything';
     case 'park':
-      return `Keep ${j.goal} in ${n}, ${j.secs}s`;
-    case 'bursts':
-      return `${j.goal} must go`;
+      return `Keep ${chips(j.goal)} on ${n} for ${j.secs} seconds`;
+    case 'room':
+      return `Cash out of a boat with ${j.goal} seats left`;
+    case 'finish':
+      return `Finish with ${chips(j.goal)}`;
   }
 }
+/** A few words, for when it's pinned to the stall it's about. */
+export function inShort(j: Goal): string {
+  switch (j.kind) {
+    case 'win':
+      return `Win ${j.goal}${j.dir === -1 ? ' short' : j.dir === 1 ? ' buying' : ''}`;
+    case 'lose':
+      return `Lose ${j.goal}`;
+    case 'hold':
+      return `${j.goal} on as it goes out`;
+    case 'avoid':
+      return `Don’t ${DONT(j.dir)}`;
+    case 'park':
+      return `Keep ${j.goal} on, ${j.secs}s`;
+    case 'room':
+      return `Out at ${j.goal} seats`;
+    case 'finish':
+      return `Finish with ${j.goal}`;
+  }
+}
+/** The stopwatch counts down, so every time anybody tells you is a time on it. */
+export const onTheClock = (left: number): string => {
+  const s = Math.max(0, Math.ceil(left));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+export const told = (text: string, at: number, seconds: number): string =>
+  text.replace('{t}', onTheClock(seconds - at));

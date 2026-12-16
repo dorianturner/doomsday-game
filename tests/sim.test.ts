@@ -7,6 +7,7 @@ import {
   RULES,
   SABOTAGE,
   STANDS,
+  TUNING,
   type Owner,
   type StandId,
 } from '../src/sim/content';
@@ -14,14 +15,13 @@ import {
   STANDARD_DAY,
   apply,
   createDay,
-  gain,
-  ifItGoes,
+  nextOpens,
   open,
-  priceFor,
+  openStalls,
+  placed,
   step,
-  takeHome,
   tell,
-  value,
+  total,
   worth,
   type Day,
   type DayEvent,
@@ -29,11 +29,14 @@ import {
 } from '../src/sim/day';
 import type { ClientId, Job, Plan } from '../src/sim/types';
 import { duckOdds } from '../src/sim/stalls';
-import { perBet } from '../tools/bots';
+import { PLAYERS, perBet, play, quantiles } from '../tools/bots';
 
 const IDS = STANDS.map((s) => s.id);
 const OWNERS: Owner[] = ['council', 'church', 'machine', 'bay', 'pip'];
-const CHIP = STANDARD_DAY.chip;
+/** Puts up to `n` chips down, one press at a time. Negative is a short. */
+const bet = (d: Day, id: StandId, n: number): void => {
+  for (let i = 0; i < Math.abs(n); i++) apply(d, { type: n > 0 ? 'buy' : 'short', id });
+};
 
 /** Runs a day to the bell, calling `act` before every step, and returns everything that happened. */
 function run(
@@ -63,12 +66,10 @@ const only = (id: StandId, plan: Partial<Plan> = {}, setup: Partial<DaySetup> = 
 });
 const job = (j: Partial<Job>): Job => ({
   client: 'pellow',
-  kind: 'profit',
+  kind: 'win',
   goal: 1,
-  reward: 2e5,
-  advance: 5e4,
-  forfeit: 1e5,
-  title: 'A test',
+  pays: 2,
+  costs: 1,
   status: 'open',
   have: 0,
   ...j,
@@ -80,9 +81,8 @@ function monkey(seed: number) {
   return (d: Day) => {
     const id = IDS[Math.floor(next() * IDS.length)];
     const what = next();
-    if (what < 0.4) apply(d, { type: 'chips', id, n: [5, 1, -1, -5][Math.floor(next() * 4)] });
-    else if (what < 0.5) apply(d, { type: 'close', id });
-    else if (what < 0.51) apply(d, { type: 'ruin', id });
+    if (what < 0.4) apply(d, { type: next() < 0.5 ? 'buy' : 'short', id });
+    else if (what < 0.5) apply(d, { type: 'cash', id });
     else if (what < 0.53) apply(d, { type: 'feed', id });
   };
 }
@@ -117,84 +117,143 @@ describe('a day', () => {
     }
   });
 
-  it('never leaves you with negative or broken money, however badly you play', () => {
+  it('only ever deals in whole chips, and never owes any, however badly you play', () => {
     for (let s = 1; s < 120; s++) {
       const who = everybody.slice(s % 5, (s % 5) + 2);
-      const board = IDS.filter((_, i) => (s >> i) % 2 || i === s % 7).slice(0, 4);
+      const board = IDS.filter((_, i) => (s >> i) % 2 || i === s % 7);
       const laws = Object.fromEntries(board.map((id, i) => [id, OWNERS[(s + i) % 5]]));
-      const jobs = [job({ kind: 'leave' }), job({ client: 'vane', kind: 'richer' })];
-      const { d } = run({ board, laws, jobs, sabotage: who }, monkey(s), s);
-      for (const w of d.wealth) expect(Number.isFinite(w) && w >= 0).toBe(true);
+      const jobs = [job({ kind: 'avoid', dir: -1 }), job({ client: 'vane', kind: 'finish', goal: 9 })];
+      const press = monkey(s);
+      const { d } = run(
+        { board, laws, jobs, sabotage: who },
+        (d) => {
+          press(d);
+          for (const id of d.board) expect(placed(d, id)).toBeLessThanOrEqual(TUNING.cap);
+          expect(Number.isInteger(d.hand) && d.hand >= 0).toBe(true);
+        },
+        s,
+      );
+      for (const w of d.wealth) expect(Number.isInteger(w) && w >= 0).toBe(true);
       for (const id of board) expect(d.stands[id].price).toBeGreaterThan(0);
-    }
-  });
-
-  it('never loses more than you bet, either way round', () => {
-    for (let s = 1; s < 40; s++) {
-      const d = createDay(s, { ...STANDARD_DAY, board: IDS.slice(0, 4) });
-      apply(d, { type: 'ring' });
-      for (const id of d.board) apply(d, { type: 'chips', id, n: s % 2 ? 2 : -2 });
-      const left = d.cash;
-      while (d.phase === 'market') step(d);
-      expect(d.cash).toBeGreaterThanOrEqual(left);
     }
   });
 
   it('refuses moves that are not allowed, and changes nothing', () => {
     const d = createDay(1);
-    const before = JSON.stringify(d);
-    expect(apply(d, { type: 'chips', id: 'candle', n: 5 })).toBe(false);
-    expect(JSON.stringify(d)).toBe(before);
+    expect(apply(d, { type: 'buy', id: 'candle' })).toBe(false);
     apply(d, { type: 'ring' });
+    const shut = d.board[3];
+    const before = JSON.stringify(d);
     expect(apply(d, { type: 'ring' })).toBe(false);
-    expect(apply(d, { type: 'chips', id: 'land', n: 5 })).toBe(false); // not here today
-    expect(apply(d, { type: 'close', id: 'candle' })).toBe(false);
+    expect(apply(d, { type: 'cash', id: 'candle' })).toBe(false);
     expect(apply(d, { type: 'feed', id: 'candle' })).toBe(false);
+    expect(apply(d, { type: 'buy', id: shut })).toBe(false);
+    expect(JSON.stringify(d)).toBe(before);
   });
 });
 
 describe('chips', () => {
-  const fresh = (): Day => {
-    const d = createDay(2, { ...STANDARD_DAY, ...only('candle') });
+  const calm: Partial<DaySetup> = { wild: false, keith: false, safe: 999 };
+  it('go down one at a time, three to a stall, all the same way', () => {
+    const d = createDay(1, { ...STANDARD_DAY, ...calm });
     apply(d, { type: 'ring' });
-    return d;
-  };
-  it('are worth the same all day, and there is no limit but your own', () => {
-    const d = fresh();
-    for (let i = 0; i < 3; i++) apply(d, { type: 'chips', id: 'candle', n: 5 });
-    expect(d.pos.candle.stake).toBeCloseTo(10 * CHIP);
-    expect(d.cash).toBe(0);
-    expect(apply(d, { type: 'chips', id: 'candle', n: 1 })).toBe(false);
+    for (let i = 0; i < 3; i++) expect(apply(d, { type: 'buy', id: 'candle' })).toBe(true);
+    expect(apply(d, { type: 'buy', id: 'candle' })).toBe(false);
+    expect(apply(d, { type: 'short', id: 'candle' })).toBe(false);
+    expect(d.hand).toBe(2);
+    expect(worth(d, 'candle')).toBe(3);
+    expect(apply(d, { type: 'cash', id: 'candle' })).toBe(true);
+    expect(d.hand).toBe(5);
   });
-  it('stop at nothing on the way past, so one press too many never turns into a bet the other way', () => {
-    const d = fresh();
-    apply(d, { type: 'chips', id: 'candle', n: 1 });
-    apply(d, { type: 'chips', id: 'candle', n: 1 });
-    apply(d, { type: 'chips', id: 'candle', n: -5 });
-    expect(d.pos.candle).toBeUndefined();
-    apply(d, { type: 'chips', id: 'candle', n: -5 });
-    expect(d.pos.candle.dir).toBe(-1);
+  it('are worth two and a half times the move, rounded over the whole pile, and never less than nothing', () => {
+    const d = createDay(1, { ...STANDARD_DAY, ...calm });
+    apply(d, { type: 'ring' });
+    bet(d, 'candle', 3);
+    bet(d, 'lemon', -2);
+    const was = { candle: d.stands.candle.price, lemon: d.stands.lemon.price };
+    const at = (c: number, l: number) => {
+      d.stands.candle.price = was.candle * c;
+      d.stands.lemon.price = was.lemon * l;
+      return [worth(d, 'candle'), worth(d, 'lemon')];
+    };
+    expect(at(1.2, 0.8)).toEqual([5, 3]); // 4.5 and 3
+    expect(at(1.05, 1.05)).toEqual([3, 2]); // 3.4 and 1.75
+    expect(at(0.5, 3)).toEqual([0, 0]);
   });
-  it('can be taken back a few at a time, at today’s price', () => {
-    const d = fresh();
-    apply(d, { type: 'chips', id: 'candle', n: 5 });
-    d.stands.candle.price *= 1.5;
-    const v = value(d, 'candle');
-    const had = d.cash;
-    d.shove = {};
-    apply(d, { type: 'chips', id: 'candle', n: -1 });
-    expect(value(d, 'candle')).toBeCloseTo(v - CHIP);
-    // A chip's worth, less the little it costs to push one back over the counter.
-    expect(d.cash - had).toBeLessThan(CHIP);
-    expect(d.cash - had).toBeGreaterThan(CHIP * 0.97);
+  it('pay out exactly the pile you could see', () => {
+    for (let s = 1; s < 25; s++) {
+      const press = monkey(s);
+      run(
+        {},
+        (d) => {
+          press(d);
+          const id = d.board.find((i) => d.pos[i] && open(d, i));
+          if (!id || d.t % 3 > 0.1) return;
+          const [hand, pile] = [d.hand, worth(d, id)];
+          apply(d, { type: 'cash', id });
+          expect(d.hand).toBe(hand + pile);
+        },
+        s,
+      );
+    }
   });
-  it('come out of Mags’s tin once a day, if you have none', () => {
-    const { d, events } = run(only('candle'), (d) => {
-      if (d.t === 0.5) d.cash = 0;
-      if (d.t === 5) d.cash = 0;
+  it('get you nothing for going in and straight out again', () => {
+    const { d } = run({ keith: false }, (d) => {
+      for (const id of openStalls(d)) {
+        bet(d, id, 3);
+        apply(d, { type: 'cash', id });
+      }
     });
-    expect(events.filter(([, e]) => e.type === 'tin')).toHaveLength(1);
-    expect(d.tin).toBe(true);
+    expect(d.hand).toBe(STANDARD_DAY.chips);
+  });
+  it('come from Mags once a day, if you have none at all', () => {
+    let bails = 0;
+    const { d, events } = run({ ...calm, plans: [] }, (d) => {
+      if (d.t > 5 && d.t < 80) d.hand = 0;
+    });
+    for (const [, e] of events) if (e.type === 'bail') bails++;
+    expect(bails).toBe(1);
+    expect(d.bailed).toBe(true);
+    // Not while there's a pile out there that might still come back.
+    const held = run(calm, (d) => {
+      if (!d.pos.candle) bet(d, 'candle', 1);
+      d.hand = 0;
+    }).d;
+    expect(held.bailed).toBe(false);
+  });
+});
+
+describe('more chips, more stalls', () => {
+  it('open at 8, 10, 12 and 15, one at a time, and never shut again', () => {
+    const d = createDay(2, { ...STANDARD_DAY, wild: false, keith: false });
+    apply(d, { type: 'ring' });
+    const opened = [5, 7, 8, 9, 10, 12, 14, 15, 3].map((n) => {
+      d.hand = n;
+      step(d);
+      return d.opened;
+    });
+    expect(opened).toEqual([3, 3, 4, 4, 5, 6, 6, 7, 7]);
+    expect(nextOpens(d)).toBeNull();
+  });
+  it('count what is on the stalls as well as what is in your hand', () => {
+    const d = createDay(2, { ...STANDARD_DAY, wild: false, keith: false, chips: 8 });
+    apply(d, { type: 'ring' });
+    bet(d, 'candle', 3);
+    expect(total(d)).toBe(8);
+    step(d);
+    expect(d.opened).toBe(4);
+  });
+  it('nothing ever happens at a stall you can’t see', () => {
+    for (let s = 1; s < 60; s++) {
+      const d = createDay(s, { ...STANDARD_DAY, sabotage: everybody });
+      apply(d, { type: 'ring' });
+      while (d.phase === 'market') {
+        step(d);
+        d.hand = Math.min(d.hand, 5);
+        for (const e of d.events.splice(0))
+          if ('id' in e && e.type !== 'opens') expect(openStalls(d), `${e.type} ${e.id}`).toContain(e.id);
+      }
+    }
   });
 });
 
@@ -227,7 +286,7 @@ describe('every stall', () => {
   it('pays everybody out when a round ends, and starts again from about 100p', () => {
     for (const id of IDS.filter((i) => i !== 'harbour'))
       run({ board: [id] }, (d) => {
-        if (d.stands[id].phase === 'live') apply(d, { type: 'chips', id, n: 1 });
+        if (d.stands[id].phase === 'live') bet(d, id, 1);
         if (d.stands[id].phase === 'dazed') expect(d.pos[id]).toBeUndefined();
         if (d.stands[id].phase === 'calm') expect(Math.abs(d.stands[id].price - 100)).toBeLessThan(25);
       });
@@ -237,44 +296,7 @@ describe('every stall', () => {
   });
 });
 
-describe('how much to put down', () => {
-  const cost = (moves: number[], wait = 0): number => {
-    const d = createDay(3, { ...STANDARD_DAY, ...only('candle', {}, { plans: [], seconds: 60 }) });
-    apply(d, { type: 'ring' });
-    for (const n of moves) {
-      apply(d, { type: 'chips', id: 'candle', n });
-      for (let i = 0; i < wait * 10; i++) step(d);
-    }
-    d.stands.candle.price = 100;
-    return d.pos.candle.entry;
-  };
-  it('five at once costs more than five ones, and patience costs least', () => {
-    expect(cost([5])).toBeGreaterThan(cost([1]) * 1.01);
-    expect(cost([1, 1, 1, 1, 1], 1.5)).toBeLessThan(cost([5]));
-  });
-  it('the button tells you the price you get, and cashing out pays what it says', () => {
-    const d = createDay(3);
-    apply(d, { type: 'ring' });
-    const at = priceFor(d, 'candle', 5);
-    apply(d, { type: 'chips', id: 'candle', n: 5 });
-    expect(d.pos.candle.entry).toBeCloseTo(at);
-    const home = takeHome(d, 'candle');
-    const had = d.cash;
-    apply(d, { type: 'close', id: 'candle' });
-    expect(d.cash - had).toBeCloseTo(home);
-    expect(home).toBeLessThanOrEqual(5 * CHIP + 1);
-  });
-  it('buying and selling on the spot never pays, however fast you click', () => {
-    for (const moves of [[5], [1, 1, 1], [-5], [5, 5, -3, 1]]) {
-      const d = createDay(3);
-      apply(d, { type: 'ring' });
-      for (let i = 0; i < 200; i++) {
-        for (const n of moves) apply(d, { type: 'chips', id: 'candle', n });
-        apply(d, { type: 'close', id: 'candle' });
-      }
-      expect(d.cash).toBeLessThanOrEqual(STANDARD_DAY.cash + 1);
-    }
-  });
+describe('harbour', () => {
   it('a tide that is hurried along never makes the price jump', () => {
     for (let s = 1; s < 60; s++) {
       const plans = [{ id: 'harbour' as const, at: 20, n: { dir: s % 2 ? 1 : -1, len: 9 } }];
@@ -287,9 +309,6 @@ describe('how much to put down', () => {
       }
     }
   });
-});
-
-describe('harbour', () => {
   it('swings a long way, and never runs away', () => {
     let low = 999;
     let high = 0;
@@ -358,16 +377,6 @@ describe('what the stalls say is true', () => {
     expect(honest({})).toBeLessThan(0.88);
     expect(honest({ lifeboat: 'machine' })).toBe(1);
   });
-  it('“if it goes now” is never a gain, and never more than you have there', () => {
-    run({ board: IDS.slice(0, 4) }, (d) => {
-      for (const id of d.board) {
-        if (!d.pos[id]) apply(d, { type: 'chips', id, n: d.t % 2 < 1 ? 1 : -1 });
-        const r = ifItGoes(d, id);
-        expect(r).toBeLessThanOrEqual(0);
-        expect(r).toBeGreaterThanOrEqual(-value(d, id) - 1);
-      }
-    });
-  });
   it('Keith is wrong about seven times in ten', () => {
     let right = 0;
     let n = 0;
@@ -429,7 +438,7 @@ describe('somebody you let down', () => {
   const strike = (who: ClientId, act: (d: Day) => void) => run({ sabotage: [{ who, furious: false }] }, act, 8);
   it('Thrupp hits the pile he said he would', () => {
     const { events } = strike('thrupp', (d) => {
-      if (!d.pos.candle) apply(d, { type: 'chips', id: 'candle', n: 1 });
+      if (!d.pos.candle) bet(d, 'candle', 1);
     });
     const hit = events.find(([, e]) => e.type === 'sabotage')!;
     const target = (hit[1] as { s: { target: StandId } }).s.target;
@@ -443,7 +452,7 @@ describe('somebody you let down', () => {
       const s = d.stands[d.sabotage[0].target ?? 'candle'];
       if (s.shutBy !== 'man' || fed) return;
       expect(open(d, s.id)).toBe(false);
-      expect(apply(d, { type: 'chips', id: s.id, n: 1 })).toBe(false);
+      expect(apply(d, { type: 'buy', id: s.id })).toBe(false);
       fed = apply(d, { type: 'feed', id: s.id });
       expect(open(d, s.id)).toBe(true);
     });
@@ -452,7 +461,7 @@ describe('somebody you let down', () => {
   it('Vane pays you, if there is nothing to copy', () => {
     const { events, d } = strike('vane', () => {});
     expect(events.some(([, e]) => e.type === 'vaneFooled')).toBe(true);
-    expect(d.cash).toBe(STANDARD_DAY.cash + 2 * CHIP);
+    expect(d.hand).toBe(STANDARD_DAY.chips + 2);
   });
   it('the manager’s visit stops every price', () => {
     let held: number[] | null = null;
@@ -467,53 +476,57 @@ describe('somebody you let down', () => {
 describe('promises', () => {
   const kept = (j: Partial<Job>, setup: Partial<DaySetup>, act: (d: Day) => void, seed = 4): string =>
     run({ ...setup, jobs: [job(j)] }, act, seed).d.jobs[0].status;
-  const buyAndHold =
-    (id: StandId, n = 5) =>
+  const rush =
+    (id: StandId, n: number, out = 99) =>
     (d: Day) => {
-      if (!d.pos[id] && d.stands[id].phase === 'gather') apply(d, { type: 'chips', id, n });
+      if (!d.pos[id] && d.stands[id].phase === 'gather') bet(d, id, n);
+      if (d.pos[id] && d.stands[id].phase === 'live' && d.t - d.stands[id].since > out) apply(d, { type: 'cash', id });
     };
+  const candle = only('candle', { n: { wax: 12 }, mobs: 3 });
 
-  it('settle at the bell, and the money is exactly what the paper said', () => {
-    const { d } = run({ ...only('candle'), jobs: [job({ kind: 'avoid', target: 'candle' })] });
-    expect(d.jobs[0].status).toBe('kept');
-    expect(d.cash).toBe(STANDARD_DAY.cash + 1.5e5);
-    const bad = run({ ...only('candle'), jobs: [job({ kind: 'ruin', target: 'candle' })] }).d;
-    expect(bad.jobs[0].status).toBe('broken');
-    expect(bad.cash).toBe(STANDARD_DAY.cash - 1.5e5);
+  it('pay the moment they’re done, and cost you the moment they can’t be', () => {
+    const good = run({ ...candle, jobs: [job({ kind: 'win', target: 'candle', dir: 1 })] }, rush('candle', 3, 4));
+    const at = good.events.findIndex(([, e]) => e.type === 'job');
+    expect(good.events[at - 1][1]).toMatchObject({ type: 'took', id: 'candle' });
+    expect(good.d.hand).toBe(good.d.net.candle! + STANDARD_DAY.chips + 2);
+    const bad = run({ ...candle, jobs: [job({ kind: 'avoid', target: 'candle' })] }, rush('candle', 1));
+    expect(bad.events.find(([, e]) => e.type === 'job')![0]).toBeLessThan(4);
+    expect(bad.d.hand).toBe(bad.d.net.candle! + STANDARD_DAY.chips - 1);
   });
-  it('are about what you do, and the pit knows', () => {
-    const candle = only('candle', { n: { wax: 9 } });
-    expect(kept({ kind: 'hold', target: 'candle', dir: 1, goal: 3 }, candle, buyAndHold('candle'))).toBe('kept');
-    expect(kept({ kind: 'hold', target: 'candle', dir: 1, goal: 3 }, candle, buyAndHold('candle', 1))).toBe('broken');
-    expect(kept({ kind: 'avoid', target: 'candle' }, candle, buyAndHold('candle'))).toBe('broken');
-    const ruin = (d: Day) => void (d.t === 5 && apply(d, { type: 'ruin', id: 'candle' }));
-    expect(kept({ kind: 'ruin', target: 'candle' }, candle, ruin)).toBe('kept');
-    expect(kept({ kind: 'leave', target: 'candle' }, candle, ruin)).toBe('broken');
-    expect(kept({ kind: 'leave', target: 'candle' }, candle, () => {})).toBe('kept');
-    const lose = (d: Day) => {
-      if (!d.pos.candle && d.stands.candle.phase === 'gather') apply(d, { type: 'chips', id: 'candle', n: -5 });
-      if (d.pos.candle && gain(d, 'candle') < -CHIP) apply(d, { type: 'close', id: 'candle' });
+  it('win, lose and hold are about one pile, and the pit knows', () => {
+    expect(kept({ kind: 'win', target: 'candle', dir: 1 }, candle, rush('candle', 3, 4))).toBe('kept');
+    expect(kept({ kind: 'win', target: 'candle', dir: -1 }, candle, rush('candle', 3, 4))).toBe('broken');
+    expect(kept({ kind: 'lose', goal: 1 }, candle, rush('candle', -3, 4))).toBe('kept');
+    const stub = only('candle', { n: { wax: 5 }, mobs: 2 });
+    expect(kept({ kind: 'hold', target: 'candle', goal: 2 }, stub, rush('candle', 2))).toBe('kept');
+    expect(kept({ kind: 'hold', target: 'candle', goal: 2 }, stub, rush('candle', 1))).toBe('broken');
+    expect(kept({ kind: 'hold', target: 'candle', goal: 2 }, stub, rush('candle', 2, 1))).toBe('broken');
+  });
+  it('leaving something alone can be one way round only', () => {
+    expect(kept({ kind: 'avoid', target: 'candle', dir: -1 }, candle, rush('candle', 1))).toBe('kept');
+    expect(kept({ kind: 'avoid', target: 'candle', dir: -1 }, candle, rush('candle', -1))).toBe('broken');
+    expect(kept({ kind: 'avoid', dir: -1 }, candle, rush('candle', -1))).toBe('broken');
+    expect(kept({ kind: 'avoid', target: 'lemon' }, candle, rush('candle', -1))).toBe('kept');
+  });
+  it('a boat counts if you get out with few enough seats left', () => {
+    const boat = only('lifeboat', { n: { aboard: 10 } });
+    const leave = (room: number) => (d: Day) => {
+      const b = d.stands.lifeboat;
+      if (!d.pos.lifeboat && b.phase === 'gather') bet(d, 'lifeboat', 1);
+      if (d.pos.lifeboat && b.phase === 'live' && b.n.cap - b.n.aboard <= room)
+        apply(d, { type: 'cash', id: 'lifeboat' });
     };
-    expect(kept({ kind: 'lose', target: 'candle', goal: 1 }, candle, lose)).toBe('kept');
+    const j = { kind: 'room' as const, target: 'lifeboat' as const, goal: 4 };
+    expect([1, 2, 3, 4, 5, 6].some((s) => kept(j, boat, leave(4), s) === 'kept')).toBe(true);
+    expect([1, 2, 3, 4, 5, 6].some((s) => kept(j, boat, leave(9), s) === 'kept')).toBe(false);
   });
-  it('“park” counts every second', () => {
-    const hold = (d: Day) => void (!d.pos.harbour && apply(d, { type: 'chips', id: 'harbour', n: 4 }));
-    const j = { kind: 'park' as const, target: 'harbour' as const, goal: 1, secs: 15 };
+  it('“park” counts every second, and “finish” counts your chips at the bell', () => {
+    const hold = (d: Day) => void (!d.pos.harbour && bet(d, 'harbour', 2));
+    const j = { kind: 'park' as const, target: 'harbour' as const, goal: 2, secs: 15 };
     expect(kept(j, { board: ['harbour'], keith: false }, hold)).toBe('kept');
-    expect(kept(j, { board: ['harbour'], keith: false }, () => {})).toBe('broken');
-  });
-});
-
-describe('ruining things', () => {
-  it('works, has a limit, and brings the stall down', () => {
-    const { d, events } = run({ ruins: 1 }, (d) => {
-      if (d.t === 20) expect(apply(d, { type: 'ruin', id: 'candle' })).toBe(true);
-      if (d.t === 30) expect(apply(d, { type: 'ruin', id: 'candle' })).toBe(false);
-    });
-    expect(d.ruined).toEqual(['candle']);
-    expect(events.some(([t, e]) => e.type === 'settle' && e.id === 'candle' && e.why === 'burst' && t < 22.5)).toBe(
-      true,
-    );
+    expect(kept({ ...j, goal: 3 }, { board: ['harbour'], keith: false }, hold)).toBe('broken');
+    expect(kept({ kind: 'finish', goal: 5 }, { keith: false }, () => {})).toBe('kept');
+    expect(kept({ kind: 'finish', goal: 6 }, { keith: false }, () => {})).toBe('broken');
   });
 });
 
@@ -522,13 +535,21 @@ describe('balance: no sure things, and reading pays', () => {
     for (const id of IDS)
       for (const by of [undefined, ...OWNERS.slice(0, 4)])
         for (const dir of [1, -1] as const) {
-          const { avg } = perBet(id, by, { share: 1, blind: dir }, 120);
+          const { avg } = perBet(id, by, dir, 120);
           expect(Math.abs(avg), `${id} ${by ?? 'nobody'} ${dir}`).toBeLessThan(0.15);
         }
   }, 120_000);
+  it('better players do better, and nobody is shut out', () => {
+    const typical = Object.values(PLAYERS).map(
+      (w) => quantiles(Array.from({ length: 60 }, (_, i) => play(i + 1, w).hand))[1],
+    );
+    for (let i = 1; i < typical.length; i++) expect(typical[i]).toBeGreaterThan(typical[i - 1]);
+    expect(typical[0]).toBeGreaterThan(2);
+    expect(typical[4]).toBeLessThan(40);
+  }, 120_000);
   it('a player who reads the stall does well, and still loses a fair share of the time', () => {
     for (const id of IDS) {
-      const { avg, loses } = perBet(id, undefined, { share: 1 }, 200);
+      const { avg, loses } = perBet(id, undefined, undefined, 200);
       expect(avg, id).toBeGreaterThan(0.03);
       expect(loses, id).toBeGreaterThan(0.12);
     }
@@ -540,7 +561,7 @@ describe('content', () => {
     const all = [
       ...PICTURES.map((p) => p.name),
       ...PROPS.map((p) => p.id),
-      ...STANDS.flatMap((s) => [s.name, s.seller, s.trait, s.ruin]),
+      ...STANDS.flatMap((s) => [s.name, s.seller, s.trait]),
       ...IDS.flatMap((id) => OWNERS.map((o) => `${id}: ${RULES[id][o]}`)),
     ];
     expect(new Set(all).size).toBe(all.length);

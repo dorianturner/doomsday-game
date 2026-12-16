@@ -57,8 +57,7 @@ export class Director {
     const u = this.blocked?.until;
     if (!u) return true;
     if (!('id' in c) || c.id !== u.id) return false;
-    if (u.do === 'close') return c.type === 'close';
-    return c.type === 'chips' && Math.sign(c.n) === (u.do === 'buy' ? 1 : -1);
+    return c.type === (u.do === 'close' ? 'cash' : u.do);
   }
 
   private matches(b: Beat, day: Day, events: readonly DayEvent[]): boolean {

@@ -1,43 +1,33 @@
 /**
- * The ten days, in order. Day 1 here is day 21 of the thirty: the story is the last ten.
- * This is the file to open when you are writing the story. Each day switches on one new thing, until day 6. After that the
- * player gets to be good at it. Who visits is in story/clients. What a ticket costs is in story/powers.ts.
- * Check any change to money with `npm run campaign`.
+ * The ten days, in order. Each switches on one new thing. Who visits is in story/clients.ts. The money is in story/money.ts.
+ * The first three stalls on a board are open at the bell, so anything a client asks about must be one of those.
  */
-import type { StandId } from '../sim/content';
+import { TUNING, type StandId } from '../sim/content';
 import type { DaySetup } from '../sim/types';
-import { visitors, type ClientId, type PaperItem } from './clients';
-import type { Beat, Line } from './director';
+import { visitors, type ClientId } from './clients';
+import type { Beat } from './director';
 import { TUTORIAL } from './tutorial';
 
-export type Rules = Omit<DaySetup, 'board' | 'cash' | 'chip' | 'laws' | 'jobs' | 'sabotage' | 'parade'>;
+export type Rules = Omit<DaySetup, 'board' | 'chips' | 'laws' | 'jobs' | 'sabotage' | 'parade'>;
 export interface DayScript {
-  headline: PaperItem;
+  headline: string;
   /** Who is in the waiting room, in the order they sit. */
   clients: ClientId[];
-  /** Said as you walk in. */
-  morning: Line[];
-  /** The most you may put on the desk, in pounds. Ten chips. */
-  desk: number;
+  /** In the order they open. */
   board: StandId[];
   setup: Rules;
   beats: Beat[];
 }
 
+const PROPS = ['sums', 'bucket', 'watch', 'sign', 'suit', 'brush'];
 const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
   seconds: 110,
   plans: [],
   wild: true,
-  ruins: 2,
   keith: n >= 4,
   tide: 0.1 + n * 0.003,
-  sink: Math.max(0, (n - 2) * 0.018),
-  props:
-    n < 4
-      ? ['sums', 'bucket', 'watch']
-      : n < 5
-        ? ['sums', 'bucket', 'watch', 'sign', 'suit']
-        : ['sums', 'bucket', 'watch', 'sign', 'suit', 'brush'],
+  sink: 0,
+  props: PROPS.slice(0, n < 4 ? 3 : n < 5 ? 5 : 6),
   safe: 0,
   ...more,
 });
@@ -45,165 +35,73 @@ const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
 type Draft = Omit<DayScript, 'clients' | 'setup'> & { setup?: Partial<Rules> };
 const REST: Draft[] = [
   {
-    // New: Pip's stall, a crowd that runs where it likes, and more clients than chips.
-    headline: {
-      title: 'It sat up',
-      text: 'Swimming lessons are cancelled due to ‘the general situation’. Armbands will be refunded.',
-    },
-    morning: [{ who: 'mags', text: 'Three in the waiting room. One’s got a sword. One’s nine.' }],
-    desk: 1.2e6,
+    headline: 'It sat up',
     board: ['harbour', 'candle', 'lemon'],
-    setup: { seconds: 90, ruins: 0 },
+    setup: { seconds: 90 },
     beats: [
-      {
-        when: { event: 'start', id: 'lemon' },
-        lines: [{ who: 'oswin', text: 'He’s picked something up! Look at his hands!' }],
-      },
-      {
-        when: { event: 'lull' },
-        lines: [
-          { who: 'mags', text: 'They’ve gone for tea. Get your chips down early, if you fancy a guess.', seconds: 4.5 },
-        ],
-      },
+      { when: { event: 'start', id: 'lemon' }, lines: [{ who: 'oswin', text: 'Look at what he’s holding up!' }] },
     ],
   },
   {
-    // New: Barry, and ruining things.
-    headline: {
-      title: 'Bell rung. No one admits it',
-      text: 'The thing in the bay looked round. It had been facing the other way. It is not any more.',
-    },
-    morning: [
-      {
-        who: 'mags',
-        text: 'You can *make* things go, you know. Ruin them. It hears you, though. The tides come bigger after.',
-        seconds: 6,
-      },
-    ],
-    desk: 1.5e6,
-    board: ['harbour', 'candle', 'miracle'],
-    setup: { ruins: 1 },
+    headline: 'Bell rung. No one admits it',
+    board: ['miracle', 'candle', 'harbour', 'lemon'],
     beats: [
-      { when: { event: 'ruin' }, lines: [{ who: 'oswin', text: 'Was that us? Did WE do that?' }] },
-      {
-        when: { event: 'start', id: 'miracle' },
-        lines: [
-          { who: 'oswin', text: 'That’s Barry! Have a look backstage! I’m not allowed to say why!', seconds: 4.5 },
-        ],
-      },
+      { when: { event: 'start', id: 'miracle' }, lines: [{ who: 'oswin', text: 'That’s Barry! Look *backstage*!' }] },
+      { when: { event: 'opens' }, lines: [{ who: 'mags', text: 'More chips, more stalls.' }] },
     ],
   },
   {
-    // New: Cap'n Sue, and Keith.
-    headline: {
-      title: 'Lifeboats ‘mostly for show’',
-      text: 'The mayor has bought eleven oars. The mayor has two arms. Questions remain.',
-    },
-    morning: [{ who: 'mags', text: 'Vane’s here. He’s brought his own chair.' }],
-    desk: 1.8e6,
-    board: ['harbour', 'lemon', 'miracle', 'lifeboat'],
+    headline: 'Lifeboats ‘mostly for show’',
+    board: ['harbour', 'miracle', 'lifeboat', 'candle', 'lemon'],
     beats: [
       {
         when: { event: 'start', id: 'lifeboat' },
-        lines: [{ who: 'mags', text: 'Sue can’t say no to anyone. Count the seats, and look who’s next.', seconds: 5 }],
+        lines: [{ who: 'mags', text: 'Count the seats, and look who’s next.' }],
       },
       {
         when: { event: 'keith' },
-        lines: [
-          {
-            who: 'mags',
-            text: 'That’s Keith. Red umbrella. Whatever he does, think about doing the other thing.',
-            seconds: 5.5,
-          },
-        ],
+        lines: [{ who: 'mags', text: 'That’s Keith. Do the opposite. Usually.' }],
       },
     ],
   },
   {
-    // New: Edna, who sells what's left.
-    headline: {
-      title: 'Coast ‘slightly shorter’',
-      text: 'A spokesman for the thing in the bay said that it was only a nibble, and that Kent had been looking at it.',
-    },
-    morning: [{ who: 'oswin', text: 'There’s a lady with a map! She’s brought a *rubber*!' }],
-    desk: 2.1e6,
-    board: ['candle', 'lemon', 'miracle', 'land'],
+    headline: 'Coast ‘slightly shorter’',
+    board: ['miracle', 'land', 'candle', 'lemon', 'harbour'],
     beats: [
       {
         when: { event: 'start', id: 'land' },
-        lines: [
-          { who: 'mags', text: 'He’s eating it, so it falls. Short it. But listen for his stomach.', seconds: 5 },
-        ],
+        lines: [{ who: 'mags', text: 'He’s eating it, so it falls. Listen to his stomach.' }],
       },
     ],
   },
   {
-    // New: the Machine takes up painting.
-    headline: {
-      title: 'Machine takes up painting',
-      text: 'It paints with its own share price. Critics called the first one ‘a cat’. It has called them back.',
-    },
-    morning: [{ who: 'oswin', text: 'Can I have Thursday off? Is there going to be a Thursday?' }],
-    desk: 2.4e6,
-    board: ['harbour', 'lifeboat', 'land', 'machine'],
+    headline: 'Machine takes up painting',
+    board: ['lifeboat', 'machine', 'land', 'harbour', 'candle', 'miracle'],
     beats: [
       {
         when: { event: 'start', id: 'machine' },
-        lines: [{ who: 'mags', text: 'It’s drawing. Work out what it is, and you’ll know what’s coming.', seconds: 5 }],
-      },
-      {
-        when: { event: 'beat', id: 'machine', what: 'scribble' },
-        lines: [{ who: 'oswin', text: 'It’s crossed it out! It says it was *derivative*!' }],
+        lines: [{ who: 'mags', text: 'It draws its own price. Guess the picture.' }],
       },
     ],
   },
   {
-    headline: {
-      title: 'Two gods seen holding hands',
-      text: 'Witnesses counted the hands. Then they counted them again. They have asked to be excused.',
-    },
-    morning: [{ who: 'mags', text: 'There’s a hedge in the corridor. It’s got a *rank*.' }],
-    desk: 2.7e6,
-    board: ['candle', 'lemon', 'miracle', 'machine'],
+    headline: 'Two gods seen holding hands',
+    board: ['candle', 'miracle', 'machine', 'lemon', 'land', 'harbour'],
     beats: [],
   },
   {
-    headline: { title: 'It has learned to knock', text: 'Three knocks means yes. Nobody has asked it anything.' },
-    morning: [{ who: 'oswin', text: 'I dreamt I was on the ship. You weren’t in it. Sorry. There was a nice buffet.' }],
-    desk: 3e6,
-    board: ['harbour', 'lemon', 'land', 'machine'],
-    beats: [
-      {
-        when: { time: 8 },
-        only: (_, c) => (c?.memory.ruins ?? 0) >= 4,
-        lines: [
-          {
-            who: 'mags',
-            text: 'It knows your name now. It keeps saying it. I’ve been turning the radio up.',
-            seconds: 5,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    headline: {
-      title: 'Wedding today. Bring a boat',
-      text: 'Guests of the bride are to sit on the left. Guests of the groom are asked to stay on high ground.',
-    },
-    morning: [{ who: 'mags', text: 'I’ve bought a hat. If anyone asks, I was always going to.' }],
-    desk: 3.4e6,
-    board: ['candle', 'miracle', 'lifeboat', 'machine'],
+    headline: 'It has learned to knock',
+    board: ['lemon', 'land', 'machine', 'harbour', 'candle', 'lifeboat', 'miracle'],
     beats: [],
   },
   {
-    headline: {
-      title: 'This is the last one',
-      text: 'The Argus closes today after 211 years. The crossword will not be answered.',
-    },
-    morning: [{ who: 'oswin', text: 'I made everyone a sandwich. For after.' }],
-    desk: 4e6,
-    board: ['harbour', 'lemon', 'lifeboat', 'land'],
+    headline: 'Wedding today. Bring a boat',
+    board: ['candle', 'miracle', 'lifeboat', 'machine', 'harbour', 'lemon', 'land'],
+    beats: [],
+  },
+  {
+    headline: 'This is the last one',
+    board: ['lifeboat', 'land', 'harbour', 'lemon', 'candle', 'miracle', 'machine'],
     beats: [],
   },
 ];
@@ -212,3 +110,5 @@ export const DAYS: DayScript[] = [
   { ...TUTORIAL, clients: visitors(1) },
   ...REST.map((d, i) => ({ ...d, clients: visitors(i + 2), setup: rules(i + 2, d.setup) })),
 ];
+/** The most stalls a phone can show. The rest never open there. */
+export const ON_A_PHONE = TUNING.open + 1;

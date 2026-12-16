@@ -1,31 +1,24 @@
 import { $, esc } from '../ui/dom';
-import { click, drawTopBar, overlay, panel, showTopBar, unpinAll } from '../ui/chrome';
+import { click, overlay, panel, showTopBar } from '../ui/chrome';
 import { after } from '../ui/clock';
 import { play } from '../ui/audio';
-import { hushAll, mime, say } from '../ui/talk';
+import { moodFace, ownerMark } from '../ui/drawings';
+import { hushAll, say } from '../ui/talk';
 import { kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
-import { save } from '../app/save';
-import { openDay, session } from '../app/session';
-import { RULES, STANDS, stand, type Owner, type Power, type StandId } from '../sim/content';
-import { farFor, frontPage, known, nextDay, ownerOf, proposals, ring } from '../story/campaign';
-import { DAYS } from '../story/days';
-import { CROSS, FOND, MOODS } from '../story/mood';
-import { roomMood } from '../story/lines';
+import { keep, openDay, session } from '../app/session';
+import { STANDS, stand, type Power, type StandId } from '../sim/content';
+import { farFor, frontPage, isLastDay, known, nailedOn, nextDay, ownerOf, proposals, ring } from '../story/campaign';
+import { shift } from '../story/mood';
 import { ORDER, POWERS, isAllowed, type Far } from '../story/powers';
 import { paper } from './paper';
 
-const FAR: Record<Far, string> = {
-  notice: 'Tomorrow only, because they’re cross with you',
-  law: 'Stays until somebody overturns it',
-  parade: 'They’re Fond of you: it takes two goes to overturn, and tomorrow starts 20 seconds late',
-};
-const TERM: Record<Far, string> = { notice: 'for a day', law: 'for good', parade: 'for good, with a parade' };
-const who = (o: Owner): string => (o === 'pip' ? 'Pip' : POWERS[o].short);
-/** The same name in the middle of a sentence. */
-const mid = (o: Owner): string => who(o).replace(/^The /, 'the ');
+const FAR: Record<Far, string> = { notice: 'Tomorrow only', law: 'For good', parade: 'For good, with a parade' };
 
-/** After hours. You ring one of them, talk them into something, and it's true in the morning. */
+/** Who you've turned down tonight. They don't ask twice. */
+let refused = new Set<Power>();
+
+/** After hours. Four powerful people each want to change one stall. Say yes to one, and it's true in the morning. */
 export const evening: Scene = {
   name: 'evening',
   enter() {
@@ -35,123 +28,85 @@ export const evening: Scene = {
     view.god = view.godT = 0.45 + c.day * 0.02;
     view.dark = view.darkT = 0.42;
     overlay('');
-    unpinAll();
     showTopBar(true);
-    const m = roomMood(c);
-    after(0.8, () => {
-      if (m) say(m.who, m.text, 5);
-      else if (c.day === 1)
-        say('mags', 'Nobody goes home, you know. They ring people. You get *one* call before the line goes.', 6);
-    });
     refused = new Set();
-    if (c.rung) office(true);
-    else office(false);
+    if (c.day === 1 && !c.rung) after(0.6, () => say('mags', 'They all want something. Say yes to *one*.', 5));
+    office();
   },
-  update: () => drawTopBar('After hours'),
+  exit: () => void (view.visitor = null),
 };
 
-const tomorrow = (): StandId[] => DAYS[Math.min(DAYS.length, session.campaign.day + 1) - 1].board;
-
-/** Who has which stall. Tomorrow's are marked, because those are the ones that will matter first. */
-function town(): string {
+/** Four people, how they feel about you, and the stall each of them wants. */
+function office(): void {
   const c = session.campaign;
-  const next = tomorrow();
-  return `<div class="town"><b>Who runs what</b>${STANDS.filter((s) => known(c).includes(s.id))
-    .map((s) => {
-      const by = ownerOf(c, s.id);
-      return `<span class="law-${by} ${next.includes(s.id) ? 'next' : ''}" title="${esc(c.laws[s.id] ? RULES[s.id][by] : s.trait)}">${esc(s.short)}<i>${esc(who(by))}</i></span>`;
-    })
-    .join('')}</div>`;
-}
-
-/** Who you've turned down tonight. They don't ask twice. */
-let refused = new Set<Power>();
-
-function office(rung: boolean): void {
-  const c = session.campaign;
+  view.visitor = null;
   const wants = proposals(c);
   const powers = ORDER.filter(isAllowed);
   const cards = powers
     .map((p) => {
-      const P = POWERS[p];
-      const m = c.powers[p];
       const id = wants[p];
-      const note = refused.has(p)
-        ? 'Turned down.'
-        : id
-          ? `Wants: ${stand(id).short}, ${TERM[farFor(c, p)]}`
-          : 'Wants nothing tonight.';
-      return `<button class="call power law-${p}" id="talk-${p}" ${rung || !id || refused.has(p) ? 'disabled' : ''}><strong>${esc(P.short)} <i class="mood m${m}">${MOODS[m]}</i></strong>${esc(note)}<em>${esc(P.doing[m])}</em></button>`;
+      return `<button class="call power" style="--own:var(--${p})" id="talk-${p}" ${c.rung || !id || refused.has(p) ? 'disabled' : ''}>
+        ${ownerMark(p)}<strong>${esc(POWERS[p].name)}</strong>${moodFace(c.powers[p])}${id ? `<b>${esc(stand(id).short)}</b>` : ''}</button>`;
     })
     .join('');
-  panel(`<div id="say"><h2>${rung ? 'You’ve had your call' : 'One favour a night. Who do you ring?'}</h2><div id="calls" class="four-up" style="--n:4">${cards}</div>${town()}
-    <div class="row"><button class="go ${rung ? '' : 'q'}" id="light">Put out the light</button><span>${rung ? 'It’ll be in the paper.' : 'Or ring nobody. They’ll carry on without you.'}</span></div></div>`);
-  if (!rung) for (const p of powers) if (wants[p]) click(`#talk-${p}`, () => talk(p, wants[p]!));
+  const town = STANDS.filter((s) => known(c).includes(s.id))
+    .map((s) => `<span>${ownerMark(ownerOf(c, s.id))}${esc(s.short)}</span>`)
+    .join('');
+  panel(
+    `<div id="calls" class="four">${cards}</div><div class="foot"><div class="town">${town}</div><button class="go ${c.rung ? '' : 'q'}" id="light">Go home</button></div>`,
+    'office',
+  );
+  if (!c.rung) for (const p of powers) if (wants[p]) click(`#talk-${p}`, () => talk(p, wants[p]!));
   click('#light', sleep);
-}
-
-/** Tomorrow's front page, exactly as it will run if you say yes. */
-function press(p: Power, id: StandId): string {
-  const c = session.campaign;
-  const page = frontPage(p, id, farFor(c, p));
-  const was = ownerOf(c, id);
-  const now = c.laws[id] ? ` ${RULES[id][was]}` : '';
-  const tight = (c.laws[id]?.hold ?? 1) > 1;
-  return `<div class="mast">Tomorrow’s Argus, if you say yes</div><h3>${esc(page.title)}</h3><p>${esc(page.text)}</p>
-    <p class="law-${p} newrule"><b>${esc(stand(id).name)}</b>${esc(page.rule ?? '')}</p>
-    <p class="was">At the moment it’s ${esc(mid(was))}’s.${esc(now)}${tight ? ' That’s nailed on: this will only loosen it.' : was !== p ? ` ${esc(who(was))} won’t like this.` : ''}</p>`;
 }
 
 /** The same shape as the waiting room: they talk, you say yes or no, and they say one more thing. */
 function talk(p: Power, id: StandId): void {
   const c = session.campaign;
   const P = POWERS[p];
-  const mood = c.powers[p];
-  const far = farFor(c, p);
+  const page = frontPage(p, id);
+  const was = ownerOf(c, id);
   hushAll();
   play(p === 'bay' ? 'ring' : 'ding');
-  const speak = (text: string): void => {
-    $('#words').innerHTML = esc(text).replace(/\*(.+?)\*/g, '<em>$1</em>');
-    mime(P.through, text.replace(/\*/g, ''));
+  // Mr Hoshino isn't staff, so he has to come in and sit down.
+  if (P.through === 'hoshino') view.visitor = 'hoshino';
+  const speak = (text: string, feeling: number): void => {
+    view.visitorMood = feeling;
+    say(P.through === 'hoshino' ? 'visitor' : P.through, text, 99, P.through === 'hoshino' ? 170 : undefined);
   };
-  panel(`<div id="say" class="meet talk"><div class="chat"><h2>${esc(P.colleague)} <i class="mood m${mood}">${esc(P.short)}: ${MOODS[mood]}</i></h2><div id="words"></div>
-    <div id="choices"><div class="deal"><button class="go" id="agree">${esc(P.laws[id].say)}<span>${esc(FAR[far])}${mood <= CROSS ? '. They’ll bill you a chip' : ''}</span></button>
-    <button class="go q" id="no">Not tonight<span>Nothing changes. You can ring somebody else</span></button></div></div></div><article id="press">${press(p, id)}</article></div>`);
-  speak(P.trouble[c.calls[p] % P.trouble.length]);
+  // What a yes does to how they feel, and to how whoever has it now feels.
+  const feels = [p, was]
+    .filter((o, i, a): o is Power => o !== 'pip' && a.indexOf(o) === i)
+    .map(
+      (o) =>
+        `<span>${ownerMark(o)}${moodFace(c.powers[o])}<i>→</i>${moodFace(shift(c.powers[o], o === p ? 1 : -1))}</span>`,
+    )
+    .join('');
+  panel(
+    `<div id="deal"><article id="press"><div class="law">${ownerMark(p)}<b>${esc(stand(id).short)}</b><i>${nailedOn(c, id) ? 'Only loosens the old law' : FAR[farFor(c, p)]}</i></div>
+      <h3>${esc(page.title)}</h3><p>${esc(page.law!.rule)}</p><div class="feels">${feels}</div></article>
+    <div class="stamps"><button class="go" id="agree">Yes</button><button class="go q" id="no">No</button></div></div>`,
+    'meeting',
+  );
+  speak(P.asks[c.calls[p] % P.asks.length], 0.1);
 
   click('#no', () => {
     refused.add(p);
-    speak(P.no);
     play('clunk');
-    $('#press').style.opacity = '0.35';
-    $('#choices').innerHTML = '<div class="row"><button class="go q" id="done">Ring off</button></div>';
-    click('#done', () => {
-      hushAll();
-      office(false);
-    });
+    speak(P.no, -0.6);
+    $('#press').classList.add('off');
+    $('.stamps').innerHTML = '<button class="go q" id="done">Back</button>';
+    click('#done', () => (hushAll(), office()));
   });
   click('#agree', () => {
-    const was = ownerOf(c, id);
-    const before = { ...c.powers };
     const story = ring(c, p, id);
-    save(c);
-    speak(
-      [P.laws[id].back, P.far[far], mood === FOND ? P.fond : mood <= CROSS ? P.cross : ''].filter(Boolean).join(' '),
-    );
-    $('#press .mast').textContent = 'Tomorrow’s Argus';
+    keep();
+    speak(P.yes, 0.8);
     $('#press h3').textContent = story.title;
-    $('#press .newrule').innerHTML = `<b>${esc(stand(id).name)}</b>${esc(story.rule ?? '')}`;
-    $('#press .was').remove();
-    $('#press').insertAdjacentHTML('beforeend', '<b class="stamp">To print</b>');
+    $('#press').insertAdjacentHTML('beforeend', '<i class="stamp">To print</i>');
     play('stamp');
     kick(10);
-    const moved = ORDER.filter((q) => c.powers[q] !== before[q]).map(
-      (q) => `${POWERS[q].short} is now ${MOODS[c.powers[q]]}.`,
-    );
-    if (was !== p && was !== 'pip') moved.push(`${POWERS[was].short} will probably answer this overnight.`);
-    if (mood <= CROSS) moved.push('One chip less tomorrow.');
-    $('#choices').innerHTML =
-      `<p class="changes">${esc(moved.join(' '))}</p><div class="row"><button class="go" id="light">Put out the light</button></div>`;
+    $('.stamps').innerHTML = '<button class="go" id="light">Go home</button>';
     click('#light', sleep);
   });
 }
@@ -160,12 +115,14 @@ function sleep(): void {
   const c = session.campaign;
   play('out');
   hushAll();
+  view.visitor = null;
   view.lamp = 0;
   view.darkT = 1;
   panel('');
-  after(1.4, () => {
+  after(1.2, () => {
+    if (isLastDay(c)) return;
     nextDay(c);
-    save(c);
+    keep();
     openDay(c);
     go(paper);
   });

@@ -21,18 +21,29 @@ export interface PitStand {
   /** 0 at low tide, 1 at high. Harbour only. */
   water: number;
   law: Owner | null;
-  /** What your pile is worth, in chips, and which way you bet. */
+  /** How likely it is to go wrong next. Only Candles and the Machine use it. */
+  risk: number;
+  /** What your pile is worth, how many you put in, and which way you bet. In chips. */
   pile: number;
+  placed: number;
   dir: -1 | 0 | 1;
-  /** What you are up or down there, in chips. */
-  gain: number;
   shutBy: 'man' | 'paint' | null;
   /** Something is about to land on it. */
   aimed: boolean;
+  /** Pip is looking at it, and this is what he's holding. */
+  eyed: string | null;
+  /** The shutter is up. */
+  open: boolean;
   /** Where it is on the screen, in pixels. */
-  at: number;
+  box: Box;
   /** When it last went, for the picture of it going. */
   burstAt: number;
+}
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 export const view = {
@@ -50,16 +61,17 @@ export const view = {
   party: false,
   sabotagedAt: -9,
   headlineAt: -9,
-  /** Who is sitting in front of you, how they feel (-1 to 1), and until when they are talking. */
+  /** Who is sitting in front of you, and how they feel, -1 to 1. */
   visitor: null as string | null,
   visitorMood: 0,
-  visitorTalk: 0,
   /** The pit, left to right. */
   pit: [] as PitStand[],
   keith: null as { at: StandId; dir: 1 | -1 } | null,
   keithIn: false,
-  /** Everyone has gone for tea. */
-  tea: false,
+  /** Your corner of the pit: the stopwatch, and the chips in your hand. */
+  self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0 },
+  /** Chips on their way between your hand and a stall. */
+  flying: [] as { at: number; a: Box; b: Box; dark: boolean; off: number }[],
   parade: false,
   black: 0,
   blackT: 0,
@@ -77,7 +89,9 @@ export const view = {
     cols: 1,
     landedAt: -9,
     pouring: 0,
-    air: [] as { at: number; len: number; way: 'in' | 'lost' | 'ticket'; col: number; off: number }[],
+    air: [] as { at: number; len: number; way: 'in' | 'ticket'; col: number; off: number }[],
+    /** Money on the table, in pounds, as it climbs. */
+    pounds: '',
   },
 };
 
@@ -93,7 +107,7 @@ export const resetView = (): void =>
     pit: [],
     keith: null,
     keithIn: false,
-    tea: false,
+    flying: [],
     parade: false,
     black: 0,
     blackT: 0,

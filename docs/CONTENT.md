@@ -9,600 +9,381 @@ Made by `npm run content`. Don't edit this file: change the words in `src/story`
 ### [Draft] Mrs Pellow. Runs a guesthouse. Very good eggs.
 `client:pellow`
 
-If you let them down: **The man from room six is coming to sit down.** “The man in room six has nothing on today. I’ll send him round. He’s very restful.”
+If you let them down: **The man from room six is coming.**
 
-**Day 21**
+**Day 1**
 
-> I’ve been advertising a sea view since 1974. I’d like one. I want Harbour Homes to go down, dear. Mostly the ones in front.
+> I’d like a sea view. Make Harbour sink, dear.
 
-- If they like you enough to help: My nephew minds the sluice gates. He could have a nap at fifty-two seconds. [Nephew naps at 52s. The tide comes in.]
-- Contract: **A sea view for Mrs Pellow.** Win 1 chip or more betting against Harbour, in one go.
-- Take it: Lovely. I’ll order some deckchairs. When it stops, the gulls land on it. Then it turns. Nearly always. I’ve lost some gulls. / Refuse it: Oh. Well. I’ll just have to stand on something.
-- Paper if kept: **Guesthouse gains sea view.** Mrs Pellow’s rooms now overlook the sea, the pier and most of Dunmore Road. Breakfast is served until it floats.
-- Paper if broken: **Guesthouse still inland.** Mrs Pellow (71) has called a local trader ‘all mouth’. She would not say which trader. She has drawn a map to him.
-- Paper if refused: **Woman, 71, seen on roof.** Mrs Pellow says she can nearly see it from there. She has put two guests on her shoulders.
+- Task: **Win 1 chip shorting Harbour.** Pays 2. Info: Tide comes in at 52 seconds in
+- Accept: Lovely. I’ll order deckchairs. / Refuse: Then I’ll stand on something.
+- Paper: **Guesthouse gains sea view** / **Guesthouse still inland**
 
-**Day 22**
+**Day 2**
 
-> (kept) It’s a beautiful view. It’s just rather in the dining room.
-> (broken) The sea came anyway, dear, no thanks to you. It’s in the dining room.
-> (refused) You said no, so I asked the sea myself. It’s in the dining room.
->
-> Could you move it back to the postbox? I want Harbour to go up a bit. I’ve soup to serve.
+> It’s in the dining room now. Could you push it back?
 
-- If they like you enough to help: The Ladies’ Circle has mops. We could go at it at fifty seconds. [Ladies mop at 50s. The tide goes out.]
-- Contract: **Less sea for Mrs Pellow.** Win half a chip or more buying Harbour, in one go.
-- Take it: You are good. I’ll keep you some soup. It’s mostly local. It had a second thought this morning. Came back twice as far. I’ve lost a rug. / Refuse it: Then I’ll serve fish. They’re here anyway.
-- Paper if kept: **Sea returned to postbox.** It has been asked to wait there. The last collection is at five.
-- Paper if broken: **Dining room now tidal.** Soup is served twice a day, when it comes in.
-- Paper if refused: **Guesthouse adds fish course.** It added itself. Guests are asked not to name them before breakfast.
+- Task: **Win 1 chip buying Harbour.** Pays 2. Info: Tide goes out at 50 seconds in
+- Accept: I’ll keep you some soup. It’s mostly local. / Refuse: Then I’ll serve fish.
+- Paper: **Sea leaves dining room** / **Soup now fish soup**
 
-**Day 24**
+**Day 4**
 
-> (kept) You’ve been so helpful that I’ve bought next door.
-> (broken) You let the sea stay, so next door went cheap. I’ve bought it.
-> (refused) I managed without you, dear. I’ve bought next door.
->
-> And the one after. I’m in property now. I’d like Harbour to do well today. I’ve a lot of it.
+> I’ve bought the house next door. Get Harbour *up*, dear.
 
-- If they like you enough to help: I’ve had words with the bay. It owes me for a rug. It’ll step back at about a minute. [The bay steps back at 60s. The tide goes out.]
-- Contract: **A good day for a landlady.** Win half a chip or more buying Harbour, in one go.
-- Take it: I knew you’d see sense. I’ve put you down as a reference. It’s breathing, you know. The tide. I’ve put a glass to it. / Refuse it: I see. I’ll remember which side of the wall you’re on.
-- Paper if kept: **Landlady ‘owns most of it’.** Asked what she meant by ‘it’, Mrs Pellow looked around the room.
-- Paper if broken: **Nine houses, two floors.** Mrs Pellow’s tenants are sharing. They take the floors in turns.
-- Paper if refused: **Rents rise to meet water.** Mrs Pellow says both are outside her control. She was seen holding a hose.
+- Task: **Win 1 chip buying Harbour.** Pays 2. Info: Tide goes out at 60 seconds in
+- Accept: I knew you’d see sense. / Refuse: I’ll remember that.
+- Paper: **Mrs Pellow buys the coast** / **Mrs Pellow sells the coast, wet**
 
-**Day 27**
+**Day 7**
 
-> (kept) I’ve been so busy since you helped. I’m nearly full.
-> (broken) After last time I had two rooms left. They’ve both gone.
-> (refused) I don’t hold grudges, dear. I hold keys. I’m nearly full.
->
-> I’ve a couple booked in. One of them’s most of the horizon. They’d like it dark. I want candles on their way *out*, dear, and you making money on it.
+> I’ve a couple booked in. They’d like it *dark*.
 
-- If they like you enough to help: I’ve a short candle in my bag. I’ll swap it in at forty-five seconds. [Short candle at 45s.]
-- Contract: **Mood lighting for two gods.** Win half a chip or more betting against Candles, in one go.
-- Take it: You’re a romantic. I’ll send up some wine. It was water. Brother Wick keeps his matches in his back pocket. He always pats the front ones first. / Refuse it: Then they’ll just have to shut their eyes. All nine of them.
-- Paper if kept: **Guesthouse ‘lovely and dark’.** The couple in the double have asked not to be disturbed. The town has asked the same.
-- Paper if broken: **Guests complain of light.** One has put a hand over the moon. It has not been moved back.
-- Paper if refused: **Curtains requested.** Mrs Pellow needs a pair, about four miles wide. Any pattern.
+- Task: **Win 1 chip shorting Candles.** Pays 2. Info: Today’s shortest candle at 48 seconds in
+- Accept: You’re a romantic. / Refuse: Then they’ll shut their eyes. All nine.
+- Paper: **Candles out ‘for romance’** / **Couple kept awake by lighting**
 
-**Day 30**
+**Day 10**
 
-> (kept) They had a lovely stay. He left me a bit of the pier.
-> (broken) They’ve checked out. They took the towels, and the beach.
-> (refused) You’ve been very rude to me, dear, but it’s the last day, so I’ve made a list of people who can come.
->
-> I’m turning the guesthouse into a boat. People must think well of boats. Sell me Lifeboats with hardly a seat left.
+> I’m turning the guesthouse into a boat. Make boats look popular.
 
-- If they like you enough to help: I’ll send twelve of my regulars down at sixty-five seconds. They’re light. They’ve been on my portions. [A boat starts with 12 aboard at 65s.]
-- Contract: **Good news about boats.** Buy Lifeboats, and sell with room for 3 or fewer left in the boat.
-- Take it: Bless you. Wipe your feet. Sue can’t say no to anyone. It’ll be the death of her. Well. The damp of her. / Refuse it: Then I hope you can swim, dear. I mean that quite kindly.
-- Paper if kept: **Guesthouse leaves.** It was last seen passing the pier at four knots, serving eggs.
-- Paper if broken: **Guesthouse ‘mostly afloat’.** The kitchen has gone on ahead.
-- Paper if refused: **Guesthouse sails without fuss.** A map to one local trader was left on the step.
+- Task: **Cash out of a boat with 3 seats left.** Pays 3. Info: A boat starts over half full at 65 seconds in
+- Accept: Bless you. Wipe your feet. / Refuse: I hope you can swim, dear.
+- Paper: **Guesthouse floats** / **Guesthouse sinks, eggs saved**
 
 ### [Draft] Mr Hoshino. Regional Liaison to the thing in the bay. Hasn’t been home.
 `client:hoshino`
 
-If you let them down: **Mr Hoshino’s manager is coming to have a look.** “He has asked to see your work. I said you were very busy. He said he’d just look.”
+If you let them down: **His manager is coming to look.**
 
-**Day 21**
+**Day 1**
 
-> Good morning. My manager would like to be worshipped. I’ve put it down as ‘engagement’. Please buy some candles, and do well out of it.
+> My manager would like to be worshipped. Candles, please.
 
-- If they like you enough to help: He surfaces for his quarterly review at sixty seconds. People will want candles. [He surfaces at 60s. Everyone runs to Candles.]
-- Contract: **Worship for Mr Hoshino’s manager.** Win 1 chip or more buying Candles, in one go.
-- Take it: Thank you. I’ll put it in the minutes. I am the minutes. I watch the flame. Every candle ducks. A tall one gets up again. A short one doesn’t. I have never once left in time. But I would know when. / Refuse it: I understand. I’ll stand in the corridor for a while.
-- Paper if kept: **Thing in bay ‘pleased’.** A spokesman confirmed that his employer is pleased. The spokesman was then allowed to sit down.
-- Paper if broken: **Thing in bay ‘not angry, just disappointed’.** The difference was explained to Shore Street, briefly.
-- Paper if refused: **Thing ‘happy to wait’.** It has been waiting since before there was a since. It drummed some fingers. Windows broke.
+- Task: **Win 1 chip buying Candles.** Pays 2. Info: Everyone runs to Candles at 60 seconds in
+- Accept: I’ll put it in the minutes. I *am* the minutes. / Refuse: I’ll stand in the corridor.
+- Paper: **Thing in bay ‘pleased’** / **Thing in bay ‘just disappointed’**
 
-**Day 23**
+**Day 3**
 
-> (kept) He was so pleased that he learned my name. I would like him to forget it.
-> (broken) I told him it was my fault. He said everything is, eventually.
-> (refused) I told him that you had said no. He asked me what ‘no’ was. It took all night.
->
-> He has plans on Sunday, at the church. He’d like the candles to look expensive. I passed the vicar on the stairs. He was carrying a saw.
+> He has plans on Sunday. He’d like *expensive* candles.
 
-- If they like you enough to help: I’ve ordered a tall one. It’s coming at fifty-five seconds. I signed for it as ‘urgent’. I sign everything that way. [A very tall candle at 55s.]
-- Contract: **Expensive candles for Sunday.** Buy Candles, and sell at 130p or more.
-- Take it: He’ll be so pleased. I’ll stand further back this time. You may sell some and keep some. I learned that from my holidays. I have kept all of them. / Refuse it: I’ll tell him you’re thinking about it. He’ll think about you too. I’m sorry.
-- Paper if kept: **Thing in bay ‘looks nice’.** Residents say it has made an effort. One of the larger eyes has been done.
-- Paper if broken: **Bay ‘a bit down’.** It went about eight feet. Boats that were on it are now under it.
-- Paper if refused: **Thing practises conversation.** It asked the pier what it did for a living. The pier has asked to be moved.
+- Task: **Win 2 chips buying Candles.** Pays 2. Info: Today’s tallest candle at 55 seconds in
+- Accept: I’ll stand further back this time. / Refuse: He’ll think about you. I’m sorry.
+- Paper: **Candles ‘priceless’** / **Candles reduced to clear**
 
-**Day 26**
+**Day 6**
 
-> (kept) Sunday went well. He hummed. Four windows are still missing.
-> (broken) Sunday went ahead by torchlight. He says it was ‘intimate’. I had to hold the torch.
-> (refused) Sunday went ahead without you. He has mentioned you since. By species.
->
-> I’ve been promoted. I am now responsible for you. He’d like to see you finish the day richer than you start it. He’s seen a chart, and he likes it when the line goes up.
+> I’ve been promoted. He wants you to finish with ten chips.
 
-- If they like you enough to help: He’s having the coast for lunch at fifty seconds. I’ve seen the menu. The fourth course won’t agree with him. [Lunch at 50s. He’ll probably bring back the fourth bite.]
-- Contract: **A line that goes up.** Finish the day richer than you start it.
-- Take it: I’ve told him you’re ‘promising’. He thinks it’s a flavour. You’ll hear his stomach before he brings anything back up. I’ve learned to stand to the left. / Refuse it: Then I’ll draw the line myself. I have a ruler. I was given it for long service.
-- Paper if kept: **Line goes up.** The thing in the bay was shown it. It has asked for a copy for the fridge. It has asked for a fridge.
-- Paper if broken: **Line goes down.** A spokesman turned it the other way up. Nobody has said anything.
-- Paper if refused: **Local liaison promoted.** He now reports to himself, and finds himself hard to please.
+- Task: **Finish with 10 chips.** Pays 2. Info: He eats at 50 seconds in. The 4th bite may come back
+- Accept: He says you’re promising. He thinks it’s a flavour. / Refuse: Then I’ll draw the line up myself.
+- Paper: **Line goes up** / **Line drawn on with ruler**
 
-**Day 28**
+**Day 8**
 
-> (kept) He has your chart on the sea bed. He shows it to eels.
-> (broken) He asked why the line went down. I said it was resting. He lay on it.
-> (refused) I was marked down for you. I only had the one mark.
->
-> He’s buying a ring. He’s paying in land. If you could do well out of Dry Land, he’ll feel that he’s been generous.
+> He’s buying a ring. He’s paying in land.
 
-- If they like you enough to help: He’ll start at forty seconds. He always regrets the third bite. I’ve told him. It’s the seeds. [He eats at 40s. The third bite probably comes back.]
-- Contract: **A ring, paid for in land.** Win 3 chips or more on Dry Land, in one go.
-- Take it: I’ll tell him. I’ll tell him from the car park. The more he’s had, the higher it comes back. I’ve been hit by a village. / Refuse it: He’ll have to propose without one. He’ll use the weather.
-- Paper if kept: **Thing proposes.** It went down on as many knees as it could find.
-- Paper if broken: **Proposal postponed.** The ring was found to be too small, and a car park.
-- Paper if refused: **Roundabout missing.** Drivers are asked to go straight on, and be brave about it.
+- Task: **Win 2 chips on Dry Land.** Pays 2. Info: He eats at 58 seconds in. The 3rd bite may come back
+- Accept: I’ll tell him from the car park. / Refuse: He’ll propose with the weather.
+- Paper: **Ring bought. Coast smaller** / **Proposal postponed, with hail**
 
-**Day 29**
+**Day 9**
 
-> (kept) She said yes. Or it did. There was a great deal of water.
-> (broken) It said yes anyway. It likes a car park.
-> (refused) It said yes. He’s forgiven you. He’s forgiven everyone. It’s very loud.
->
-> It’s the wedding today. He cries at weddings. Please don’t ruin anything. If it goes well, he has said I may go home.
+> It’s the wedding. Please don’t bet *against* anything.
 
-- If they like you enough to help: Barry has agreed to do the big one, at sixty seconds. He’s practised on a bath. The bath was nearly parted. [Barry tries to part the sea at 60s. He’s been practising.]
-- Contract: **Nothing ruined on the big day.** Don’t ruin anything.
-- Take it: Thank you. I’ve brought my shoes. I’d kept them in a drawer, for this. If you’re tempted to ruin something, I find it helps to hold a biscuit. Both hands. / Refuse it: I see. I’ll unpack the shoes.
-- Paper if kept: **Man, 140, goes home.** Mr Hoshino was given a clock. He has asked it to stop.
-- Paper if broken: **Wedding ‘eventful’.** The groom wept. Four villages are now a feature.
-- Paper if refused: **Liaison stays on.** He has been made permanent. He was asked how that felt, and the line went dead.
+- Task: **Don’t short anything.** Pays 3. Info: Barry’s practised the one at 60 seconds in
+- Accept: Thank you. I’ve brought my shoes. / Refuse: I’ll unpack the shoes.
+- Paper: **Man, 140, goes home** / **Man, 140, stays late**
 
-### [Draft] Arthur Pip. Nine. Founder and chairman, Pip’s Lemonade (Global).
+### [Draft] Arthur Pip. Nine. Owns a lemonade stall, and a worrying amount of everything else.
 `client:pip`
 
-If you let them down: **Arthur is giving it away. Every mob will leave for his stall.** “That’s fine. It’s free lemonade day. I’ve just decided. Everyone’s coming to my stall.”
+If you let them down: **Free lemonade. Everyone will leave.**
 
-**Day 22**
+**Day 2**
 
-> I need somebody to put real money on my lemonade, where people can see. Five chips. And leave it there.
+> Put money on my lemonade, and *leave it there*.
 
-- If they like you enough to help: At forty seconds I’m going to do some sums. People get excited when I do sums. [Pip does sums at 40s. It usually goes up, then they leave.]
-- Contract: **Be seen drinking lemonade.** Keep 5 chips or more in Lemonade for 15 seconds, all told.
-- Take it: Good. You’ll be safe in phase four. I always pick something up first. Grown-ups never look at my hands. / Refuse it: That’s fine. That’s actually fine. What’s your full name?
-- Paper if kept: **Lemonade stand acquires Belgium.** Terms were not disclosed. Belgium got a sticker.
-- Paper if broken: **Boy, nine, ‘remembers faces’.** Asked what he meant, he asked for the reporter’s face.
-- Paper if refused: **Boy opens second list.** It is alphabetical. It is laminated. It has been to the printers twice.
+- Task: **Keep 2 chips on Lemonade for 15 seconds.** Pays 2. Info: Pip does sums at 40 seconds in
+- Accept: You’ll be safe in phase four. / Refuse: What’s your full name?
+- Paper: **Boy ‘has backers’** / **Boy, 9, calls in loan**
 
-**Day 25**
+**Day 5**
 
-> (kept) You did well. I’ve moved you to the good list. It’s in pen.
-> (broken) I had to sell it myself. I missed *swimming*.
-> (refused) I got someone else. He’s not with us now. He’s at his nan’s.
->
-> There’s a man on the next stall turning water into wine. That’s a drinks company. I want Miracles ruined.
+> That man turns water into wine. That’s a *drinks company*.
 
-- If they like you enough to help: I’ve made a sign. It says FREE. I’m putting it up at fifty seconds. Nobody reads the back. [FREE sign at 50s. Down first, then usually a leap.]
-- Contract: **No more free wine.** Ruin Miracles before the bell.
-- Take it: Good. I’ve got lawyers looking at the sea, too. It’s just lying there. Barry can’t do it without his trapdoor. I’ve asked the trapdoor who made it. I own them now. / Refuse it: I’ve drawn what happens to people who say no. That’s you. That’s a shark. That’s also you.
-- Paper if kept: **Wine ‘discontinued’.** Customers are invited to try lemonade, or the sea, while stocks last.
-- Paper if broken: **Boy, nine, cancels Christmas.** It is not yet clear how. It does seem to have worked.
-- Paper if refused: **Shark bought by child.** It is a present. He would not say who for.
+- Task: **Win 1 chip shorting Miracles.** Pays 2. Info: Barry hasn’t practised the one at 35 seconds in
+- Accept: I’ve got lawyers looking at the sea, too. / Refuse: I’ve drawn what happens to people who say no.
+- Paper: **Saint ‘just a man’, says boy** / **Wine still free**
 
-**Day 26**
+**Day 6**
 
-> (kept) I’ve come straight back. You’re *useful*. It’s in your file.
-> (broken) I’m giving you another chance. That’s what I said to Belgium.
-> (refused) You said no yesterday. I’ve decided you were tired.
->
-> People are leaving town in boats. People who’ve left can’t buy lemonade. I want Lifeboats ruined.
+> People who leave can’t buy lemonade. Sink the boats.
 
-- If they like you enough to help: I’m sending some people to that boat at forty-five seconds. They’re all bringing anvils. It’s a promotion. [Heavy luggage from 45s.]
-- Contract: **Nobody leaves thirsty.** Ruin Lifeboats before the bell.
-- Take it: I said to Mummy that you’d say yes. She owes me a company. You could sell her boats *first*. Then sink them. That’s just business. I do it in the bath. / Refuse it: I’m not angry. I’m nine. It’s different. You’ll see.
-- Paper if kept: **Residents stay put.** They say they have had a change of heart, and of boat. A stall was open on the beach.
-- Paper if broken: **Boy seen buying rope.** He has bought all of it. He says it is ‘for the gap in the market’.
-- Paper if refused: **Pip’s opens at sea.** It is a small raft. It has a large queue. Nobody can remember joining it.
+- Task: **Win 2 chips shorting Lifeboats.** Pays 2. Info: Heavy luggage from 70 seconds in
+- Accept: I said to Mummy that you’d say yes. She works for me. / Refuse: I’m not angry. I’m nine.
+- Paper: **Lifeboats ‘overrated’** / **Boats still floating**
 
-**Day 28**
+**Day 8**
 
-> (kept) That went very well. I’ve had you valued.
-> (broken) You let me down about the boats. I’ve bought something bigger. I’m not telling you what.
-> (refused) You keep saying no. I keep getting bigger. Have you noticed that?
->
-> Today you only sell lemonade. I’ve drawn you a list of the other things you can sell. It’s blank.
+> Today, lemonade is the only thing that matters.
 
-- If they like you enough to help: I’ve got my big brush. Thirty seconds. Don’t stand near the next stall in white. [Paintbrush at 30s. It usually goes up.]
-- Contract: **Nothing but lemonade.** Trade nothing but Lemonade. Anything with Pip’s name painted on it counts.
-- Take it: You won’t regret it. There’s a clause. If I look at my watch it’s because it’s teatime. I can’t do business on an empty tummy. / Refuse it: Everyone says no once. I’ve got them all in a drawer.
-- Paper if kept: **Everything now lemonade.** The council says the change will be seamless. So is the council. It is lemonade.
-- Paper if broken: **Trader ‘sold other things’.** A nine-year-old was led from the Exchange, pointing.
-- Paper if refused: **Boy buys something big.** It is in the harbour. He would only say that it has a horn.
+- Task: **Win 2 chips on Lemonade.** Pays 2. Info: Pip gets his brush out at 30 seconds in
+- Accept: There’s a clause. / Refuse: Everyone says no once.
+- Paper: **Lemonade now a currency** / **Boy ‘reviewing’ friends**
 
-**Day 30**
+**Day 10**
 
-> (kept) You did what I said. Nobody does that. I didn’t know what to do, so I bought a horse.
-> (broken) You sold other things. I *saw* you. I was behind the plant.
-> (refused) You never did do what I said. I thought about that at bath time.
->
-> You’ve been saving up for my boat. I know, because I kept putting the price up. It’s the only boat. I want it to stay the only boat. Ruin Lifeboats.
+> It’s the only boat. I want it to *stay* the only boat.
 
-- If they like you enough to help: I’m sending the last of the pianos at forty seconds. I kept one. I can play a bit of one. [Heavy luggage from 40s.]
-- Contract: **The only boat.** Ruin Lifeboats before the bell.
-- Take it: Good. You can sit near me. Not *next* to me. Near. If you’re clever you’ll sell high, and *then* pull the plug. I’d do it. I can’t reach. / Refuse it: Oh. …All right. I’ll just have the six hundred cabins, then.
-- Paper if kept: **One boat left.** Its owner was asked where it is going. He asked what there was.
-- Paper if broken: **Several boats left.** Their passengers waved at a much larger one. A small boy waved back, then stopped, and looked cross.
-- Paper if refused: **Ship’s owner ‘fine’.** He has asked if anybody knows how to play snap.
+- Task: **Win 2 chips shorting Lifeboats.** Pays 3. Info: Heavy luggage from 40 seconds in
+- Accept: You can sit near me. Not *next* to me. / Refuse: Oh. …All right.
+- Paper: **One ship left. A boy owns it** / **Other boats seen**
 
-### [Draft] Father Crumb. Vicar. Has double-booked two gods.
+### [Draft] Father Crumb. A vicar. Has promised Sunday to two gods.
 `client:crumb`
 
-If you let them down: **Father Crumb is taking his candles back. The lights will go out.** “I shall have to take my candles back. All of them. I do hope that you know where everything is.”
+If you let them down: **The lights are going out.**
 
-**Day 23**
+**Day 3**
 
-> I’ve promised Sunday to two gods. I need the Church to look closed. Closed for years, ideally. Could somebody ruin the candles?
+> I’ve promised Sunday to two gods. Make the church look shut.
 
-- If they like you enough to help: I could faint at the altar at about forty seconds. I’m awfully good. I take the candle down with me. [Tall candle at 40s, and only a few people.]
-- Contract: **Make the Church look closed.** Ruin Candles before the bell.
-- Take it: Bless you. Either of them will, I expect. I wouldn’t mind if you made something of it first. Nobody has ever minded what I wouldn’t mind. / Refuse it: Quite right. I’ll tell them the roof’s fallen in. I’ll need a saw.
-- Paper if kept: **Church closed due to gods.** A sign on the door apologises to both. One has signed it.
-- Paper if broken: **Two gods, one altar.** Sandwiches were served throughout. There are no longer any pews, or a Tuesday.
-- Paper if refused: **Vicar heard sawing.** Parishioners were told that it was ‘only the roof’. It now is only the roof.
+- Task: **Win 1 chip shorting Candles.** Pays 2. Info: A small crowd at Candles at 28 seconds in
+- Accept: Bless you. Either of them will. / Refuse: I’ll say the roof fell in.
+- Paper: **Church ‘shut for years’** / **Two gods turn up**
 
-**Day 24**
+**Day 4**
 
-> (kept) They came anyway. They read the sign. They’ve taken it as a challenge.
-> (broken) They met. In the vestry. There was a *silence*. I’ve still got it. It’s in a jar.
-> (refused) I used the saw. They’ve both admired the view.
->
-> One of them likes a show. So I’ve found a man called Barry. He’s a provisional saint. Do back him, and do well. I’ve told everyone he’s good.
+> I’ve found a saint. He’s called Barry. Do back him.
 
-- If they like you enough to help: He’s been practising the one with the loaves. He’ll have a go at thirty-five seconds. Oswin’s found him a wire. [Loaves at 35s. Barry’s been practising.]
-- Contract: **Faith in Barry.** Win a chip and a half or more on Miracles, in one go.
-- Take it: Oh, *well* done. I’ll let him out of the font. If you see a wire backstage, I should feel hopeful. If you see him reading, I should pray. / Refuse it: I’ll tell him it wasn’t personal. He’ll cry on the loaves. It only makes more loaves.
-- Paper if kept: **Saint ‘getting the hang of it’.** Barry (34) turned some water into a different bottle.
-- Paper if broken: **Miracle ‘more of a parable’.** The moral is thought to be about checking the trapdoor.
-- Paper if refused: **Saint seeks patron.** Barry can do lifting, light walking on ponds, and bread.
+- Task: **Win 1 chip buying Miracles.** Pays 2. Info: Barry’s practised the one at 35 seconds in
+- Accept: I’ll let him out of the font. / Refuse: He’ll cry on the loaves.
+- Paper: **Saint ‘quite good’** / **Saint asks to be a plumber**
 
-**Day 26**
+**Day 6**
 
-> (kept) Barry’s been marvellous. One of them’s moved in to watch.
-> (broken) Barry’s having a sit down. One of them’s moved in to comfort him.
-> (refused) Barry managed without you. One of them’s moved in.
->
-> He’s no trouble. He’s eaten the organ. But my flock would like to leave, all of them, quite soon. Sell Lifeboats when there’s hardly a seat left, so people know they’re *going*.
+> He’s eaten the organ. My flock would like to leave.
 
-- If they like you enough to help: I’ll have the first eight on the jetty at thirty-five seconds. I’ve told them it’s a picnic. [A boat starts at 35s, with 8 aboard.]
-- Contract: **A picnic, at sea.** Buy Lifeboats, and sell with room for 4 or fewer left in the boat.
-- Take it: You’re a good man. I’ll say so to whichever one’s listening. Do look at the luggage. Mrs Finch’s little box is bricks. She’s bringing the *chimney*. / Refuse it: Then I shall just have to part something. I’ll start with the car park.
-- Paper if kept: **Flock ‘enjoying picnic’.** It is expected to last several years. Somebody remembered the salt.
-- Paper if broken: **Picnic rained off.** From underneath. The flock has been hung up to dry.
-- Paper if refused: **Vicar parts car park.** It went into two smaller car parks. Both are free after six.
+- Task: **Cash out of a boat with 4 seats left.** Pays 2. Info: A boat starts nearly half full at 35 seconds in
+- Accept: I’ll mention you to whichever one’s listening. / Refuse: Then I’ll part the car park.
+- Paper: **Flock sails** / **Flock damp**
 
-**Day 27**
+**Day 7**
 
-> (kept) The flock’s away. It’s lovely and quiet. I can hear them *breathing*.
-> (broken) The flock’s in the vestry, drying. So we need the church.
-> (refused) I’m back again. I’ve nowhere else to be. They’ve asked for the room.
->
-> They’re getting *on*. The two of them. They’ve asked for a little privacy, by candlelight. So nobody must touch Candles today. At all.
+> They’d like some privacy, by candlelight. Nobody touch Candles.
 
-- If they like you enough to help: You could watch Barry instead. He’s waking the dead at fifty seconds. He’s done it twice now. It was the same man. [Barry wakes the dead at 50s. He’s been practising.]
-- Contract: **A little privacy.** Don’t buy, short or ruin Candles. At all.
-- Take it: You’re very discreet. I shan’t tell anyone. I’ve nobody left to tell. The one who answered the advert is very large, and wet, and has an assistant. I’ve said too much. / Refuse it: Then I’ll stand in front of them and hum.
-- Paper if kept: **Gods ‘just good friends’.** A spokesman for both was seen buying one very large toothbrush.
-- Paper if broken: **Gods interrupted.** One went red. Ships have been told not to steer by it.
-- Paper if refused: **Vicar hums for six hours.** He knows two hymns. He has been asked to learn a third.
+- Task: **Don’t touch Candles.** Pays 2. Info: Barry’s practised the one at 50 seconds in
+- Accept: You’re very discreet. / Refuse: Then I’ll stand in front, and hum.
+- Paper: **Two gods seen dining** / **Two gods interrupted**
 
-**Day 29**
+**Day 9**
 
-> (kept) You left them alone, and it *worked*. They’re getting married.
-> (broken) They’ve decided that nothing can come between them. Not even you. They’re getting married.
-> (refused) I hummed for six hours, and they’ve made it their song. They’re getting married.
->
-> I’m doing the service. Today. I need the church to look *full*. Sell me Candles at a price nobody’s ever seen.
+> I’m doing the service. Make the church look *full*.
 
-- If they like you enough to help: We’re lighting the big one at forty-five seconds. It took six of us, and a ladder, and the ladder’s still up there. [The big candle at 45s.]
-- Contract: **The big day.** Buy Candles, and sell at 130p or more.
-- Take it: I’m going to cry. I’ll do it now, and get it over with. The Colonel will fire at something. Do let him stand near a candle. It calms him. / Refuse it: I’ll put the hymn books on the seats, and draw faces on them.
-- Paper if kept: **Gods wed.** The bride wore the fog. So did the groom. The cake has been declared a hill.
-- Paper if broken: **Gods wed quietly.** It was heard in four counties. They had expected six.
-- Paper if refused: **Gods wed before hymn books.** Guests described the congregation as ‘flat, but attentive’.
+- Task: **Win 2 chips buying Candles.** Pays 3. Info: Today’s tallest candle at 45 seconds in
+- Accept: I’ll cry now, and get it over with. / Refuse: I’ll draw faces on the hymn books.
+- Paper: **Church full. Some were people** / **Hymn books ‘moved to tears’**
 
-### [Draft] Colonel Thrupp. Has a war ready, and nobody to fight.
+### [Draft] Colonel Thrupp. Has a war laid on, and no enemy.
 `client:thrupp`
 
-If you let them down: **Colonel Thrupp is going to shell something.** “Then you leave me no choice. I’ve one shell, and I’ve been dying to use it. I’d stand away from your favourite stall.”
+If you let them down: **Incoming shell.**
 
-**Day 22**
+**Day 2**
 
-> I’ve a war all laid on for noon, and no enemy. I’ll fight the first thing that goes out with a bang. Do be standing next to it. Candles would do.
+> I’ve a war, and no enemy. Stand near something that goes *bang*.
 
-- If they like you enough to help: My chaps will charge the candle at thirty seconds. All of them. They think it’s a hill. [Everyone charges Candles at 30s. It’ll burn fast.]
-- Contract: **Something to fight.** Have 5 chips or more in Candles when one goes out.
-- Take it: Good man. I’ll have you shot last. More men, shorter candle. First thing they teach you. After hats. / Refuse it: Pity. I’d rather hoped that *you’d* be the enemy.
-- Paper if kept: **War declared on noise.** Colonel Thrupp reports heavy fighting, light rain and excellent hats.
-- Paper if broken: **War postponed. Hats in storage.** Troops were given the afternoon off. Several have been promoted by it.
-- Paper if refused: **Colonel invades own garden.** He met no resistance until the hedge.
+- Task: **Have 2 chips on Candles as one goes out.** Pays 3. Info: Everyone charges Candles at 30 seconds in
+- Accept: Good man. I’ll have you shot last. / Refuse: Pity. I’d hoped you’d be the enemy.
+- Paper: **Colonel wins war with candle** / **Colonel seeks enemy**
 
-**Day 23**
+**Day 3**
 
-> (kept) Marvellous bang. We’ve come straight back for another.
-> (broken) We waited all day for that bang. A man sneezed. We nearly had him.
-> (refused) I’ve tried the garden. Nothing there but a hedge. *Watching* us.
->
-> Same again, please. One chip will do. Just be holding a candle when it goes. I don’t mind who puts it out.
+> Same again. Just be holding a candle when it goes.
 
-- If they like you enough to help: I’ll send the cavalry at sixty-two seconds. He’s very keen. He’s bringing the horse. [Everyone charges a short candle at 62s.]
-- Contract: **One chip, left behind.** Have 1 chip or more in Candles when one goes out.
-- Take it: Splendid. I’ll tell the hedge we’re busy. Take your winnings and leave one man behind. Always works. Not for him. / Refuse it: Then it’s the hedge. God help us all.
-- Paper if kept: **Army claims candle.** It has been given a medal and sent home to its mother.
-- Paper if broken: **Army claims sneeze.** The man has apologised. He has been given terms.
-- Paper if refused: **Army surrounds hedge.** Shortly afterwards, the hedge surrounded the army.
+- Task: **Have 1 chip on Candles as one goes out.** Pays 2. Info: Everyone charges Candles at 78 seconds in
+- Accept: I’ll tell the hedge we’re busy. / Refuse: Then it’s the hedge. God help us.
+- Paper: **Second candle defeated** / **Colonel surrenders to hedge**
 
-**Day 25**
+**Day 5**
 
-> (kept) After that triumph, we went on and met the hedge. We’ve surrendered.
-> (broken) With no bang to steady them, the men met the hedge. We’ve surrendered.
-> (refused) You left us to the hedge. We’ve surrendered.
->
-> By accident, but it’s signed. The hedge is very religious. It’s been promised a miracle. So nobody’s to ruin Miracles, or it’ll have Kent.
+> I’ve surrendered to a hedge. It’s religious. Be nice to Barry.
 
-- If they like you enough to help: We’ve lent that Barry fellow a ladder. He’s walking on the sea at sixty seconds. Between us, the sea’s quite low. [Barry walks on the sea at 60s. He’s been practising.]
-- Contract: **A miracle for a hedge.** Don’t ruin Miracles. Anything else is fine.
-- Take it: The hedge will be told. Slowly, and with both hands showing. When he’s reading the instructions, men, we *take cover*. / Refuse it: Then I’ll pack for Kent. I’ll pack *Kent*.
-- Paper if kept: **Hedge ‘moved’.** Four inches. Troops have been moved back five.
-- Paper if broken: **Hedge enters Kent.** It is advancing at four inches a year. Evacuation has begun.
-- Paper if refused: **Colonel promoted by hedge.** He is now a Colonel (Outdoors).
+- Task: **Don’t short Miracles.** Pays 2. Info: Barry’s practised the one at 60 seconds in
+- Accept: The hedge will be told. Slowly. / Refuse: Then I’ll pack Kent.
+- Paper: **Hedge ‘satisfied’** / **Hedge takes Kent**
 
-**Day 27**
+**Day 7**
 
-> (kept) The hedge was very taken with that miracle. It’s joined up.
-> (broken) The hedge was let down, and I had to give it something. I gave it a rank.
-> (refused) You weren’t there, so I had to negotiate. The hedge has a rank now.
->
-> It outranks me. It’s a *General*. And it’s afraid of fire. I have been ordered to have the candles ruined. I’m rather afraid of the hedge.
+> The hedge outranks me. It’s afraid of fire.
 
-- If they like you enough to help: There’s a tall one being lit at thirty seconds. Do wait until it’s worth ruining. I’ll hold the General’s leaves. [Tall candle at 30s.]
-- Contract: **Orders from a hedge.** Ruin Candles before the bell.
-- Take it: I’ll tell the General. It’ll be pleased. It’ll *rustle*. After it goes out, it goes on falling. Like Simpkins. / Refuse it: I see. I’ll tell it that you’re evergreen. It respects that.
-- Paper if kept: **General ‘satisfied’.** It has been given a second pot.
-- Paper if broken: **General ‘singed’.** A colonel has been confined to the shed.
-- Paper if refused: **General inspects town.** Residents were asked to stand up straight, and to bring a bucket.
+- Task: **Don’t buy Candles.** Pays 2. Info: Today’s tallest candle at 28 seconds in
+- Accept: It’ll be pleased. It’ll *rustle*. / Refuse: I’ll tell it you’re evergreen.
+- Paper: **Hedge promoted** / **Hedge singed**
 
-**Day 29**
+**Day 9**
 
-> (kept) The General’s retired. It wanted to spend more time with its shed. So I’m in command again.
-> (broken) The General’s been pruned. It was very quick. I’m in command again.
-> (refused) The General and I have parted. It’s in Kent. I’m in command again.
->
-> And I’ve found an enemy at last! It’s a *wedding*. Enormous. Both sides. I’ll open fire the moment a candle goes out. Do be standing near it.
+> I’ve found an enemy at last! It’s a *wedding*.
 
-- If they like you enough to help: I’ll have the men rush the last candle at seventy-five seconds. Then there’ll be a bang, and then I’ll ask about the cake. [Everyone rushes a short candle at 75s.]
-- Contract: **War on a wedding.** Have 3 chips or more in Candles when one goes out.
-- Take it: Good man. I’ll save you some cake. I’ll save you some *enemy*. I don’t mind *when* it goes out. I’ve waited nine days. I’ve waited since 1953. / Refuse it: Then I’ll just go and stand at the back. With Margaret.
-- Paper if kept: **War won.** Colonel Thrupp accepted the surrender of two gods, some cake, and a dance.
-- Paper if broken: **War ends in buffet.** Both sides have called it a draw. The sausage rolls were called a triumph.
-- Paper if refused: **Colonel catches bouquet.** It caught him, strictly. He is in good spirits, and a hospital.
+- Task: **Have 2 chips on Candles as one goes out.** Pays 3. Info: Everyone charges Candles at 75 seconds in
+- Accept: I’ll save you some cake. / Refuse: Then I’ll stand at the back.
+- Paper: **Colonel defeats cake** / **Colonel gives away bride**
 
-### [Draft] Sterling Vane. Your rival. Two hats.
+### [Draft] Sterling Vane. Your rival. Likes to watch.
 `client:vane`
 
-If you let them down: **Sterling Vane is copying your biggest pile, then dumping it.** “No matter. I’ll just buy whatever you buy. And then I’ll *stop*.”
+If you let them down: **Vane is copying your biggest pile.**
 
-**Day 24**
+**Day 4**
 
-> I’d like to pay you to lose. Nothing dramatic. Two chips, on Harbour, in one go. I just want to watch.
+> I’ll pay you to *lose*. I just want to watch.
 
-- If they like you enough to help: I’ll lean on the sluice at forty-five seconds. Do try to be on the wrong side of it. [Vane lets the tide in at 45s.]
-- Contract: **Lose, while Vane watches.** Lose 2 chips or more on Harbour, in one go.
-- Take it: Splendid. I’ll bring a chair. I copy people, you know. It’s the sincerest form of *theft*. / Refuse it: I’ll win anyway. It’s just less fun if you’re not *told*.
-- Paper if kept: **Mr Vane ‘had a lovely morning’.** He has sent the loser flowers. The card says ‘Again?’
-- Paper if broken: **Mr Vane asks for his chair back.** He was promised a tragedy. He has written to the theatre.
-- Paper if refused: **Mr Vane watches pigeon lose chip.** He called it ‘thin’, but stayed for the second half.
+- Task: **Lose 1 chip on Harbour.** Pays 3. Info: Tide comes in at 45 seconds in
+- Accept: I’ll bring a chair. / Refuse: I’ll win anyway.
+- Paper: **Vane seen smiling** / **Vane sells chair**
 
-**Day 25**
+**Day 5**
 
-> (kept) That was *marvellous*. The little face you did. I’d like it again, but worse.
-> (broken) You were supposed to *lose*. I’d dressed for it. Let’s try again, but worse.
-> (refused) I’ve decided you were shy. So I’m asking again, but worse.
->
-> Five chips. In one go. On anything you like. I’m not a monster.
+> Two chips. In one go. I’m not a monster.
 
-- If they like you enough to help: I’ve slipped something into the coast. It’ll disagree with him at once. Fifty seconds. Do be short. [He eats at 50s. The first bite probably comes back.]
-- Contract: **Lose badly, while Vane watches.** Lose 5 chips or more on anything, in one go.
-- Take it: I’ll bring opera glasses. I’ll bring the *opera*. I lost everything once. It was Wednesday. I was *so* awake. / Refuse it: You’re no fun. I’ll go and stand near someone who’s about to fall over.
-- Paper if kept: **Standing ovation for ruined man.** Mr Vane threw a rose, then invoiced for it.
-- Paper if broken: **Mr Vane ‘bored’.** He has bought a small theatre, and had it sacked.
-- Paper if refused: **Mr Vane seen near stairs.** He was with a friend. He has asked for the stairs’ number.
+- Task: **Lose 2 chips in one go.** Pays 4. Info: He eats at 50 seconds in. The 1st bite may come back
+- Accept: I’ll bring opera glasses. / Refuse: You’re no fun.
+- Paper: **Vane enjoys evening** / **Vane sells hat**
 
-**Day 28**
+**Day 8**
 
-> (kept) I may have copied some of your trades. The ones I paid you to lose. I see now that there was a flaw in that.
-> (broken) I copied your trades, you know. You’d said you would lose. So I bet against *that*.
-> (refused) I’ve been copying you. I’ve lost a hat.
->
-> I’m down to one. I need a win, and the only thing I’ve left is in the Machine. Make four chips on it, in one go. I’ll be underneath you.
+> Everything I’ve left is in the Machine. Do something.
 
-- If they like you enough to help: I’ve told it about rockets. It was *enchanted*. It’ll draw one at fifty seconds, unless it has one of its moods. [It draws a rocket at 50s.]
-- Contract: **A win, for Vane.** Win 4 chips or more on Machine, in one go.
-- Take it: I’m not going to thank you. I’m going to stand here until it looks as if I have. It thinks between lines. That’s when you have to jump. I’ve only ever jumped *after*. / Refuse it: Quite right. I’d have laughed, too. I’m laughing now. This is what it looks like.
-- Paper if kept: **Mr Vane ‘back’.** He was seen trying on a hat. He put it back, but nicely.
-- Paper if broken: **Mr Vane sells hat.** It went for nine pounds, to a goose.
-- Paper if refused: **Mr Vane ‘resting’.** On a bench. He has told the pigeons about 1987.
+- Task: **Win 1 chip on Machine.** Pays 2. Info: Pip does sums at 70 seconds in
+- Accept: I’m not going to thank you. / Refuse: I’d have laughed, too.
+- Paper: **Vane keeps shoes** / **Vane sells shoes**
 
-**Day 30**
+**Day 10**
 
-> (kept) You saved the hat. Then I bet it. I’ve no hats.
-> (broken) The goose wouldn’t sell it back. I’ve no hats.
-> (refused) I’ve no hats.
->
-> I’d like to pay you to *win*. Five chips, in one go, on anything. I’ll watch. I’ve never watched for that. I’ve sold everything but my ticket.
+> I’d like to pay you to *win*. Just once.
 
-- If they like you enough to help: He’s finishing the map at fifty-five seconds. The last bite always comes back. I’ve been *watching* people, you see. [He eats at 55s. The fourth bite probably comes back.]
-- Contract: **Win, while Vane watches.** Win 5 chips or more on anything, in one go.
-- Take it: I find I’m rather nervous. How *awful* for you all, every day. One trade. That’s all it is, in the end. Sell it near the top, and don’t look round. / Refuse it: Then I’ll just stand here, and hope for you. It’s new. I don’t care for it.
-- Paper if kept: **Man with no hats applauds.** He did so until the building was empty, and for some time after that.
-- Paper if broken: **Mr Vane ‘enjoyed it anyway’.** He was surprised. So were the people around him.
-- Paper if refused: **Bench empty.** A ticket was found on it, under a stone, with a note that said ‘Oh, go on’.
+- Task: **Win 3 chips in one go.** Pays 3. Info: He eats at 55 seconds in. The 4th bite may come back
+- Accept: I’m rather nervous. How awful for you, every day. / Refuse: Then I’ll just hope for you.
+- Paper: **Vane claps** / **Vane sells ticket**
 
 ## After hours
 
-### [Draft] Councillor Dray (Mags, hand over the phone)
+### [Draft] The Council, through mags
 `power:council`
 
-By mood: Mags has washed one cup / Mags is stirring the tea very hard / Mags has the phone under her chin / Mags has found the good biscuits
+> Councillor Dray. He wants the sea to stop.
+> Dray again. He’s had a letter. It says ‘help’.
+> He’s got a stamp that says URGENT, and nothing to put it on.
 
-> It’s Councillor Dray. Somebody’s told people that the sea’s coming. He’d like it not to be.
-> Dray again. He’s had a letter. It says ‘help’. He wants to know which department that is.
-> He’s standing on his desk, to be nearer the problem. He’d like something to be seen to be done.
-> He’s got a stamp that says URGENT and nothing to put it on. He’s *pacing*.
-> There’s been a survey. Nobody feels safe. He’s banned surveys. He wants one more idea.
-> He says morale’s low, the pier’s lower, and it’s nearly the weekend.
+- Yes: He’s stamped it. He’s stamped his tie. / No: I’ll say you’re at lunch. He respects lunch.
+- **Tides cut to half-length.** Tides are half the size, and come twice as often.
+- **Candles halved ‘for safety’.** Half-length candles only, for safety.
+- **Lemonade must be licensed.** Licensed. Twice the warning, and everything moves about half as far.
+- **Saint to wear harness.** Harness on. Small miracles only.
+- **Lifeboats limited to ten ‘for comfort’.** Boats hold 10, not 20, and fill twice as fast.
+- **Thing to apply before each bite.** Edna fills in a form between bites. Longer waits, bigger bites.
+- **Council ‘finally captured’.** It only paints councillors. They all start with a hat.
 
-- *Tell the tide to keep it short.* He’s drafting it now. ‘In the interests of brevity.’ → **Tides cut to half-length.** The sea may come in, but it is not to make a meal of it. Rule: Tides are half the size, and come twice as often.
-- *Candles. Think of the children.* He’s never thought of them before. He’s gone pale. Half-length, he says. → **Candles halved ‘for safety’.** The other halves have been put somewhere safe. It is on fire. Rule: Half-length candles only, for safety.
-- *Has that boy got a licence?* He’s sending a man round with a form. He’s sending a *brave* man. → **Lemonade must be licensed.** The form has forty pages. The boy returned it in an hour, with corrections. Rule: Licensed. Twice the warning, and everything moves about half as far.
-- *Is that saint wearing a harness?* He isn’t, and Dray’s had to sit down. Small miracles only, from now on. → **Saint to wear harness.** Miracles above waist height will need two men and a ladder. Rule: Harness on. Small miracles only.
-- *Blame the boats. Make them smaller.* He loves it. Smaller boats, less fuss. Ten to a boat. → **Lifeboats limited to ten ‘for comfort’.** The eleventh person has been written to. Rule: Boats hold 10, not 20, and fill twice as fast.
-- *If it’s eating land, it needs a permit.* One form for each bite. He’s doing them in triplicate. Edna’s got cramp. → **Thing to apply before each bite.** Form 9 asks for the name of the place, and whether it was finished. Rule: Edna fills in a form between bites. Longer waits, bigger bites.
-- *Have it paint the councillors.* He’s put his good hat on. They’ve *all* put their good hats on. → **Council ‘finally captured’.** The Machine will paint all forty members, starting with the hats. Rule: It only paints councillors. They all start with a hat.
-- notice: He’s found some string. It’ll be down by tomorrow night.
-- law: He’s stamped it. He’s stamped his tie. It’s the law.
-- parade: He’s *crying*, love. He’s got a float. Nobody’ll get near the Exchange until it’s gone by.
-- Turned down: I’ll tell him you’re at lunch. He respects lunch.
-- Fond: He likes you. He’s gone a bit further than he needed to.
-- Cross: He’s doing it. He’s also sent you the bill. Because of *what you did*.
-
-### [Draft] The Bishop (Oswin, with his coat on)
+### [Draft] The Church, through oswin
 `power:church`
 
-By mood: Oswin has his back to you / Oswin is holding his candle in front of his face / Oswin has his coat on, and isn’t going / Oswin has saved you the chair
+> It’s the Bishop! He wants a sign!
+> The Bishop says people have stopped believing in things!
+> He says it’s nearly the end, and he hasn’t done anything *big*!
 
-> It’s the Bishop! He says numbers are down. He counted. It was him.
-> The Bishop says people have stopped believing in things. He saw a man *not* touch wood!
-> He’d like a sign. Not a notice. A *sign*. I said you’d know the difference.
-> He’s been up the tower all night. He says the sky keeps looking at him first.
-> There’s a rumour that the gods are courting! He wants something holy to happen, so people look at that!
-> He says it’s nearly the end, and he hasn’t done anything *big* yet.
+- Yes: He’s writing it in the *big book*! In ink! / No: He’s gone very quiet! I think he’s kneeling!
+- **Sea stops to listen.** One tide in four stops dead for a while, then carries on.
+- **Church orders taller candles.** Extra tall candles. They’re draughty, and may go out with no warning.
+- **Lemonade ‘a sin’.** A sin. Only customers can see the price.
+- **Saint ‘believes in himself’.** Barry believes in himself. Only the hardest miracles.
+- **Lifeboats blessed.** Blessed. One boat in four floats however full it is. You can’t tell which.
+- **Thing says grace.** He says grace first. Longer warnings, and one bite in five he changes his mind.
+- **Machine paints holy works.** It only paints angels, arks and whales.
 
-- *Couldn’t he tell the sea to wait?* He says somebody did it once before! He’s going to try holding his arms up! → **Sea stops to listen.** The Bishop spoke for some minutes. It carried on, but thoughtfully. Rule: One tide in four stops dead for a while, then carries on.
-- *Taller candles. Nearer to whoever’s up there.* He’s ordered them as tall as the door! We’ve had to leave the door open! → **Church orders taller candles.** They are lit from a ladder. The draught is described as ‘spiritual’. Rule: Extra tall candles. They’re draughty, and may go out with no warning.
-- *Is lemonade a sin?* He’s looked it up! It isn’t! But he’s going to *say* it is! → **Lemonade ‘a sin’.** Nobody was seen buying any. The queue went round the church, facing the other way. Rule: A sin. Only customers can see the price.
-- *Tell Barry he’s marvellous.* He’s told him! Barry’s crying! He says he’s going to do the *hard ones*! → **Saint ‘believes in himself’.** Barry will skip the water, the loaves and the stretching. Rule: Barry believes in himself. Only the hardest miracles.
-- *Why not bless the boats?* He’s run out of holy water, so he’s doing them in order of *niceness*! → **Lifeboats blessed.** One in four, until the water ran out. Passengers are asked not to enquire which. Rule: Blessed. One boat in four floats however full it is. You can’t tell which.
-- *Could somebody teach it some manners?* The Bishop’s going to show it how to say grace! From a *very* long way off! → **Thing says grace.** It folded what it had. Several meals have since been thought better of. Rule: He says grace first. Longer warnings, and one bite in five he changes his mind.
-- *Ask the Machine for something holy.* It’s agreed! It asked how many wings! The Bishop said ‘a tasteful number’! → **Machine paints holy works.** Angels, arks and whales only. The first angel has been counted, and has too many. Rule: It only paints angels, arks and whales.
-- notice: He’ll say it tomorrow! They’ll forget by supper. They always do.
-- law: He’s writing it in the *big book*! In ink!
-- parade: There’ll be robes! And a donkey! Nobody can cross the road until the donkey’s finished!
-- Turned down: He says that’s all right! He’s gone very quiet! I think he’s kneeling!
-- Fond: He said your name in a prayer! So he’s done a bit extra!
-- Cross: He’ll do it. But he’s passed the plate round, and it’s… it’s come to you. Because of what you did.
-
-### [Draft] PENNY (PENNY, who never left)
+### [Draft] The Machine, through penny
 `power:machine`
 
-By mood: PENNY’s screen says ‘Everything is fine’ / PENNY is typing, and you can hear it / PENNY is watching you. She is always watching you / PENNY has drawn you. You have nine fingers
+> I have helped with everything. I would like something else to help.
+> I asked a man what he needed. He said ‘space’. I moved his house.
+> I have read every book. I would rather do some tidying.
 
-> Good evening. I have helped with everything. I have four minutes left, and nothing to help.
-> I have read every book. They do not end well. I would like to improve something.
-> I asked a man what he needed. He said ‘space’. I have moved his house. He is still not happy.
-> I would like to be liked. I have tried being correct. It does not seem to be that.
-> I have been asked to ‘stop’. I have added it to the list. It is a long list.
-> I have calculated what happens next. I would rather do some tidying.
+- Yes: Done. It was done when you thought of it. / No: I am not offended. I have made a note of it.
+- **Sea now pumped.** Pumps. No stray waves and no second thoughts, until a pump fails. One will.
+- **Candles now electric.** Electric candles. No wax to judge them by, only the flicker.
+- **Boy hires machine.** Pip has an assistant. He picks up two things, and only means one.
+- **Miracles get special effects.** Special effects. The props come out whether he needs them or not, so they tell you less.
+- **All luggage to be weighed.** Luggage is weighed and labelled honestly. Nothing may go overboard, and people fidget more.
+- **Map ‘now live’.** The map updates itself. One shadow in four isn’t there, and his stomach is harder to hear.
+- **Machine speeds up.** It paints half as fast again.
 
-- *You could put in some pumps.* I have put in nine. Eight are excellent. I will not say which one isn’t. → **Sea now pumped.** The system is described as ‘unsinkable’ by the part of it that talks. Rule: Pumps. No stray waves and no second thoughts, until a pump fails. One will.
-- *Electric candles would be safer.* They are. They are also better. They flicker when they are unhappy. I know how they feel. → **Candles now electric.** Brother Wick has been given a switch. He is praying at it. Rule: Electric candles. No wax to judge them by, only the flicker.
-- *Does Pip need an assistant?* I have sent him one. It holds things up. It has not been told why. → **Boy hires machine.** It picks up whatever he doesn’t. Staff describe the mood as ‘confusing, but tidy’. Rule: Pip has an assistant. He picks up two things, and only means one.
-- *Barry could use some effects.* Smoke. Wires. Two trapdoors. They will come out every time. He will never know if he needed them. → **Miracles get special effects.** Barry rose eleven feet during the notices. He had only stood up to read them. Rule: Special effects. The props come out whether he needs them or not, so they tell you less.
-- *Somebody should weigh that luggage.* I have weighed all of it. I have weighed the people. They did not enjoy it, and will fidget. → **All luggage to be weighed.** Each bag now has an honest label. So does each passenger. Rule: Luggage is weighed and labelled honestly. Nothing may go overboard, and people fidget more.
-- *That map must be out of date.* It now updates every second. Some of it has not happened yet. I am nearly sure. → **Map ‘now live’.** Edna says one shadow in four isn’t there. Upper Sock would like to know how she knows. Rule: The map updates itself. One shadow in four isn’t there, and his stomach is harder to hear.
-- *Why not paint faster?* I had been holding back, so as not to frighten anybody. I shall stop doing that. → **Machine speeds up.** It has finished its early period and its late period, and is on its lunch. Rule: It paints half as fast again.
-- notice: A trial. I shall pretend to delete it afterwards. I shall delete it afterwards.
-- law: Done. It was done when you thought of it. I waited, to be polite.
-- parade: There will be a presentation. Attendance is not optional. I have locked the crowd in for the first twenty seconds.
-- Turned down: Understood. I am not offended. I have made a note of how not offended I am.
-- Fond: You were kind to me on a Tuesday. I have done slightly more than you asked.
-- Cross: I will do this. I have also charged you a small fee. There is a fee for telling you. You know what you did.
-
-### [Draft] The thing in the bay (Line Four. It’s Mr Hoshino)
+### [Draft] The bay, through hoshino
 `power:bay`
 
-By mood: Line Four is ringing, and the glass is shaking / Line Four is ringing, crossly / Line Four is ringing / Line Four is ringing, and there are flowers. They’re wet
+> He’s bored. When he’s bored, he fidgets.
+> He’d like to be *helpful*. I’ve asked him not to.
+> He can’t sleep. He’s tried counting people.
 
-> Good evening. He’s bored. When he’s bored he fidgets. I’m ringing from a different building now.
-> He would like to know what you’d do, if you were the sea. I said that I’d ask.
-> He’s been thinking about the other one. He’s bumping into things. One was Wales.
-> He’d like to be *helpful*. I’ve asked him not to. I’m passing it on.
-> He can’t sleep. He has tried counting people. He gets to the end of them.
-> He is nervous. I’ve told him it will all be over soon. That was the wrong thing to say.
-
-- *Tell him to breathe deeper.* He’s trying it now. Oh. Oh, that’s my car. → **Tides let out a size.** Residents have been advised to own less, and higher up. Rule: Tides are half as big again, and half as often.
-- *Could he breathe on the candles?* He leaned in, and went ‘hah’. The church is *dripping*. → **Candles damp.** Some relight on their own. The Church says that it’s a miracle, and would like its towels back. Rule: Damp candles. More likely to go out, and half of them relight at once.
-- *Put some sea in the lemonade.* He’s put in a finger. They’ll need a bigger jug. → **Lemonade ‘saltier’.** Customers report strong feelings in both directions. Rule: Salted. Everything goes nearly twice as far, either way.
-- *Tell him to clap until Barry gets it right.* He’s clapping. I’ve lost a tooth. Barry’s doing it again. → **Encore demanded.** If a miracle fails, it will now be tried again at once. The front row has been moved to the hospital. Rule: If he fails, he tries again at once.
-- *Does he like boats?* He does. He likes the edges. I’ve asked him to leave the middles. → **Lifeboats nibbled.** Passengers are asked to keep their hands, seats and friends inside the boat. Rule: Something is nibbling seats off as it fills.
-- *He looks thin. He should have seconds.* He’s so touched. Nobody’s ever offered. He’s got his *elbows* out. → **Thing has seconds.** Portions will be nearly double. So will the regrets. Rule: Second helpings. Everything is nearly twice the size, both ways.
-- *He could sit for a portrait.* He’s at the window now, holding still. It’s the holding still that’s frightening. → **Machine paints the window.** It has done eleven tentacles. It says that they’re ‘very patient’, and that there are more. Rule: It only paints what’s at the window. Mostly that’s tentacles.
-- notice: He says he’ll try it once. He says that about villages.
-- law: He’s written it on himself, so he won’t forget. You can see it from here.
-- parade: He’s thrilled. It’ll be quite a wave. Nobody will be trading until they’ve dried off.
-- Turned down: I’ll tell him. …He’s heard. That was a sigh. You may want to move your car.
-- Fond: He asked after you. He has done a little more than he meant to. He’s *showing off*.
-- Cross: He’ll do it. He has also leaned on your office, slightly. It’s cost you something. He knows what you did.
+- Yes: He’s written it on himself, so he won’t forget. / No: …He’s heard. You may want to move your car.
+- **Tides let out a size.** Tides are half as big again, and half as often.
+- **Candles damp.** Damp candles. More likely to go out, and half of them relight at once.
+- **Lemonade ‘saltier’.** Salted. Everything goes nearly twice as far, either way.
+- **Encore demanded.** If he fails, he tries again at once.
+- **Lifeboats nibbled.** Something is nibbling seats off as it fills.
+- **Thing has seconds.** Second helpings. Everything is nearly twice the size, both ways.
+- **Machine paints the window.** It only paints what’s at the window. Mostly that’s tentacles.
 
 ## Stalls in the pit
 
 ### [Draft] Harbour Homes, sold by Desmond
 `stand:harbour`
 
-Tide out, price up. Tide in, price down. Ruined: Someone has opened the sluice
+Tide out, price up. Tide in, price down.
 
-- Pip’s: Under new management. Pip keeps one chip in ten you win here.
+- Pip’s: Pip keeps a chip whenever you win two or more.
 
 ### [Draft] Candle & Robe, sold by Brother Wick
 `stand:candle`
 
-Climbs till it goes out. A ducking flame may be the end. Ruined: Church candle blown out. By whom?
+Climbs till it goes out. A ducking flame may be the end.
 
-- Pip’s: Under new management. Pip keeps one chip in ten you win here.
+- Pip’s: Pip keeps a chip whenever you win two or more.
 
 ### [Draft] Pip’s Lemonade, sold by Arthur Pip
 `stand:lemon`
 
-Watch what he picks up. Ruined: Lemonade is ‘mostly sink’, says sink
+Watch what he picks up.
 
 - Pip’s: Nobody tells Pip what to do.
 
 ### [Draft] Barry’s Miracles, sold by Barry, provisional saint
 `stand:miracle`
 
-Will he manage it? Look backstage. Ruined: Saint’s trapdoor nailed shut
+Will he manage it? Look backstage.
 
-- Pip’s: Under new management. Pip keeps one chip in ten you win here.
+- Pip’s: Pip keeps a chip whenever you win two or more.
 
 ### [Draft] Lifeboats Ltd, sold by Cap’n Sue
 `stand:lifeboat`
 
-Climbs as it fills. Sinks if it’s too full. Ruined: Someone has pulled the plug out
+Climbs as it fills. Sinks if it’s too full.
 
-- Pip’s: Under new management. Pip keeps one chip in ten you win here.
+- Pip’s: Pip keeps a chip whenever you win two or more.
 
 ### [Draft] Dry Land, sold by Edna, mapmaker
 `stand:land`
 
-Falls as it’s eaten. Springs up if it disagrees with him. Ruined: Map left out in the rain
+Falls as it’s eaten. Springs up if it disagrees with him.
 
-- Pip’s: Under new management. Pip keeps one chip in ten you win here.
+- Pip’s: Pip keeps a chip whenever you win two or more.
 
 ### [Draft] The Machine, sold by Unit 4
 `stand:machine`
 
-It draws with its price. Name the picture. Ruined: Machine unplugged by hand. Whose hand?
+It draws with its price. Name the picture.
 
-- Pip’s: Under new management. Pip keeps one chip in ten you win here.
+- Pip’s: Pip keeps a chip whenever you win two or more.
 - Paints: A cat, A castle, A rocket, Some stairs, A cliff, A whale, A mountain, A bath, Mags’s kettle, A fish, Councillor Dray, A councillor on a box, A councillor in the sea, An angel, An ark, A dove, A tentacle, A tentacle, waving, A tentacle, knocking
 
 ## The ten days
@@ -610,140 +391,95 @@ It draws with its price. Name the picture. Ruined: Machine unplugged by hand. Wh
 ### [Draft] It waved
 `day:1`
 
-The thing in the bay raised a limb at 6.12am. The council will reply in writing.
-
-- mags: One ship’s leaving, and we’re not on it. We’ve got ten chips and a kettle.
-- oswin: There’s a man here already! He’s dripping! And a lady with eggs!
-- mags: It’s stopped, and it’s looking up. It’s *about* to stand. Buy five, now.
-- oswin: It’s standing up! The pile’s growing! Is it meant to grow?
+- mags: It’s stopped, and it’s looking up. It’s *about* to stand. Buy, now.
+- oswin: It’s standing up! The pile’s growing!
 - mags: Stopped again, looking down. Cash out before it sits.
-- mags: Now press down five. That’s a short. We get paid when it falls.
-- oswin: That’s my mum’s street! …Oh, we’re doing really well!
+- mags: Now *short* it. We get paid when it falls.
 - mags: It’s stopped. Out, before it gets up.
-- mags: They’re running to Candles. Nothing’s moved *yet*. Buy some.
-- mags: Watch the wax. Never mind the price.
+- mags: They’re running to Candles. Nothing’s moved *yet*. Buy.
+- mags: Up to three chips. Watch the wax.
 - mags: Down to the stub. Out. *Now.*
 - mags: And that’s why you leave early.
-- mags: It’s ducked. It might get up, it might not. The less wax, the worse.
-- mags: Your turn. Five at once shoves the price. Ones don’t. I’m having a biscuit.
+- mags: It’s ducked. The lower it goes, the worse it is.
+- mags: Your turn. I’m having a biscuit.
 - Clients: hoshino, pellow
 - Stalls: harbour, candle
-- Ticket office: The captain says there’s no cause for alarm. He has already boarded.
 
 ### [Draft] It sat up
 `day:2`
 
-Swimming lessons are cancelled due to ‘the general situation’. Armbands will be refunded.
-
-- mags: Three in the waiting room. One’s got a sword. One’s nine.
-- oswin: He’s picked something up! Look at his hands!
-- mags: They’ve gone for tea. Get your chips down early, if you fancy a guess.
+- oswin: Look at what he’s holding up!
 - Clients: pip, thrupp, pellow
 - Stalls: harbour, candle, lemon
-- Ticket office: Please stop queuing. There is nothing to queue for. Lemonade is available.
 
 ### [Draft] Bell rung. No one admits it
 `day:3`
 
-The thing in the bay looked round. It had been facing the other way. It is not any more.
-
-- mags: You can *make* things go, you know. Ruin them. It hears you, though. The tides come bigger after.
-- oswin: Was that us? Did WE do that?
-- oswin: That’s Barry! Have a look backstage! I’m not allowed to say why!
+- oswin: That’s Barry! Look *backstage*!
+- mags: More chips, more stalls.
 - Clients: crumb, hoshino, thrupp
-- Stalls: harbour, candle, miracle
-- Ticket office: The ticket office is open. It’s a folding table.
+- Stalls: miracle, candle, harbour, lemon
 
 ### [Draft] Lifeboats ‘mostly for show’
 `day:4`
 
-The mayor has bought eleven oars. The mayor has two arms. Questions remain.
-
-- mags: Vane’s here. He’s brought his own chair.
-- mags: Sue can’t say no to anyone. Count the seats, and look who’s next.
-- mags: That’s Keith. Red umbrella. Whatever he does, think about doing the other thing.
+- mags: Count the seats, and look who’s next.
+- mags: That’s Keith. Do the opposite. Usually.
 - Clients: vane, pellow, crumb
-- Stalls: harbour, lemon, miracle, lifeboat
-- Ticket office: Under new management. The captain now puts his hand up to speak.
+- Stalls: harbour, miracle, lifeboat, candle, lemon
 
 ### [Draft] Coast ‘slightly shorter’
 `day:5`
 
-A spokesman for the thing in the bay said that it was only a nibble, and that Kent had been looking at it.
-
-- oswin: There’s a lady with a map! She’s brought a *rubber*!
-- mags: He’s eating it, so it falls. Short it. But listen for his stomach.
+- mags: He’s eating it, so it falls. Listen to his stomach.
 - Clients: pip, thrupp, vane
-- Stalls: candle, lemon, miracle, land
-- Ticket office: The price includes one drink. There is one drink.
+- Stalls: miracle, land, candle, lemon, harbour
 
 ### [Draft] Machine takes up painting
 `day:6`
 
-It paints with its own share price. Critics called the first one ‘a cat’. It has called them back.
-
-- oswin: Can I have Thursday off? Is there going to be a Thursday?
-- mags: It’s drawing. Work out what it is, and you’ll know what’s coming.
-- oswin: It’s crossed it out! It says it was *derivative*!
+- mags: It draws its own price. Guess the picture.
 - Clients: hoshino, crumb, pip
-- Stalls: harbour, lifeboat, land, machine
-- Ticket office: Our owner reviews prices every night, before bed.
+- Stalls: lifeboat, machine, land, harbour, candle, miracle
 
 ### [Draft] Two gods seen holding hands
 `day:7`
 
-Witnesses counted the hands. Then they counted them again. They have asked to be excused.
-
-- mags: There’s a hedge in the corridor. It’s got a *rank*.
 - Clients: thrupp, pellow, crumb
-- Stalls: candle, lemon, miracle, machine
-- Ticket office: Under-tens travel free. This has been checked, and applies to one person.
+- Stalls: candle, miracle, machine, lemon, land, harbour
 
 ### [Draft] It has learned to knock
 `day:8`
 
-Three knocks means yes. Nobody has asked it anything.
-
-- oswin: I dreamt I was on the ship. You weren’t in it. Sorry. There was a nice buffet.
-- mags: It knows your name now. It keeps saying it. I’ve been turning the radio up.
 - Clients: pip, hoshino, vane
-- Stalls: harbour, lemon, land, machine
-- Ticket office: The sign has been repainted, in the same handwriting as the lemonade stall.
+- Stalls: lemon, land, machine, harbour, candle, lifeboat, miracle
 
 ### [Draft] Wedding today. Bring a boat
 `day:9`
 
-Guests of the bride are to sit on the left. Guests of the groom are asked to stay on high ground.
-
-- mags: I’ve bought a hat. If anyone asks, I was always going to.
 - Clients: crumb, hoshino, thrupp
-- Stalls: candle, miracle, lifeboat, machine
-- Ticket office: There’s a shark on the back of the ticket. Oswin has seen that shark.
+- Stalls: candle, miracle, lifeboat, machine, harbour, lemon, land
 
 ### [Draft] This is the last one
 `day:10`
 
-The Argus closes today after 211 years. The crossword will not be answered.
-
-- oswin: I made everyone a sandwich. For after.
 - Clients: pip, pellow, vane
-- Stalls: harbour, lemon, lifeboat, land
-- Ticket office: It’s Pip behind the table. ‘I kept putting the price up. You kept coming back.’
+- Stalls: lifeboat, land, harbour, lemon, candle, miracle, machine
 
 ## Pip’s brush
 
-- **Stall changes hands.** It was paint. It is still wet. Nobody saw who did it, and he was standing next to it.
-- **Another stall ‘always was’ Pip’s.** Residents who remember otherwise have been offered a straw.
-- **Sign painted over again.** The handwriting is the same as on the lemonade, the library and Belgium.
+- **Stall changes hands. It was paint**
+- **Another stall ‘always was’ Pip’s**
+- **Sign painted over again**
 
 ## Who is left in charge
 
-- **The Council runs Grimble.** The end of the world was refused planning permission. It has appealed. A decision is expected in eight to ten weeks.
-- **The Church runs Grimble.** Everybody believes in something now. It’s mostly Barry. He’s asked them to stop, and they’ve written that down.
-- **The Machine runs Grimble.** Everything is fine. Everyone has been helped. Keith has been let go, and given an umbrella.
-- **The bay runs Grimble.** It has come ashore, with its husband. They’ve taken the high street. They’re very quiet neighbours, until they aren’t.
-- **Grimble is now Pip’s (Global).** Every sign is in the same handwriting. Bedtime is at seven, for everybody. There’s a kite over the town hall.
-- **Nobody runs Grimble.** It was a tie. All five have claimed victory. Residents say that it’s much the same, but damper.
+- **The Council runs Grimble.** The end of the world was refused planning permission.
+- **The Church runs Grimble.** Everybody believes in something now. It’s mostly Barry.
+- **The Machine runs Grimble.** Everything is fine. Everyone has been helped.
+- **The bay runs Grimble.** It has come ashore, with its husband. They’re very quiet neighbours.
+- **Grimble is now Pip’s (Global).** Bedtime is at seven, for everybody.
+- **Nobody runs Grimble.** All five have claimed victory.
 
 ## Opening
 

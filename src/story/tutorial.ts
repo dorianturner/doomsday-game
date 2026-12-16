@@ -2,19 +2,7 @@
 import type { DayScript } from './days';
 
 export const TUTORIAL: Omit<DayScript, 'clients'> = {
-  headline: {
-    title: 'It waved',
-    text: 'The thing in the bay raised a limb at 6.12am. The council will reply in writing.',
-  },
-  morning: [
-    {
-      who: 'mags',
-      text: 'One ship’s leaving, and we’re not on it. We’ve got ten chips and a kettle.',
-      seconds: 5,
-    },
-    { who: 'oswin', text: 'There’s a man here already! He’s dripping! And a lady with eggs!', seconds: 4 },
-  ],
-  desk: 1_000_000,
+  headline: 'It waved',
   board: ['harbour', 'candle'],
   setup: {
     seconds: 78,
@@ -28,9 +16,8 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
       { id: 'candle', at: 64, n: { wax: 7 }, mobs: 1 },
     ],
     wild: false,
-    ruins: 0,
     keith: false,
-    tide: 0.18,
+    tide: 0.2,
     sink: 0,
     props: [],
     safe: 46,
@@ -40,12 +27,12 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
       when: { hot: 'harbour', idle: true },
       until: { id: 'harbour', do: 'buy' },
       lines: [
-        { who: 'mags', text: 'It’s stopped, and it’s looking up. It’s *about* to stand. Buy five, now.', seconds: 60 },
+        { who: 'mags', text: 'It’s stopped, and it’s looking up. It’s *about* to stand. Buy, now.', seconds: 60 },
       ],
     },
     {
       when: { time: 7 },
-      lines: [{ who: 'oswin', text: 'It’s standing up! The pile’s growing! Is it meant to grow?', seconds: 3.5 }],
+      lines: [{ who: 'oswin', text: 'It’s standing up! The pile’s growing!', seconds: 3 }],
     },
     {
       when: { hot: 'harbour' },
@@ -55,13 +42,9 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
       lines: [{ who: 'mags', text: 'Stopped again, looking down. Cash out before it sits.', seconds: 60 }],
     },
     {
-      when: { event: 'closed', id: 'harbour', dir: 1 },
+      when: { event: 'took', id: 'harbour', dir: 1 },
       until: { id: 'harbour', do: 'short' },
-      lines: [{ who: 'mags', text: 'Now press down five. That’s a short. We get paid when it falls.', seconds: 60 }],
-    },
-    {
-      when: { time: 18 },
-      lines: [{ who: 'oswin', text: 'That’s my mum’s street! …Oh, we’re doing really well!', seconds: 4 }],
+      lines: [{ who: 'mags', text: 'Now *short* it. We get paid when it falls.', seconds: 60 }],
     },
     {
       when: { hot: 'harbour' },
@@ -72,11 +55,11 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     {
       when: { event: 'start', id: 'candle' },
       until: { id: 'candle', do: 'buy' },
-      lines: [{ who: 'mags', text: 'They’re running to Candles. Nothing’s moved *yet*. Buy some.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'They’re running to Candles. Nothing’s moved *yet*. Buy.', seconds: 60 }],
     },
     {
       when: { event: 'go', id: 'candle' },
-      lines: [{ who: 'mags', text: 'Watch the wax. Never mind the price.', seconds: 3.5 }],
+      lines: [{ who: 'mags', text: 'Up to three chips. Watch the wax.', seconds: 3.5 }],
     },
     {
       when: { hot: 'candle' },
@@ -89,16 +72,14 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     },
     {
       when: { event: 'beat', id: 'candle', what: 'ducks' },
-      lines: [
-        { who: 'mags', text: 'It’s ducked. It might get up, it might not. The less wax, the worse.', seconds: 5 },
-      ],
+      lines: [{ who: 'mags', text: 'It’s ducked. The lower it goes, the worse it is.', seconds: 5 }],
     },
     {
       when: { time: 47 },
       lines: [
         {
           who: 'mags',
-          text: 'Your turn. Five at once shoves the price. Ones don’t. I’m having a biscuit.',
+          text: 'Your turn. I’m having a biscuit.',
           seconds: 5,
         },
       ],

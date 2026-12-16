@@ -37,29 +37,38 @@ export interface Stand {
   rounds: number;
 }
 
+/** A pile on a stall. Each chip remembers the price it went down at. */
 export interface Position {
-  stake: number;
-  units: number;
-  entry: number;
+  at: number[];
   dir: Dir;
 }
 
 export type JobKind =
-  'profit' | 'lose' | 'sellAt' | 'room' | 'hold' | 'ruin' | 'leave' | 'avoid' | 'only' | 'richer' | 'park' | 'bursts';
+  /** Win, or lose, this many chips in one go. */
+  | 'win'
+  | 'lose'
+  /** Have this many on it when it goes. */
+  | 'hold'
+  /** Don't touch it. With a `dir`, don't bet that way. */
+  | 'avoid'
+  /** Keep this many on it, for this long in all. */
+  | 'park'
+  /** Cash out of a boat with this many seats left, or fewer. */
+  | 'room'
+  /** Have this many chips at the bell. */
+  | 'finish';
 export interface Job {
   client: ClientId;
   kind: JobKind;
   target?: StandId;
   dir?: Dir;
-  /** Chips, pence, seats or a count, depending on the kind. */
+  /** Chips or seats. */
   goal: number;
-  /** Seconds, for `park`, or the time after which `leave` no longer matters. */
+  /** Seconds, for `park`. */
   secs?: number;
-  /** In pounds. Part of the reward is paid on signing. */
-  reward: number;
-  advance: number;
-  forfeit: number;
-  title: string;
+  /** In chips. Paid the moment it's done, and taken the moment it can't be. */
+  pays: number;
+  costs: number;
   status: 'open' | 'kept' | 'broken';
   have: number;
 }
@@ -87,9 +96,9 @@ export interface Sabotage {
 /** Everything that can differ from one day to the next. The story hands one of these in, so a new day is data and not code. */
 export interface DaySetup {
   seconds: number;
-  /** Money on the desk this morning, and what one chip is worth all day. */
-  cash: number;
-  chip: number;
+  /** What you buy in for. */
+  chips: number;
+  /** In the order they open. The first three are open at the bell. */
   board: StandId[];
   laws: Partial<Record<StandId, Owner>>;
   plans: Plan[];
@@ -97,7 +106,6 @@ export interface DaySetup {
   wild: boolean;
   /** Seconds nothing starts for at the beginning, because of a parade. */
   parade: number;
-  ruins: number;
   jobs: Job[];
   sabotage: { who: ClientId; furious: boolean }[];
   keith: boolean;
@@ -111,19 +119,22 @@ export interface DaySetup {
   safe: number;
 }
 
-export type Why = 'you' | 'burst' | 'end' | 'good' | 'bell' | 'wiped' | 'left' | 'turned' | 'painted';
+export type Why = 'you' | 'burst' | 'end' | 'good' | 'bell' | 'left' | 'turned' | 'painted';
 export type DayEvent =
   | { type: 'start'; id: StandId; mobs: number; tag?: string }
   | { type: 'go'; id: StandId }
   | { type: 'beat'; id: StandId; what: string; dir: Dir | 0 }
   | { type: 'settle'; id: StandId; why: Why; change: number }
-  | { type: 'opened'; id: StandId; dir: Dir; chips: number; added: boolean }
-  | { type: 'closed'; id: StandId; dir: Dir; gain: number; chips: number; why: Why; part: boolean }
-  | { type: 'ruin'; id: StandId }
+  /** A chip went down. */
+  | { type: 'put'; id: StandId; dir: Dir; n: number }
+  /** A pile came back: `put` chips went in, and `got` came out. */
+  | { type: 'took'; id: StandId; dir: Dir; put: number; got: number; why: Why }
+  /** Your pile got big enough for another stall to open. */
+  | { type: 'opens'; id: StandId }
   | { type: 'warning' | 'sabotage' | 'sabotageOver'; s: Sabotage }
   | { type: 'keith'; id: StandId; dir: Dir }
   | { type: 'job'; job: Job }
-  | { type: 'lull' | 'tin' | 'vaneFooled' | 'bell' };
+  | { type: 'lull' | 'bail' | 'vaneFooled' | 'bell' };
 
 export interface Day {
   setup: DaySetup;
@@ -132,12 +143,13 @@ export interface Day {
   kr: HasRng;
   phase: 'morning' | 'market' | 'done';
   t: number;
-  cash: number;
+  /** Chips in your hand. Always whole. */
+  hand: number;
   board: StandId[];
+  /** How many of the board are open. They never shut again. */
+  opened: number;
   stands: Record<string, Stand>;
   pos: Record<string, Position>;
-  /** Chips' worth of shoving still in each price: up if you've been buying, down if you've been selling. */
-  shove: Record<string, number>;
   plans: Plan[];
   quietUntil: number;
   rests: [number, number][];
@@ -148,22 +160,21 @@ export interface Day {
   stareUntil: number;
   keith: { id: StandId; dir: Dir; until: number } | null;
   jobs: Job[];
-  ruins: number;
-  ruined: StandId[];
   bursts: number;
   shorted: Record<string, number>;
   bought: Record<string, number>;
   net: Record<string, number>;
-  best: { id: StandId; gain: number; dir: Dir } | null;
-  tin: boolean;
-  /** Chips in Mags's tin. */
-  inconvenienced: number;
+  /** Mags has already found you some more. */
+  bailed: boolean;
   wealth: number[];
   events: DayEvent[];
 }
 
 export type Command =
   | { type: 'ring' }
-  /** +5, +1, -1 or -5. It stops at nothing on the way past, so you never flip by accident. */
-  | { type: 'chips'; id: StandId; n: number }
-  | { type: 'close' | 'ruin' | 'feed'; id: StandId };
+  /** One chip. Buys if you have nothing there, or adds to what you have. */
+  | { type: 'buy' | 'short'; id: StandId }
+  /** Takes the whole pile back. */
+  | { type: 'cash'; id: StandId }
+  /** Gives the man from room six a chip. */
+  | { type: 'feed'; id: StandId };
