@@ -77,6 +77,12 @@ export function place() {
       e.style.top = '0';
       continue;
     }
+    if (k === 'phone') {
+      // It comes out of the thing on the desk.
+      e.style.left = `${clamp(W / 2 - 70 * sc, e.offsetWidth / 2 + 10, W - e.offsetWidth / 2 - 10)}px`;
+      e.style.top = `${Math.max(e.offsetHeight + bar, 400 * sc + view.oy)}px`;
+      continue;
+    }
     if (k === 'visitor') {
       const { X, size } = SEAT();
       const at = (X + 62 * size) * sc + W / 2;

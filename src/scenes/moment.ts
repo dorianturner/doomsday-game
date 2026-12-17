@@ -1,8 +1,8 @@
 import { $, clamp, esc } from '../ui/dom';
-import { stallIcon } from '../ui/drawings';
+import { ownerMark, stallIcon } from '../ui/drawings';
 import { session } from '../app/session';
-import { apply, rivalHas } from '../sim/day';
-import { stand } from '../sim/content';
+import { apply, deal, highTide, ledger } from '../sim/day';
+import { stand, type StandId } from '../sim/content';
 import type { Day, Moment } from '../sim/types';
 import { client } from '../story/clients';
 import { POWERS } from '../story/powers';
@@ -20,13 +20,8 @@ function offer(m: Moment, d: Day): string {
   const b = (n: number, inside: string, cls = ''): string => `<button data-n="${n}" class="${cls}">${inside}</button>`;
   switch (m.who) {
     case 'council': {
-      const boxes =
-        m.version === 0
-          ? b(0, 'Stamp here', 'form')
-          : m.version === 1
-            ? [0, 1, 2].map((i) => b(0, i < m.done ? '✓' : 'Stamp', `form ${i < m.done ? 'done' : ''}`)).join('')
-            : [0, 1, 2].map((i) => b(i, i === m.answer ? 'Stamp here' : 'Not here', 'form')).join('');
-      return `<b>${['A form', 'In triplicate', 'A trickier form'][m.version]}</b><div>${boxes}</div>`;
+      const boxes = [0, 1, 2].map((i) => b(0, i < m.done ? '✓' : 'Stamp', `form ${i < m.done ? 'done' : ''}`)).join('');
+      return `<b>Stamp it 3 times</b><div>${boxes}</div>`;
     }
     case 'church':
     case 'bay':
@@ -34,7 +29,7 @@ function offer(m: Moment, d: Day): string {
       return `<b>${m.who === 'church' ? 'Spare a chip?' : 'It wants feeding'}</b><div><button data-n="0" class="pic" ${d.hand < 1 ? 'disabled' : ''}>${m.who === 'church' ? PLATE : SLOT}</button></div>${d.hand < 1 ? '<small>Nothing in your hand</small>' : ''}`;
     default: {
       const what = stand(m.pictures[m.answer]).short;
-      return `<b>Human? Pick ${m.version === 2 ? 'the odd one out' : esc(what)}</b><div>${m.pictures.map((id, i) => b(i, stallIcon(id), 'shot')).join('')}</div>`;
+      return `<b>Human? Pick ${esc(what)}</b><div>${m.pictures.map((id, i) => b(i, stallIcon(id), 'shot')).join('')}</div>`;
     }
   }
 }
@@ -50,8 +45,8 @@ function words(m: Moment, d: Day): string {
       return `Leave ${names} alone`;
     case 'drill':
       return 'Everybody *home*!';
-    case 'charge':
-      return '*Charge!* Two stalls!';
+    case 'race':
+      return `Beat him to *${names}*!`;
     default:
       return m.who === 'hoshino' && d.t >= m.at ? 'Don’t put anything *down*' : client(m.who as never).foe;
   }
@@ -64,10 +59,9 @@ export function drawMoment(): void {
   const m = d.phase === 'market' ? d.moment : null;
   box.hidden = !m;
   if (!m) return void (box.dataset.h = '');
-  const pip = m.who === 'pip' && m.kind === 'says';
   const face = m.kind === 'offer' ? POWERS[m.who as 'bay'].face : m.who;
   const t = m.kind === 'offer' ? offer(m, d) : `<b>${esc(words(m, d)).replace(/\*(.+?)\*/g, '<em>$1</em>')}</b>`;
-  const html = `<canvas data-who="${face}" data-mood="${m.kind === 'foe' ? -1 : 0.4}" ${pip && m.hat ? 'data-hat="1"' : ''}></canvas><div class="ask">${t}</div><i class="run"></i>`;
+  const html = `<canvas data-who="${face}" data-mood="${m.kind === 'foe' ? -1 : 0.4}"></canvas><div class="ask">${t}</div><i class="run"></i>`;
   if (box.dataset.h !== html) {
     box.innerHTML = box.dataset.h = html;
     box.className = `${m.kind} ${m.who}`;
@@ -94,14 +88,48 @@ export function wireMoment(after: (ok: boolean) => void): void {
 /** A face, and how far through it you are. One for each promise. */
 export function promises(): string[] {
   const d = session.day;
-  return d.jobs.map((j) => {
+  const on = d.jobs.map((j) => {
     const open = j.status === 'open';
-    const t =
-      j.kind === 'duel' && open
-        ? `${d.hand + Object.values(d.pos).reduce((n, p) => n + p!.at.length, 0)} v ${rivalHas(d)}`
-        : open
-          ? progress(j)
-          : '';
+    const t = open ? progress(j) : '';
     return `<i class="pill ${j.status}"><canvas data-who="${j.client}" data-mood="${open ? 0.2 : j.status === 'kept' ? 0.9 : -1}"></canvas>${t}</i>`;
   });
+  if (d.task) {
+    const { who, status } = d.task;
+    const cls = status === 'missed' ? 'gone' : status;
+    on.unshift(`<i class="pill task ${cls}" style="--own:var(--${who})">${ownerMark(who)}</i>`);
+  }
+  if (d.blessed)
+    on.push(
+      `<i class="pill next ${d.blessed < 0 ? 'bad' : ''}"aria-label="Your next win">★${d.blessed > 0 ? '+' : '−'}${Math.abs(d.blessed)}</i>`,
+    );
+  return on;
+}
+
+/** What a deal has waiting for you, in as few characters as it takes. */
+export function due(d: Day, id: StandId): string {
+  const { is, free } = deal(d, id);
+  const l = ledger(d, id);
+  const good = (t: string | number): string => `<b class="up">${t}</b>`;
+  const bad = (t: string | number): string => (free ? '' : `<b class="down">${t}</b>`);
+  switch (is) {
+    case 'expenses':
+      return l.claimed ? bad('−1') : good('paid');
+    case 'forgive':
+      return l.last === 'lost' ? good('+3') : l.last === 'won' ? bad('−1') : '';
+    case 'penance':
+      return l.saved ? good(`+${l.saved}`) : '';
+    case 'multi': {
+      const n = Math.min(3, Object.keys(d.pos).filter((k) => k !== id).length);
+      return n ? good(`+${n}`) : bad('−1');
+    }
+    case 'tidy':
+      // A jar, filling up or running out, like the last chip in a pile.
+      return `<i class="jar ${l.jar < 0 ? 'bad' : ''}" style="--u:${Math.round(Math.abs(l.jar) * 100)}%"></i>`;
+    case 'hungry':
+      return l.run ? good(`+${Math.min(3, l.run)}`) + bad(`−${l.extra + 1}`) : '';
+    case 'tide':
+      return highTide(d) ? good('+2') : '';
+    default:
+      return '';
+  }
 }

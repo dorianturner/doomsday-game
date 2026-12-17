@@ -81,8 +81,8 @@ for (const [name, way] of Object.entries(WAYS)) {
       if (!isLastDay(c)) {
         const who = ORDER[(i + c.day) % 4];
         visitPower(c, who);
-        const id = proposals(c)[who][(i >> 2) % 2];
-        if (id) ring(c, who, id);
+        const offer = proposals(c)[who][(i >> 2) % 2];
+        if (offer) ring(c, offer);
       }
     } while (nextDay(c));
     made.push(b);

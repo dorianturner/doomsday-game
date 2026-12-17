@@ -1,5 +1,5 @@
 /** What the picture looks like right now. Screens set the targets (the `T` fields) and the loop eases towards them. */
-import type { ClientId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
+import type { ClientId, DealId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
 export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'fin';
@@ -22,6 +22,7 @@ export interface PitStand {
   water: number;
   /** Whose deal is on it. */
   by: Power | null;
+  deal: DealId | null;
   /** It wants a decision from you. Its window lights up. */
   ask: boolean;
   /** What your pile has come to, to the last crumb. */
@@ -33,9 +34,7 @@ export interface PitStand {
   /** How many of Mrs Pellow's cats are sitting on it. */
   cat: number;
   /** Something somebody wants to do with it, and how long is left, 1 to 0. */
-  mark: { who: ClientId; kind: Moment['kind']; left: number; dir: Dir | 0; hat: boolean } | null;
-  /** Vane's chips. */
-  rival: { dir: Dir; n: number } | null;
+  mark: { who: ClientId; kind: Moment['kind']; left: number; dir: Dir | 0 } | null;
   /** Pip is looking at it, and this is what he's holding. */
   eyed: string | null;
   /** The shutter is up. */
@@ -87,6 +86,8 @@ export const view = {
   eyeT: 0.45,
   cross: false,
   glance: null as StandId | null,
+  /** Vane's hat: on its way to a stall, sat there, or on its way home with nothing. `u` is how far along it is, 0 to 1. */
+  hat: null as { to: StandId; how: 'racing' | 'sat' | 'home'; u: number; since: number } | null,
   /** When Oswin last fell off his chair. */
   fellAt: -9,
   /** The table at the end of the day. Everything is in chips. */
@@ -123,6 +124,7 @@ export const resetView = (): void =>
     eyeT: 0.45,
     cross: false,
     glance: null,
+    hat: null,
     fellAt: -9,
   });
 

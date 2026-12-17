@@ -9,7 +9,7 @@
 | Waiting room                | Six clients with an introduction and a story each, 29 visits, and a signature mission, perk and grudge each. Colleagues every morning. Then the bell.                                                        |
 | The pit                     | Whole chips. Seven stalls in a ring that open as your pile grows, a card each, and every change shown first. Missions, one at a time, in the middle window. Balanced by robots. Not yet played by strangers. |
 | The count                   | Working. A line for every stall and every promise. The ship comes in on the third night.                                                                                                                     |
-| After hours                 | Four people, a deal and a treat each, one evening a night, two front pages. Rivals answer.                                                                                                                   |
+| After hours                 | Four people, eleven deals, one evening a night, two front pages. Rivals answer, and whoever you signed with rings in the morning.                                                                            |
 | Ten days and endings        | All playable. Who sailed, and who runs Grimble.                                                                                                                                                              |
 
 **Every word is a draft** until the owner approves it. See `docs/CONTENT.md`.
@@ -31,7 +31,8 @@ After that:
 
 - A steady robot who takes every contract ends with two tickets or three, about even. Is that the right race for people?
 - Are three missions at once too many on a busy day?
-- Is the Assistant worth signing for? Robots make about the same with it as without. It's meant to save you watching.
+- Blessing paid 2 extra at first, and beat everything. At 1 it's level with the rest. Is it still worth signing for?
+- Forgiveness, Penance and Expenses only help if you lose. Robots hardly do. Do people?
 - Are clues drawn clearly enough without words? If not, which stall?
 - When robots see somebody different every night, all four powers tie and nobody runs Grimble. Does somebody playing with a plan win the town?
 - A phone stops at four stalls. Robots earn about the same there. Do people?

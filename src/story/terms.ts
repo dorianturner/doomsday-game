@@ -1,49 +1,37 @@
 /** What a contract says. The same words on the paper you sign and in the list you can open at any time. */
-import { MISSIONS, TWIST } from '../sim/content';
+import { MISSIONS } from '../sim/content';
 import type { ClientId, Job } from '../sim/types';
 
-const times = (n: number): string => ['', 'Once', 'Twice', '3 times', '4 times'][n] ?? `${n} times`;
-const twisted = (who: ClientId, level: number): boolean => level >= (TWIST[who] ?? 99);
-
 /** What to do, in one line. */
-export function task(who: ClientId, level: number): string {
-  const twist = twisted(who, level);
-  switch (who) {
-    case 'pellow':
-      return twist ? 'Keep a chip by both cats' : 'Keep a chip by the cat';
-    case 'hoshino':
-      return 'Press nothing while the eye is open';
-    case 'pip':
-      return twist ? 'Do what Pip says, if his hat’s on' : 'Do what Pip says';
-    case 'crumb':
-      return twist ? 'Leave two piles alone till amen' : 'Leave a pile alone till amen';
-    case 'thrupp':
-      return twist ? 'Whistle: all chips home. Then 2 stalls, fast' : 'Whistle: get every chip home';
-    case 'vane':
-      return 'Finish with more chips than Vane';
-  }
-}
+export const TASK: Record<ClientId, string> = {
+  pellow: 'Keep a chip by the cat',
+  hoshino: 'Press nothing while the eye is open',
+  pip: 'Do what Pip points at',
+  crumb: 'Leave the pile alone till amen',
+  thrupp: 'Whistle: get every chip home',
+  vane: 'Get a chip down before Vane’s hat lands',
+};
+const times = (n: number): string => ['', 'Once', 'Twice', '3 times', '4 times'][n] ?? `${n} times`;
 /** How it works: how much of it, and how long you get. */
-export function detail(who: ClientId, level: number): string {
-  const { need, secs } = MISSIONS[who];
-  const n = need[level - 1];
-  const s = secs[level - 1];
+export function detail(who: ClientId): string {
+  const { need, tries, secs } = MISSIONS[who];
   switch (who) {
     case 'pellow':
-      return `${n} seconds in all${level > 1 ? '. Cats move' : ''}`;
+      return `${need} seconds in all. He moves about`;
     case 'hoshino':
     case 'crumb':
-      return `${times(n)}, ${s} seconds each`;
-    case 'pip':
+      return `${times(need)}, ${secs} seconds each`;
     case 'thrupp':
-      return `${times(n)}. You get ${s} seconds`;
+      return `${times(need)}. You get ${secs} seconds`;
+    case 'pip':
+      return `${need} out of ${tries}. You get ${secs} seconds`;
     case 'vane':
-      return 'You’ll see every chip he puts down';
+      return `${need} out of ${tries}. Buy or short, it’s up to you`;
   }
 }
 /** How far through it you are. */
 export const progress = (j: Job): string =>
-  j.kind === 'duel' ? '' : j.status === 'kept' ? `${j.need}/${j.need}` : `${Math.floor(j.have)}/${j.need}`;
+  j.status === 'kept' ? `${j.need}/${j.need}` : `${Math.floor(j.have)}/${j.need}`;
 
 /** The stopwatch counts down, so every time anybody tells you is a time on it. */
 export const onTheClock = (left: number): string => {

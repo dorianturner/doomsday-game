@@ -248,11 +248,23 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#down');
   await p.evaluate(
     `{ const c = game.session.campaign.clients; c.pellow.bond = -2; c.vane.bond = 2; c.hoshino.bond = -1; c.crumb.bond = 1; c.thrupp.bond = 0;
-      game.session.campaign.deals = { candle: { by: 'church', from: 9, until: 9, gift: false }, lifeboat: { by: 'bay', from: 9, until: 10, gift: true } }; }`,
+      game.session.campaign.deals = { candle: { deal: 'tidy', from: 9, until: 9, gift: false }, lifeboat: { deal: 'hungry', from: 9, until: 10, gift: true } }; }`,
   );
   await pass(p, 1);
   await look('colleagues-day-nine');
   await p.click('#hurry');
+  await pass(p, 1);
+  // Somebody signed something last night, so the phone's going.
+  await look('phone');
+  if (await p.$('[id^=see-]')) errors.push(`${name}: clients got in before the phone was answered`);
+  await p.click('#pickup');
+  await pass(p, 0.6);
+  await look('on-the-phone');
+  await p.click('#hurry');
+  await pass(p, 0.5);
+  await look('phone-task');
+  if (await p.$('#refuse')) errors.push(`${name}: you can say no to the phone`);
+  await p.click('#fine');
   await look('waiting-room-day-nine');
   const who = await ev<string[]>('game.session.script.clients');
   await meet(who[0], true, true);

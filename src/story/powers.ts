@@ -1,11 +1,11 @@
 /**
  * After hours. Four powerful people, and you spend the evening with one of them. Then you pick one of two front pages, or
- * neither. Both are the same deal, on a different stall, and it lasts a day or two.
+ * neither. They're two different deals, each at a stall of its own, and they last a day or two.
  *
- * Each power has one deal: DEALS in sim/content.ts, which is always true. The morning after, they'd also like a moment of your
- * time. That's in sim/missions.ts, and it only ever does you good. Everything anybody says is here.
+ * The deals are DEALS in sim/content.ts, and are always true. If you sign one, they ring the next morning before anybody's let in,
+ * with a job for you. It's always the same job, it's in sim/missions.ts, and it only ever does you good.
  */
-import type { Power, StandId } from '../sim/content';
+import { stand, type DealId, type Power, type StandId } from '../sim/content';
 import { allowed } from './approved';
 
 export interface PowerDef {
@@ -20,8 +20,15 @@ export interface PowerDef {
   yes: string;
   /** If you leave with nothing. */
   no: string;
-  /** The front page, if you say yes. */
-  pages: Record<StandId, string>;
+  /** The next morning, on the phone. One of these, and you don't get to say no. */
+  calls: string[][];
+  /** What they want done in the pit, and how. It's the same every time. */
+  task: string;
+  how: string;
+  /** What it says on the front page, before you sign, about tomorrow. */
+  tomorrow: string;
+  /** The overnight news, if you did it. */
+  done: string;
 }
 
 export const POWERS: Record<Power, PowerDef> = {
@@ -43,15 +50,15 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'Stamped. I’ve got some on my tie.',
     no: 'Quite right. Nothing is the safest thing we do.',
-    pages: {
-      harbour: 'Harbour rounded up',
-      candle: 'Half a candle ‘counts as one’',
-      lemon: 'Lemonade measured generously',
-      miracle: 'Near-miracles now count',
-      lifeboat: 'Half a boat ‘basically a boat’',
-      land: 'Coast rounded up to whole',
-      machine: 'Unfinished art ‘finished’, says Council',
-    },
+    calls: [
+      ['Dray here. I’ve a form. It’s about the last form.', 'Three copies. Press hard.'],
+      ['Morning. It’s Dray. You signed something, so now you sign something else.', 'That’s government.'],
+      ['I’m told you’ve a stamp. I’ve a form with nothing on it.', 'It’s keeping me awake.'],
+    ],
+    task: 'Stamp Dray’s form 3 times',
+    how: 'It’ll drop in while you trade',
+    tomorrow: 'Dray will want a form stamped',
+    done: 'Form stamped. Council ‘moved’',
   },
   church: {
     name: 'The Church',
@@ -71,15 +78,18 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'It’s in the big book now. In ink.',
     no: 'I shall pray for you. Briefly.',
-    pages: {
-      harbour: 'Sea forgiven',
-      candle: 'Candles ‘deserve another chance’',
-      lemon: 'Boy absolved. Boy asks what of',
-      miracle: 'Barry forgiven in advance',
-      lifeboat: 'Sunk boats pardoned',
-      land: 'Thing in bay ‘meant well’',
-      machine: 'Machine confesses, at length',
-    },
+    calls: [
+      [
+        'This is the Bishop. I’m passing the plate round.',
+        'You’ll get it back. You’ll get *more* back. I’ve never understood it.',
+      ],
+      ['Bless you, it’s the Bishop. The roof’s gone, so we’re collecting.', 'It was a good roof. It’s in the sea.'],
+      ['The Bishop, calling. It’s about the plate. There’s only a button on it.', 'It’s my button.'],
+    ],
+    task: 'Put a chip on the Bishop’s plate',
+    how: 'Give 1, get 3 back. Keep one in your hand',
+    tomorrow: 'The Bishop will pass the plate round',
+    done: 'Plate passed. Contains chip',
   },
   machine: {
     name: 'The Machine',
@@ -99,15 +109,18 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'Done. It was done when you thought of it.',
     no: 'I am not offended. I have made a note of it.',
-    pages: {
-      harbour: 'Harbour to get an assistant',
-      candle: 'Assistant to hold your candle',
-      lemon: 'Boy, 9, gets helpful box',
-      miracle: 'Box to decide when miracles stop',
-      lifeboat: 'Box to lower lifeboats',
-      land: 'Box to hold the map',
-      machine: 'Machine now assists itself',
-    },
+    calls: [
+      [
+        'Hello. It is the Machine. I would like to check that you are human.',
+        'It is only a formality. It is a *short* list.',
+      ],
+      ['This is the Machine. Somebody has been trading very well.', 'I must rule out that it was me.'],
+      ['Good morning. I have sent you some pictures. Please choose one.', 'I know which. I want to see if you do.'],
+    ],
+    task: 'Prove you’re human',
+    how: 'Pick the right picture. It’ll say which',
+    tomorrow: 'The Machine will check you’re human',
+    done: 'Trader ‘probably human’',
   },
   bay: {
     name: 'The bay',
@@ -127,17 +140,33 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'He’s written it on himself, so he won’t forget.',
     no: '…He’s heard. You may want to move your car.',
-    pages: {
-      harbour: 'Harbour deeper than thought',
-      candle: 'Candles stocked underwater',
-      lemon: 'Lemonade now by the bucket',
-      miracle: 'Bigger miracles, wetter saint',
-      lifeboat: 'Lifeboats found bottomless',
-      land: 'More land, all of it under',
-      machine: 'Machine gets out of its depth',
-    },
+    calls: [
+      ['It’s Hoshino. I’m ringing for him. He can’t hold the receiver.', 'He’s peckish. He’d like a chip.'],
+      ['Good morning. He’s up. He’s asked what you’re made of.', 'I said chips. Please give him a chip.'],
+      ['It’s me. He’s got one eye open and it’s gone all… *slotty*.', 'I think he wants feeding.'],
+    ],
+    task: 'Feed the eye a chip',
+    how: 'Give 1, get 3 back. Keep one in your hand',
+    tomorrow: 'The thing in the bay will want a chip',
+    done: 'Thing in bay ‘fed’',
   },
 };
+/** The front page for each deal, with the name of the stall put in. */
+const PAGES: Record<DealId, string> = {
+  rounded: '{s}: half now counts as whole',
+  expenses: 'Losses at {s} ‘on expenses’',
+  matched: 'Council to match every chip at {s}',
+  forgive: '{s} forgiven',
+  blessing: '{s} blessed. Queue forms',
+  penance: '{s} opens for confession',
+  multi: '{s} rewards the distracted',
+  tidy: 'Scraps swept up at {s}',
+  deep: '{s} deeper than thought',
+  hungry: '{s} ‘still hungry’',
+  tide: 'High tide due at {s}',
+};
+export const headline = (deal: DealId, id: StandId): string => PAGES[deal].replace('{s}', stand(id).short);
+
 export const ORDER: Power[] = ['council', 'church', 'machine', 'bay'];
 
 export const isAllowed = (p: Power): boolean => allowed(`power:${p}`);

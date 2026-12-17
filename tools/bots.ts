@@ -22,7 +22,7 @@ import {
   type Day,
   type DaySetup,
   type Dir,
-  type Power,
+  type DealId,
   type StandId,
 } from '../src/sim/day';
 
@@ -32,7 +32,7 @@ export function read(d: Day, id: StandId): -1 | 0 | 1 {
   const t = tell(d, id);
   const had = d.pos[id]?.dir ?? 0;
   if (t.ask) return t.next;
-  if (id === 'harbour') return had ? t.next : d.t - s.n.at < 2.5 ? t.next : 0;
+  if (id === 'harbour') return d.t - s.n.at < 0.8 && t.next ? t.next : had;
   if (id === 'candle' && s.phase === 'live') return 1;
   // Nothing new to see, so you leave it as it is.
   return had;
@@ -67,7 +67,7 @@ function oblige(d: Day, w: Player, roll: () => number, sure: { m: unknown; yes: 
   const taken = d.jobs.some((j) => j.client === m.who && j.status === 'open');
   const seen = d.t - m.from > w.react + 0.4;
   if (m.kind === 'offer' && seen) {
-    const right = sure.yes || !(m.who === 'machine' || m.version === 2) ? m.answer : (m.answer + 1) % 3;
+    const right = sure.yes ? m.answer : (m.answer + 1) % 4;
     apply(d, { type: 'answer', n: right });
     return null;
   }
@@ -82,15 +82,16 @@ function oblige(d: Day, w: Player, roll: () => number, sure: { m: unknown; yes: 
     case 'still':
       return d.t > m.at - 0.5 ? 'still' : null;
     case 'says':
-      if (m.hat && seen) apply(d, { type: m.dir > 0 ? 'buy' : 'short', id: m.targets[0] });
-      return m.hat ? null : m.targets;
+      if (seen) apply(d, { type: m.dir > 0 ? 'buy' : 'short', id: m.targets[0] });
+      return null;
+    case 'race':
+      // Whichever way it's going, as long as there's something down.
+      if (seen) apply(d, { type: tell(d, m.targets[0]).next < 0 ? 'short' : 'buy', id: m.targets[0] });
+      return null;
     case 'grace':
       return m.targets;
     case 'drill':
       if (seen) for (const id of d.board) apply(d, { type: 'cash', id });
-      return 'still';
-    case 'charge':
-      if (seen) for (const id of openStalls(d).slice(0, 2)) if (!d.pos[id]) apply(d, { type: 'buy', id });
       return 'still';
   }
   return null;
@@ -154,7 +155,7 @@ export function quantiles(values: number[]): [number, number, number] {
   return [0.1, 0.5, 0.9].map((q) => v[Math.floor(v.length * q)]) as [number, number, number];
 }
 
-const alone = (id: StandId, by?: Power, gift = false): DaySetup => ({
+const alone = (id: StandId, by?: DealId, gift = false): DaySetup => ({
   ...STANDARD_DAY,
   chips: 12,
   // Only this one ever has anything put on it. The others are there so there's somebody to sue.
@@ -165,10 +166,10 @@ const alone = (id: StandId, by?: Power, gift = false): DaySetup => ({
   keith: false,
 });
 /** Chips made in a day by somebody who only plays one stall, with somebody's deal on it or without. */
-export function perDay(id: StandId, by?: Power, who: Player = PLAYERS.steady, days = 150, gift = false): number {
+export function perDay(id: StandId, by?: DealId, who: Player = PLAYERS.steady, days = 150, gift = false): number {
   const setup = alone(id, by, gift);
   let sum = 0;
-  for (let seed = 1; seed <= days; seed++) sum += play(seed, { ...who, only: id }, setup).net[id] ?? 0;
+  for (let seed = 1; seed <= days; seed++) sum += play(seed, { ...who, only: id }, setup).hand - setup.chips;
   return sum / days;
 }
 
@@ -196,7 +197,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
         n(perDay(id)),
         n(perDay(id, undefined, PLAYERS.good)),
         '|',
-        (Object.keys(DEALS) as Power[]).map((p) => n(perDay(id, p) - perDay(id)).padStart(8)).join(''),
+        (Object.keys(DEALS) as DealId[]).map((p) => n(perDay(id, p) - perDay(id)).padStart(8)).join(''),
       );
   }
   if (!only || only === 'days') {

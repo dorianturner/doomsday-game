@@ -4,6 +4,19 @@ export type StandId = 'harbour' | 'candle' | 'lemon' | 'miracle' | 'lifeboat' | 
 /** The four you can spend an evening with, and Pip, who only ever owns his own stall. */
 export type Power = 'council' | 'church' | 'machine' | 'bay';
 export type Owner = Power | 'pip';
+/** What you can sign. Each belongs to one of the four, and is explained in DEALS. */
+export type DealId =
+  | 'rounded'
+  | 'expenses'
+  | 'matched'
+  | 'forgive'
+  | 'blessing'
+  | 'penance'
+  | 'multi'
+  | 'tidy'
+  | 'deep'
+  | 'hungry'
+  | 'tide';
 export type ClientId = 'pellow' | 'hoshino' | 'pip' | 'crumb' | 'thrupp' | 'vane';
 export type Dir = 1 | -1;
 
@@ -28,8 +41,6 @@ export interface Stand {
 export interface Position {
   at: number[];
   dir: Dir;
-  /** The most it has come to. */
-  best: number;
 }
 
 /** Each client has one sort of mission, and it's only ever theirs. */
@@ -44,13 +55,11 @@ export type JobKind =
   | 'grace'
   /** Thrupp. Get everything home when he whistles. */
   | 'drill'
-  /** Vane. Finish with more than him. */
-  | 'duel';
+  /** Vane. Get a chip down before his hat does. */
+  | 'race';
 export interface Job {
   client: ClientId;
   kind: JobKind;
-  /** 1 to 5. It gets harder every time they come. */
-  level: number;
   /** In chips. Paid the moment it's done, and taken the moment it can't be. */
   pays: number;
   costs: number;
@@ -58,11 +67,14 @@ export interface Job {
   /** How much is done, out of how much. Times, or seconds for the cat. */
   have: number;
   need: number;
+  /** How many times you've missed, and how many you're allowed to. */
+  missed: number;
+  spare: number;
 }
 
 /** Something happening in the middle window, or to you. Only ever one at a time, so nobody's can get in the way of anybody else's. */
 export interface Moment {
-  kind: 'still' | 'says' | 'grace' | 'drill' | 'charge' | 'offer' | 'foe';
+  kind: 'still' | 'says' | 'grace' | 'drill' | 'race' | 'offer' | 'foe';
   who: ClientId | Power;
   from: number;
   /** When it begins to count. Before that is the warning. */
@@ -70,10 +82,7 @@ export interface Moment {
   until: number;
   targets: StandId[];
   dir: Dir | 0;
-  /** Pip's hat. Without it he doesn't mean it. */
-  hat: boolean;
-  /** Which version of the form, the plate, the pictures or the eye, and the right answer. */
-  version: number;
+  /** Which picture is the right one, if it's a question. */
   answer: number;
   /** How far through it you are, if it takes more than one press. */
   done: number;
@@ -95,18 +104,18 @@ export interface DaySetup {
   chips: number;
   /** In the order they open. The first three are open at the bell. */
   board: StandId[];
-  /** Whose deal is on which stall, and which of those come without the catch today. */
-  deals: Partial<Record<StandId, Power>>;
+  /** What's been signed for which stall, and which of those come without the catch today. */
+  deals: Partial<Record<StandId, DealId>>;
   gifts: StandId[];
   plans: Plan[];
   /** The market makes its own trouble after this many seconds. Never, if it's Infinity... which JSON can't say, so -1. */
   wild: number;
-  jobs: Pick<Job, 'client' | 'kind' | 'level' | 'pays' | 'costs'>[];
+  jobs: Pick<Job, 'client' | 'kind' | 'pays' | 'costs'>[];
   /** Clients who like you enough to help, and ones who have had enough of you. */
   friends: ClientId[];
   foes: ClientId[];
-  /** Who you spent last night with. They'll want a moment of your time. */
-  visited: Power | null;
+  /** Who you signed with last night. They've a job for you, and it isn't a question. */
+  task: Power | null;
   keith: boolean;
   /** How far Harbour's tide moves the price, 0 to 1. */
   tide: number;
@@ -118,7 +127,21 @@ export interface DaySetup {
   ease: number;
 }
 
-export type Why = 'you' | 'burst' | 'end' | 'good' | 'bell' | 'left' | 'assist';
+/** What a stall with a deal on it remembers about you, until the bell. */
+export interface Ledger {
+  last: 'won' | 'lost' | null;
+  /** Wins in a row, and how many extra chips they've paid. */
+  run: number;
+  extra: number;
+  /** The part of a chip that was left over, full or drained. */
+  jar: number;
+  /** Chips lost here and not yet forgiven. */
+  saved: number;
+  /** The Council has already paid for one. */
+  claimed: boolean;
+}
+
+export type Why = 'you' | 'burst' | 'end' | 'good' | 'bell' | 'left';
 export type DayEvent =
   /** This one's next. Only the cat knows. */
   | { type: 'coming'; id: StandId }
@@ -128,8 +151,8 @@ export type DayEvent =
   | { type: 'settle'; id: StandId; why: Why; change: number }
   /** A chip went down. */
   | { type: 'put'; id: StandId; dir: Dir; n: number }
-  /** A pile came back: `put` chips went in, and `got` came out. */
-  | { type: 'took'; id: StandId; dir: Dir; put: number; got: number; why: Why }
+  /** A pile came back: `put` chips went in, and `got` came out. `owed` is anything on top that came out of your hand. */
+  | { type: 'took'; id: StandId; dir: Dir; put: number; got: number; owed: number; why: Why }
   /** Your pile got big enough for another stall to open. */
   | { type: 'opens'; id: StandId }
   | { type: 'keith'; id: StandId; dir: Dir }
@@ -159,6 +182,8 @@ export interface Day {
   plans: Plan[];
   /** Nothing new starts before this. */
   quietUntil: number;
+  /** When each window last lit up. */
+  lit: Partial<Record<StandId, number>>;
   /** What's about to start, and when. */
   coming: { id: StandId; at: number } | null;
   /** On the early days, a moment to breathe after each decision. */
@@ -172,14 +197,11 @@ export interface Day {
   /** Moments still to come. */
   queue: { kind: Moment['kind']; who: Moment['who']; at: number }[];
   cats: { id: StandId; until: number }[];
-  /** Vane, when he's trading against you. */
-  rival: {
-    hand: number;
-    skill: number;
-    pos: Partial<Record<StandId, { dir: Dir; n: number; at: number; seen?: boolean }>>;
-  } | null;
-  /** What happened last time you took chips off a stall the Bishop has forgiven. */
-  grace: Partial<Record<StandId, 'won' | 'lost'>>;
+  /** What last night's company wants done. You get two goes at it, and it only ever pays. */
+  task: { who: Power; status: 'open' | 'kept' | 'missed'; goes: number } | null;
+  ledger: Partial<Record<StandId, Ledger>>;
+  /** What the Church has added to your next win, wherever it is. */
+  blessed: number;
   /** Favours already used today. */
   spent: ClientId[];
   /** Chips each stall has made or lost you, and each person. */

@@ -1,13 +1,13 @@
 /** Writes every word a player can read into docs/CONTENT.md, so it can be reviewed like a script. Run `npm run content`. */
 import { writeFileSync } from 'node:fs';
-import { DEALS, PICTURES, STANDS, type Owner } from '../src/sim/content';
+import { DEALS, PICTURES, STANDS, dealsOf, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
 import { DAYS } from '../src/story/days';
 import { GRIMBLE, MORNINGS, SHIP } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
-import { ORDER, POWERS } from '../src/story/powers';
-import { detail, task } from '../src/story/terms';
+import { ORDER, POWERS, headline } from '../src/story/powers';
+import { TASK, detail } from '../src/story/terms';
 
 const out: string[] = [];
 const ids: string[] = [];
@@ -27,7 +27,7 @@ for (const c of CLIENTS) {
   p();
   for (const t of c.meet) p(`> ${t}`);
   p();
-  for (const [i, v] of c.visits.entries()) {
+  for (const v of c.visits) {
     p(`**Day ${v.day}**`);
     p();
     if (v.after) {
@@ -40,7 +40,7 @@ for (const c of CLIENTS) {
     }
     p(`> **${v.says}**`);
     p();
-    p(`- Task: **${task(c.id, i + 1)}.** Info: ${detail(c.id, i + 1)}`);
+    p(`- Task: **${TASK[c.id]}.** Info: ${detail(c.id)}`);
     p(`- Accept: ${v.yes} / Refuse: ${v.no}`);
     p(`- Paper: **${v.kept}** / **${v.broken}**`);
     p();
@@ -56,8 +56,10 @@ for (const id of ORDER) {
   for (const t of P.chats) p(`> ${t.join(' / ')}\n`);
   p();
   p(`- Yes: ${P.yes} / No: ${P.no}`);
-  p(`- Deal: **${DEALS[id].name}.** ${DEALS[id].good} ${DEALS[id].catch}`);
-  for (const s of STANDS) p(`- ${s.short}: **${P.pages[s.id]}**`);
+  for (const t of P.calls) p(`- On the phone: ${t.join(' / ')}`);
+  p(`- Front page: ${P.tomorrow}. Task: **${P.task}.** ${P.how}. News: **${P.done}**`);
+  for (const k of dealsOf(id))
+    p(`- Deal: **${DEALS[k].name}.** ${DEALS[k].good} ${DEALS[k].catch} Page: **${headline(k, 'harbour')}**`);
   p();
 }
 p('## Stalls in the pit');

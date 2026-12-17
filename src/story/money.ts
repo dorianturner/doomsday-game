@@ -9,6 +9,6 @@ export const CHIP = [100, 120, 150, 180, 220, 270, 330, 400, 480, 580].map((k) =
 export const chipWorth = (day: number): number => CHIP[day - 1];
 export const buyIn = (day: number): number => TUNING.chips * chipWorth(day);
 /** The first ticket, the second and the third. They never change, so you always know what you're after. */
-export const TICKETS = [4e6, 16e6, 44e6];
+export const TICKETS = [4e6, 16e6, 50e6];
 /** Nobody sells you one before this night. */
 export const ON_SALE = 3;

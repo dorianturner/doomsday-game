@@ -2,7 +2,7 @@ import { $, esc } from '../ui/dom';
 import { bookOpen, closeBook, openBook } from '../ui/book';
 import { chipIcon } from '../ui/drawings';
 import { dealRow, standCard } from '../ui/cards';
-import { DEALS, STANDS, TUNING, type Power, type StandId } from '../sim/content';
+import { DEALS, STANDS, TUNING, type DealId, type StandId } from '../sim/content';
 import { sceneName } from '../app/flow';
 import { load } from '../app/save';
 import { session } from '../app/session';
@@ -20,7 +20,7 @@ export function showRules(): void {
       <li><b>●</b><span>A new chip fills as you win. <b>Full, it’s yours.</b> One drains as you lose. Empty, it’s gone.</span></li>
       <li><b>✓</b><span><b>Cash out</b> whenever you like. It always works.</span></li></ul></article>
     ${seen.map((s) => standCard(s.id)).join('') || '<p class="none">Each stall gets a card in here, once you’ve seen it.</p>'}
-    ${met ? `<article class="card deals"><h2>Deals</h2>${(Object.keys(DEALS) as Power[]).map((p) => dealRow(p, DEALS[p].name)).join('')}</article>` : ''}
+    ${met ? `<article class="card deals"><h2>Deals</h2>${(Object.keys(DEALS) as DealId[]).map((k) => dealRow(k)).join('')}</article>` : ''}
     </section>`);
 }
 

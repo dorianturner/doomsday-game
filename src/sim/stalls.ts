@@ -6,7 +6,7 @@
  * So whatever is going to happen is decided first, then shown, and only then done. What makes the pit hard is that there are
  * seven of them. day.ts decides when a round starts.
  */
-import { MIRACLES, PICTURES, PROPS, TUNING, type StandId } from './content';
+import { MIRACLES, PICTURES, PROPS, SUED, TUNING, type StandId } from './content';
 import { pick, rnd } from './rng';
 import type { Day, Dir, Stand, Why } from './types';
 
@@ -72,7 +72,9 @@ function tide(d: Day, s: Stand): void {
   s.n.a = s.price / (1 - (s.n.wave || 0));
   s.n.b = clamp(s.n.same ? s.n.a * (1 + dir * size * 0.6) : 100 * (1 + dir * size), 100 - far, 100 + far);
   s.n.at = d.t;
-  s.n.len = s.n.want || between(d, 7, 12) * (0.65 + 0.35 * d.setup.ease);
+  // The water goes in a few seconds, and then it waits there. How often it turns is another matter.
+  s.n.len = clamp(2 + d.setup.ease, 3, 4);
+  s.n.turn = d.t + (s.n.want || between(d, 7, 12) * (0.65 + 0.35 * d.setup.ease) * (s.n.early || 1));
   s.n.want = 0;
   s.n.big = 0;
   s.n.still = 0;
@@ -81,6 +83,7 @@ function tide(d: Day, s: Stand): void {
 }
 /** It stops, and looks. From here on you know exactly what it's going to do. */
 export function stopAndLook(d: Day, s: Stand, next: Dir, len = 0, big = 0): void {
+  // Told to turn while it's still on its way? Then it stops where it is.
   s.n.still = d.t + WARN;
   s.n.next = next;
   s.n.same = next === s.n.dir ? 1 : 0;
@@ -101,8 +104,8 @@ export const height = (d: Day, s: Stand): number => {
 export function stepHarbour(d: Day, s: Stand): void {
   if (s.n.still) {
     if (d.t >= s.n.still) tide(d, s);
-  } else if (s.n.len && d.t >= s.n.at + s.n.len * (s.n.early || 1)) {
-    // It waits its turn to stop. By then it's hardly moving, so nobody minds.
+  } else if (s.n.len && d.t >= s.n.turn) {
+    // It waits for a good moment. It's sitting still by then, so nobody minds.
     if (!crowded(d, 'harbour') && !s.n.sea && !d.plans.some((p) => p.id === 'harbour')) {
       stopAndLook(d, s, (rnd(d) < 0.78 ? -s.n.dir : s.n.dir) as Dir);
       s.n.early = rnd(d) < 0.3 ? between(d, 0.5, 0.75) : 1;
@@ -183,10 +186,15 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
   lemon: {
     begin(d, s) {
-      const p = PROPS.find((q) => q.id === s.s.prop) ?? pick(d, PROPS);
+      const p =
+        PROPS.find((q) => q.id === s.s.prop) ??
+        pick(
+          d,
+          PROPS.flatMap((q) => Array<typeof q>(q.often).fill(q)),
+        );
       s.s.prop = p.id;
       s.n.wait = 1.4;
-      s.n.by = p.by * between(d, 0.85, 1.15);
+      s.n.by = p.by;
       s.s.target =
         p.id === 'suit'
           ? (pick(
@@ -200,8 +208,8 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
         glide(d, s, s.price * (1 + s.n.by), SNAP);
         const t = s.s.target ? d.stands[s.s.target as StandId] : null;
         if (t) {
-          if (t.id === 'harbour') t.n.wave = Math.max(t.n.wave || 0, 0.14);
-          else t.price *= 0.86;
+          if (t.id === 'harbour') t.n.wave = Math.max(t.n.wave || 0, SUED);
+          else t.price *= 1 - SUED;
           d.events.push({ type: 'beat', id: t.id, what: 'sued', dir: -1 });
         }
         beat(d, s, s.s.prop, s.n.by > 0 ? 1 : -1);
@@ -447,15 +455,20 @@ export function tell(d: Day, id: StandId): Told {
   if (id !== 'harbour') return STALLS[id].tell(d, s);
   const still = s.n.still > 0;
   const sea = s.n.sea > 0;
+  const moving = d.t < s.n.at + s.n.len;
   return {
     clue: sea
       ? 'A wave’s coming in'
       : still
         ? `Stopped, and looking ${s.n.next > 0 ? 'up' : 'down'}`
         : s.n.dir > 0
-          ? 'Standing up'
-          : 'Sitting down',
-    next: sea ? -1 : still ? (s.n.next as Dir) : (s.n.dir as Dir),
+          ? moving
+            ? 'Standing up'
+            : 'Up'
+          : moving
+            ? 'Sitting down'
+            : 'Down',
+    next: sea ? -1 : still ? (s.n.next as Dir) : moving ? (s.n.dir as Dir) : 0,
     ask: still || sea,
     strain: height(d, s),
   };

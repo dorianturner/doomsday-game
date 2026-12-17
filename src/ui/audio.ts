@@ -161,6 +161,10 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     s.start(t + at);
   };
   const k: Record<string, () => void> = {
+    /** Vane's hat, setting off. */
+    whoosh: () => {
+      for (let i = 0; i < 6; i++) noise(500 + i * 170, 0.18, 0.16, i * 0.05, 1.4);
+    },
     ring: () => {
       for (let i = 0; i < 8; i++) o('square', i % 2 ? 880 : 740, i % 2 ? 880 : 740, 0.045, 0.05, i * 0.05);
     },
@@ -268,8 +272,21 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       noise(180, 1.6, 0.12);
     },
     /* One sound for each stall that wants you. You should be able to play with your eyes on another one. */
+    /** Two buoys, a long way out. Up if it's about to stand, and down if it's about to sit. */
     'ask-harbour': () => {
-      for (let i = 0; i < 3; i++) o('sawtooth', 1250 - i * 90, 780, 0.16, 0.05, i * 0.17);
+      const [lo, hi] = a < 0 ? [330, 220] : [294, 440];
+      for (const [f, at] of [
+        [lo, 0],
+        [hi, 0.24],
+      ]) {
+        o('sine', f, f * 0.985, 0.5, 0.13, at);
+        o('sine', f * 2.01, f * 2, 0.22, 0.035, at);
+        noise(f * 2, 0.05, 0.16, at, 3);
+      }
+    },
+    /** The water going out, or coming in. */
+    water: () => {
+      for (let i = 0; i < 14; i++) noise((a > 0 ? 380 + i * 55 : 1100 - i * 55) | 0, 0.5, 0.05, i * 0.2, 0.8);
     },
     'ask-candle': () => {
       for (let i = 0; i < 6; i++) noise(3200 - i * 260, 0.07, 0.4, i * 0.055, 3);

@@ -8,7 +8,7 @@ import { visitors, type ClientId } from './clients';
 import type { Beat } from './director';
 import { TUTORIAL } from './tutorial';
 
-export type Rules = Omit<DaySetup, 'board' | 'chips' | 'deals' | 'gifts' | 'jobs' | 'friends' | 'foes' | 'visited'>;
+export type Rules = Omit<DaySetup, 'board' | 'chips' | 'deals' | 'gifts' | 'jobs' | 'friends' | 'foes' | 'task'>;
 export interface DayScript {
   headline: string;
   /** Who is in the waiting room, in the order they sit. */

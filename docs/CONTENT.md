@@ -18,9 +18,9 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **The 
 
 **Day 1**
 
-> **Would you mind Gerald for me? He’s a cat. Keep a chip wherever he’s sitting.**
+> **Would you mind Gerald for me? He’s a cat. Keep a chip wherever he sits.**
 
-- Task: **Keep a chip by the cat.** Info: 15 seconds in all
+- Task: **Keep a chip by the cat.** Info: 20 seconds in all. He moves about
 - Accept: Lovely. He likes a warm chip. / Refuse: Never mind. I’ll put him in the oven. It’s off.
 - Paper: **Cat ‘had a nice time’** / **Cat came home cold**
 
@@ -34,7 +34,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **The 
 >
 > **He’s wandering more. It’s the damp. Same again, dear?**
 
-- Task: **Keep a chip by the cat.** Info: 25 seconds in all. Cats move
+- Task: **Keep a chip by the cat.** Info: 20 seconds in all. He moves about
 - Accept: You’re a love. He’s in the basket. / Refuse: Then he can mind *me*.
 - Paper: **Cat seen smiling** / **Cat lodges complaint**
 
@@ -46,39 +46,39 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **The 
 >
 > The neighbours left in a hurry. They let me have it cheap.
 >
-> **He’s found a friend. There’s two of them now, and they *won’t* sit together.**
+> **He’s found next door’s cushions. Mind him again? I’ve got curtains to hang.**
 
-- Task: **Keep a chip by both cats.** Info: 30 seconds in all. Cats move
-- Accept: One each side. They’ll not thank you. / Refuse: I’ll use the other oven.
-- Paper: **Two cats, one trader, no scratches** / **Cats form committee**
+- Task: **Keep a chip by the cat.** Info: 20 seconds in all. He moves about
+- Accept: He’ll want the warm side. / Refuse: I’ll use the other oven.
+- Paper: **Cat and trader ‘inseparable’** / **Cat forms committee**
 
 **Day 7**
 
-> (kept) They both came home fat. I blame you, dear.
-> (broken) One came home. The other came home later, with a solicitor.
-> (refused) They minded each other. Nobody enjoyed it.
+> (kept) He came home fat. I blame you, dear.
+> (broken) He came home late, with a solicitor.
+> (refused) He minded himself. Nobody enjoyed it.
 >
 > Room six came down for breakfast. He had everything.
 >
-> **They’re restless today. They know something. Keep a chip by each of them.**
+> **He’s restless today. He knows something. Keep him company, would you?**
 
-- Task: **Keep a chip by both cats.** Info: 35 seconds in all. Cats move
-- Accept: They asked for you by name. It was more of a yowl. / Refuse: I’ll sit with them. I’ve a book.
-- Paper: **Cats calm. Nobody knows why** / **Cats leave town. Cats return**
+- Task: **Keep a chip by the cat.** Info: 20 seconds in all. He moves about
+- Accept: He asked for you by name. It was more of a yowl. / Refuse: I’ll sit with him. I’ve a book.
+- Paper: **Cat calm. Nobody knows why** / **Cat leaves town. Cat returns**
 
 **Day 10**
 
-> (kept) They slept right through. I didn’t. I was watching them breathe.
-> (broken) They’ve been at the window, waiting for you. Not kindly.
-> (refused) I’ve put them in the boat already. They’re steering.
+> (kept) He slept right through. I didn’t. I was watching him breathe.
+> (broken) He’s been at the window, waiting for you. Not kindly.
+> (refused) I’ve put him in the boat already. He’s steering.
 >
 > The water’s at the second floor. I’ve put the eggs on the third.
 >
-> **I’m turning the guesthouse into a boat. Mind the crew, would you?**
+> **I’m turning the guesthouse into a boat. Mind the captain, would you?**
 
-- Task: **Keep a chip by both cats.** Info: 40 seconds in all. Cats move
+- Task: **Keep a chip by the cat.** Info: 20 seconds in all. He moves about
 - Accept: Bless you. Wipe your feet. / Refuse: I hope you can swim, dear.
-- Paper: **Guesthouse floats, crewed by cats** / **Guesthouse sinks, cats unimpressed**
+- Paper: **Guesthouse floats, captained by cat** / **Guesthouse sinks, cat unimpressed**
 
 ### [Draft] Mr Hoshino. Regional Liaison to the thing in the bay. Hasn’t been home.
 `client:hoshino`
@@ -92,9 +92,9 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Touch no
 
 **Day 1**
 
-> **He’ll look in today. When the eye opens, please don’t press anything.**
+> **He’ll look in twice today. When the eye opens, please don’t press anything.**
 
-- Task: **Press nothing while the eye is open.** Info: Once, 2.5 seconds each
+- Task: **Press nothing while the eye is open.** Info: Twice, 3 seconds each
 - Accept: I’ll put it in the minutes. I *am* the minutes. / Refuse: Then I’ll stand in front of it.
 - Paper: **Thing in bay sees nothing wrong** / **Thing in bay ‘saw that’**
 
@@ -106,7 +106,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Touch no
 >
 > My wife’s sent me a photograph of my house. I’ve pinned it up.
 >
-> **He’s coming twice today. Hands off when he opens.**
+> **He’s coming back. Same as before. Hands off when he opens.**
 
 - Task: **Press nothing while the eye is open.** Info: Twice, 3 seconds each
 - Accept: I’ll stand further back this time. / Refuse: Then I’ll wave something shiny.
@@ -120,9 +120,9 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Touch no
 >
 > They’ve given me a bigger desk. It’s in the water.
 >
-> **He looks for longer now. He’s curious. Please be *boring*.**
+> **He liked it last time, so he’s bringing a chair. Please be *boring*.**
 
-- Task: **Press nothing while the eye is open.** Info: Twice, 4 seconds each
+- Task: **Press nothing while the eye is open.** Info: Twice, 3 seconds each
 - Accept: He says you’re promising. He thinks it’s a flavour. / Refuse: Then I’ll be boring for both of us.
 - Paper: **Nothing happens, to great relief** / **Pier lost after fidget**
 
@@ -134,9 +134,9 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Touch no
 >
 > He’s met somebody. There’s been humming.
 >
-> **He’s bringing her to see the office. Three looks, and they’re long ones.**
+> **He’s bringing her to see the office. He’s told her how *still* you are.**
 
-- Task: **Press nothing while the eye is open.** Info: 3 times, 4 seconds each
+- Task: **Press nothing while the eye is open.** Info: Twice, 3 seconds each
 - Accept: I’ll tell him from the car park. / Refuse: I’ll say it’s a bank holiday.
 - Paper: **Couple enjoy perfectly still office** / **Couple see hands**
 
@@ -150,7 +150,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Touch no
 >
 > **It’s the wedding. They’ll both be watching. Nobody *fidgets* at a wedding.**
 
-- Task: **Press nothing while the eye is open.** Info: 3 times, 5 seconds each
+- Task: **Press nothing while the eye is open.** Info: Twice, 3 seconds each
 - Accept: Thank you. I’ve brought my good shoes. / Refuse: I’ll take the shoes off, then.
 - Paper: **Wedding goes off without a twitch** / **Guest fidgets. Tide cancelled**
 
@@ -165,9 +165,9 @@ As a friend: **Shutters open 2 chips sooner.** As an enemy: **Free lemonade! Eve
 
 **Day 2**
 
-> **When I point at a stall, do what I say. I’m usually busy, so be *quick*.**
+> **When I point at a stall, do what I say. Employees get three goes.**
 
-- Task: **Do what Pip says.** Info: Twice. You get 6 seconds
+- Task: **Do what Pip points at.** Info: 2 out of 3. You get 6 seconds
 - Accept: Good. You’re an employee now. / Refuse: Everyone says no once.
 - Paper: **Boy, 9, ‘runs whole desk’** / **Boy, 9, lets trader go**
 
@@ -179,9 +179,9 @@ As a friend: **Shutters open 2 chips sooner.** As an enemy: **Free lemonade! Eve
 >
 > I’ve let my babysitter go. She got a very good package.
 >
-> **I’ve had more ideas. Three of them. Keep up.**
+> **I’ve had more ideas. I’ll point, and you do them. That’s a job.**
 
-- Task: **Do what Pip says.** Info: 3 times. You get 5.5 seconds
+- Task: **Do what Pip points at.** Info: 2 out of 3. You get 6 seconds
 - Accept: The bears are pleased. / Refuse: I’m not angry. I’m nine.
 - Paper: **Trader takes orders from child** / **Child ‘disappointed’**
 
@@ -193,9 +193,9 @@ As a friend: **Shutters open 2 chips sooner.** As an enemy: **Free lemonade! Eve
 >
 > I’ve got an office now. It’s got a slide.
 >
-> **I’m going to point faster. It’s called *growth*.**
+> **I’m going to point *harder*. It’s called growth.**
 
-- Task: **Do what Pip says.** Info: 3 times. You get 4.5 seconds
+- Task: **Do what Pip points at.** Info: 2 out of 3. You get 6 seconds
 - Accept: There’s a clause. / Refuse: I’ll ask again when I’m ten.
 - Paper: **Boy points, market moves** / **Boy points, nobody moves**
 
@@ -207,9 +207,9 @@ As a friend: **Shutters open 2 chips sooner.** As an enemy: **Free lemonade! Eve
 >
 > I’ve been sent to bed twice this week. I’ve bought the bed.
 >
-> **New rule. Only do it if I’ve got my *hat* on.**
+> **I’ve got a hat now. It means I’m right. Do what the hat says.**
 
-- Task: **Do what Pip says, if his hat’s on.** Info: 3 times. You get 5 seconds
+- Task: **Do what Pip points at.** Info: 2 out of 3. You get 6 seconds
 - Accept: It’s a test. Everything’s a test. / Refuse: The gull said yes.
 - Paper: **Boy’s hat now legally binding** / **Trader ignores hat**
 
@@ -221,9 +221,9 @@ As a friend: **Shutters open 2 chips sooner.** As an enemy: **Free lemonade! Eve
 >
 > Mummy asked if I’d have friends on the ship. I said staff.
 >
-> **Last day of business. Four times, and *watch the hat*.**
+> **It’s the last day of business. I’ll point, and you’ll be *brilliant*.**
 
-- Task: **Do what Pip says, if his hat’s on.** Info: 4 times. You get 4.5 seconds
+- Task: **Do what Pip points at.** Info: 2 out of 3. You get 6 seconds
 - Accept: You can sit near me. Not *next* to me. / Refuse: Oh. …All right.
 - Paper: **Boy, 9, retires undefeated** / **Boy, 9, points at sea. Sea ignores him**
 
@@ -239,9 +239,9 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **The go
 
 **Day 3**
 
-> **I’d like to bless one of your piles. Leave it be till I say amen.**
+> **I’d like to bless your chips. Leave the pile I’m on till I say amen.**
 
-- Task: **Leave a pile alone till amen.** Info: Once, 5 seconds each
+- Task: **Leave the pile alone till amen.** Info: Twice, 6 seconds each
 - Accept: Bless you. *Somebody* will. / Refuse: I’ll bless the stapler.
 - Paper: **Chips blessed, vicar ‘overcome’** / **Vicar interrupted mid-prayer**
 
@@ -253,9 +253,9 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **The go
 >
 > I’ve been to the bottom of the garden to shout. It helps.
 >
-> **I’d like to do two today. I’ve been practising on a goose.**
+> **Could I do it again? I’ve been practising on a goose.**
 
-- Task: **Leave a pile alone till amen.** Info: Twice, 5 seconds each
+- Task: **Leave the pile alone till amen.** Info: Twice, 6 seconds each
 - Accept: I’ll keep it short. I won’t, but I’ll try. / Refuse: The goose will be relieved.
 - Paper: **Vicar finishes sentence** / **Vicar loses place**
 
@@ -267,9 +267,9 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **The go
 >
 > One of the gods is staying with me. He’s under the stairs. And over them.
 >
-> **They’ve asked for longer prayers. They each want a mention.**
+> **They’ve both asked to be mentioned. Don’t move the pile. They *look*.**
 
-- Task: **Leave a pile alone till amen.** Info: Twice, 8 seconds each
+- Task: **Leave the pile alone till amen.** Info: Twice, 6 seconds each
 - Accept: I’ll mention you as well. / Refuse: I’ll do it in the shower.
 - Paper: **Prayer reaches end** / **Prayer cut short, gods notice**
 
@@ -281,9 +281,9 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **The go
 >
 > They’ve met, you know. Properly. They were *polite*.
 >
-> **It’s their first dinner. I’d like to say a really long one.**
+> **It’s their first dinner. I’d like to say grace over something solid.**
 
-- Task: **Leave a pile alone till amen.** Info: Twice, 10 seconds each
+- Task: **Leave the pile alone till amen.** Info: Twice, 6 seconds each
 - Accept: You’re very patient. / Refuse: Then I’ll hum.
 - Paper: **Long grace, cold soup, all well** / **Gods distracted by clinking**
 
@@ -295,9 +295,9 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **The go
 >
 > They’ve asked me to marry them. To *each other*. I was relieved.
 >
-> **I’m doing the service. Two piles at once, and not a peep till amen.**
+> **I’m doing the service. Not a *peep* out of those chips till amen.**
 
-- Task: **Leave two piles alone till amen.** Info: Twice, 9 seconds each
+- Task: **Leave the pile alone till amen.** Info: Twice, 6 seconds each
 - Accept: I’ll cry now, and get it over with. / Refuse: I’ll draw faces on the hymn books.
 - Paper: **Two gods married. Chips unmoved** / **Service halted by clinking**
 
@@ -314,7 +314,7 @@ As a friend: **His men rescue one pile a day.** As an enemy: **Incoming shell.**
 
 > **I want to see a drill. When I blow the whistle, get every chip home.**
 
-- Task: **Whistle: get every chip home.** Info: Once. You get 4.5 seconds
+- Task: **Whistle: get every chip home.** Info: Twice. You get 5 seconds
 - Accept: Good man. Stand easy. Not that easy. / Refuse: I’ll drill the band.
 - Paper: **Colonel’s retreat ‘best ever seen’** / **Retreat fails to retreat**
 
@@ -326,9 +326,9 @@ As a friend: **His men rescue one pile a day.** As an enemy: **Incoming shell.**
 >
 > There’s a hedge on the east road. It won’t say what it wants.
 >
-> **Twice today, and sharper. The hedge may be watching.**
+> **Again, and sharper. The hedge may be watching.**
 
-- Task: **Whistle: get every chip home.** Info: Twice. You get 4 seconds
+- Task: **Whistle: get every chip home.** Info: Twice. You get 5 seconds
 - Accept: I’ll warm the whistle. / Refuse: I’ll whistle to myself.
 - Paper: **Troops home in record time** / **Chip left behind. Flags lowered**
 
@@ -342,7 +342,7 @@ As a friend: **His men rescue one pile a day.** As an enemy: **Incoming shell.**
 >
 > **I’ve surrendered to it. It’d like to see the drill.**
 
-- Task: **Whistle: get every chip home.** Info: Twice. You get 3.5 seconds
+- Task: **Whistle: get every chip home.** Info: Twice. You get 5 seconds
 - Accept: The hedge will be told. Slowly. / Refuse: Then I’ll pack Kent.
 - Paper: **Hedge ‘impressed’** / **Hedge unmoved, then moved**
 
@@ -354,23 +354,23 @@ As a friend: **His men rescue one pile a day.** As an enemy: **Incoming shell.**
 >
 > I’m its second in command now. It’s a proper job.
 >
-> **New orders from the hedge. Whistle, everybody home. Then *charge*!**
+> **New orders from the hedge. Same drill. It likes the *running*.**
 
-- Task: **Whistle: all chips home. Then 2 stalls, fast.** Info: Twice. You get 3.5 seconds
+- Task: **Whistle: get every chip home.** Info: Twice. You get 5 seconds
 - Accept: That’s the spirit. Mind the roots. / Refuse: I’ll tell it you’re evergreen.
-- Paper: **Colonel charges, stops, apologises** / **Charge postponed**
+- Paper: **Hedge salutes. Colonel weeps** / **Hedge demands recount**
 
 **Day 9**
 
-> (kept) What a charge! The hedge has made me a wreath.
-> (broken) You didn’t charge. The hedge did. We’ve lost a shed.
-> (refused) I charged alone. I met the hedge coming back.
+> (kept) Every man home! The hedge has made me a wreath.
+> (broken) Somebody was late. The hedge noticed. We’ve lost a shed.
+> (refused) I drilled alone. I beat my own record. I was the only entrant.
 >
 > The men have taken up gardening. I’ve never seen them so frightened.
 >
-> **I’ve found an enemy at last. It’s a *wedding*. Drill, then charge.**
+> **I’ve found an enemy at last. It’s a *wedding*. Whistle goes, everybody home.**
 
-- Task: **Whistle: all chips home. Then 2 stalls, fast.** Info: Twice. You get 3 seconds
+- Task: **Whistle: get every chip home.** Info: Twice. You get 5 seconds
 - Accept: I’ll save you some cake. / Refuse: Then I’ll stand at the back.
 - Paper: **Colonel defeats cake** / **Colonel gives away bride**
 
@@ -385,52 +385,52 @@ As a friend: **Matches your best win each day.** As an enemy: **Vane’s copied 
 
 **Day 4**
 
-> **I’m trading today. Finish with more than me. You won’t.**
+> **I’m going to be first to every stall today. You can try. You’ll see my hat.**
 
-- Task: **Finish with more chips than Vane.** Info: You’ll see every chip he puts down
-- Accept: I’ll bring a chair. / Refuse: Sensible. Dull, but sensible.
-- Paper: **Vane loses to small desk** / **Vane beats small desk, orders cake**
+- Task: **Get a chip down before Vane’s hat lands.** Info: 3 out of 5. Buy or short, it’s up to you
+- Accept: I’ll leave the door open for you. / Refuse: Sensible. Dull, but sensible.
+- Paper: **Vane beaten to own chair** / **Vane first again, orders cake**
 
 **Day 5**
 
-> (kept) You beat me. I’ve had the day taken off the calendar.
-> (broken) I won. I’ve told everyone. I’ve told the *lift*.
-> (refused) You didn’t play. I won anyway. It was very quiet.
+> (kept) You got there first. I’ve had the day taken off the calendar.
+> (broken) I got there first. I’ve told everyone. I’ve told the *lift*.
+> (refused) You didn’t race. I won anyway. It was very quiet.
 >
 > My windows have gone. The view’s better, if anything.
 >
-> **Again. I’ve done some reading.**
+> **Again. I’ve bought faster shoes.**
 
-- Task: **Finish with more chips than Vane.** Info: You’ll see every chip he puts down
-- Accept: I’ll bring opera glasses. / Refuse: You’re no fun.
-- Paper: **Vane loses, blames lift** / **Vane wins, tells lift**
+- Task: **Get a chip down before Vane’s hat lands.** Info: 3 out of 5. Buy or short, it’s up to you
+- Accept: I’ll wave as I pass. / Refuse: You’re no fun.
+- Paper: **Vane’s shoes ‘too fast’, says Vane** / **Vane wins, tells lift**
 
 **Day 8**
 
-> (kept) You beat me. I had to sell the hat.
-> (broken) I beat you. It didn’t help. I’ve still sold the hat.
-> (refused) I played myself. I lost.
+> (kept) You beat me. I had to sell the shoes.
+> (broken) I beat you. It didn’t help. I’ve still sold the shoes.
+> (refused) I raced myself. I lost.
 >
 > I’ve let the staff go. I make my own coffee. It’s *brown*.
 >
-> **It’s all I’ve got left, this. Beat me properly.**
+> **It’s all I’ve got left, this. The hat and me. Race us properly.**
 
-- Task: **Finish with more chips than Vane.** Info: You’ll see every chip he puts down
+- Task: **Get a chip down before Vane’s hat lands.** Info: 3 out of 5. Buy or short, it’s up to you
 - Accept: I’m not going to thank you. / Refuse: I’d have said no, too.
-- Paper: **Vane beaten properly** / **Vane wins. Keeps shoes**
+- Paper: **Vane beaten properly** / **Vane wins. Keeps hat**
 
 **Day 10**
 
-> (kept) You won. I walked home smiling. It’s a long walk.
-> (broken) I won. There was nobody to tell. I told a pigeon.
+> (kept) You got there first. I walked home smiling. It’s a long walk.
+> (broken) I got there first. There was nobody there. I told a pigeon.
 > (refused) I lost the building. A boy bought it. He’s put in a slide.
 >
 > I came up in the lift with Oswin. He asked how I *was*.
 >
-> **One last game. I’d rather like you to win.**
+> **One last race. I’d rather like it if you were there when I arrived.**
 
-- Task: **Finish with more chips than Vane.** Info: You’ll see every chip he puts down
-- Accept: I’m rather nervous. How awful for you, every day. / Refuse: Then I’ll just hope for you.
+- Task: **Get a chip down before Vane’s hat lands.** Info: 3 out of 5. Buy or short, it’s up to you
+- Accept: I’m rather nervous. How awful for you, every day. / Refuse: Then I’ll just save you a seat.
 - Paper: **Vane loses. Vane claps** / **Vane wins. Vane sorry**
 
 ## After hours
@@ -453,14 +453,13 @@ As a friend: **Matches your best win each day.** As an enemy: **Vane’s copied 
 
 
 - Yes: Stamped. I’ve got some on my tie. / No: Quite right. Nothing is the safest thing we do.
-- Deal: **Rounded up.** A chip that’s half full pays out as a whole one. A chip that’s half drained counts as lost.
-- Harbour: **Harbour rounded up**
-- Candles: **Half a candle ‘counts as one’**
-- Lemonade: **Lemonade measured generously**
-- Miracles: **Near-miracles now count**
-- Lifeboats: **Half a boat ‘basically a boat’**
-- Dry Land: **Coast rounded up to whole**
-- Machine: **Unfinished art ‘finished’, says Council**
+- On the phone: Dray here. I’ve a form. It’s about the last form. / Three copies. Press hard.
+- On the phone: Morning. It’s Dray. You signed something, so now you sign something else. / That’s government.
+- On the phone: I’m told you’ve a stamp. I’ve a form with nothing on it. / It’s keeping me awake.
+- Front page: Dray will want a form stamped. Task: **Stamp Dray’s form 3 times.** It’ll drop in while you trade. News: **Form stamped. Council ‘moved’**
+- Deal: **Rounded up.** A chip that’s half full pays out as a whole one. A chip that’s half drained counts as lost. Page: **Harbour: half now counts as whole**
+- Deal: **Expenses.** Your first losing pile there each day is paid back in full. Every losing pile after that loses 1 more. Page: **Losses at Harbour ‘on expenses’**
+- Deal: **Matched funding.** A free chip goes down beside yours. You keep what it wins, and it’s lost first. They send a bill for 2 chips at the bell. Page: **Council to match every chip at Harbour**
 
 ### [Draft] The Church: The Bishop
 `power:church`
@@ -480,14 +479,13 @@ As a friend: **Matches your best win each day.** As an enemy: **Vane’s copied 
 
 
 - Yes: It’s in the big book now. In ink. / No: I shall pray for you. Briefly.
-- Deal: **Forgiveness.** After a loss there, your next win pays 3 extra. After a win there, your next win pays 1 less.
-- Harbour: **Sea forgiven**
-- Candles: **Candles ‘deserve another chance’**
-- Lemonade: **Boy absolved. Boy asks what of**
-- Miracles: **Barry forgiven in advance**
-- Lifeboats: **Sunk boats pardoned**
-- Dry Land: **Thing in bay ‘meant well’**
-- Machine: **Machine confesses, at length**
+- On the phone: This is the Bishop. I’m passing the plate round. / You’ll get it back. You’ll get *more* back. I’ve never understood it.
+- On the phone: Bless you, it’s the Bishop. The roof’s gone, so we’re collecting. / It was a good roof. It’s in the sea.
+- On the phone: The Bishop, calling. It’s about the plate. There’s only a button on it. / It’s my button.
+- Front page: The Bishop will pass the plate round. Task: **Put a chip on the Bishop’s plate.** Give 1, get 3 back. Keep one in your hand. News: **Plate passed. Contains chip**
+- Deal: **Forgiveness.** After a loss there, your next win there pays 3 extra. After a win there, your next win there pays 1 less. Page: **Harbour forgiven**
+- Deal: **Blessing.** After a win there, your next win anywhere pays 1 extra. After a loss there, your next win anywhere pays 1 less. Page: **Harbour blessed. Queue forms**
+- Deal: **Penance.** Every chip you lose there is saved. Your next win there pays them all back. Any still saved at the bell are gone for good. Page: **Harbour opens for confession**
 
 ### [Draft] The Machine: The Machine
 `power:machine`
@@ -507,14 +505,12 @@ As a friend: **Matches your best win each day.** As an enemy: **Vane’s copied 
 
 
 - Yes: Done. It was done when you thought of it. / No: I am not offended. I have made a note of it.
-- Deal: **Assistant.** Takes your pile out for you at 2 up, or 1 down. So it never wins more than 2.
-- Harbour: **Harbour to get an assistant**
-- Candles: **Assistant to hold your candle**
-- Lemonade: **Boy, 9, gets helpful box**
-- Miracles: **Box to decide when miracles stop**
-- Lifeboats: **Box to lower lifeboats**
-- Dry Land: **Box to hold the map**
-- Machine: **Machine now assists itself**
+- On the phone: Hello. It is the Machine. I would like to check that you are human. / It is only a formality. It is a *short* list.
+- On the phone: This is the Machine. Somebody has been trading very well. / I must rule out that it was me.
+- On the phone: Good morning. I have sent you some pictures. Please choose one. / I know which. I want to see if you do.
+- Front page: The Machine will check you’re human. Task: **Prove you’re human.** Pick the right picture. It’ll say which. News: **Trader ‘probably human’**
+- Deal: **Multitasking.** A win there pays 1 extra for every other stall you’re on. If you’re on no others, it pays 1 less. Page: **Harbour rewards the distracted**
+- Deal: **Nothing wasted.** A part-filled chip is kept, and added to your next pile there. So is a part-drained one. Page: **Scraps swept up at Harbour**
 
 ### [Draft] The bay: Mr Hoshino
 `power:bay`
@@ -534,14 +530,13 @@ As a friend: **Matches your best win each day.** As an enemy: **Vane’s copied 
 
 
 - Yes: He’s written it on himself, so he won’t forget. / No: …He’s heard. You may want to move your car.
-- Deal: **Deep.** Holds 5 chips, not 3. Any losing pile loses 1 more.
-- Harbour: **Harbour deeper than thought**
-- Candles: **Candles stocked underwater**
-- Lemonade: **Lemonade now by the bucket**
-- Miracles: **Bigger miracles, wetter saint**
-- Lifeboats: **Lifeboats found bottomless**
-- Dry Land: **More land, all of it under**
-- Machine: **Machine gets out of its depth**
+- On the phone: It’s Hoshino. I’m ringing for him. He can’t hold the receiver. / He’s peckish. He’d like a chip.
+- On the phone: Good morning. He’s up. He’s asked what you’re made of. / I said chips. Please give him a chip.
+- On the phone: It’s me. He’s got one eye open and it’s gone all… *slotty*. / I think he wants feeding.
+- Front page: The thing in the bay will want a chip. Task: **Feed the eye a chip.** Give 1, get 3 back. Keep one in your hand. News: **Thing in bay ‘fed’**
+- Deal: **Deep.** Holds 5 chips, not 3. Any losing pile there loses 1 more. Page: **Harbour deeper than thought**
+- Deal: **Hungry.** Each win in a row there pays 1 more than the last, up to 3 extra. A loss takes back every extra from that run, and 1 more. Page: **Harbour ‘still hungry’**
+- Deal: **High tide.** Wins there in the last 40 seconds pay 2 extra. Before that, a losing pile there loses 1 more. Page: **High tide due at Harbour**
 
 ## Stalls in the pit
 
@@ -568,9 +563,9 @@ A lit candle climbs, and climbs faster near the end. Get in early, and get out b
 
 Pip holds something up, and a few seconds later he does it. One thing, one jump.
 
-- Calculator, paintbrush or lawyer: Good for business
-- FREE sign, bucket or watch: Bad for business
-- The lawyer, over another stall: He’s suing them. They’ll drop
+- A paintbrush: A lick of paint. Up
+- A lawyer: Up, and whoever he’s pointing at goes down
+- A FREE sign: Down
 
 ### [Draft] Barry’s Miracles, sold by Barry, provisional saint
 `stand:miracle`

@@ -11,20 +11,8 @@
  *
  * How a stall behaves is in stalls.ts, and what people want from you is in missions.ts.
  */
-import { PICTURES, TUNING, type StandId } from './content';
-import {
-  answer,
-  arrange,
-  friend,
-  gift,
-  noticed,
-  rivalBets,
-  rivalTakes,
-  rivalWatches,
-  settleJobs,
-  stepMissions,
-  type Till,
-} from './missions';
+import { DEALS, HIGH_TIDE, PICTURES, TUNING, type StandId } from './content';
+import { answer, arrange, friend, gift, noticed, settleJobs, stepMissions, type Till } from './missions';
 import { pick, rnd } from './rng';
 import {
   TICK,
@@ -40,10 +28,10 @@ import {
   tell,
   type Hands,
 } from './stalls';
-import type { Command, Day, DayEvent, DaySetup, Dir, Plan, Stand, Why } from './types';
+import type { Command, Day, DayEvent, DaySetup, Dir, Ledger, Plan, Stand, Why } from './types';
 
 export { TICK, asks, height, tell } from './stalls';
-export { friend, rivalHas } from './missions';
+export { friend } from './missions';
 export type * from './types';
 
 /** A full day with everything switched on. */
@@ -58,7 +46,7 @@ export const STANDARD_DAY: DaySetup = {
   jobs: [],
   friends: [],
   foes: [],
-  visited: null,
+  task: null,
   keith: true,
   tide: 0.13,
   asks: 3,
@@ -82,6 +70,7 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     pos: {},
     plans: setup.plans.map((p) => ({ ...p })),
     quietUntil: 0,
+    lit: {},
     coming: null,
     breather: 0,
     rests: [],
@@ -92,8 +81,9 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     moment: null,
     queue: [],
     cats: [],
-    rival: null,
-    grace: {},
+    task: null,
+    ledger: {},
+    blessed: 0,
     spent: [],
     net: {},
     gifts: {},
@@ -141,38 +131,99 @@ const inRest = (d: Day, t: number): boolean => d.rests.some(([a, b]) => t >= a &
 export const openStalls = (d: Day): StandId[] => d.board.slice(0, d.opened);
 /** How many chips you put on this one. */
 export const placed = (d: Day, id: StandId): number => d.pos[id]?.at.length ?? 0;
-/** Whose deal is on it, and whether today is the day it comes without the catch. */
-export const deal = (d: Day, id: StandId) => ({ by: d.setup.deals[id] ?? null, free: d.setup.gifts.includes(id) });
+/** What's been signed for it, and whether today is the day it comes without the catch. */
+export const deal = (d: Day, id: StandId) => ({ is: d.setup.deals[id] ?? null, free: d.setup.gifts.includes(id) });
 /** The most it will hold. */
-export const cap = (d: Day, id: StandId): number => (deal(d, id).by === 'bay' ? TUNING.deep : TUNING.cap);
-/** What your pile has come to, to the last crumb. The picture shows the part of a chip that isn't one yet. */
+export const cap = (d: Day, id: StandId): number => (deal(d, id).is === 'deep' ? TUNING.deep : TUNING.cap);
+const NEW: Ledger = { last: null, run: 0, extra: 0, jar: 0, saved: 0, claimed: false };
+export const ledger = (d: Day, id: StandId): Ledger => d.ledger[id] ?? NEW;
+/** How many other stalls you have something on. */
+const others = (d: Day, id: StandId): number => Object.keys(d.pos).filter((k) => k !== id).length;
+export const highTide = (d: Day): boolean => d.t >= d.setup.seconds - HIGH_TIDE;
+
+/**
+ * What your pile has come to, to the last crumb. The picture shows the part of a chip that isn't one yet. Two deals change how
+ * that fills: a chip of the Council's beside yours, and whatever the Machine kept from last time.
+ */
 export function exactly(d: Day, id: StandId): number {
   const p = d.pos[id];
   if (!p) return 0;
   const { price } = d.stands[id];
-  return p.at.reduce((sum, at) => sum + Math.max(0, 1 + p.dir * (price / at - 1) * TUNING.swing), 0);
+  const n = p.at.length;
+  const at = (from: number): number => Math.max(0, 1 + p.dir * (price / from - 1) * TUNING.swing);
+  const mine = p.at.reduce((sum, from) => sum + at(from), 0);
+  const { is } = deal(d, id);
+  if (is === 'matched') {
+    const all = mine + at(p.at[0]) - n - 1;
+    // Theirs goes first.
+    return n + (all < 0 ? Math.min(0, all + 1) : all);
+  }
+  return is === 'tidy' ? Math.max(0, mine + ledger(d, id).jar) : mine;
+}
+
+export interface Reckoning {
+  /** What comes back to your hand. */
+  got: number;
+  /** Anything on top of the pile that comes out of your hand. Only a hungry one does that. */
+  owed: number;
+  ledger: Ledger;
+  blessed: number;
 }
 /**
- * What you'd get back if you cashed out this instant. A chip is won only once it has filled, and lost only once it has drained,
- * so going in and straight out again costs you nothing. Then whatever deal is on the stall has its say.
+ * What happens if you cash out this instant, and everything the deals have to say about it. A chip is won only once it has filled,
+ * and lost only once it has drained, so going in and straight out again costs you nothing. Every line here is a line in DEALS.
  */
-export function worth(d: Day, id: StandId): number {
+export function reckon(d: Day, id: StandId): Reckoning {
   const n = placed(d, id);
-  if (!n) return 0;
-  const { by, free } = deal(d, id);
+  const { is, free } = deal(d, id);
+  const l = { ...ledger(d, id) };
   const gain = exactly(d, id) - n;
-  const half = by === 'council' && (gain > 0 || !free) ? 0.5 : 0;
+  const half = is === 'rounded' && (gain > 0 || !free) ? 0.5 : 0;
   let whole = Math.sign(gain) * Math.floor(Math.abs(gain) + half + 1e-9);
-  if (by === 'church' && whole > 0) {
-    if (d.grace[id] === 'lost') whole += 3;
-    // It never takes the only one you've won.
-    else if (d.grace[id] === 'won' && !free && whole > 1) whole -= 1;
+  if (is === 'tidy') {
+    l.jar = gain - whole;
+    if (free && l.jar < 0) l.jar = 0;
   }
-  if (by === 'bay' && whole < 0 && !free) whole -= 1;
-  // It pressed the button for you.
-  if (by === 'machine') whole = Math.max(whole, -1);
-  return Math.max(0, n + whole);
+  let { blessed } = d;
+  if (whole > 0) {
+    let more = blessed;
+    blessed = 0;
+    if (is === 'forgive') more += l.last === 'lost' ? 3 : l.last === 'won' && !free ? -1 : 0;
+    if (is === 'multi') more += Math.min(3, others(d, id)) || (free ? 0 : -1);
+    if (is === 'tide' && highTide(d)) more += 2;
+    if (is === 'penance') {
+      more += l.saved;
+      l.saved = 0;
+    }
+    if (is === 'hungry') {
+      const extra = Math.min(3, l.run);
+      more += extra;
+      l.run++;
+      l.extra += extra;
+    }
+    if (is === 'blessing') blessed = 1;
+    l.last = 'won';
+    // A catch never takes the only one you've won.
+    whole = Math.max(1, whole + more);
+  } else if (whole < 0) {
+    l.last = 'lost';
+    if (is === 'expenses') {
+      if (!l.claimed) whole = 0;
+      else if (!free) whole -= 1;
+      l.claimed = true;
+    }
+    if (!free && (is === 'deep' || (is === 'tide' && !highTide(d)))) whole -= 1;
+    if (is === 'hungry') {
+      if (!free) whole -= l.extra + 1;
+      l.run = l.extra = 0;
+    }
+    if (is === 'blessing' && !free) blessed = -1;
+    if (is === 'penance') l.saved += Math.min(n, -whole);
+  }
+  return { got: Math.max(0, n + whole), owed: is === 'hungry' ? Math.max(0, -(n + whole)) : 0, ledger: l, blessed };
 }
+/** What you'd get back if you cashed out this instant. */
+export const worth = (d: Day, id: StandId): number => (d.pos[id] ? reckon(d, id).got : 0);
 /** Everything you have, in your hand and on the stalls. */
 export const total = (d: Day): number => d.hand + d.board.reduce((s, id) => s + worth(d, id), 0);
 /** How many chips it takes to open the next stall, or null if there isn't one. Pip's friends get them two sooner. */
@@ -213,9 +264,8 @@ function put(d: Day, id: StandId, dir: Dir): boolean {
   const p = d.pos[id];
   if (!open(d, id) || d.hand < 1 || placed(d, id) >= cap(d, id) || (p && p.dir !== dir)) return false;
   d.hand--;
-  const q = (d.pos[id] ??= { at: [], dir, best: 0 });
+  const q = (d.pos[id] ??= { at: [], dir });
   q.at.push(d.stands[id].price);
-  q.best = exactly(d, id);
   tellAll(d, { type: 'put', id, dir, n: q.at.length });
   return true;
 }
@@ -224,7 +274,9 @@ function put(d: Day, id: StandId, dir: Dir): boolean {
 function take(d: Day, id: StandId, why: Why): number {
   const p = d.pos[id]!;
   const had = p.at.length;
-  let got = worth(d, id);
+  const sum = reckon(d, id);
+  let { got } = sum;
+  const owed = Math.min(sum.owed, d.hand + got);
   // Two friends who won't see you lose: the Colonel's men pull one pile a day out of a wreck, and Crumb puts back your first lost chip.
   if (got < had && why === 'burst' && friend(d, 'thrupp') && !d.spent.includes('thrupp')) {
     d.spent.push('thrupp');
@@ -235,37 +287,36 @@ function take(d: Day, id: StandId, why: Why): number {
   }
   got = Math.max(0, got);
   delete d.pos[id];
-  d.hand += got;
-  const gain = got - had;
+  if (deal(d, id).is) d.ledger[id] = sum.ledger;
+  d.blessed = sum.blessed;
+  d.hand += got - owed;
+  const gain = got - owed - had;
   d.calls.n++;
   if (gain > 0) d.calls.won++;
   if (gain > (d.calls.best?.gain ?? 0)) d.calls.best = { id, gain };
-  if (gain) d.grace[id] = gain > 0 ? 'won' : 'lost';
   d.net[id] = (d.net[id] ?? 0) + gain;
-  tellAll(d, { type: 'took', id, dir: p.dir, put: had, got, why });
+  tellAll(d, { type: 'took', id, dir: p.dir, put: had, got, owed, why });
   return got;
 }
 
-/**
- * The Machine's assistant. It takes a pile out the moment it's two up or one down. When it comes without the catch it lets a
- * winner run, and takes it out the moment it stops.
- */
-function assist(d: Day, id: StandId): void {
-  const p = d.pos[id];
-  if (!p) return;
-  const now = exactly(d, id);
-  p.best = Math.max(p.best, now);
-  const { by, free } = deal(d, id);
-  if (by !== 'machine') return;
-  const n = p.at.length;
-  const up = Math.floor(p.best - n + 1e-9);
-  const enough = up >= TUNING.assist && (!free || now < n + up + 0.06);
-  if (enough || now <= n - 1) take(d, id, 'assist');
-}
-
 function closingBell(d: Day): void {
-  for (const id of d.board) if (d.pos[id]) take(d, id, 'bell');
+  // Anything that counts the other stalls goes while they're still there.
+  const last = d.board
+    .filter((id) => d.pos[id])
+    .sort((a, b) => Number(deal(d, b).is === 'multi') - Number(deal(d, a).is === 'multi'));
+  for (const id of last) take(d, id, 'bell');
   settleJobs(d);
+  for (const id of d.board) {
+    const { is, free } = deal(d, id);
+    const { saved } = ledger(d, id);
+    const bill = is === 'matched' && !free ? -2 : is === 'penance' && free ? saved : 0;
+    // The last of the paperwork. It goes down against the stall it's about.
+    const real = Math.max(bill, -d.hand);
+    if (!real) continue;
+    d.hand += real;
+    d.net[id] = (d.net[id] ?? 0) + real;
+    d.events.push({ type: 'gift', who: DEALS[is!].by, n: real, id });
+  }
   d.phase = 'done';
   d.wealth.push(d.hand);
   d.events.push({ type: 'bell' });
@@ -280,7 +331,6 @@ const hands: Hands = {
   settle(d, s, why) {
     d.events.push({ type: 'settle', id: s.id, why, change: s.price / s.from - 1 });
     if (d.pos[s.id]) take(d, s.id, why);
-    rivalTakes(d, s.id);
     Object.assign(s, { phase: 'dazed', since: d.t, mobs: 0, glide: null });
     d.quietUntil = Math.max(d.quietUntil, d.t + (0.6 + rnd(d) * 1.4) * d.setup.ease);
   },
@@ -289,7 +339,6 @@ const till: Till = {
   nick(d, id) {
     const p = d.pos[id]!;
     p.at.pop();
-    p.best = 0;
     d.net[id] = (d.net[id] ?? 0) - 1;
     d.events.push({ type: 'gift', who: 'pellow', n: -1, id });
     if (!p.at.length) delete d.pos[id];
@@ -319,7 +368,6 @@ function start(d: Day, s: Stand, plan: Partial<Plan> = {}): void {
     d.keith = { id: s.id, dir: -dir as Dir, until: d.t + 9 };
     d.events.push({ type: 'keith', id: s.id, dir: -dir as Dir });
   }
-  rivalBets(d, s.id, dir);
 }
 
 /** Decides what starts, and when. Later days have more going on at once. Only ever at stalls that are open. */
@@ -414,11 +462,13 @@ function moveAll(d: Day): void {
 export function step(d: Day): void {
   if (d.phase !== 'market') return;
   d.t = Math.round((d.t + TICK) * 10) / 10;
-  stepMissions(d, till);
   direct(d);
   moveAll(d);
-  rivalWatches(d);
-  for (const id of d.board) assist(d, id);
+  for (const id of openStalls(d))
+    if (!asks(d, id)) delete d.lit[id];
+    else d.lit[id] ??= d.t;
+  // After the market, so that whatever anybody points at is what you can see.
+  stepMissions(d, till);
   if (openStalls(d).some((id) => asks(d, id))) d.breather = d.t + TUNING.breather;
   // The pit only gets as busy as you can handle.
   for (let n = nextOpens(d); n !== null && total(d) >= n; n = nextOpens(d)) {

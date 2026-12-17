@@ -1,7 +1,7 @@
-/** The seven stalls, the four deals, and the numbers that make the Pit feel the way it does. */
-import type { ClientId, JobKind, Owner, Power, StandId } from './types';
+/** The seven stalls, the eleven deals, and the numbers that make the Pit feel the way it does. */
+import type { ClientId, DealId, JobKind, Owner, Power, StandId } from './types';
 
-export type { ClientId, Dir, JobKind, Owner, Power, StandId } from './types';
+export type { ClientId, DealId, Dir, JobKind, Owner, Power, StandId } from './types';
 
 export const TUNING = {
   /** You buy in for this many chips. */
@@ -9,8 +9,6 @@ export const TUNING = {
   /** The most you can have on one stall, and the most on one the bay has made deeper. */
   cap: 3,
   deep: 5,
-  /** The Machine's assistant takes a pile out when it's this far up. */
-  assist: 2,
   /** How many stalls are open at the bell, and how many chips you need for each one after that. */
   open: 3,
   opensAt: [8, 10, 12, 15],
@@ -77,9 +75,9 @@ export const STANDS: StandDef[] = [
     home: 'pip',
     how: 'Pip holds something up, and a few seconds later he does it. One thing, one jump.',
     signs: [
-      { see: 'Calculator, paintbrush or lawyer', means: 'Good for business', dir: 1 },
-      { see: 'FREE sign, bucket or watch', means: 'Bad for business', dir: -1 },
-      { see: 'The lawyer, over another stall', means: 'He’s suing them. They’ll drop', dir: -1 },
+      { see: 'A paintbrush', means: 'A lick of paint. Up', dir: 1 },
+      { see: 'A lawyer', means: 'Up, and whoever he’s pointing at goes down', dir: 1 },
+      { see: 'A FREE sign', means: 'Down', dir: -1 },
     ],
   },
   {
@@ -136,36 +134,87 @@ export const STANDS: StandDef[] = [
 export const stand = (id: StandId): StandDef => STANDS.find((t) => t.id === id)!;
 
 /**
- * One deal for each power. A deal is a trade: something good, and something small it costs you. It only ever changes what your
- * chips do. How a stall behaves, and how it warns you, is never for sale, and neither is getting your chips back.
+ * What you can sign. A deal is a trade: something good, and something smaller it costs you. It only ever changes what your chips
+ * do. How a stall behaves, and how it warns you, is never for sale, and neither is getting in or out. How each works is in
+ * `reckon()` in day.ts.
  */
 export interface Deal {
+  by: Power;
   name: string;
   good: string;
   catch: string;
 }
-export const DEALS: Record<Power, Deal> = {
-  council: {
+export const DEALS: Record<DealId, Deal> = {
+  rounded: {
+    by: 'council',
     name: 'Rounded up',
     good: 'A chip that’s half full pays out as a whole one.',
     catch: 'A chip that’s half drained counts as lost.',
   },
-  church: {
+  expenses: {
+    by: 'council',
+    name: 'Expenses',
+    good: 'Your first losing pile there each day is paid back in full.',
+    catch: 'Every losing pile after that loses 1 more.',
+  },
+  matched: {
+    by: 'council',
+    name: 'Matched funding',
+    good: 'A free chip goes down beside yours. You keep what it wins, and it’s lost first.',
+    catch: 'They send a bill for 2 chips at the bell.',
+  },
+  forgive: {
+    by: 'church',
     name: 'Forgiveness',
-    good: 'After a loss there, your next win pays 3 extra.',
-    catch: 'After a win there, your next win pays 1 less.',
+    good: 'After a loss there, your next win there pays 3 extra.',
+    catch: 'After a win there, your next win there pays 1 less.',
   },
-  machine: {
-    name: 'Assistant',
-    good: 'Takes your pile out for you at 2 up, or 1 down.',
-    catch: 'So it never wins more than 2.',
+  blessing: {
+    by: 'church',
+    name: 'Blessing',
+    good: 'After a win there, your next win anywhere pays 1 extra.',
+    catch: 'After a loss there, your next win anywhere pays 1 less.',
   },
-  bay: {
+  penance: {
+    by: 'church',
+    name: 'Penance',
+    good: 'Every chip you lose there is saved. Your next win there pays them all back.',
+    catch: 'Any still saved at the bell are gone for good.',
+  },
+  multi: {
+    by: 'machine',
+    name: 'Multitasking',
+    good: 'A win there pays 1 extra for every other stall you’re on.',
+    catch: 'If you’re on no others, it pays 1 less.',
+  },
+  tidy: {
+    by: 'machine',
+    name: 'Nothing wasted',
+    good: 'A part-filled chip is kept, and added to your next pile there.',
+    catch: 'So is a part-drained one.',
+  },
+  deep: {
+    by: 'bay',
     name: 'Deep',
     good: 'Holds 5 chips, not 3.',
-    catch: 'Any losing pile loses 1 more.',
+    catch: 'Any losing pile there loses 1 more.',
+  },
+  hungry: {
+    by: 'bay',
+    name: 'Hungry',
+    good: 'Each win in a row there pays 1 more than the last, up to 3 extra.',
+    catch: 'A loss takes back every extra from that run, and 1 more.',
+  },
+  tide: {
+    by: 'bay',
+    name: 'High tide',
+    good: 'Wins there in the last 40 seconds pay 2 extra.',
+    catch: 'Before that, a losing pile there loses 1 more.',
   },
 };
+export const dealsOf = (p: Power): DealId[] => (Object.keys(DEALS) as DealId[]).filter((k) => DEALS[k].by === p);
+/** Seconds before the bell that the tide comes in. */
+export const HIGH_TIDE = 40;
 
 /** Barry's repertoire, easiest first: how far the price goes if he manages it, and how far it drops if he doesn't. */
 export const MIRACLES = [
@@ -176,15 +225,15 @@ export const MIRACLES = [
   { name: 'Parting the sea', up: 0.42, down: 0.36 },
 ];
 
-/** What Pip picks up, and what it does to the price. One thing, one jump, the same every time. */
-export const PROPS: { id: string; clue: string; by: number }[] = [
-  { id: 'sums', clue: 'A calculator', by: 0.24 },
-  { id: 'brush', clue: 'A paintbrush', by: 0.2 },
-  { id: 'suit', clue: 'A small boy in a big suit', by: 0.18 },
-  { id: 'sign', clue: 'A sign saying FREE', by: -0.22 },
-  { id: 'bucket', clue: 'A bucket of seawater', by: -0.19 },
-  { id: 'watch', clue: 'His watch. It’s teatime', by: -0.17 },
+/** What Pip picks up, and what it does to the price. One thing, one jump, the same every time, and always enough for a chip on three. */
+export const PROPS: { id: string; clue: string; by: number; often: number }[] = [
+  { id: 'brush', clue: 'A paintbrush', by: 0.22, often: 1 },
+  { id: 'suit', clue: 'A lawyer', by: 0.2, often: 1 },
+  // Half the time, or anybody could make a living by always buying.
+  { id: 'sign', clue: 'A sign saying FREE', by: -0.22, often: 2 },
 ];
+/** What the lawyer does to whoever he's pointing at. */
+export const SUED = 0.2;
 
 /** The Machine's pictures, one step up or down for each line it draws. Several start alike, on purpose. */
 export interface Picture {
@@ -207,18 +256,20 @@ export const PICTURES: Picture[] = [
   { id: 'arm', name: 'A tentacle', lines: [1, -2, 3, -3, 2, -1] },
 ];
 
-/** What each client's mission asks, level by level. `need` is how many times, or how many seconds for the cat. */
-export const MISSIONS: Record<ClientId, { kind: JobKind; need: number[]; secs: number[] }> = {
-  // One cat that stays put, then one that wanders, then two.
-  pellow: { kind: 'cat', need: [15, 25, 30, 35, 40], secs: [99, 22, 20, 16, 13] },
+/**
+ * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day ten is the one you
+ * learned on day two. `need` is how many times, or how many seconds for the cat. `tries` is how many chances you get.
+ */
+export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: number; secs: number }> = {
+  // How long the cat sits still for.
+  pellow: { kind: 'cat', need: 20, tries: 0, secs: 22 },
   // How long he looks for.
-  hoshino: { kind: 'still', need: [1, 2, 2, 3, 3], secs: [2.5, 3, 4, 4, 5] },
-  pip: { kind: 'says', need: [2, 3, 3, 3, 4], secs: [6, 5.5, 4.5, 5, 4.5] },
+  hoshino: { kind: 'still', need: 2, tries: 2, secs: 3 },
+  // How long he points for.
+  pip: { kind: 'says', need: 2, tries: 3, secs: 6 },
   // How long it is until the amen.
-  crumb: { kind: 'grace', need: [1, 2, 2, 2, 2], secs: [5, 5, 8, 10, 9] },
-  thrupp: { kind: 'drill', need: [1, 2, 2, 2, 2], secs: [4.5, 4, 3.5, 3.5, 3] },
-  // How often he's right, out of a hundred.
-  vane: { kind: 'duel', need: [1, 1, 1, 1], secs: [52, 60, 66, 70] },
+  crumb: { kind: 'grace', need: 2, tries: 2, secs: 6 },
+  thrupp: { kind: 'drill', need: 2, tries: 2, secs: 5 },
+  // How long his hat takes to get there.
+  vane: { kind: 'race', need: 3, tries: 5, secs: 2.5 },
 };
-/** From these levels on: a second cat, Pip's hat, a second pile to pray over, and a charge after the drill. */
-export const TWIST: Partial<Record<ClientId, number>> = { pellow: 3, pip: 4, crumb: 5, thrupp: 4 };

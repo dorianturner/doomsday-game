@@ -3,6 +3,7 @@ import { STANDS } from '../sim/content';
 import { newCampaign, nextDay, proposals, ring, visitPower, type Campaign } from './campaign';
 import { visitors } from './clients';
 import { DAYS } from './days';
+import { shift } from './mood';
 import { ORDER } from './powers';
 
 /** Pounds in the bank on the morning of each day, after buying the tickets below. */
@@ -23,9 +24,11 @@ export function sampleDay(day: number, seed: number): Campaign {
     c.evening = true;
     const p = ORDER[(seed + c.day) % 4];
     visitPower(c, p);
-    const [id] = proposals(c)[p];
-    if (id) ring(c, p, id);
+    const [offer] = proposals(c)[p];
+    if (offer) ring(c, offer);
     nextDay(c);
+    // And did what they rang about.
+    if (c.caller) c.powers[c.caller] = shift(c.powers[c.caller], 1);
     if (c.day < day) {
       c.news = [];
       c.last = null;

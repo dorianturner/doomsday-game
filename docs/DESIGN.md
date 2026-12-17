@@ -8,15 +8,15 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 **Seven stalls, each with its own way of going wrong, and its own way of giving itself away.** **The picture is always true, and nothing happens without showing you first.** What makes it hard is that there are seven.
 
-| Stall           | What it does                                                                                                               | What you watch                                                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **Harbour**     | The thing in the bay is the tide. It stands up, the water drops, and the price climbs. It sits down, and everything floods | When it stops, gulls land on it and it looks where it's going next. Now and then there's a wave on its way in          |
-| **Candles**     | Climbs, fastest at the end, until it burns down. Then it slides until somebody finds a match                               | Leaning is only a draught. Sinking, red and smoking, means it's going out                                              |
-| **Lemonade**    | Pip holds something up, and then does it. One thing, one jump                                                              | What he's holding. If it's the lawyer, who he's looking at                                                             |
-| **Miracles**    | Barry manages it, or it was a parable                                                                                      | Which miracle he's thinking of says how far. What's backstage says which way                                           |
-| **Lifeboats**   | Climbs as it fills. Sails if it's exactly full, sinks if it's too many                                                     | Empty seats, and the number on the tag. Anybody standing up                                                            |
-| **Dry Land**    | Drops with each bite. Springs back if it disagrees with him                                                                | His tongue, or his stomach                                                                                             |
-| **The Machine** | Draws a picture with its own price                                                                                         | Where the pencil is waiting. Name the picture and you know the rest. If its hand shakes, it's about to scribble it out |
+| Stall           | What it does                                                                                                                                                                  | What you watch                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Harbour**     | The thing in the bay is the tide. It stands up, the water drops, and the price climbs. It sits down, and everything floods. It takes three or four seconds, and then it waits | When it stops, gulls land on it and it looks where it's going next. Two buoys ring, up or down. Now and then there's a wave on its way in |
+| **Candles**     | Climbs, fastest at the end, until it burns down. Then it slides until somebody finds a match                                                                                  | Leaning is only a draught. Sinking, red and smoking, means it's going out                                                                 |
+| **Lemonade**    | Pip holds something up, and then does it. One thing, one jump, always worth a chip on three                                                                                   | A paintbrush is up. A lawyer is up, and whoever he's pointing at goes down. A FREE sign is down                                           |
+| **Miracles**    | Barry manages it, or it was a parable                                                                                                                                         | Which miracle he's thinking of says how far. What's backstage says which way                                                              |
+| **Lifeboats**   | Climbs as it fills. Sails if it's exactly full, sinks if it's too many                                                                                                        | Empty seats, and the number on the tag. Anybody standing up                                                                               |
+| **Dry Land**    | Drops with each bite. Springs back if it disagrees with him                                                                                                                   | His tongue, or his stomach                                                                                                                |
+| **The Machine** | Draws a picture with its own price                                                                                                                                            | Where the pencil is waiting. Name the picture and you know the rest. If its hand shakes, it's about to scribble it out                    |
 
 1. **Whole chips, and nothing else.** There are no pounds, pence or percentages in the pit. You buy in for five chips every morning, and they turn back into money at the count.
 2. **One press, one chip. Three to a stall.** Cash out takes the whole pile. Everything is instant, and nothing can ever stop you cashing out. Under your stall there's a row of chips, and the last one is never quite finished: winning fills it like a clock face, and when it's full it's yours. Losing drains one the same way. A chip you haven't filled can't be cashed, and a chip that hasn't drained can't be taken.
@@ -33,35 +33,46 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 ### What people want
 
-Each client has one sort of mission, and it gets harder every time they come. You can take them all. Each one you take makes the next worth a chip more, and saying no costs nothing. Two missions never want opposite things.
+Each client has one sort of mission, and it's exactly the same every time they come. You can take them all. Each one you take makes the next worth a chip more, and saying no costs nothing. Two missions never want opposite things.
 
-| Who                | The mission                                                   | Kept two: a friend                          | Broken two: an enemy                                  |
-| ------------------ | ------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
-| **Mrs Pellow**     | Keep a chip by the cat, wherever it sits. Later there are two | The cat sits by whichever stall starts next | The cat comes for your biggest pile, and takes a chip |
-| **Mr Hoshino**     | Press nothing while the eye is open                           | The eye looks at whatever can't wait        | It opens angry. Putting chips down costs one          |
-| **Pip**            | Do what he says. Later, only if his hat's on                  | Shutters open two chips sooner              | Free lemonade, and every crowd leaves                 |
-| **Father Crumb**   | Leave a pile alone till amen. Later, two                      | Your first lost chip each day comes back    | Lightning, at two stalls you're told about            |
-| **Colonel Thrupp** | Whistle: every chip home. Later, then charge                  | His men rescue one pile a day               | A shell for your biggest pile                         |
-| **Sterling Vane**  | Finish with more than him. His chips are there to see         | Matches your best win of the day            | Copies your biggest pile, then dumps it               |
+| Who                | The mission                                             | Kept two: a friend                          | Broken two: an enemy                                  |
+| ------------------ | ------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
+| **Mrs Pellow**     | Keep a chip by the cat, 20 seconds in all               | The cat sits by whichever stall starts next | The cat comes for your biggest pile, and takes a chip |
+| **Mr Hoshino**     | Press nothing while the eye is open. Twice, 3 seconds   | The eye looks at whatever can't wait        | It opens angry. Putting chips down costs one          |
+| **Pip**            | Do what he points at. Two out of three, 6 seconds       | Shutters open two chips sooner              | Free lemonade, and every crowd leaves                 |
+| **Father Crumb**   | Leave a pile alone till amen. Twice, 6 seconds          | Your first lost chip each day comes back    | Lightning, at two stalls you're told about            |
+| **Colonel Thrupp** | Whistle: every chip home. Twice, 5 seconds              | His men rescue one pile a day               | A shell for your biggest pile                         |
+| **Sterling Vane**  | Get a chip down before his hat lands. Three out of five | Matches your best win of the day            | Copies your biggest pile, then dumps it               |
+
+If the day ends before somebody's got round to asking, that isn't held against you.
 
 An enemy always tells you what's coming, where and when, with time to get out. None of them ever hides anything or stops you cashing out. A bond is one number, up one for each promise kept and down one for each broken, and it lasts until you change it.
 
 ### Deals
 
-One for each power. Something good, and something small it costs you. They never touch how a stall behaves, so what you see is as true as ever.
+Something good, and something smaller it costs you. They never touch how a stall behaves, so what you see is as true as ever. `reckon()` in `sim/day.ts` has all of them, a line or two each.
 
-| Who             | Deal        | Good                                           | The catch                                                       |
-| --------------- | ----------- | ---------------------------------------------- | --------------------------------------------------------------- |
-| **The Council** | Rounded up  | A chip that's half full pays as a whole one    | A chip that's half drained counts as lost                       |
-| **The Church**  | Forgiveness | After a loss there, your next win pays 3 extra | After a win there, your next win pays 1 less, but never nothing |
-| **The Machine** | Assistant   | Takes your pile out for you at 2 up, or 1 down | So it never wins more than 2                                    |
-| **The bay**     | Deep        | Holds 5 chips, not 3                           | Any losing pile loses 1 more                                    |
+| Who             | Deal            | Good                                                                   | The catch                                               |
+| --------------- | --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------- |
+| **The Council** | Rounded up      | A chip that's half full pays as a whole one                            | A chip that's half drained counts as lost               |
+|                 | Expenses        | Your first losing pile there each day is paid back in full             | Every losing pile after that loses 1 more               |
+|                 | Matched funding | A free chip beside yours. You keep what it wins, and it's lost first   | A bill for 2 chips at the bell                          |
+| **The Church**  | Forgiveness     | After a loss there, your next win there pays 3 extra                   | After a win there, your next win there pays 1 less      |
+|                 | Blessing        | After a win there, your next win anywhere pays 1 extra                 | After a loss there, your next win anywhere pays 1 less  |
+|                 | Penance         | Chips lost there are saved, and your next win there pays them all back | Any still saved at the bell are gone                    |
+| **The Machine** | Multitasking    | 1 extra for every other stall you're on, up to 3                       | On no others, 1 less                                    |
+|                 | Nothing wasted  | A part-filled chip is kept for your next pile there                    | So is a part-drained one                                |
+| **The bay**     | Deep            | Holds 5 chips, not 3                                                   | Any losing pile loses 1 more                            |
+|                 | Hungry          | Each win in a row pays 1 more than the last, up to 3 extra             | A loss takes back every extra from that run, and 1 more |
+|                 | High tide       | Wins in the last 40 seconds pay 2 extra                                | Before that, a losing pile loses 1 more                 |
 
-They last a day if they're Furious or Cross with you, two if they're Fine, and two with no catch on the first if they're Fond.
+A catch never takes the only chip you've won. They last a day if they're Furious or Cross with you, two if they're Fine, and two with no catch on the first if they're Fond. Whatever's due is next to the stall's name: what your next win pays, what you stand to lose, or a jar with the bit that's left over.
 
-### Last night's company
+### The phone
 
-Whoever you spent the evening with wants one moment of your time the next day. It's worth two chips, it's over in seven seconds, and missing it costs nothing. Dray has a form to stamp, sometimes in triplicate. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The bay's eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand.
+Sign something, and they ring the next morning before anybody's let in. You can't say no, so it can only do you good: two chips, and they think better of you. Signing on its own doesn't please them. Missing it costs nothing, and they'll ask twice.
+
+Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand. What they'll want is on the front page before you sign.
 
 ## The count
 
@@ -71,7 +82,7 @@ The ship comes in on night three, and nobody mentions it before then. Three roun
 
 ## The money
 
-A chip is worth more every day, and you always buy in for five, so every chip hurts more and none of them ever stops mattering. Tickets cost £4m, £16m and £44m, and never change. All of it is in `story/money.ts`, and `npm run campaign` plays it as five kinds of player. The aim: somebody who never improves gets two at most, somebody steady gets two or three, and somebody good gets all three, late.
+A chip is worth more every day, and you always buy in for five, so every chip hurts more and none of them ever stops mattering. Tickets cost £4m, £16m and £50m, and never change. All of it is in `story/money.ts`, and `npm run campaign` plays it as five kinds of player. The aim: somebody who never improves gets two, somebody steady gets two or three, and somebody good gets all three, late.
 
 ## Talking to people
 
@@ -84,7 +95,7 @@ Everybody works the same way, morning and night. They talk one bubble at a time,
 
 ## The evening
 
-Four doors. You can see who's behind each, how they feel about you, and the two stalls they have their eye on. **Once you go in there's no going back**, and whoever you see will be in the pit tomorrow. Inside, they talk, and then you get two front pages: the same deal, at one stall or the other. Print one, or leave with nothing. What it says is exactly what will be true in the morning.
+Four doors. You can see who's behind each, how they feel about you, and the two stalls they have their eye on. **Once you go in there's no going back**, and if you sign anything they'll be on the phone tomorrow. Inside, they talk, and then you get two front pages: two different deals, each at a stall of its own. Print one, or leave with nothing. What it says is exactly what will be true in the morning.
 
 How long it lasts depends on how they feel about you. Whoever you took the stall from usually puts their own deal on another one while you sleep, for a day.
 
@@ -104,6 +115,7 @@ Then the lamp goes out, and the night's news lands one cutting at a time: everyt
 - **One mood scale for everybody.** Furious, Cross, Fine, Fond. Clients and powers use the same four faces.
 - **A deal changes your chips, never the stall.** And it's always a trade. If it's right everywhere, it's wrong.
 - **Missions are extra.** Nobody has to take one, and no two ever want opposite things.
+- **One gimmick each, and it never grows.** Later days are harder because there's more going on, not because anybody changed the rules.
 - **The cast remembers exact things.** "You shorted her street three times" beats "You monster".
 
 ## Voices

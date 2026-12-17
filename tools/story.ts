@@ -37,6 +37,7 @@ let last = '';
 let still = 0;
 let turn = 0;
 let cards = 0;
+let calls = 0;
 const moments: Record<string, number> = {};
 let trail = '';
 await pass(1);
@@ -64,6 +65,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
       if (d.moment?.kind === 'offer') b('[data-n="' + d.moment.answer + '"]');
       if (d.moment?.kind === 'says') b((d.moment.dir > 0 ? '#buy-' : '#short-') + d.moment.targets[0]);
+      if (d.moment?.kind === 'race') b('#buy-' + d.moment.targets[0]);
       if (d.moment?.kind === 'still') return 'still';
       for (const id of d.board.slice(0, d.opened)) {
         const s = d.stands[id], age = d.t - s.since;
@@ -86,6 +88,8 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#hurry',
       '#next',
       '[id^=see-]:not(:disabled)',
+      '#pickup',
+      '#fine',
       '#bell',
       '#pour',
       '.port:not([disabled])',
@@ -97,6 +101,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#dawn',
       '#light',
     );
+    if (did === '#fine') calls++;
     if (/take|refuse|front|nothing/.test(did)) turn++;
     await pass(0.5);
   }
@@ -108,6 +113,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       `stuck in ${now} on day ${day}. Last press: ${did || 'nothing to press'}. Screen says: ${text.slice(0, 400)}`,
     );
 }
+if (calls < 5) errors.push(`only ${calls} phone calls`);
 if (cards !== 7) errors.push(`${cards} cards for seven stalls`);
 console.log(`Moments: ${Object.keys(moments).sort().join(', ')}`);
 if (!seen.has('ending')) errors.push('never reached the ending');

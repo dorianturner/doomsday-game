@@ -29,12 +29,12 @@ import {
   type DayEvent,
   type Moment,
 } from '../sim/day';
-import { TUNING, stand, type Power, type StandId } from '../sim/content';
+import { DEALS, TUNING, stand, type Power, type StandId } from '../sim/content';
 import { POWERS } from '../story/powers';
 import { VOICES } from '../ui/voices';
 import { count } from './count';
 import { showContracts } from './contracts';
-import { drawMoment, promises, wireMoment } from './moment';
+import { drawMoment, due, promises, wireMoment } from './moment';
 import { firstTime } from './rules';
 
 let unspent = 0;
@@ -70,7 +70,9 @@ export const pit: Scene = {
       drain();
       refresh();
     });
-    const any = [d.jobs, d.setup.friends, d.setup.foes, Object.keys(d.setup.deals)].some((l) => l.length > 0);
+    const any = [d.jobs, d.task ? [1] : [], d.setup.friends, d.setup.foes, Object.keys(d.setup.deals)].some(
+      (l) => l.length > 0,
+    );
     $('#deals').hidden = !any;
     $('#deals').onclick = () => read(!reading);
     pick(0);
@@ -117,6 +119,7 @@ export const pit: Scene = {
     view.eyeT = 0.45;
     view.cross = false;
     view.glance = null;
+    view.hat = null;
   },
 };
 
@@ -169,6 +172,7 @@ const blank = (id: StandId): PitStand => ({
   now: 0,
   water: 0.5,
   by: null,
+  deal: null,
   ask: false,
   exact: 0,
   popAt: -9,
@@ -177,7 +181,6 @@ const blank = (id: StandId): PitStand => ({
   dir: 0,
   cat: 0,
   mark: null,
-  rival: null,
   eyed: null,
   open: false,
   box: { x: 0, y: 0, w: 0, h: 0 },
@@ -211,13 +214,14 @@ function refresh(): void {
   if (friend(d, 'pellow') && !minding && d.coming) sits.push(d.coming.id);
   if (m?.kind === 'foe' && m.who === 'pellow') sits.push(...m.targets);
   for (const p of view.pit) {
+    p.deal = d.setup.deals[p.id] ?? null;
     const s = d.stands[p.id];
     const t = tell(d, p.id);
     const q = d.pos[p.id];
     const n = placed(d, p.id);
     const ask = asks(d, p.id);
     const pile = worth(d, p.id);
-    if (ask && !p.ask) play(`ask-${p.id}`, 0, side(p));
+    if (ask && !p.ask) play(`ask-${p.id}`, t.next, side(p));
     // A whole chip, won or lost. You should hear it as well as see it.
     if (n && n === p.placed && pile !== p.pile) {
       p.popAt = clock.now;
@@ -235,13 +239,12 @@ function refresh(): void {
       strain: t.strain,
       now: d.t,
       water: p.id === 'harbour' ? 1 - height(d, s) : 0,
-      by: d.setup.deals[p.id] ?? null,
+      by: p.deal && DEALS[p.deal].by,
       pile,
       placed: n,
       dir: q?.dir ?? 0,
       cat: sits.filter((id) => id === p.id).length,
       mark: m?.targets.includes(p.id) ? marked(m, d.t) : null,
-      rival: d.rival?.pos[p.id] ?? null,
       eyed: suing === p.id ? lemon.s.prop : null,
       open: openStalls(d).includes(p.id),
     });
@@ -251,6 +254,12 @@ function refresh(): void {
   view.self.left = d.setup.seconds - d.t;
   view.self.chips = d.hand;
   eye(m, d.t);
+  if (m?.kind === 'race')
+    view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.until - m.from)), since: 0 };
+  else if (view.hat && clock.now - view.hat.since > (view.hat.how === 'sat' ? 3 : 0.7)) view.hat = null;
+  // Whatever Pip's after, the button for it is jumping up and down.
+  document.querySelectorAll('.wanted').forEach((e) => e.classList.remove('wanted'));
+  if (m?.kind === 'says') $(`#${m.dir > 0 ? 'buy' : 'short'}-${m.targets[0]}`).classList.add('wanted');
   pills();
   drawMoment();
 }
@@ -260,7 +269,6 @@ const marked = (m: Moment, t: number): PitStand['mark'] => ({
   kind: m.kind,
   left: (m.until - t) / Math.max(0.1, m.until - m.from),
   dir: m.dir,
-  hat: m.hat,
 });
 
 /** It opens as slowly as it says it will, and it's all the way open when it starts to matter. */
@@ -304,12 +312,9 @@ function buttons(p: PitStand): void {
 function pills(): void {
   const d = session.day;
   for (const id of d.board) {
-    const { by, free } = deal(d, id);
-    if (!by) continue;
-    const g = by === 'church' ? d.grace[id] : null;
-    const next = g === 'lost' ? '+3' : g === 'won' && !free ? '−1' : '';
-    // Its name and its terms are in your contracts. Out here there's only room for whose it is, and what's due.
-    html(`#pills-${id}`, `${ownerMark(by)}${next ? `<b class="${next === '+3' ? 'up' : 'down'}">${next}</b>` : ''}`);
+    const { is } = deal(d, id);
+    // What it's called and what it does are in your contracts. Out here there's only room for whose it is, and what's due.
+    if (is) html(`#pills-${id}`, ownerMark(DEALS[is].by) + due(d, id));
   }
   // They take up room, so the picture has to move over.
   if (html('#pills-self', promises().join(''))) measure();
@@ -399,6 +404,7 @@ const NOISE: Record<string, string> = {
   relit: 'tell',
   caught: 'tell',
   wave: 'knock',
+  tide: 'water',
   aboard: 'chip',
   line: 'chip',
 };
@@ -424,7 +430,7 @@ function show(e: DayEvent): void {
       break;
     case 'beat':
       if (e.what === 'scribble') d.stands.machine.s.went = 'scribble';
-      if (NOISE[e.what]) play(NOISE[e.what], e.dir * 3);
+      if (NOISE[e.what]) play(NOISE[e.what], e.dir * 3, side(at(e.id)));
       break;
     case 'settle':
       if (e.why === 'left') play('run');
@@ -498,7 +504,7 @@ function show(e: DayEvent): void {
 }
 
 function took(e: Extract<DayEvent, { type: 'took' }>): void {
-  const gain = e.got - e.put;
+  const gain = e.got - e.owed - e.put;
   send(at(e.id).box, view.self.box, e.got, false);
   if (gain) float(e.id, `${gain > 0 ? '+' : '−'}${Math.abs(gain)}`, gain > 0);
   if (gain > 0) {
@@ -529,13 +535,18 @@ function moment(m: Moment): void {
   if (m.kind === 'foe') play(CALLS[m.who] ?? 'knock');
   else if (m.kind === 'still') play('lid');
   else if (m.kind === 'drill') play('whistle');
-  else if (m.kind === 'charge') play('horn');
+  else if (m.kind === 'race') play('whoosh');
+  else if (m.kind === 'says') play('ding');
   else if (m.kind === 'offer') play('ding');
   if (m.kind === 'offer') mumble(POWERS[m.who as Power].face, 'If you would, please.');
   else if (m.kind !== 'still') mumble(m.who, m.kind === 'says' ? 'Do it now!' : 'Now then, listen here.');
 }
 function over(m: Moment, good: boolean): void {
   if (m.kind === 'grace' && good) play('amen');
+  if (m.kind === 'race' && view.hat) {
+    Object.assign(view.hat, { how: good ? 'home' : 'sat', since: clock.now });
+    play(good ? 'whole' : 'clunk', 4);
+  }
   if (m.kind !== 'foe') return;
   if (m.who === 'thrupp' || m.who === 'crumb') {
     play('boom');

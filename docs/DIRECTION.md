@@ -12,15 +12,15 @@
 
 ## The day (Built)
 
-| Time                 | What happens                                                                                   | What it changes                                                                     |
-| -------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Overnight**        | Everything you did yesterday, and what somebody did about it                                   | What you've caused                                                                  |
-| **The paper**        | One headline, and the deals at today's stalls                                                  | What your chips will do there                                                       |
-| **The waiting room** | Your colleagues first, then faces and names. You see everybody, and then there's a bell        | What else you'll be doing while you trade, and who's on your side                   |
-| **The bell**         | Pounds go in, five chips come out                                                              | What a chip is worth today                                                          |
-| **The pit**          | Three stalls at first, up to seven as your pile grows. Read the picture, put chips on, get out | Chips and promises                                                                  |
-| **The count**        | Where every chip came from, one stall at a time                                                | Who gets a seat on the ship                                                         |
-| **After hours**      | Four doors, and you can only go through one. Then two front pages                              | A deal at one stall, for a day or two, and who wants a moment of your time tomorrow |
+| Time                 | What happens                                                                                                                    | What it changes                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Overnight**        | Everything you did yesterday, and what somebody did about it                                                                    | What you've caused                                                         |
+| **The paper**        | One headline, and the deals at today's stalls                                                                                   | What your chips will do there                                              |
+| **The waiting room** | Your colleagues first, then the phone if you signed something, then faces and names. You see everybody, and then there's a bell | What else you'll be doing while you trade, and who's on your side          |
+| **The bell**         | Pounds go in, five chips come out                                                                                               | What a chip is worth today                                                 |
+| **The pit**          | Three stalls at first, up to seven as your pile grows. Read the picture, put chips on, get out                                  | Chips and promises                                                         |
+| **The count**        | Where every chip came from, one stall at a time                                                                                 | Who gets a seat on the ship                                                |
+| **After hours**      | Four doors, and you can only go through one. Then two front pages                                                               | A deal at one stall, for a day or two, and who'll be on the phone tomorrow |
 
 **Story mode** plays the ten days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
 
@@ -34,10 +34,10 @@ Two on the first day, three on every day after. None of them ever gets in the wa
 | ---------------------------------- | ----------------------------------------- | ------------------------------------ |
 | **Mrs Pellow**, guesthouse         | Her cats minded                           | Keep a chip wherever they sit        |
 | **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | Press nothing while the eye's open   |
-| **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he says. Watch the hat       |
+| **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he points at                 |
 | **Father Crumb**                   | Both gods mentioned                       | Leave a pile alone till he says amen |
 | **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get every chip home when he whistles |
-| **Sterling Vane**, your rival      | To beat you, and then to lose nicely      | Finish with more than him            |
+| **Sterling Vane**, your rival      | To be first, and then to be met           | Get a chip down before his hat lands |
 
 Keep two promises and they're a friend for the rest of the story. Break two and they're an enemy. Saying no is free. What each of those does is in `docs/DESIGN.md`.
 
@@ -73,13 +73,18 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
 ## Proposed, not started
 
-- **More deals.** One each for now. The owner wants more later, each a trade, and each in character.
+- **Vane, other ways**: calling his bluff, or bluffing him when he copies you. The owner chose the race. Both could still be somebody's.
 - **Music that follows the pit.** One slow tune that gains drums as it gets busy and thins out for a lull.
 - **Too much love is a problem too.** The Council makes you mayor and there are meetings. The Church makes you a saint and people take bits of you.
 - **The office as you left it** on the menu, geese included.
 - **The client comes in person** and stands in front of a stand until you keep your promise.
 
 ## Dropped
+
+- **Missions that grew a twist**: a second cat, Pip's hat, a second pile to pray over, a charge after the whistle. It got overwhelming, and the owner wants one gimmick each.
+- **Finishing with more than Vane.** He never reacted to anything you did, so it was only trading.
+- **The Assistant.** Robots made the same with it as without.
+- **Half of what Pip held up**: the calculator, the bucket and the watch. Three things are enough to learn, and each is worth a chip.
 
 - **Chip targets from clients** ("win 3 on Candles"), and their tips. They were bookkeeping, and they got in each other's way. Now everybody has a signature mission.
 - **Clients who clash.** The owner didn't want to have to let somebody down by arithmetic.

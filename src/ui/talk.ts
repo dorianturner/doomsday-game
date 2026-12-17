@@ -4,7 +4,7 @@ import { after, clock } from './clock';
 import { play } from './audio';
 import { VOICES } from './voices';
 
-export type Who = 'mags' | 'oswin' | 'penny' | 'hoshino' | 'visitor';
+export type Who = 'mags' | 'oswin' | 'penny' | 'hoshino' | 'visitor' | 'phone';
 export const bubs: Partial<Record<Who, { e: HTMLElement; end: number; talk: number }>> = {};
 
 /** Puts words in somebody's mouth. *Stars* mean the voice goes up. A visitor needs to say whose voice it is. */

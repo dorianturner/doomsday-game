@@ -589,6 +589,17 @@ function pile(p: PitStand, half: number): void {
     x.fill();
   };
   write(up ? '▲' : '▼', x0 - step / 2 - 20, Y + 10, 30, up ? BO : LOSS);
+  if (p.deal === 'matched') {
+    // The Council's, beside yours. It goes first.
+    const X = x0 - step / 2 - 56;
+    el(X, Y, 16, 16, OWN.council);
+    x.strokeStyle = K;
+    x.lineWidth = 4;
+    x.setLineDash([6, 5]);
+    x.stroke();
+    x.setLineDash([]);
+    write('+1', X, Y + 7, 19, K, OWN.council);
+  }
   for (let i = 0; i < full; i++) face(x0 + i * step, i === full - 1 ? 1 + pop * 0.35 : 1);
   if (part <= 0.02) return;
   const X = x0 + full * step;
@@ -734,26 +745,55 @@ function cat(X: number, Y: number, t: number, cross: boolean): void {
   x.restore();
 }
 
-/** Vane's chips, in the corner under his hat, so you can always see what he's up to. */
-function vane(r: { dir: number; n: number }, left: number, up: number): void {
-  const X = left + 34;
-  const Y = up + 70;
-  bx(X - 24, Y - 24, 76, 56, K, 4);
-  bx(X - 18, Y - 4, 36, 5, BO);
-  bx(X - 11, Y - 20, 22, 17, BO);
-  bx(X - 11, Y - 9, 22, 4, R);
-  for (let i = 0; i < r.n; i++) chip(X, Y + 18 - i * 7, 14, 6, r.dir < 0);
-  write(r.dir > 0 ? '▲' : '▼', X + 34, Y + 14, 28, r.dir > 0 ? BO : LOSS);
+/** Vane's. Very tall, very expensive, and coming towards you. */
+function topper(X: number, Y: number, k: number, tilt: number): void {
+  x.save();
+  x.translate(X, Y);
+  x.scale(k, k);
+  x.rotate(tilt);
+  pa('M-30 -4V-62Q0 -70 30 -62V-4z', K);
+  li('M-30 -4V-62Q0 -70 30 -62V-4z', BO, 4);
+  bx(-30, -20, 60, 12, R);
+  el(0, 0, 50, 11, K);
+  x.strokeStyle = BO;
+  x.lineWidth = 4;
+  x.stroke();
+  x.restore();
+}
+/** It slides out of your window and over to the stall, and everybody can see how long you've got. */
+function race(t: number): void {
+  const h = view.hat;
+  const p = h && view.pit.find((q) => q.id === h.to);
+  if (!h || !p) return;
+  const a = view.self.box;
+  const from = [a.x + a.w / 2, a.y + a.h * 0.5];
+  const to = [p.box.x + p.box.w * 0.2, p.box.y + p.box.h * 0.68];
+  const k = Math.min(1.1, p.box.h / 190, p.box.w / 250);
+  const age = clock.now - h.since;
+  const u = h.how === 'racing' ? h.u : h.how === 'sat' ? 1 : 1 - clamp(age / 0.7);
+  const at = h.how === 'home' ? lerp(0, h.u, u) : u;
+  const X = lerp(from[0], to[0], at);
+  const Y = lerp(from[1], to[1], at);
+  if (h.how === 'racing') {
+    // Where it's going, and how much of the way is left.
+    x.setLineDash([4, 12]);
+    li(`M${X} ${Y}L${to[0]} ${to[1]}`, SOON, 5);
+    x.setLineDash([]);
+  }
+  x.globalAlpha = h.how === 'sat' ? clamp(3 - age) : h.how === 'home' ? clamp(u * 2) : 1;
+  topper(X, Y, k, h.how === 'sat' ? 0 : h.how === 'home' ? age * 9 : Math.sin(t * 16) * 0.14);
+  x.globalAlpha = 1;
 }
 
 /** A ring that runs down, round a picture of what's going on. Yellow if it's somebody's mission, and red if it's aimed at you. */
 function mark(p: PitStand, half: number, up: number, t: number): void {
   const m = p.mark!;
   const bad = m.kind === 'foe';
-  const c = bad ? LOSS : SOON;
-  const r = 37;
+  const c = bad ? LOSS : m.kind === 'says' ? OWN.pip : SOON;
+  // Pip's is bigger than anybody's, because he asked for it to be.
+  const r = m.kind === 'says' ? 48 : 37;
   x.save();
-  x.translate(-half + r + 12, up + r + (p.rival ? 84 : 46));
+  x.translate(-half + r + 12, up + r + 40);
   el(0, 0, r, r, K);
   x.strokeStyle = B3;
   x.lineWidth = 7;
@@ -766,9 +806,10 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
   x.stroke();
   const j = Math.sin(t * 10) * 2;
   if (m.kind === 'says') {
-    // What he wants you to do here. With no hat on, he doesn't mean it.
-    write(m.dir > 0 ? '▲' : '▼', 0, 19 + j, 46, m.hat ? (m.dir > 0 ? BO : LOSS) : B3);
-    if (m.hat) hat(0, -24, 0.62);
+    // What he wants you to do here.
+    write(m.dir > 0 ? '▲' : '▼', 0, 20 + j, 52, m.dir > 0 ? BO : LOSS);
+  } else if (m.kind === 'race') {
+    topper(0, 22, 0.52, 0);
   } else if (m.kind === 'grace') {
     pa('M-2 22Q-18 14 -15 -2L-4 -25Q0 -20 -2 -8zM2 22Q18 14 15 -2L4 -25Q0 -20 2 -8z', BO);
     li('M0 -18V20', K, 2);
@@ -790,16 +831,16 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
     // Four claw marks.
     for (let i = 0; i < 4; i++) li(`M${-15 + i * 9} ${-18 + i * 2}q-6 16 1 32`, LOSS, 5);
   }
-  x.restore();
-}
-/** Pip's, and it's far too big for him. */
-export function hat(X: number, Y: number, k: number): void {
-  x.save();
-  x.translate(X, Y);
-  x.scale(k, k);
-  pa('M-38 0H38V7H-38zM-25 0V-38H25V0z', OWN.pip);
-  li('M-38 0H38V7H-38zM-25 0V-38H25V0', K, 3);
-  bx(-25, -12, 50, 8, K);
+  if (m.kind === 'says') {
+    // And a great big finger, pointing down at the button. It stays on the seller's side, out of the way of the picture.
+    x.translate(0, r + 74 + Math.sin(t * 9) * 5);
+    x.rotate(-TAU / 4);
+    x.scale(0.72, 0.72);
+    const hand = 'M0 0l22 -17v9h44q9 0 9 8t-9 9h-5q5 12 -8 12q2 8 -10 8h-17q-12 0 -14 -12z';
+    pa(hand, BO);
+    li(hand, K, 3);
+    bx(73, -14, 14, 40, OWN.pip);
+  }
   x.restore();
 }
 
@@ -817,6 +858,7 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   bx(0, 0, o.W, o.H, K);
   for (const p of view.pit) if (p.box.w) stall(p, t, dt, o.look);
   if (view.self.box.w) self(t, o.look);
+  race(t);
   fly();
 }
 
@@ -883,10 +925,14 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
     bx(-half, up, half * 2, box.h / z, K);
     x.globalAlpha = 1;
   }
-  if (p.rival) vane(p.rival, -half, up);
   if (p.mark) mark(p, half, up, t);
   pile(p, half);
   x.restore();
+  if (p.mark?.kind === 'says') {
+    x.strokeStyle = OWN.pip;
+    x.lineWidth = 9 + Math.sin(t * 9) * 4;
+    x.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
+  }
   if (p.dir) {
     // How you're doing here, big enough to see from the next stall.
     const by = p.exact - p.placed;

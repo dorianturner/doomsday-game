@@ -802,6 +802,17 @@ svg.mark {
   color: var(--ink);
   font: 700 21px/1 var(--slab);
 }
+.by .jar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--gain);
+  background: conic-gradient(var(--gain) var(--u), var(--ink) 0);
+}
+.by .jar.bad {
+  border-color: var(--loss);
+  background: conic-gradient(var(--loss) var(--u), var(--ink) 0);
+}
 .by .down {
   background: var(--loss);
 }
@@ -859,6 +870,17 @@ svg.mark {
   opacity: 0.32;
 }
 @container (max-width: 250px) {
+  .head {
+    gap: 4px;
+  }
+  .by svg {
+    width: 24px;
+    height: 24px;
+  }
+  .by b {
+    padding: 1px 4px 2px;
+    font-size: 17px;
+  }
   .acts {
     grid-template-columns: 1fr 1fr;
   }
@@ -923,9 +945,59 @@ svg.mark {
   justify-content: flex-end;
   container-type: size;
 }
+.pill.task {
+  background: var(--ink);
+  color: var(--own);
+  border: 2px solid var(--own);
+}
+.pill.task.kept {
+  background: var(--gain);
+  color: var(--ink);
+}
+.pill.task.gone {
+  opacity: 0.45;
+}
+.pill.next {
+  background: var(--church);
+  border-color: var(--church);
+}
+.pill.next.bad {
+  background: var(--loss);
+  border-color: var(--loss);
+}
+/* Pip wants this one pressed. */
+.wanted {
+  position: relative;
+  z-index: 2;
+  outline: 6px solid var(--pip);
+  animation: wanted 0.5s ease-in-out infinite alternate;
+}
+@keyframes wanted {
+  to {
+    outline-width: 2px;
+    filter: brightness(1.25);
+  }
+}
+/* All in a row, however many there are, or they'd squash the clock. */
+#self .pills {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+}
 #self .pill {
-  padding: 1px 9px 1px 4px;
-  font: 700 22px/1 var(--slab);
+  gap: 2px;
+  padding: 1px 5px 1px 2px;
+  border-left-width: 3px;
+  font: 700 20px/1 var(--slab);
+}
+#self .pill canvas {
+  width: 28px;
+  height: 30px;
+}
+#self .pill.task,
+#self .pill.next {
+  padding: 3px 4px;
+  border-width: 2px;
 }
 /* Whoever wants something from you right now. It covers your own window and nobody else's. */
 #moment {
@@ -1415,7 +1487,7 @@ svg.mark {
   gap: 10px;
   font-size: 19px;
 }
-.law i {
+.law > i {
   margin-left: auto;
   padding: 1px 10px;
   background: var(--ink);
@@ -1431,6 +1503,55 @@ svg.mark {
   width: 34px;
   height: 34px;
   border-radius: 2px;
+}
+/* The phone on your desk. */
+#pickup {
+  display: block;
+  margin: 0 auto;
+  background: none;
+}
+.phone {
+  width: 120px;
+}
+#pickup .phone {
+  animation: rattle 0.12s linear infinite alternate;
+}
+@keyframes rattle {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+/* What they'll want for it. */
+.morrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 2px solid #a89d86;
+  font-size: 18px;
+  line-height: 1.05;
+}
+.morrow .phone {
+  flex: none;
+  width: 34px;
+  height: 30px;
+}
+.morrow .chip {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.morrow b {
+  flex: 1;
+  font-weight: 600;
+}
+.morrow .feels,
+.law .feels {
+  margin: 0;
 }
 .feels {
   display: flex;
