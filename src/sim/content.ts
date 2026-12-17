@@ -86,10 +86,12 @@ export const STANDS: StandDef[] = [
     short: 'Miracles',
     seller: 'Barry, provisional saint',
     home: 'church',
-    how: 'Barry tries a miracle. Over his head is which one: the harder it is, the further the price goes. Behind the curtain is whether he’ll manage it.',
+    how: 'Raised hands send the price up; folded arms send it down. When Barry raises his arms, watch backstage: a rig means success, instructions mean failure. The picture above him says how big.',
     signs: [
-      { see: 'A wire and a trapdoor', means: 'He’ll do it', dir: 1 },
-      { see: 'He’s still reading the instructions', means: 'He won’t', dir: -1 },
+      { see: 'Hands raised', means: 'The build-up goes up', dir: 1 },
+      { see: 'Arms folded', means: 'The build-up goes down', dir: -1 },
+      { see: 'Barry raises his arms; a wire and a trapdoor', means: 'The reveal goes up', dir: 1 },
+      { see: 'Barry raises his arms; the instructions', means: 'The reveal goes down', dir: -1 },
     ],
   },
   {
@@ -106,15 +108,16 @@ export const STANDS: StandDef[] = [
     ],
   },
   {
+    // Keep the old id so existing saves and faction deals still refer to this slot.
     id: 'land',
-    name: 'Dry Land',
-    short: 'Dry Land',
-    seller: 'Edna, mapmaker',
+    name: 'Grimble Rail',
+    short: 'Railway',
+    seller: 'Edna, stationmaster',
     home: 'bay',
-    how: 'He eats the coast a bite at a time, and the price drops with each one. Now and then something disagrees with him, and it all comes back.',
+    how: 'Incoming trains put the price up. Outgoing trains put it down. Both tracks show the trains already on their way: the one nearest its signal goes first.',
     signs: [
-      { see: 'A shadow, and a tongue', means: 'A bite', dir: -1 },
-      { see: 'A shadow, and his stomach rumbles', means: 'It’s coming back up', dir: 1 },
+      { see: 'Train approaching on the arrival track', means: 'Up', dir: 1 },
+      { see: 'Train approaching on the departure track', means: 'Down', dir: -1 },
     ],
   },
   {
@@ -224,6 +227,13 @@ export const MIRACLES = [
   { name: 'Waking the dead', up: 0.32, down: 0.29 },
   { name: 'Parting the sea', up: 0.42, down: 0.36 },
 ];
+
+/** Trains pass the station signal at this interval. Their entire order is visible from the start. */
+export const RAIL_GAP = 3.8;
+export const RAIL_RUNS = ['++--', '+-++', '--++', '-+--', '+--+', '-++-'];
+
+/** Barry's performance has a gradual build-up and a still, fully warned reveal. */
+export const MIRACLE_BUILD = 5;
 
 /** What Pip picks up, and what it does to the price. One thing, one jump, the same every time, and always enough for a chip on three. */
 export const PROPS: { id: string; clue: string; by: number; often: number }[] = [

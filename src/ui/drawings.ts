@@ -85,8 +85,8 @@ const STALLS: Record<StandId, [string, string]> = {
     '<path d="M4 24h40l-7 14H11z"/><circle cx="15" cy="17" r="5"/><circle cx="26" cy="17" r="5"/><circle cx="36" cy="18" r="4"/>',
   ],
   land: [
-    'Dry Land',
-    '<path d="M5 10l12-4 14 4 12-4v32l-12 4-14-4-12 4z"/><circle cx="34" cy="32" r="9" fill="#b3141b"/>',
+    'Railway',
+    '<path d="M5 13h29v19H5zM29 7h7v10h-7zM34 21l10 7-10 5z"/><circle cx="12" cy="34" r="5"/><circle cx="29" cy="34" r="5"/><path d="M3 43h42" stroke="#d8ceb6" stroke-width="3"/>',
   ],
   machine: [
     'Machine',

@@ -394,8 +394,9 @@ function direct(events: DayEvent[]): void {
 const NOISE: Record<string, string> = {
   sails: 'horn',
   miracle: 'jack',
-  burp: 'boom',
-  bite: 'thud',
+  arrives: 'horn',
+  departs: 'horn',
+  curtain: 'tell',
   scribble: 'flip',
   heavy: 'clunk',
   stood: 'clunk',

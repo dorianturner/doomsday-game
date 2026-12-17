@@ -302,7 +302,8 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       for (const t of [0, 0.22]) o('square', 620, 600, 0.12, 0.07, t);
     },
     'ask-land': () => {
-      for (let i = 0; i < 5; i++) o('sawtooth', 95 - i * 6, 58, 0.14, 0.2, i * 0.1);
+      o('triangle', 523, 510, 0.36, 0.08);
+      o('sine', 392, 380, 0.42, 0.07, 0.16);
     },
     'ask-machine': () => {
       for (let i = 0; i < 4; i++) noise(5200, 0.035, 0.35, i * 0.07, 6);

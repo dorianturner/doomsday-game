@@ -48,7 +48,7 @@ Keep two promises and they're a friend for the rest of the story. Break two and 
 | **Councillor Dray** | The Council                        | Harbour, Lifeboats |
 | **The Bishop**      | The Church                         | Candles, Miracles  |
 | **The Machine**     | Itself. PENNY is its little sister | The Machine        |
-| **Mr Hoshino**      | The thing in the bay               | Dry Land           |
+| **Mr Hoshino**      | The thing in the bay               | Grimble Rail       |
 
 Pip has Lemonade, and nobody to answer to.
 
@@ -109,3 +109,10 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - **The Printing Press**, making headlines from word tiles. The pit was the better idea.
 - **A minute's silence.** Too long.
 - Limits on how many people you can see, and skipping people. You see everybody.
+
+## New pit direction (Agreed; staged implementation)
+
+- Railway replaces Dry Land (the save id remains `land`). Its two visible tracks give the sequence of future movements.
+- Miracles has two phases: crowd expectations, then the actual act. A raised-arms reveal follows a full warning. The miracle still gives the magnitude.
+- Next implementation step: replace allocated piles with instant Buy / Out / Short and one shared daily chip pot. Qualifying simultaneous exposures multiply both wins and losses, including wrong positions. No banking button and no position cap. The candidate multipliers for one to seven exposures are 1, 2, 3, 5, 8, 12, 18, subject to balance tests. Dormant positions do not inflate exposure. Zero-pot recovery, deals, missions, tutorial and campaign economy need coherent migration and testing.
+- Author daily event sequences with controlled variations, deliberately interleaving lulls and frenzies. Never shorten the warning window. Preserve the introduction order, but replace the scheduler's decision cap with intentional overlaps. This scheduling work is not yet implemented.

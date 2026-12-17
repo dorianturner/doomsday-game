@@ -1039,3 +1039,47 @@ describe('content', () => {
     }
   });
 });
+
+
+describe('two-stage miracles and railway', () => {
+  it('shows both phases of each miracle and gives a full warning before the reveal', () => {
+    for (const crowd of [-1, 1]) for (const wire of [0, 1]) {
+      const d = createDay(1, { ...STANDARD_DAY, ...only('miracle', { n: { hard: 2, crowd, wire } }) });
+      apply(d, { type: 'ring' });
+      let curtain = -1;
+      const directions: number[] = [];
+      while (d.phase === 'market') {
+        const before = tell(d, 'miracle');
+        step(d);
+        for (const e of d.events.splice(0)) {
+          if (e.type !== 'beat' || e.id !== 'miracle') continue;
+          if (e.what === 'curtain') curtain = d.t;
+          if (e.what === 'expectation' || e.what === 'miracle' || e.what === 'flop') {
+            expect(before.next).toBe(e.dir);
+            directions.push(e.dir);
+            if (e.what !== 'expectation') expect(d.t - curtain).toBeGreaterThanOrEqual(2.5);
+          }
+        }
+      }
+      expect(directions).toEqual([crowd, wire ? 1 : -1]);
+    }
+  });
+  it('shows the complete train order and resolves it without changing the sequence', () => {
+    const d = createDay(2, { ...STANDARD_DAY, ...only('land', { s: { trains: '+--+' } }) });
+    apply(d, { type: 'ring' });
+    const moves: number[] = [];
+    let last = 0;
+    while (d.phase === 'market') {
+      const before = tell(d, 'land');
+      step(d);
+      for (const e of d.events.splice(0)) {
+        if (e.type !== 'beat' || e.id !== 'land') continue;
+        expect(before.next).toBe(e.dir);
+        if (last) expect(d.t - last).toBeGreaterThanOrEqual(2.5);
+        last = d.t;
+        moves.push(e.dir);
+      }
+    }
+    expect(moves).toEqual([1, -1, -1, 1]);
+  });
+});

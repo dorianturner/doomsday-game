@@ -4,7 +4,7 @@
  *
  * The test for every stall: cover the name, and you should still know which one it is and how close it is to going.
  */
-import { PICTURES, STANDS } from '../sim/content';
+import { PICTURES, RAIL_GAP, STANDS } from '../sim/content';
 import type { Power, StandId } from '../sim/types';
 import { clamp, lerp } from './dom';
 import { clock } from './clock';
@@ -218,12 +218,13 @@ const PROPS: Record<StandId, Draw> = {
 
   miracle(p, t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
-    const strain = p.phase === 'live' ? p.strain : 0;
+    const reveal = on && p.n.act === 2;
+    const strain = reveal ? 1 : 0;
     x.save();
     x.translate(0, strain ? -strain * 14 : 0);
     face('miracle', -56, 0.86, { mood: on ? (p.n.wire ? 0.6 : -0.7) : 0.1 });
-    if (p.phase === 'live') {
-      const a = Math.sin(t * 22) * 3 * strain;
+    if (reveal) {
+      const a = 0;
       li(`M-104 -40L-122 ${-112 + a}M-8 -40L12 ${-112 - a}`, K, 15);
       el(-122, -120 + a, 10, 13, BO);
       el(12, -120 - a, 10, 13, BO);
@@ -253,6 +254,21 @@ const PROPS: Record<StandId, Draw> = {
     el(-20, -122, 4, 4, BO);
     el(-12, -129, 5.5, 5.5, BO);
     miracle(Math.min(4, p.n.hard ?? 0), 20, -143);
+    // Front of house: big silhouettes. Raised hands or unmistakably folded arms.
+    // During the reveal they go still; Barry's raised arms mark the handover to backstage.
+    for (let i = 0; i < 4; i++) {
+      const X = -105 + i * 35;
+      const Y = -18 - (reveal ? 0 : Math.sin(t * 5 + i) * 2);
+      el(X, Y - 17, 9, 10, BO);
+      pa(`M${X - 13} ${Y + 12}Q${X - 12} ${Y - 7} ${X} ${Y - 7}T${X + 13} ${Y + 12}z`, K);
+      if (p.n.crowd > 0) {
+        li(`M${X - 7} ${Y}L${X - 16} ${Y - 25}M${X + 7} ${Y}L${X + 16} ${Y - 25}`, BO, 5);
+        el(X - 16, Y - 26, 4, 5, BO);
+        el(X + 16, Y - 26, 4, 5, BO);
+      } else {
+        li(`M${X - 11} ${Y - 3}L${X + 9} ${Y + 5}M${X + 11} ${Y - 3}L${X - 9} ${Y + 5}`, BO, 5);
+      }
+    }
   },
 
   lifeboat(p, t, face) {
@@ -308,57 +324,38 @@ const PROPS: Record<StandId, Draw> = {
     write(`+${n}`, 99, T + 10, 29, K, BO);
   },
 
-  land(p, t, face) {
+  land(p, _t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
-    face('land', -78, 0.7, { mood: on ? -0.5 : 0.2 });
-    bx(-28, -134, 148, 130, BO);
-    pa('M60 -134H120V-4H74z', hK);
-    li('M-28 -134H120V-4H-28z', K, 3);
-    const eaten = on || p.phase === 'dazed' ? (p.n.bites ?? 0) : 0;
-    x.save();
-    x.beginPath();
-    x.rect(-26, -132, 144, 126);
-    x.clip();
-    pa(
-      'M0 -24Q-18 -52 2 -70Q-6 -104 24 -112Q46 -126 64 -110Q96 -116 100 -86Q114 -64 98 -44Q96 -18 66 -20Q44 -6 26 -18Q12 -12 0 -24z',
-      K,
-    );
-    li('M22 -90q14 8 30 -2M50 -60q18 -8 30 4M20 -44q12 -6 22 2', B2, 2);
-    const bite = [
-      [96, -40, 30],
-      [88, -96, 30],
-      [34, -20, 31],
-      [10, -88, 31],
-    ];
-    for (let i = 0; i < Math.min(4, eaten); i++) {
-      const [X, Y, r] = bite[i];
-      // Rubbed out, with tooth marks.
-      for (let k = 0; k < 9; k++) {
-        const a = (k / 9) * TAU;
-        el(X + Math.cos(a) * r * 0.66, Y + Math.sin(a) * r * 0.66, r * 0.44, r * 0.44, BO);
-      }
-      el(X, Y, r * 0.8, r * 0.8, BO);
+    face('land', -90, 0.52, { mood: on ? 0.3 : 0 });
+    // Opposite directions, on separate tracks. Distance to each signal encodes time.
+    for (const Y of [-92, -30]) {
+      for (let X = -105; X < 116; X += 15) li(`M${X} ${Y - 5}v22`, B3, 2);
+      li(`M-110 ${Y}H115M-110 ${Y + 10}H115`, BO, 2.5);
     }
-    if (on && p.s.state === 'shadow' && eaten < 4) {
-      const [X, Y] = bite[eaten];
-      const u = clamp(1 - (p.n.next - p.now - 1.4) / 1.2);
-      x.globalAlpha = 0.82;
-      pa(
-        `M${X + 130 - u * 130} ${Y - 46}Q${X - 56} ${Y - 44} ${X - 26} ${Y + 20}Q${X - 8} ${Y + 40} ${X + 12} ${Y + 12}Q${X + 34} ${Y - 10} ${X + 130} ${Y + 8}z`,
-        R,
-      );
-      x.globalAlpha = 1;
-      for (let i = 0; i < 4; i++) el(X - 14 + i * 13, Y - 6 + Math.sin(i + t * 3) * 3, 4, 3, BO);
+    for (const [X, Y] of [[102, -92], [-102, -30]]) {
+      bx(X - 2, Y - 29, 5, 36, R);
+      el(X, Y - 29, 7, 7, SOON);
     }
-    x.restore();
-    if (on && p.s.state === 'shadow') {
-      if (p.n.sick) {
-        const j = Math.sin(t * 30) * 3;
-        li(`M-16 ${-150 + j}l9 -13l9 13l9 -13l9 13l9 -13l9 13l9 -13`, SOON, 5);
-      } else {
-        pa(`M22 -154Q46 -168 70 -154Q64 ${-134 + Math.sin(t * 6) * 5} 46 -134Q28 -138 22 -154z`, R);
-        li('M46 -158V-142', K, 2);
-      }
+    li('M-110 -114h25m-7 -7l7 7l-7 7M110 -52h-25m7 -7l-7 7l7 7', BO, 3);
+    if (!on) return;
+    const order = p.s.trains ?? '';
+    const first = p.n.train ?? 0;
+    for (let i = order.length - 1; i >= first; i--) {
+      const incoming = order[i] === '+';
+      const dir = incoming ? 1 : -1;
+      const remain = p.n.next + (i - first) * RAIL_GAP - p.now;
+      const X = dir * (88 - clamp(remain / 17) * 182);
+      const Y = incoming ? -92 : -30;
+      x.save();
+      x.translate(X, Y);
+      x.scale(dir, 1);
+      bx(-15, -22, 28, 20, K);
+      bx(-13, -19, 9, 8, BO);
+      bx(6, -30, 5, 9, K);
+      pa('M13 -17l8 7l-8 5z', BO);
+      el(-9, 0, 5, 5, BO);
+      el(7, 0, 5, 5, BO);
+      x.restore();
     }
   },
 

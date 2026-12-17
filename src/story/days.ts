@@ -69,7 +69,7 @@ const REST: Draft[] = [
     ],
   },
   {
-    headline: 'Coast ‘slightly shorter’',
+    headline: 'Trains ‘mostly leaving’',
     board: ['miracle', 'land', 'candle', 'lemon', 'harbour'],
     beats: [],
   },

@@ -570,10 +570,12 @@ Pip holds something up, and a few seconds later he does it. One thing, one jump.
 ### [Draft] Barry’s Miracles, sold by Barry, provisional saint
 `stand:miracle`
 
-Barry tries a miracle. Over his head is which one: the harder it is, the further the price goes. Behind the curtain is whether he’ll manage it.
+Raised hands send the price up; folded arms send it down. When Barry raises his arms, watch backstage: a rig means success, instructions mean failure. The picture above him says how big.
 
-- A wire and a trapdoor: He’ll do it
-- He’s still reading the instructions: He won’t
+- Hands raised: The build-up goes up
+- Arms folded: The build-up goes down
+- Barry raises his arms; a wire and a trapdoor: The reveal goes up
+- Barry raises his arms; the instructions: The reveal goes down
 
 ### [Draft] Lifeboats Ltd, sold by Cap’n Sue
 `stand:lifeboat`
@@ -584,13 +586,13 @@ The price climbs as the boat fills. The tag on the steps says how many are getti
 - The tag is more than the empty seats: She’ll sink
 - Somebody stands up: She’ll sink
 
-### [Draft] Dry Land, sold by Edna, mapmaker
+### [Draft] Grimble Rail, sold by Edna, stationmaster
 `stand:land`
 
-He eats the coast a bite at a time, and the price drops with each one. Now and then something disagrees with him, and it all comes back.
+Incoming trains put the price up. Outgoing trains put it down. Both tracks show the trains already on their way: the one nearest its signal goes first.
 
-- A shadow, and a tongue: A bite
-- A shadow, and his stomach rumbles: It’s coming back up
+- Train approaching on the arrival track: Up
+- Train approaching on the departure track: Down
 
 ### [Draft] The Machine, sold by Unit 4
 `stand:machine`
@@ -655,7 +657,7 @@ It draws a picture, and the line is its own price. The pencil waits where the li
 - Clients: vane, pellow, crumb
 - Stalls: harbour, miracle, lifeboat, candle, lemon
 
-### [Draft] Coast ‘slightly shorter’
+### [Draft] Trains ‘mostly leaving’
 `day:5`
 
 - oswin (morning): My bus doesn’t go home any more! There isn’t a home bit!

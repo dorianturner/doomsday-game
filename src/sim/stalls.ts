@@ -6,7 +6,7 @@
  * So whatever is going to happen is decided first, then shown, and only then done. What makes the pit hard is that there are
  * seven of them. day.ts decides when a round starts.
  */
-import { MIRACLES, PICTURES, PROPS, SUED, TUNING, type StandId } from './content';
+import { MIRACLES, MIRACLE_BUILD, PICTURES, PROPS, RAIL_GAP, RAIL_RUNS, SUED, TUNING, type StandId } from './content';
 import { pick, rnd } from './rng';
 import type { Day, Dir, Stand, Why } from './types';
 
@@ -231,27 +231,43 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
   miracle: {
     begin(d, s) {
-      s.n.hard ??= Math.floor(between(d, 0, 5));
-      s.n.wire = rnd(d) < 0.5 ? 1 : 0;
-      s.n.wait = 1.6;
+      s.n.hard ??= Math.floor(between(d, 0, MIRACLES.length));
+      s.n.wire ??= rnd(d) < 0.5 ? 1 : 0;
+      s.n.crowd ??= rnd(d) < 0.5 ? 1 : -1;
+      s.n.act = 0;
     },
     live(d, s, h) {
-      // Hush. He's concentrating.
-      if (d.t - s.since < 1.6) return fidget(d, s);
       const m = MIRACLES[s.n.hard];
-      s.price = s.from * (s.n.wire ? 1 + m.up : 1 - m.down);
+      if (s.n.act === 0) {
+        s.n.act = 1;
+        // The crowd's posture has been visible since gather began.
+        glide(d, s, s.price * (1 + s.n.crowd * (m.up * 0.6)), MIRACLE_BUILD);
+        beat(d, s, 'expectation', s.n.crowd as Dir);
+        return;
+      }
+      if (s.n.act === 1) {
+        if (gliding(d, s)) return;
+        s.n.act = 2;
+        s.n.reveal = d.t + WARN;
+        beat(d, s, 'curtain');
+        return;
+      }
+      if (d.t < s.n.reveal) return;
+      s.price *= s.n.wire ? 1 + m.up : 1 - m.down;
       beat(d, s, s.n.wire ? 'miracle' : 'flop', s.n.wire ? 1 : -1);
       h.settle(d, s, s.n.wire ? 'good' : 'burst');
     },
     tell(d, s) {
       const on = s.phase === 'gather' || s.phase === 'live';
+      if (!on) return { clue: 'Having a sit down', next: 0, ask: false, strain: 0 };
+      const reveal = s.n.act === 2;
+      const crowd = s.n.crowd > 0 ? 'Hands raised' : 'Arms folded';
+      const backstage = s.n.wire ? 'a wire and a trapdoor' : 'the instructions';
       return {
-        clue: on
-          ? `${MIRACLES[s.n.hard].name}. Backstage, ${s.n.wire ? 'a wire and a trapdoor' : 'the instructions'}`
-          : 'Having a sit down',
-        next: on ? (s.n.wire ? 1 : -1) : 0,
-        ask: on,
-        strain: s.phase === 'live' ? clamp((d.t - s.since) / 1.6) : 0,
+        clue: `${MIRACLES[s.n.hard].name}. ${crowd}. Backstage, ${backstage}${reveal ? '. Barry raises his arms' : ''}`,
+        next: (reveal ? (s.n.wire ? 1 : -1) : s.n.crowd) as Dir,
+        ask: s.phase === 'gather' || reveal,
+        strain: reveal ? 1 : s.phase === 'live' ? clamp((d.t - s.since) / MIRACLE_BUILD) : 0,
       };
     },
   },
@@ -308,45 +324,30 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
   land: {
     begin(d, s) {
-      s.n.bites = 0;
-      shadow(d, s, true);
+      // A whole train order is chosen before the first warning; the drawing shows all of it.
+      s.s.trains = RAIL_RUNS.includes(s.s.trains) ? s.s.trains : pick(d, RAIL_RUNS);
+      s.n.train = 0;
+      s.n.next = d.t + gatherFor(s) + WARN;
     },
     live(d, s, h) {
       fidget(d, s);
       if (d.t < s.n.next) return;
-      if (s.s.state === 'chewing') {
-        if (s.n.bites >= 4) {
-          beat(d, s, 'full');
-          return h.settle(d, s, 'end');
-        }
-        if (!crowded(d, s.id)) shadow(d, s);
-        return;
-      }
-      if (s.n.sick) {
-        s.price *= 1 + 0.2 + 0.11 * s.n.bites + rnd(d) * 0.1;
-        beat(d, s, 'burp', 1);
-        return h.settle(d, s, 'good');
-      }
-      s.s.state = 'chewing';
-      s.n.next = d.t + between(d, 1.6, 3);
-      s.n.bites++;
-      s.price *= 1 - (0.09 + rnd(d) * 0.07);
-      beat(d, s, 'bite', -1);
+      const dir: Dir = s.s.trains[s.n.train] === '+' ? 1 : -1;
+      s.price *= 1 + dir * 0.18;
+      beat(d, s, dir > 0 ? 'arrives' : 'departs', dir);
+      s.n.train++;
+      if (s.n.train === s.s.trains.length) return h.settle(d, s, 'end');
+      s.n.next = d.t + RAIL_GAP;
     },
     tell(_d, s) {
       const on = s.phase === 'gather' || s.phase === 'live';
-      const over = on && s.s.state === 'shadow';
+      const next = on ? (s.s.trains[s.n.train] === '+' ? 1 : -1) : 0;
+      const order = on ? s.s.trains.slice(s.n.train).split('').map((c) => c === '+' ? 'arrival' : 'departure').join(', ') : '';
       return {
-        clue: !on
-          ? 'Edna’s drawing a new map'
-          : over
-            ? s.n.sick
-              ? 'A shadow, and his stomach’s rumbling'
-              : 'A shadow. He’s licking his lips'
-            : 'Chewing',
-        next: over ? (s.n.sick ? 1 : -1) : 0,
-        ask: over,
-        strain: on ? clamp(s.n.bites / 4) : 0,
+        clue: on ? `Next: ${order}` : 'Waiting for trains',
+        next: next as Dir | 0,
+        ask: on,
+        strain: on ? clamp(s.n.train / s.s.trains.length) : 0,
       };
     },
   },
@@ -430,12 +431,6 @@ function sink(d: Day, s: Stand, h: Hands, why: string): void {
   s.price *= 0.66;
   h.settle(d, s, 'burst');
 }
-function shadow(d: Day, s: Stand, first = false): void {
-  s.s.state = 'shadow';
-  s.n.sick = !first && rnd(d) < 0.22 + 0.12 * s.n.bites ? 1 : 0;
-  s.n.next = d.t + (first ? gatherFor(s) : 0) + WARN;
-}
-
 /* ---------- what day.ts calls ---------- */
 
 export const gatherFor = (s: Stand): number => TUNING.gather + (s.n.wait || 0);
