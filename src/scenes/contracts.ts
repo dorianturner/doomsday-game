@@ -19,7 +19,7 @@ export function showContracts(done: () => void): void {
           ? `<b class="so">${progress(j)}</b>${chipIcon(`+${j.pays}`)}`
           : `<i class="stamp ${j.status === 'kept' ? '' : 'no'}">${j.status === 'kept' ? 'Done' : 'Broken'}</i>`;
       return `<div class="sheet ${j.status}"><canvas data-who="${j.client}" data-mood="${j.status === 'broken' ? -1 : j.status === 'kept' ? 0.8 : 0.1}"></canvas>
-        <div><b>${esc(TASK[j.client])}</b><p>${esc(detail(j.client))}</p></div>${end}</div>`;
+        <div><b>${esc(TASK[j.client])}</b><p>${esc(detail(j.client, d.board.length))}</p></div>${end}</div>`;
     })
     .join('');
   const P = d.task && POWERS[d.task.who];

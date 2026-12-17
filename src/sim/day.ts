@@ -255,8 +255,12 @@ export function step(d: Day) {
     if (!asks(d, id)) delete d.lit[id];
     else d.lit[id] ??= d.t;
   }
-  stepMissions(d);
+  // Enemy interventions join the simultaneous market moves. Settle holds
+  // afterwards so the last tick counts and the opening tick doesn't.
+  const enemy = d.moment?.kind === 'foe';
+  if (enemy) stepMissions(d, exposureCount);
   post(d, count);
+  if (!enemy) stepMissions(d, exposureCount);
   if (!d.bailed && !d.hand && d.t < d.setup.seconds) {
     d.bailed = true;
     d.hand = d.gifts.mags = d.setup.chips;

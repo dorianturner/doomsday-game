@@ -59,7 +59,7 @@ export const pit: Scene = {
     $('#hud').classList.add('in-pit');
     panel(
       `<div id="cells" class="${small() ? 'small' : ''}" data-n="${n}">${d.board.map(cell).join('')}
-      <div id="self" role="group"><div id="moment" hidden></div><div class="pills" id="pills-self"></div></div></div>`,
+      <div id="self" role="group"><div id="moment" role="group" aria-live="polite" hidden></div><div class="pills" id="pills-self"></div></div></div>`,
       'pit',
     );
     d.board.forEach(wire);
@@ -120,6 +120,10 @@ export const pit: Scene = {
     view.cross = false;
     view.glance = null;
     view.hat = null;
+    view.visit = null;
+    view.reaction = null;
+    view.summons = null;
+    view.gerald = null;
   },
 };
 
@@ -198,7 +202,9 @@ function measure(): void {
   for (const p of view.pit) p.box = box(`#art-${p.id}`);
   const s = box('#self');
   const foot = ($('#pills-self').offsetHeight || 0) + 4;
-  view.self.box = { ...s, h: s.h - foot };
+  const h = s.h - foot;
+  view.self.box = { ...s, h };
+  $('#moment').style.height = Math.max(0, h - Math.min(0.44 * h, 0.25 * s.w)) + 'px';
 }
 
 /** Tells the picture, and the buttons, what the rules know. */
@@ -208,10 +214,13 @@ function refresh(): void {
   const suing = lemon?.phase === 'gather' ? lemon.s.target : '';
   const m = d.moment;
   // Mrs Pellow's cats, if you're minding them. If you're only friends, one of them knows what's next.
-  const minding = d.jobs.some((j) => j.kind === 'cat' && j.status === 'open');
+  view.visit = m;
+  const cat = d.jobs.find((j) => j.kind === 'cat');
+  const minding = cat?.status === 'open';
+  if (view.gerald && cat) view.gerald.progress = cat.have / cat.need;
   const sits = minding ? d.cats.filter((c) => c.until).map((c) => c.id) : [];
   if (friend(d, 'pellow') && !minding && d.coming) sits.push(d.coming.id);
-  if (m?.kind === 'foe' && m.who === 'pellow') sits.push(...m.targets);
+
   for (const p of view.pit) {
     p.deal = d.setup.deals[p.id] ?? null;
     const s = d.stands[p.id];
@@ -255,9 +264,6 @@ function refresh(): void {
   if (m?.kind === 'race')
     view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.until - m.from)), since: 0 };
   else if (view.hat && clock.now - view.hat.since > (view.hat.how === 'sat' ? 3 : 0.7)) view.hat = null;
-  // Whatever Pip's after, the button for it is jumping up and down.
-  document.querySelectorAll('.wanted').forEach((e) => e.classList.remove('wanted'));
-  if (m?.kind === 'says') $(`#${m.dir > 0 ? 'buy' : 'short'}-${m.targets[0]}`).classList.add('wanted');
   pills();
   drawMoment();
 }
@@ -276,8 +282,8 @@ function eye(m: Moment | null, t: number): void {
   view.cross = Boolean(on && m.kind === 'foe');
   view.eyeT = on ? 0.45 + 0.55 * clamp((t - m.from) / Math.max(0.1, m.at - m.from)) : 0.45;
   if (on) view.eye = Math.max(view.eye, view.eyeT);
-  $('#cells').classList.toggle('still', Boolean(on && t >= m.at));
-  $('#cells').classList.toggle('home', m?.kind === 'drill');
+  $('#cells').classList.toggle('still', Boolean(on && !view.cross && t >= m.at));
+  $('#cells').classList.toggle('toll', Boolean(on && view.cross && t >= m.at));
   // If it likes you, it looks at whichever stall has been waiting the longest.
   const asking = friend(d, 'hoshino') && !on ? openStalls(d).filter((id) => asks(d, id)) : [];
   view.glance = asking.sort((a, b) => (d.lit[a] ?? d.t) - (d.lit[b] ?? d.t))[0] ?? null;
@@ -303,6 +309,9 @@ function buttons(p: PitStand): void {
     if (b.disabled !== shut) b.disabled = shut;
     if (b.ariaPressed !== String(active)) b.ariaPressed = String(active);
     b.classList.toggle('exposed', active && p.exposed);
+    b.classList.toggle('wanted', p.mark?.kind === 'says' && p.mark.dir === dir);
+    b.classList.toggle('evacuate', d.moment?.kind === 'drill' && !!p.dir && !dir);
+    b.classList.toggle('prayer', p.mark?.kind === 'grace' && active);
     const label =
       (dir === 1 ? 'Buy' : dir === 0 ? 'Out' : 'Short') +
       ' ' +
@@ -342,7 +351,7 @@ function onKey(e: KeyboardEvent): void {
   if (d.phase !== 'market' || e.ctrlKey || e.metaKey || bookOpen()) return;
   const key = e.key.toLowerCase();
   if (key === 'c' || (reading && key === 'escape')) return e.repeat ? undefined : read(!reading);
-  if (reading) return;
+  if (reading || (key === ' ' && document.activeElement?.closest('#moment'))) return;
   const id = d.board[picked];
   const n = Number(e.code.replace('Digit', ''));
   if (n >= 1 && n <= d.board.length) pick(n - 1);
@@ -372,7 +381,14 @@ function jolt(id: StandId): void {
 
 function drain(): void {
   const events = session.day.events.splice(0);
-  for (const e of events) show(e);
+  // Combine simultaneous instalments, fees and gifts in one receipt.
+  let receipt = 0;
+  for (const e of events) {
+    if (e.type === 'tip' || e.type === 'gift') receipt += e.n;
+    if (e.type === 'job') receipt += e.job.status === 'kept' ? e.job.pays : -e.job.costs;
+    show(e);
+  }
+  if (receipt) float(receipt);
   direct(events);
 }
 
@@ -426,6 +442,7 @@ function show(e: DayEvent): void {
     case 'go':
       break;
     case 'beat':
+      if (e.what === 'sued') view.summons = { id: e.id, at: clock.now };
       if (NOISE[e.what]) play(NOISE[e.what], e.dir * 3, side(at(e.id)));
       break;
     case 'settle':
@@ -454,11 +471,11 @@ function show(e: DayEvent): void {
       over(e.m, e.good);
       break;
     case 'cat':
+      view.gerald = { id: e.id, from: view.gerald?.id ?? null, at: clock.now, asleep: 0, progress: 0 };
       play('meow', 0, side(at(e.id)));
       break;
     case 'gift': {
       const id = e.id ?? 'self';
-      if (e.n) float(id, `${e.n > 0 ? '+' : '−'}${Math.abs(e.n)}`, e.n > 0, 'job');
       if (e.n > 0) {
         play('cash', 4);
         send(id === 'self' ? { ...view.self.box, h: 40 } : at(id).box, view.self.box, e.n, false);
@@ -473,13 +490,16 @@ function show(e: DayEvent): void {
     case 'lull':
       play('hold');
       break;
+    case 'tip':
+      payFrom(e.who, e.n);
+      play('cash', 4);
+      break;
     case 'job': {
-      const { status, pays, costs, client: who } = e.job;
+      const { status, pays, client: who } = e.job;
       const kept = status === 'kept';
-      const n = kept ? pays : costs;
       play(kept ? 'stamp' : 'bad');
-      if (n) float('self', `${kept ? '+' : '−'}${n}`, kept, 'job');
-      if (kept) send({ ...view.self.box, h: 40 }, view.self.box, pays, false);
+      if (kept) payFrom(who, pays);
+      if (who === 'pellow' && view.gerald) view.gerald.asleep = clock.now;
       mumble(who, kept ? 'Oh, well done you.' : 'Oh.');
       break;
     }
@@ -489,6 +509,10 @@ function show(e: DayEvent): void {
   }
 }
 
+function payFrom(who: ClientId, n: number) {
+  const face = document.querySelector(`[data-job="${who}"]`)?.getBoundingClientRect();
+  if (face) send({ x: face.x, y: face.y, w: face.width, h: face.height / 2 }, view.self.box, n, false);
+}
 let lastNote = -1;
 const feedback = new Map<StandId, number>();
 function trade(id: StandId, gain: number) {
@@ -531,6 +555,7 @@ function moment(m: Moment): void {
   else if (m.kind !== 'still') mumble(m.who, m.kind === 'says' ? 'Do it now!' : 'Now then, listen here.');
 }
 function over(m: Moment, good: boolean): void {
+  view.reaction = { m, good, at: clock.now };
   if (m.kind === 'grace' && good) play('amen');
   if (m.kind === 'race' && view.hat) {
     Object.assign(view.hat, { how: good ? 'home' : 'sat', since: clock.now });
@@ -544,15 +569,16 @@ function over(m: Moment, good: boolean): void {
   } else if (m.who === 'vane') play('clunk');
 }
 
-/** Chips won or lost, over the stall it happened at. */
-function float(id: StandId | 'self', text: string, good: boolean, kind = ''): void {
-  const b = id === 'self' ? view.self.box : at(id).box;
+/** The margin beside the eye stays clear of both the clock and the stalls. */
+function float(n: number): void {
+  const b = view.self.box;
   const e = document.createElement('div');
-  e.className = `float ${good ? '' : 'bad'} ${kind}`;
-  e.textContent = text;
+  document.querySelector('.float.job')?.remove();
+  e.className = 'float job' + (n < 0 ? ' bad' : '');
+  e.textContent = (n > 0 ? '+' : '−') + Math.abs(n);
   $('#game').append(e);
-  e.style.left = `${b.x + b.w / 2}px`;
-  e.style.top = `${b.y + b.h * 0.62}px`;
+  e.style.left = b.x + b.w * 0.13 + 'px';
+  e.style.top = b.y + b.h * 0.46 + 'px';
   after(1.2, () => e.remove());
 }
 

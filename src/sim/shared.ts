@@ -1,6 +1,6 @@
 /** Move accounting. Neither changing position nor settling a stall touches the pot. */
 import { HIGH_TIDE, type StandId } from './content';
-import { friend, gift } from './missions';
+import { friend, gift, matchWin } from './missions';
 import { tell } from './stalls';
 import type { Day, Ledger, Movement } from './types';
 
@@ -107,6 +107,7 @@ export function post(d: Day, count: number) {
   d.hand = funds;
   for (const { id, key, n, disaster } of awards) {
     if (!n) continue;
+    matchWin(d, id, n);
     d.net[id] = (d.net[id] ?? 0) + n;
     d.events.push({ type: 'trade', id, gain: n, multiplier: MULTIPLIERS[count] });
     const r = d.results[key];

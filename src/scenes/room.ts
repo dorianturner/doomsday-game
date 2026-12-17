@@ -151,6 +151,7 @@ function business(id: ClientId): void {
   const v = visit(id);
   const camp = session.campaign;
   const already = session.promises.filter((p) => p.taken).length;
+  const fee = pays(id, v.day, already);
   const speak = (text: string, feeling: number): void => {
     say('visitor', text, 99, id);
     view.visitorMood = feeling;
@@ -158,9 +159,9 @@ function business(id: ClientId): void {
   panel(
     `<div id="deal"><div class="terms">
       <div class="box task"><span>Task</span><b>${esc(TASK[id])}</b></div>
-      <div class="box"><span>Pays</span><b>${chips(pays(already))}</b>${already ? `<small>(${already} extra)</small>` : ''}</div>
+      <div class="box"><span>Pays</span><b>${chips(fee)}</b>${already ? `<small>(${fee - pays(id, v.day, 0)} extra)</small>` : ''}</div>
       <div class="box fail"><span>Failure</span><b>Lose ${chips(COSTS)}</b></div>
-      <div class="box"><span>Info</span><b>${esc(detail(id))}</b></div>
+      <div class="box"><span>Info</span><b>${esc(detail(id, session.day.board.length))}</b></div>
     </div><div class="stamps"><button class="go" id="take">Accept</button><button class="go q" id="refuse">Refuse</button></div></div>`,
     'meeting',
   );

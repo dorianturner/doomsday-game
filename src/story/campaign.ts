@@ -4,6 +4,8 @@
  */
 import {
   DEALS,
+  FEES,
+  instalment,
   MISSIONS,
   STANDS,
   TUNING,
@@ -169,10 +171,11 @@ export interface Promise_ {
   visit: Visit;
   taken: boolean;
 }
-/** In chips. Every contract you've already signed this morning makes the next one worth 1 more. */
-const PAYS = 3;
 export const COSTS = 2;
-export const pays = (already: number): number => PAYS + already;
+export const pays = (client: ClientId, day: number, already: number): number => {
+  const size = DAYS[day - 1].board.length;
+  return FEES[client][size - 2] + instalment(size) * already;
+};
 
 /** Turns what you signed into jobs for the pit. */
 export const agree = (promises: Promise_[]): DaySetup['jobs'] =>
@@ -181,7 +184,7 @@ export const agree = (promises: Promise_[]): DaySetup['jobs'] =>
     .map((p, i) => ({
       client: p.client,
       kind: MISSIONS[p.client].kind,
-      pays: pays(i),
+      pays: pays(p.client, p.visit.day, i),
       costs: COSTS,
     }));
 

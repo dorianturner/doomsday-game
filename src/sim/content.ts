@@ -254,6 +254,17 @@ export const PICTURES: Picture[] = [
   { id: 'arm', name: 'A tentacle', lines: [1, -2, 3, -3, 2, -1] },
 ];
 
+/** Two to seven stalls. Each extra promise signed that morning adds the same
+ * premium as one instalment. The two holds match actual wins instead. */
+export const instalment = (stalls: number) => Math.ceil(stalls / 3);
+export const FEES: Record<ClientId, number[]> = {
+  pellow: [4, 6, 10, 15, 20, 25],
+  hoshino: [5, 8, 13, 19, 26, 35],
+  pip: [2, 3, 4, 6, 8, 10],
+  crumb: [3, 5, 8, 12, 16, 20],
+  thrupp: [4, 6, 10, 15, 20, 25],
+  vane: [3, 4, 6, 9, 12, 15],
+};
 /**
  * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day ten is the one you
  * learned on day two. `need` is how many times, or how many seconds for the cat. `tries` is how many chances you get.

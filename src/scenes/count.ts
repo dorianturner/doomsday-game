@@ -127,7 +127,7 @@ function tally(): Row[] {
   const people = d.jobs.map((j) => ({
     pic: `<canvas data-who="${j.client}" data-mood="${j.status === 'kept' ? 0.8 : -0.8}"></canvas>`,
     name: client(j.client).name,
-    n: j.status === 'kept' ? j.pays : -j.costs,
+    n: j.earned + (j.status === 'kept' ? j.pays : -j.costs),
   }));
   const bad = [...out, ...people].filter((r) => r.n < 0);
   const good = [...people, ...out].filter((r) => r.n > 0);

@@ -47,7 +47,7 @@ These are base chips for a Buy. A Short reverses the sign. For a gradual move yo
 
 ### What people want
 
-Each client has one sort of mission, and it's exactly the same every time they come. You can take them all. They pay 3, 4 and 5 chips in signing order. Breaking one costs up to 2 chips, and saying no costs nothing. Two missions never want opposite things.
+Each client has one sort of mission, and it's exactly the same every time they come. You can take them all. The completion fee grows with the board. On two or three stalls each earlier signature adds one chip to the fee, on four to six it adds two, and on seven it adds three. The client pays the fee on completion. Instalments already earned stay in the pot. Breaking one costs up to 2 chips, and saying no costs nothing. Two missions never want opposite things.
 
 | Who                | The mission                                             | Kept two: a friend                          | Broken two: an enemy                                  |
 | ------------------ | ------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
@@ -58,7 +58,18 @@ Each client has one sort of mission, and it's exactly the same every time they c
 | **Colonel Thrupp** | All Out at the whistle. Twice, 5 seconds              | Covers the first disaster loss               | A shell drops the marked stall                         |
 | **Sterling Vane**  | Enter or switch before his hat lands. Three of five | Matches the best move up to five chips            | Copies a position, then moves against it               |
 
-If the day ends before somebody's got round to asking, that isn't held against you.
+The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip's striped sleeve ends at a summons for a lawsuit and a direction for an order. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free.
+
+| Client | Completion fee at 2 / 3 / 4 / 5 / 6 / 7 stalls | Instalments |
+| --- | --- | --- |
+| Pellow | 4 / 6 / 10 / 15 / 20 / 25 | One per five seconds of company |
+| Hoshino | 5 / 8 / 13 / 19 / 26 / 35 | Match profitable whole chips during each completed watch |
+| Pip | 2 / 3 / 4 / 6 / 8 / 10 | One per instruction followed |
+| Crumb | 3 / 5 / 8 / 12 / 16 / 20 | Match profitable whole chips on the marked position at each amen |
+| Thrupp | 4 / 6 / 10 / 15 / 20 / 25 | One per position exposed at the whistle, paid on getting all the way Out |
+| Vane | 3 / 4 / 6 / 9 / 12 / 15 | One per race won |
+
+A fixed instalment is worth the same as one extra signature. The two matches use trading wins after deals. They exclude gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
 
 An enemy always tells you what's coming, where and when, with time to get out. None of them ever hides anything or stops you cashing out. A bond is one number, up one for each promise kept and down one for each broken, and it lasts until you change it.
 
@@ -96,7 +107,7 @@ The ship comes in on night three, and nobody mentions it before then. Three roun
 
 ## The money
 
-A chip starts at £20,000 and rises by £3,000 each day to £47,000. The buy-in stays at five. The three tickets cost £4m, £16m and £50m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
+A chip starts at £20,000 and rises by £3,000 each day to £47,000. The buy-in stays at five. The three tickets cost £5m, £20m and £61m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
 
 ## Talking to people
 

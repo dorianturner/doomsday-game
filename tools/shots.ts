@@ -2,6 +2,7 @@
  * Plays through every screen in a real browser, saves a picture of each, and fails on any error.
  * First time: `npx playwright install chromium`. Then `npm run shots`, and look at the pictures in shots/.
  */
+import { TICKETS } from '../src/story/money';
 import { mkdirSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
 import { createServer } from 'vite';
@@ -80,6 +81,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
       }
       const m = document.querySelector('#moment:not([hidden])');
       if(m){
+        if(!m.ariaLabel || m.innerText.trim())out.push('visitor needs a spoken label and a wordless picture');
+        if(m.matches('.offer') && !m.querySelector('button[data-n] svg'))out.push('missing illustrated call');
         const {x,y,w,h}=game.view.self.box;
         if(m.getBoundingClientRect().bottom>y+h-Math.min(h*.44,w*.25)+2)out.push('visitor over the pot');
       }
@@ -343,11 +346,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     await p.click('#carry');
     await pass(p, 1);
   };
-  await put('c.day = 6; c.bank = 20e6; c.tickets = ["Oswin"];');
+  await put(`c.day = 6; c.bank = ${TICKETS[1] + 4e6}; c.tickets = ["Oswin"];`);
   await carryOn();
   await look('count-rich');
   const env = await p.$('.port:not([disabled])');
-  if (!env) errors.push(`${name}: £20m won't buy a second ticket`);
+  if (!env) errors.push(`${name}: the second ticket is unaffordable with £4m to spare`);
   else {
     await env.click();
     await pass(p, 0.4);

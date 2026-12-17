@@ -176,7 +176,7 @@ describe('a day', () => {
         d.setup.chips +
           sum(d.net) +
           sum(d.gifts) +
-          d.jobs.reduce((v, j) => v + (j.status === 'kept' ? j.pays : -j.costs), 0),
+          d.jobs.reduce((v, j) => v + j.earned + (j.status === 'kept' ? j.pays : -j.costs), 0),
       );
       for (const w of d.wealth) expect(Number.isInteger(w) && w >= 0).toBe(true);
       for (const id of d.board) expect(d.stands[id].price).toBeGreaterThan(0);
@@ -220,11 +220,11 @@ describe('cashing out', () => {
           if (!id || d.t % 3 > 0.1) return;
 
           const [hand, gifts] = [d.hand, JSON.stringify(d.gifts)];
-          const jobs = JSON.stringify(d.jobs.map((j) => j.status));
+          const jobs = JSON.stringify(d.jobs.map((j) => [j.status, j.earned]));
           expect(apply(d, { type: 'cash', id }), `${d.moment?.kind} at ${d.t}`).toBe(true);
           expect(d.pos[id]).toBeUndefined();
           // Unless somebody paid you, or fined you, for doing it.
-          if (gifts === JSON.stringify(d.gifts) && jobs === JSON.stringify(d.jobs.map((j) => j.status)))
+          if (gifts === JSON.stringify(d.gifts) && jobs === JSON.stringify(d.jobs.map((j) => [j.status, j.earned])))
             expect(d.hand).toBe(hand);
         },
         s,
@@ -649,6 +649,79 @@ describe('deals', () => {
   });
 });
 
+describe('mission payments', () => {
+  it('Hoshino matches only profitable chips posted during a completed observation', () => {
+    const d = during({ jobs: [job('hoshino')] }, { at: 1, until: 3 });
+    bet(d, 'candle', 1);
+    bet(d, 'lemon', -1);
+    wait(d, 1);
+    move(d, 'lemon', -3);
+    wait(d, 0.1);
+    move(d, 'lemon', -2, 2);
+    move(d, 'candle', 1, 2);
+    move(d, 'lemon', 1);
+    expect(d.hand).toBe(13);
+    expect(d.moment?.pending).toBe(6);
+    wait(d, 1.9);
+    expect(d.jobs[0]).toMatchObject({ earned: 6, have: 1, status: 'open' });
+    expect(d.hand).toBe(19);
+    d.moment = { ...during({}, { until: 5 }).moment! };
+    move(d, 'candle', 4);
+    bet(d, 'lemon', 1);
+    expect(d.jobs[0]).toMatchObject({ earned: 6, status: 'broken' });
+    expect(d.hand).toBe(21);
+  });
+  it('Crumb matches only the marked position through the final tick, even on a simultaneous win', () => {
+    const d = during({ jobs: [job('crumb')], plans: [{ id: 'lemon', at: 1, s: { prop: 'brush' } }] });
+    bet(d, 'candle', 1);
+    bet(d, 'lemon', 1);
+    const deadline = 5; // Lemonade raises the brush for four seconds.
+    d.moment = { ...during({}, { kind: 'grace', who: 'crumb', targets: ['lemon'], until: deadline }).moment! };
+    wait(d, 1);
+    move(d, 'candle', 5);
+    wait(d, deadline - 1);
+    expect(d.net.lemon).toBe(2);
+    expect(d.jobs[0].earned).toBe(d.net.lemon);
+    expect(d.hand).toBe(10 + 2 * d.net.lemon!);
+  });
+  it('one payment per order or race, including when a later miss breaks the job', () => {
+    for (const who of ['pip', 'vane'] as const) {
+      const m = {
+        kind: MISSIONS[who].kind as Moment['kind'],
+        who,
+        targets: ['candle'] as StandId[],
+        dir: 1 as const,
+        until: 1,
+      };
+      const d = during({ jobs: [job(who)] }, m);
+      bet(d, 'candle', 5);
+      expect(d.hand).toBe(8);
+      expect(d.jobs[0].earned).toBe(3);
+      d.moment = during({}, { ...m, dir: -1 }).moment;
+      d.jobs[0].missed = d.jobs[0].spare;
+      wait(d, 1);
+      expect(d.hand).toBe(6);
+      expect(d.jobs[0]).toMatchObject({ earned: 3, status: 'broken' });
+    }
+  });
+  it('the whistle fixes the evacuation bonus at exposed positions, with no padding or reopening bonus', () => {
+    const d = during({ jobs: [job('thrupp')], plans: [{ id: 'lemon', at: 1, s: { prop: 'brush' } }] });
+    bet(d, 'candle', 1);
+    bet(d, 'lemon', -1);
+    d.queue = [{ at: 1, kind: 'drill', who: 'thrupp' }];
+    wait(d, 1);
+    expect(exposureCount(d)).toBe(1);
+    expect(d.moment?.pending).toBe(3);
+    apply(d, { type: 'cash', id: 'lemon' });
+    bet(d, 'lemon', 1);
+    apply(d, { type: 'cash', id: 'lemon' });
+    expect(d.jobs[0].earned).toBe(0);
+    apply(d, { type: 'cash', id: 'candle' });
+    expect(d.jobs[0].earned).toBe(3);
+    expect(d.hand).toBe(8);
+  });
+});
+
 describe('moments', () => {
   it('come one at a time, and always say so first', () => {
     for (let s = 1; s < 60; s++) {
@@ -712,7 +785,8 @@ describe('moments', () => {
     bet(d, id, -1);
     wait(d, 13);
     expect(d.jobs[0].status).toBe('kept');
-    expect(d.hand).toBe(5 + 3);
+    expect(d.jobs[0].earned).toBe(12);
+    expect(d.hand).toBe(5 + 3 + 4 * 3);
   });
   it('the eye: press nothing at all while it’s open, and whatever you like before', () => {
     const m: Partial<Moment> = { kind: 'still', who: 'hoshino', at: 2.6, until: 5.1 };

@@ -4,7 +4,7 @@
  *
  * Moments come one at a time, so nobody's can get in the way of anybody else's. And nothing here ever stops you cashing out.
  */
-import { MISSIONS, TUNING, type StandId } from './content';
+import { instalment, MISSIONS, TUNING, type StandId } from './content';
 import { pick, rnd, shuffle } from './rng';
 import { TICK, intervene, tell } from './stalls';
 import type { ClientId, Command, Day, DayEvent, Dir, Job, Moment } from './types';
@@ -21,7 +21,7 @@ export function arrange(d: Day): void {
   const { setup } = d;
   d.jobs = setup.jobs.map((j) => {
     const { need, tries } = MISSIONS[j.client];
-    return { ...j, status: 'open', have: 0, need, missed: 0, spare: tries - need };
+    return { ...j, earned: 0, status: 'open', have: 0, need, missed: 0, spare: tries - need };
   });
   const list: Day['queue'] = [];
   for (const j of d.jobs) {
@@ -64,10 +64,26 @@ function miss(d: Day, who: Moment['who']): void {
   const j = jobOf(d, who);
   if (j && ++j.missed > j.spare) fail(d, j);
 }
+function pay(d: Day, j: Job, n: number) {
+  if (!n) return;
+  j.earned += n;
+  d.hand += n;
+  d.events.push({ type: 'tip', who: j.client, n });
+}
+
+/** The press that breaks a hold forfeits only this window's match. */
+export function matchWin(d: Day, id: StandId, n: number) {
+  const m = d.moment;
+  if (!m || n <= 0 || d.t <= m.at) return;
+  if (m.kind === 'still' || (m.kind === 'grace' && m.targets.includes(id))) m.pending = (m.pending ?? 0) + n;
+}
+
 /** Once more done. */
 function tick(d: Day, who: Moment['who']): void {
   const j = jobOf(d, who);
-  if (!j || ++j.have < j.need) return;
+  if (!j) return;
+  pay(d, j, j.kind === 'says' || j.kind === 'race' ? instalment(d.board.length) : (d.moment?.pending ?? 0));
+  if (++j.have < j.need) return;
   keep(d, j);
   // He's happy. He won't ask again.
   d.queue = d.queue.filter((q) => q.who !== who || q.kind === 'foe');
@@ -258,7 +274,7 @@ function again(d: Day): void {
 
 /* ---------- every tenth of a second ---------- */
 
-export function stepMissions(d: Day): void {
+export function stepMissions(d: Day, count: (day: Day) => number): void {
   cats(d);
   const m = d.moment;
   if (m) {
@@ -278,6 +294,7 @@ export function stepMissions(d: Day): void {
     const next = open(d, q);
     if (!next || next.until > d.setup.seconds) continue;
     d.queue.splice(d.queue.indexOf(q), 1);
+    if (next.kind === 'drill') next.pending = count(d) * instalment(d.board.length);
     d.moment = next;
     d.events.push({ type: 'moment', m: { ...next } });
     return;
@@ -319,7 +336,8 @@ function cats(d: Day): void {
     d.events.push({ type: 'cat', id: c.id });
   });
   if (d.cats.every((c) => d.pos[c.id])) {
-    j.have += TICK;
+    j.have = Math.round((j.have + TICK) * 10) / 10;
+    if (j.have % 5 === 0) pay(d, j, instalment(d.board.length));
     if (j.have >= j.need) {
       keep(d, j);
       d.cats = [];
@@ -336,9 +354,11 @@ export function settleJobs(d: Day): void {
       j.kind !== 'cat' &&
       Object.keys(d.results).length &&
       j.need - j.have <= d.queue.filter((q) => q.kind === j.kind).length
-    )
+    ) {
+      // Forgive a missed appointment without handing out an unearned fee.
+      if (!j.have) j.pays = 0;
       keep(d, j);
-    else fail(d, j);
+    } else fail(d, j);
   if (d.task?.status === 'open') d.task.status = 'missed';
   d.queue = [];
   // Vane doubles your best win of the day, if he's decided he likes you.

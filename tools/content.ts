@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { DEALS, PICTURES, STANDS, dealsOf, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
+import { pays } from '../src/story/campaign';
 import { DAYS } from '../src/story/days';
 import { GRIMBLE, MORNINGS, SHIP } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
@@ -40,7 +41,9 @@ for (const c of CLIENTS) {
     }
     p(`> **${v.says}**`);
     p();
-    p(`- Task: **${TASK[c.id]}.** Info: ${detail(c.id)}`);
+    p(
+      `- Task: **${TASK[c.id]}.** Info: ${detail(c.id, DAYS[v.day - 1].board.length)}. Completion fee ${pays(c.id, v.day, 0)} chips before stacking.`,
+    );
     p(`- Accept: ${v.yes} / Refuse: ${v.no}`);
     p(`- Paper: **${v.kept}** / **${v.broken}**`);
     p();

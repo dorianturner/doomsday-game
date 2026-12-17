@@ -58,6 +58,8 @@ export interface Job {
   kind: JobKind;
   /** In chips. Paid the moment it's done, and taken the moment it can't be. */
   pays: number;
+  /** Instalments already paid, even on a subsequent failure. */
+  earned: number;
   costs: number;
   status: 'open' | 'kept' | 'broken';
   /** How much is done, out of how much. Times, or seconds for the cat. */
@@ -82,6 +84,8 @@ export interface Moment {
   answer: number;
   /** How far through it you are, if it takes more than one press. */
   done: number;
+  /** Contingent on completing this hold or evacuation. */
+  pending?: number;
   pictures: StandId[];
 }
 
@@ -145,6 +149,7 @@ export type DayEvent =
   /** It's over. `good` is whether that suited you. */
   | { type: 'over'; m: Moment; good: boolean }
   | { type: 'cat'; id: StandId }
+  | { type: 'tip'; who: ClientId; n: number }
   | { type: 'job'; job: Job }
   /** Somebody gave you chips, or took them. */
   | { type: 'gift'; who: ClientId | Power | 'mags'; n: number; id?: StandId }

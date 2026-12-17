@@ -82,6 +82,10 @@ export const view = {
   eyeT: 0.45,
   cross: false,
   glance: null as StandId | null,
+  visit: null as Moment | null,
+  reaction: null as { m: Moment; good: boolean; at: number } | null,
+  gerald: null as { from: StandId | null; id: StandId; at: number; asleep: number; progress: number } | null,
+  summons: null as { id: StandId; at: number } | null,
   /** Vane's hat: on its way to a stall, sat there, or on its way home with nothing. `u` is how far along it is, 0 to 1. */
   hat: null as { to: StandId; how: 'racing' | 'sat' | 'home'; u: number; since: number } | null,
   /** When Oswin last fell off his chair. */
@@ -121,6 +125,10 @@ export const resetView = (): void =>
     cross: false,
     glance: null,
     hat: null,
+    visit: null,
+    reaction: null,
+    gerald: null,
+    summons: null,
     fellAt: -9,
   });
 

@@ -50,6 +50,7 @@ const kept: Record<string, [number, number]> = {};
 for (const [name, way] of Object.entries(WAYS)) {
   const made: number[][] = [];
   const tickets = [0, 0, 0, 0];
+  const nights = TICKETS.map(() => [] as number[]);
   const grimble: Record<string, number> = {};
   const cash: number[] = [],
     chips: number[] = [];
@@ -94,6 +95,7 @@ for (const [name, way] of Object.entries(WAYS)) {
           )
         )
           break;
+        else nights[c.tickets.length - 1].push(c.day);
       b.push(c.bank + TICKETS.slice(0, c.tickets.length).reduce((s, t) => s + t, 0));
       if (!way.plain && !isLastDay(c)) {
         const who = ORDER[(i + c.day) % 4];
@@ -105,6 +107,7 @@ for (const [name, way] of Object.entries(WAYS)) {
     cash.push(c.bank);
     made.push(b);
     tickets[c.tickets.length]++;
+    for (const absent of nights.slice(c.tickets.length)) absent.push(11);
     const w = whoRunsGrimble(c) ?? 'nobody';
     grimble[w] = (grimble[w] ?? 0) + 1;
   }
@@ -125,6 +128,8 @@ for (const [name, way] of Object.entries(WAYS)) {
     ' '.repeat(26),
     'tickets 0/1/2/3:',
     tickets.map(pc).join(' '),
+    'median nights',
+    nights.map((ns) => (quantiles(ns)[1] === 11 ? '-' : quantiles(ns)[1])).join('/'),
     `| friends ${(pals / runs / 10).toFixed(1)} and enemies ${(trouble / runs / 10).toFixed(1)} a day, bailed out ${(bails / runs).toFixed(1)} times a story | Grimble:`,
     Object.entries(grimble)
       .sort((a, b) => b[1] - a[1])
@@ -135,3 +140,27 @@ for (const [name, way] of Object.entries(WAYS)) {
 console.log('\nHow often steady and good players keep each promise:');
 for (const k of Object.keys(kept).sort())
   console.log('  ', k.padEnd(40), `${Math.round((kept[k][0] / Math.max(1, kept[k][1])) * 100)}%`.padStart(5));
+
+// Same market and reaction model, once free, then with each job in isolation.
+// Include foregone trades and failures, not just the contents of the envelope.
+console.log('\nMean change in final chips vs declining, same seed, no deals or friends');
+for (const day of [9, 10]) {
+  const c = { ...newCampaign(1), day };
+  const all = visitsToday(c).map(([client, visit]) => ({ client, visit, taken: true }));
+  for (const skill of ['steady', 'great']) {
+    const scores = [[], ...all.map((j) => [j]), all].map((promises) => {
+      const setup = setupFor(c, promises);
+      let chips = 0;
+      for (let i = 0; i < runs; i++) chips += play(daySeed({ ...c, seed: i * 101 + 1 }), PLAYERS[skill], setup).hand;
+      return chips / runs;
+    });
+    const [base, ...paid] = scores;
+    console.log(
+      day,
+      skill,
+      'free',
+      base.toFixed(1),
+      ...[...all.map((p) => p.client), 'all'].map((name, i) => name + ' ' + (paid[i] - base).toFixed(1)),
+    );
+  }
+}

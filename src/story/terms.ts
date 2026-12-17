@@ -1,5 +1,5 @@
 /** What a contract says. The same words on the paper you sign and in the list you can open at any time. */
-import { MISSIONS } from '../sim/content';
+import { instalment, MISSIONS } from '../sim/content';
 import type { ClientId, Job } from '../sim/types';
 
 /** What to do, in one line. */
@@ -11,22 +11,21 @@ export const TASK: Record<ClientId, string> = {
   thrupp: 'At the whistle, Out of everything',
   vane: 'Get in before Vane’s hat lands',
 };
-const times = (n: number): string => ['', 'Once', 'Twice', '3 times', '4 times'][n] ?? `${n} times`;
-/** How it works: how much of it, and how long you get. */
-export function detail(who: ClientId): string {
+export function detail(who: ClientId, stalls: number): string {
   const { need, tries, secs } = MISSIONS[who];
+  const extra = instalment(stalls);
   switch (who) {
     case 'pellow':
-      return `${need} seconds in all. He moves about`;
+      return `${need}s in all. +${extra} every 5s with him`;
     case 'hoshino':
+      return `${need} × ${secs}s. Double wins while he looks`;
     case 'crumb':
-      return `${times(need)}, ${secs} seconds each`;
+      return `${need} × ${secs}s. Double wins there at amen`;
     case 'thrupp':
-      return `${times(need)}. You get ${secs} seconds`;
+      return `${need} × ${secs}s. +${extra} per exposure at the whistle`;
     case 'pip':
-      return `${need} out of ${tries}. You get ${secs} seconds`;
     case 'vane':
-      return `${need} out of ${tries}. Buy or short, it’s up to you`;
+      return `${need} of ${tries}. ${secs}s each. +${extra} for each success`;
   }
 }
 /** How far through it you are. */

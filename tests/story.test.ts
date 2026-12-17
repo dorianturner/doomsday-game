@@ -114,7 +114,7 @@ describe('the ten days', () => {
     for (const { id, visits } of CLIENTS)
       for (const v of visits) {
         const promise = [{ client: id, visit: v, taken: true }];
-        expect(agree(promise)).toEqual([{ client: id, kind: MISSIONS[id].kind, pays: pays(0), costs: 2 }]);
+        expect(agree(promise)).toEqual([{ client: id, kind: MISSIONS[id].kind, pays: pays(id, v.day, 0), costs: 2 }]);
       }
   });
   it('never ends the story early: if you can’t buy in, you still get your five chips, and owe nobody', () => {
@@ -310,11 +310,21 @@ describe('the waiting room', () => {
   });
   it('writes the terms so anybody can follow them, and they fit', () => {
     for (const { id } of CLIENTS) {
-      for (const t of [TASK[id], detail(id)]) {
+      for (const t of [TASK[id], detail(id, 7)]) {
         expect(t, id).not.toMatch(/undefined|NaN|£|%|\b0 /);
         expect(t.length, t).toBeLessThan(46);
       }
-      const j = { client: id, kind: MISSIONS[id].kind, pays: 1, costs: 1, have: 1.7, need: 4, missed: 0, spare: 0 };
+      const j = {
+        client: id,
+        kind: MISSIONS[id].kind,
+        pays: 1,
+        earned: 0,
+        costs: 1,
+        have: 1.7,
+        need: 4,
+        missed: 0,
+        spare: 0,
+      };
       expect(progress({ ...j, status: 'open' })).toBe('1/4');
     }
     for (const p of ORDER)
@@ -327,11 +337,26 @@ describe('the waiting room', () => {
   it('pays one more for every contract you’ve already taken that morning', () => {
     const c = { ...newCampaign(1), day: 2 };
     const ps = answer(c, () => true);
-    expect(agree(ps).map((j) => j.pays)).toEqual(ps.map((_, i) => pays(0) + i));
+    expect(agree(ps).map((j) => j.pays)).toEqual(ps.map((p, i) => pays(p.client, 2, 0) + i));
     // A no doesn't count, and doesn't cost.
     const some = answer(c, (i) => i !== 1);
-    expect(agree(some).map((j) => j.pays)).toEqual([pays(0), pays(1)]);
+    expect(agree(some).map((j) => j.pays)).toEqual([pays(ps[0].client, 2, 0), pays(ps[2].client, 2, 0) + 1]);
     expect(agree(answer(c, () => false))).toEqual([]);
+  });
+  it('scales the fee with the board and adds three per prior signature on seven stalls', () => {
+    const c = { ...newCampaign(1), day: 9 };
+    expect(agree(answer(c, () => true)).map((j) => [j.client, j.pays])).toEqual([
+      ['crumb', 20],
+      ['hoshino', 38],
+      ['thrupp', 31],
+    ]);
+    expect(agree(answer({ ...c, day: 10 }, () => true)).map((j) => [j.client, j.pays])).toEqual([
+      ['pip', 10],
+      ['pellow', 28],
+      ['vane', 21],
+    ]);
+    expect(agree(answer({ ...c, day: 10 }, (i) => i !== 1)).map((j) => j.pays)).toEqual([10, 18]);
+    expect(TICKETS).toEqual([5e6, 20e6, 61e6]);
   });
   it('remembers: keeping helps, breaking hurts, and saying no is free', () => {
     const c = { ...newCampaign(1), day: 2 };

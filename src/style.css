@@ -963,6 +963,7 @@ svg.mark {
 @keyframes wanted {
   to {
     outline-width: 2px;
+    padding-block: 0 2px;
     filter: brightness(1.25);
   }
 }
@@ -989,143 +990,179 @@ svg.mark {
 }
 /* Whoever wants something from you right now. It covers your own window and nobody else's. */
 #moment {
-  --own: var(--soon);
   position: absolute;
-  z-index: 3;
-  inset: 8px 8px auto;
+  inset: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px 12px 6px;
-  background: var(--bone);
-  color: var(--ink);
-  border: 4px solid var(--own);
-  animation: card-in 0.16s ease-out;
+  justify-content: center;
+  gap: 1%;
+  pointer-events: none;
+  color: var(--bone);
+  container-type: size;
 }
 #moment[hidden] {
   display: none;
 }
-#moment > canvas {
-  flex: none;
-  width: 74px;
-  height: 84px;
+#moment button,
+.print {
+  pointer-events: auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  width: 100%;
+  height: 100%;
 }
-#moment .ask {
-  flex: 1;
-}
-#moment b {
+#moment button svg,
+.print svg {
   display: block;
-  font: 700 clamp(20px, 8.6cqw, 34px) / 1 var(--slab);
+  width: 100%;
+  height: 100%;
+  max-width: none;
 }
-#moment .ask > div {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 7px;
+#moment button:disabled {
+  opacity: 0.42;
 }
-#moment small {
-  display: block;
-  font-size: 16px;
+#moment .bob {
+  animation: feed 0.55s alternate infinite ease-in-out;
+}
+@keyframes feed {
+  to {
+    transform: translateY(6px);
+  }
+}
+#moment.offer {
+  animation: card-in 0.16s ease-out;
+}
+#moment.machine button,
+.print {
+  width: 18%;
+  height: min(88cqh, 18cqw);
+  background: var(--ink);
+  color: var(--bone);
+  border: 2px solid var(--bone);
+}
+#moment .print {
+  pointer-events: none;
+  background: var(--ink);
+  margin-right: 2%;
+  border: 4px double var(--machine);
+  box-shadow: 0 -4px var(--bone);
+  animation: print 0.22s ease-out;
+}
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100%);
+  }
 }
 #moment .run {
   position: absolute;
-  inset: auto 0 0;
-  height: 7px;
-  background: var(--red);
+  inset: auto 6% 0;
+  height: 3px;
+  background: var(--soon);
   transform-origin: left;
 }
-#moment.waiting .run {
-  background: var(--line);
-}
-#moment.foe {
-  --own: var(--loss);
-  background: var(--red);
-  color: #f6eedb;
-}
-#moment.foe em {
-  color: var(--soon);
-}
 #moment.foe .run {
-  background: var(--ink);
+  background: var(--loss);
 }
-/* The eye has to be seen, so these two keep out of its way. */
-#moment.still,
-#moment.foe.hoshino {
-  inset: 2px 40% auto 2px;
-  padding: 5px 10px 11px;
-  text-align: center;
-}
-#moment.still > canvas,
-#moment.foe.hoshino > canvas,
-#moment.offer > canvas {
+#moment.hoshino .run {
   display: none;
 }
-#moment.offer {
-  padding-left: 12px;
-  text-align: center;
+#cells.still .acts button {
+  box-shadow: inset 0 0 0 2px var(--soon);
 }
-#moment.council {
-  --own: var(--council);
+#cells.toll .acts button:not(.cash) {
+  box-shadow: inset 0 0 0 3px var(--loss);
 }
-#moment.church {
-  --own: var(--church);
+#cells .acts .evacuate {
+  outline: 4px solid var(--soon);
+  outline-offset: -3px;
+  animation: wanted 0.45s infinite alternate;
 }
-#moment.machine {
-  --own: var(--machine);
+#cells .acts .prayer {
+  outline: 3px double var(--soon);
+  outline-offset: -4px;
+  position: relative;
 }
-#moment.bay {
-  --own: var(--bay);
+.prayer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: center / 100% 85% no-repeat
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 90 34' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 32Q1 18 13 3L10 21L16 15Q16 27 3 32ZM87 32Q89 18 77 3L80 21L74 15Q74 27 87 32Z' fill='%23f5c542' stroke='%230a090b' stroke-width='2'/%3E%3C/svg%3E");
 }
-#moment button {
-  flex: 1;
-  min-height: 52px;
-  padding: 4px;
-  background: #f1e8d2;
-  color: var(--red);
-  border: 3px dashed var(--red);
-  font: 700 20px/1 var(--slab);
-}
-#moment button.done {
-  background: var(--red);
-  color: #f6eedb;
-  border-style: solid;
-}
-#moment button.pic {
-  flex: none;
-  padding: 2px;
-  background: none;
+#self .pill.contract {
+  position: relative;
+  min-width: 0;
+  padding: 1px;
+  gap: 1px;
+  font-size: clamp(12px, 5.6cqw, 18px);
   border: 0;
 }
-#moment button.pic svg {
-  width: auto;
-  height: clamp(48px, 25cqh, 110px);
-  animation: slide 2.4s ease-in-out infinite alternate;
+#self .pill.contract canvas {
+  width: min(9cqw, 26px);
+  height: min(10cqw, 28px);
 }
-#moment button.shot {
-  padding: 5px;
-  background: var(--ink);
-  border: 2px solid var(--ink);
+#self .contract.open {
+  padding-bottom: 4px;
 }
-#moment button.shot svg {
-  width: 100%;
-  max-width: 52px;
+.contract .progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--gain);
+  outline: 1px solid var(--ink);
 }
-@keyframes slide {
-  from {
-    translate: -14px 0;
-  }
+.contract .stake {
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  height: 0.42em;
+  width: 0.8em;
+  box-shadow:
+    0 2px var(--red),
+    0 4px var(--ink);
+  margin: -4px 2px 0 0;
+}
+.contract.active .stake {
+  animation: stack 0.5s ease-in-out infinite alternate;
+}
+@keyframes stack {
   to {
-    translate: 14px 0;
+    transform: translateY(-2px);
+    box-shadow:
+      0 3px var(--red),
+      0 6px var(--ink);
   }
 }
-/* He's looking. The buttons still work, but they know better. */
-#cells.still .acts button:not(:disabled) {
-  box-shadow: inset 0 0 0 4px var(--loss);
-  opacity: 0.6;
+.contract.active {
+  outline: 2px solid var(--soon);
 }
-#cells.home .cash:not(:disabled) {
-  outline: 5px solid var(--soon);
-  outline-offset: -3px;
+#self .contract.kept,
+#self .contract.broken {
+  display: inline-flex;
+  border-radius: 50%;
+  padding: 1px 3px;
+}
+#self .contract.kept::before,
+#self .contract.broken::before {
+  font-size: 1em;
+}
+@container (max-width:225px) {
+  #self .pill.contract canvas {
+    width: 8cqw;
+    height: 9cqw;
+  }
+  #self .contract .stake {
+    width: 5cqw;
+    margin-right: 0;
+  }
+  #self .pills {
+    gap: 2px;
+  }
+  #self .pill.task,
+  #self .pill.next {
+    padding: 1px;
+  }
 }
 #cells.shut .cell::after {
   content: '';
@@ -1179,7 +1216,22 @@ svg.mark {
   color: var(--loss);
 }
 .float.job {
-  margin-top: -70px;
+  font-size: clamp(20px, 3.8vh, 32px);
+  animation-name: receipt;
+}
+@keyframes receipt {
+  0% {
+    opacity: 0;
+    scale: 0.75;
+  }
+  12%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
 }
 @keyframes float {
   0% {
@@ -1903,50 +1955,6 @@ svg.mark {
   gap: 2px;
   padding: 2px;
 }
-#moment {
-  inset: 1px 2px auto;
-  padding: 3px 6px 7px;
-  gap: 4px;
-}
-#moment > canvas {
-  width: 48px;
-  height: 46px;
-}
-#moment b {
-  font-size: clamp(17px, 7cqw, 24px);
-}
-#moment button {
-  min-height: 37px;
-  font-size: 17px;
-  padding: 1px;
-}
-#moment .ask > div {
-  margin-top: 2px;
-  gap: 3px;
-}
-#moment button.pic svg {
-  height: 31px;
-}
-#moment button.shot svg {
-  max-width: 36px;
-}
-#cells.small #moment.offer .ask {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-#cells.small #moment.offer b {
-  flex: 0 1 38%;
-  font-size: 18px;
-}
-#cells.small #moment.offer .ask > div {
-  flex: 1;
-  margin: 0;
-}
-#cells.small #moment.still,
-#cells.small #moment.foe.hoshino {
-  right: 40%;
-}
 #cells.small .sheet {
   font-size: 19px;
 }
@@ -2291,6 +2299,12 @@ svg.mark {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #moment .bob,
+  #moment.offer,
+  #moment .print,
+  .contract.active .stake,
+  #cells .acts .evacuate,
+  .wanted,
   #bell svg,
   .jolt,
   .teach,
@@ -2321,22 +2335,6 @@ svg.mark {
   #self .pill.task svg {
     width: 15px;
     height: 15px;
-  }
-}
-@media (max-height: 479px) {
-  #cells.small #moment.offer .ask {
-    display: block;
-  }
-  #cells.small #moment.offer b {
-    font-size: 16px;
-  }
-  #cells.small #moment button {
-    min-height: 29px;
-    font-size: 15px;
-  }
-  #cells.small #moment.still,
-  #cells.small #moment.foe.hoshino {
-    inset: 1px 40% auto 2px;
   }
 }
 @media (max-height: 660px), (max-width: 1000px) {
@@ -2407,35 +2405,6 @@ svg.mark {
   }
 }
 
-@container (max-height: 175px) {
-  #moment b,
-  #cells.small #moment.offer b {
-    font-size: 16px;
-  }
-  #moment > canvas {
-    width: 32px;
-    height: 36px;
-  }
-  #moment,
-  #moment.still,
-  #moment.foe.hoshino {
-    padding: 2px 3px 7px;
-    border-width: 2px;
-  }
-  #moment button {
-    min-height: 30px;
-  }
-  #moment button.pic svg,
-  #moment button.shot svg {
-    height: 28px;
-  }
-  #moment button.shot {
-    width: 34px;
-  }
-  #moment small {
-    font-size: 13px;
-  }
-}
 @media (max-height: 479px) {
   #panel.counting {
     padding: 4px;
