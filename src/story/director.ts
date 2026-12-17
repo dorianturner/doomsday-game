@@ -65,7 +65,7 @@ export class Director {
     let hit = false;
     if ('time' in w) hit = day.phase === 'market' && day.t >= w.time;
     else if ('hot' in w)
-      hit = Boolean(day.pos[w.hot]) !== Boolean(w.idle) && Boolean(day.stands[w.hot]) && Boolean(tell(day, w.hot).hot);
+      hit = Boolean(day.pos[w.hot]) !== Boolean(w.idle) && Boolean(day.stands[w.hot]) && tell(day, w.hot).ask;
     else
       hit = events.some(
         (e) =>

@@ -7,7 +7,7 @@ import { go, type Scene } from '../app/flow';
 import { load, save } from '../app/save';
 import { openDay, session } from '../app/session';
 import { STANDS } from '../sim/content';
-import { newCampaign, type Campaign } from '../story/campaign';
+import { dealOn, newCampaign, type Campaign } from '../story/campaign';
 import { DAYS } from '../story/days';
 import { sampleDay } from '../story/sample';
 import { opening } from './opening';
@@ -64,8 +64,8 @@ function days(): void {
     if (saved?.day === n)
       return `<button class="tile mine" data-day="${n}"><b>${n}</b><span>Your story</span><i>${money(saved.bank)}</i></button>`;
     const c = sampleDay(n, 7);
-    const marks = STANDS.filter((s) => c.laws[s.id])
-      .map((s) => ownerMark(c.laws[s.id]!.by))
+    const marks = STANDS.filter((s) => dealOn(c, s.id))
+      .map((s) => ownerMark(c.deals[s.id]!.by))
       .join('');
     const boats = c.tickets.length ? `${c.tickets.length} ticket${c.tickets.length > 1 ? 's' : ''}` : '';
     return `<button class="tile" data-day="${n}"><b>${n}</b><span>${esc(boats)}</span><i>${money(c.bank)}</i><em>${marks}</em></button>`;

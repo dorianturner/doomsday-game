@@ -12,15 +12,15 @@
 
 ## The day (Built)
 
-| Time | What happens | What it changes |
-|---|---|---|
-| **Overnight** | Everything you did yesterday, and what somebody did about it | What you've caused |
-| **The paper** | One headline, and the law at today's stalls | What you know before the bell |
-| **The waiting room** | Your colleagues first, then faces and names. You see everybody, and then there's a bell. If they're Fine or better, they tell you when something will happen | Your promises, and who will come for you |
-| **The bell** | Pounds go in, five chips come out | What a chip is worth today |
-| **The pit** | Three stalls at first, up to seven as your pile grows. Read the picture, put chips on, get out | Chips and promises |
-| **The count** | Where every chip came from, one stall at a time | Who gets a seat on the ship |
-| **After hours** | Four doors, and you can only go through one. Then two front pages | How a stall works, from tomorrow |
+| Time                 | What happens                                                                                   | What it changes                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Overnight**        | Everything you did yesterday, and what somebody did about it                                   | What you've caused                                                                  |
+| **The paper**        | One headline, and the deals at today's stalls                                                  | What your chips will do there                                                       |
+| **The waiting room** | Your colleagues first, then faces and names. You see everybody, and then there's a bell        | What else you'll be doing while you trade, and who's on your side                   |
+| **The bell**         | Pounds go in, five chips come out                                                              | What a chip is worth today                                                          |
+| **The pit**          | Three stalls at first, up to seven as your pile grows. Read the picture, put chips on, get out | Chips and promises                                                                  |
+| **The count**        | Where every chip came from, one stall at a time                                                | Who gets a seat on the ship                                                         |
+| **After hours**      | Four doors, and you can only go through one. Then two front pages                              | A deal at one stall, for a day or two, and who wants a moment of your time tomorrow |
 
 **Story mode** plays the ten days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
 
@@ -28,55 +28,66 @@
 
 Nobody is named before you've met them, and nobody rings you about a stall you haven't seen. A test checks both.
 
-Two on the first day, three on every day after. From day three, somebody usually wants something that gets in the way of somebody else.
+Two on the first day, three on every day after. None of them ever gets in the way of another.
 
-| Who | Wants | If you let them down |
-|---|---|---|
-| **Mrs Pellow**, guesthouse | A sea view, four miles inland | Sends the man from room six |
-| **Mr Hoshino**, worn-out salaryman | Whatever his manager wants | His manager looks in |
-| **Arthur Pip**, nine, lemonade | Everything. He owns the ship | Gives it away for nothing |
-| **Father Crumb** | His two gods to get on | Takes his candles back |
-| **Colonel Thrupp** | Something to go bang | Shells your biggest pile |
-| **Sterling Vane**, your rival | To watch you lose | Copies you, then dumps it |
+| Who                                | Wants                                     | So you have to                       |
+| ---------------------------------- | ----------------------------------------- | ------------------------------------ |
+| **Mrs Pellow**, guesthouse         | Her cats minded                           | Keep a chip wherever they sit        |
+| **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | Press nothing while the eye's open   |
+| **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he says. Watch the hat       |
+| **Father Crumb**                   | Both gods mentioned                       | Leave a pile alone till he says amen |
+| **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get every chip home when he whistles |
+| **Sterling Vane**, your rival      | To beat you, and then to lose nicely      | Finish with more than him            |
 
-Keep a promise and their mood goes up one. Refuse and it drops one. Break one and it drops two.
+Keep two promises and they're a friend for the rest of the story. Break two and they're an enemy. Saying no is free. What each of those does is in `docs/DESIGN.md`.
 
 ### The powers
 
-| Who | Speaks for | Starts with |
-|---|---|---|
-| **Councillor Dray** | The Council | Harbour, Lifeboats |
-| **The Bishop** | The Church | Candles, Miracles |
-| **The Machine** | Itself. PENNY is its little sister | The Machine |
-| **Mr Hoshino** | The thing in the bay | Dry Land |
+| Who                 | Speaks for                         | Starts with        |
+| ------------------- | ---------------------------------- | ------------------ |
+| **Councillor Dray** | The Council                        | Harbour, Lifeboats |
+| **The Bishop**      | The Church                         | Candles, Miracles  |
+| **The Machine**     | Itself. PENNY is its little sister | The Machine        |
+| **Mr Hoshino**      | The thing in the bay               | Dry Land           |
 
-Pip starts with Lemonade. He never rings. On some nights he goes out with a brush.
+Pip has Lemonade, and nobody to answer to.
 
 ### The endings
-Who sailed, and who holds the most stalls. A tie means nobody runs Grimble.
+
+Who sailed, and who you did the most business with. A tie means nobody runs Grimble. If you never signed anything, Pip does.
 
 ## Waiting for the owner's hands
-Built as agreed, but only a person can say if it's right: whether the first three days are slow enough and the last three fast enough, whether whole chips feel like enough, and whether the prices are right for people and not only for robots.
+
+Built as agreed, but only a person can say if it's right: whether the first three days are slow enough and the last three fast enough, whether three missions at once is fun or a headache, whether an enemy is frightening enough when you can always get out, and whether the prices are right for people and not only for robots.
 
 ## What trading should feel like (Agreed)
 
 Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
-| The player thinks | We know it works when |
-|---|---|
+| The player thinks          | We know it works when                  |
+| -------------------------- | -------------------------------------- |
 | "It's coming. Hold. Hold." | They lean in when people start running |
-| "I got greedy." | They blame themselves, and can say why |
-| "Oh no. The Colonel." | They gasp at a promise they forgot |
-| "Eleven people are geese?" | They read the damage out loud |
+| "I got greedy."            | They blame themselves, and can say why |
+| "Oh no. The Colonel."      | They gasp at a promise they forgot     |
+| "Eleven people are geese?" | They read the damage out loud          |
 
 ## Proposed, not started
 
-- **Vane as a rival** who takes a place at a stall before you do.
+- **More deals.** One each for now. The owner wants more later, each a trade, and each in character.
+- **Music that follows the pit.** One slow tune that gains drums as it gets busy and thins out for a lull.
 - **Too much love is a problem too.** The Council makes you mayor and there are meetings. The Church makes you a saint and people take bits of you.
 - **The office as you left it** on the menu, geese included.
 - **The client comes in person** and stands in front of a stand until you keep your promise.
 
 ## Dropped
+
+- **Chip targets from clients** ("win 3 on Candles"), and their tips. They were bookkeeping, and they got in each other's way. Now everybody has a signature mission.
+- **Clients who clash.** The owner didn't want to have to let somebody down by arithmetic.
+- **No sure things.** Stalls used to keep a bit of luck back: odds on a flame, luggage that lied, eyes that changed their mind. The owner wanted every change shown first. The difficulty is in how much there is to watch.
+- **Laws that changed how a stall behaves.** 35 of them, and nobody could keep them in their head. Four deals about your own chips instead.
+- **Laws for good, parades, and Pip's brush.**
+- **Anything that stops you seeing or getting out**: ten seconds of dark, the man from room six, his manager holding every price.
+- **A bad mood for saying no.**
 
 - **Charts.** Chips move in whole steps now, and the picture already is the price. The chip filling up at the bottom of each window does the rest. The owner wasn't sure: if it's missed, it can come back.
 - **Ringing the powers through your staff.** You meet them yourself.

@@ -16,7 +16,7 @@ const MARKS = ['council', 'church', 'machine', 'bay'];
 function cutting(s: Story, i: number): string {
   const who = s.face ?? '';
   const pic = MARKS.includes(who) ? ownerMark(who as Owner) : `<canvas data-who="${who}" data-mood="0.1"></canvas>`;
-  return `<article class="cutting ${s.mine ? 'mine' : 'theirs'}" style="--tilt:${((i * 37) % 5) - 2}deg" hidden>${pic}<h3>${esc(s.title)}</h3>${s.law ? `<span>${stallIcon(s.law.id)}</span>` : ''}</article>`;
+  return `<article class="cutting ${s.mine ? 'mine' : 'theirs'}" style="--tilt:${((i * 37) % 5) - 2}deg" hidden>${pic}<h3>${esc(s.title)}</h3>${s.stall ? `<span>${stallIcon(s.stall)}</span>` : ''}</article>`;
 }
 
 /** While you were asleep. Everything you did yesterday, and what somebody did about it, one cutting at a time. Then it's morning. */

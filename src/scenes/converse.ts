@@ -18,7 +18,7 @@ export interface Said {
 export function converse(
   lines: Said[],
   done: () => void,
-  o: { name?: string; about?: string; pitch?: number } = {},
+  o: { name?: string; about?: string; voice?: string } = {},
 ): void {
   let at = -1;
   const canvas = $('#c');
@@ -32,7 +32,7 @@ export function converse(
     if (!l) return end();
     hushAll();
     view.visitorMood = l.feeling ?? 0.2;
-    say(l.who, l.text, 99, o.pitch);
+    say(l.who, l.text, 99, o.voice);
     const dots = $('#dots');
     if (dots) dots.innerHTML = lines.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
   };

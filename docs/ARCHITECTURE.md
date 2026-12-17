@@ -19,13 +19,13 @@ flowchart TD
   bots --> story & sim
 ```
 
-| Folder | Job | May use |
-|---|---|---|
-| `src/sim` | Rules of one trading day. Plain JSON state. Same seed and same moves always give the same day. | nothing |
-| `src/story` | The ten days, the tutorial, the opening, the cast's lines, money between days. | `sim` |
-| `src/ui` | Canvas drawing, sound, speech bubbles, the shared clock. | `sim`, `app` |
-| `src/app` | Which scene is showing, the current day, saving. | `sim`, `story`, `ui` |
-| `src/scenes` | One file per screen. Joins the rest together. | everything |
+| Folder       | Job                                                                                            | May use              |
+| ------------ | ---------------------------------------------------------------------------------------------- | -------------------- |
+| `src/sim`    | Rules of one trading day. Plain JSON state. Same seed and same moves always give the same day. | nothing              |
+| `src/story`  | The ten days, the tutorial, the opening, the cast's lines, money between days.                 | `sim`                |
+| `src/ui`     | Canvas drawing, sound, speech bubbles, the shared clock.                                       | `sim`, `app`         |
+| `src/app`    | Which scene is showing, the current day, saving.                                               | `sim`, `story`, `ui` |
+| `src/scenes` | One file per screen. Joins the rest together.                                                  | everything           |
 
 `tests/architecture.test.ts` enforces this table. If it fails, move the code.
 
@@ -44,30 +44,33 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 
 ## Where does it go?
 
-| I want to… | Open | Notes |
-|---|---|---|
-| Write or reorder the story | `story/days.ts` | Each day is a headline, the stalls in the order they open, a setup and beats |
-| Make someone speak at a certain moment | `beats` in that day | `when` it happens, `only` if a condition holds, optionally freeze `until` a trade |
-| React to something from days ago | `only` in a beat | It's given the whole `Campaign` |
-| Change the tutorial | `story/tutorial.ts` | It is just a day with scripted news and freezing beats |
-| Change the opening | `story/opening.ts` | A list of cards. Skipping already works |
-| Add a menu item | `scenes/menu.ts` | Add a button, and a scene for it to open |
-| Add a client, or a visit | `story/clients.ts` | A visit names its day, and its stall must be one of the first three open that day. A new client also needs an id in `sim/types.ts`, a face in `ui/faces.ts` and a voice in `scenes/room.ts` |
-| Change what anything costs | `story/money.ts` | Then run `npm run campaign` |
-| Change what somebody says in the evening | `POWERS` in `story/powers.ts` | An introduction, four evenings of small talk, seven headlines, and one line either way |
-| Change what your colleagues say | `MORNINGS` in `story/lines.ts` | One set for each day |
-| Change how busy it is | `asks` in `story/days.ts`, `TUNING` in `sim/content.ts` | Then run `npm run pace` |
-| Change what a law does | `RULES` in `sim/content.ts` for the words, `sim/stalls.ts` for the stall | Both, always. The front page prints the words |
-| Add a small picture or icon | `ui/drawings.ts` | Anything that stands for a word carries that word for screen readers |
-| Change how a stall behaves | `sim/stalls.ts` | Each has `begin`, `live` and `tell`. `tell` is what a careful player can see, in words. Whatever it says must also be in the picture |
-| Add a stall | `STANDS` and `RULES` in `sim/content.ts`, then `sim/stalls.ts` | Then its picture in `PROPS` in `ui/pit-scene.ts`, a face in `ui/faces.ts`, seven lines in `story/powers.ts`, and the days that use it |
-| Add a kind of promise | `JobKind` in `sim/types.ts`, then `sim/day.ts` | And how it reads, in full and in short, in `story/terms.ts` |
-| Change any number | `TUNING` in `sim/content.ts` | Then run `npm run bots` |
-| Change how something feels | `show()` in `scenes/pit.ts` | Every event's shake, sound and reaction is in one place |
-| Add or remove music | `src/assets/music/` | The file's name is what the player shows. Every `.m4a`, `.mp3` or `.ogg` there plays in turn, in name order. `ui/music.ts` plays it, and `ui/player.ts` is the buttons |
-| Change where things are in the pit | `cell()` in `scenes/pit.ts` and `#cells` in `style.css` | The page lays out the windows, and the canvas draws the stalls behind them |
-| Change the drawing | `ui/scene.ts` (the office), `ui/pit-scene.ts` (the pit), `ui/count-scene.ts` (the count) | It reads `view` and knows no rules |
-| Add a new screen | new file in `scenes/`, then `go(it)` | Clean up in `exit()` |
+| I want to…                               | Open                                                                                           | Notes                                                                                                                                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Write or reorder the story               | `story/days.ts`                                                                                | Each day is a headline, the stalls in the order they open, a setup and beats                                                                                                                            |
+| Make someone speak at a certain moment   | `beats` in that day                                                                            | `when` it happens, `only` if a condition holds, optionally freeze `until` a trade                                                                                                                       |
+| React to something from days ago         | `only` in a beat                                                                               | It's given the whole `Campaign`                                                                                                                                                                         |
+| Change the tutorial                      | `story/tutorial.ts`                                                                            | It is just a day with scripted news and freezing beats                                                                                                                                                  |
+| Change the opening                       | `story/opening.ts`                                                                             | A list of cards. Skipping already works                                                                                                                                                                 |
+| Add a menu item                          | `scenes/menu.ts`                                                                               | Add a button, and a scene for it to open                                                                                                                                                                |
+| Add a client, or a visit                 | `story/clients.ts`                                                                             | A visit names its day, and how hard it is comes from which visit it is. A new client also needs an id in `sim/types.ts`, a mission in `MISSIONS`, a face in `ui/faces.ts` and a voice in `ui/voices.ts` |
+| Change what anything costs               | `story/money.ts`                                                                               | Then run `npm run campaign`                                                                                                                                                                             |
+| Change what somebody says in the evening | `POWERS` in `story/powers.ts`                                                                  | An introduction, four evenings of small talk, seven headlines, and one line either way                                                                                                                  |
+| Change what your colleagues say          | `MORNINGS` in `story/lines.ts`                                                                 | One set for each day                                                                                                                                                                                    |
+| Change how busy it is                    | `asks` in `story/days.ts`, `TUNING` in `sim/content.ts`                                        | Then run `npm run pace`                                                                                                                                                                                 |
+| Change or add a deal                     | `DEALS` in `sim/content.ts` for the words, `worth()` and `cap()` in `sim/day.ts` for the chips | Both, always. The front page prints the words. Then `npm run bots`                                                                                                                                      |
+| Change a mission, a perk or a grudge     | `MISSIONS` in `sim/content.ts` for the numbers, `sim/missions.ts` for how it works             | The words are in `story/terms.ts`, and the picture is `mark()` in `ui/pit-scene.ts` and `scenes/moment.ts`                                                                                              |
+| Change how somebody sounds               | `ui/voices.ts`                                                                                 | One line each                                                                                                                                                                                           |
+| Change what a stall's card says          | `how` and `signs` in `STANDS`                                                                  | It's shown the first time and kept in Rules                                                                                                                                                             |
+| Add a small picture or icon              | `ui/drawings.ts`                                                                               | Anything that stands for a word carries that word for screen readers                                                                                                                                    |
+| Change how a stall behaves               | `sim/stalls.ts`                                                                                | Each has `begin`, `live` and `tell`. `tell` is what a careful player can see, in words. Whatever it says must also be in the picture                                                                    |
+| Add a stall                              | `STANDS` in `sim/content.ts`, then `sim/stalls.ts`                                             | Then its picture in `PROPS` in `ui/pit-scene.ts`, a face in `ui/faces.ts`, four headlines in `story/powers.ts`, and the days that use it                                                                |
+| Add a kind of promise                    | `JobKind` in `sim/types.ts`, then `sim/missions.ts`                                            | And how it reads in `story/terms.ts`                                                                                                                                                                    |
+| Change any number                        | `TUNING` in `sim/content.ts`                                                                   | Then run `npm run bots`                                                                                                                                                                                 |
+| Change how something feels               | `show()` in `scenes/pit.ts`                                                                    | Every event's shake, sound and reaction is in one place                                                                                                                                                 |
+| Add or remove music                      | `src/assets/music/`                                                                            | The file's name is what the player shows. Every `.m4a`, `.mp3` or `.ogg` there plays in turn, in name order. `ui/music.ts` plays it, and `ui/player.ts` is the buttons                                  |
+| Change where things are in the pit       | `cell()` in `scenes/pit.ts` and `#cells` in `style.css`                                        | The page lays out the windows, and the canvas draws the stalls behind them                                                                                                                              |
+| Change the drawing                       | `ui/scene.ts` (the office), `ui/pit-scene.ts` (the pit), `ui/count-scene.ts` (the count)       | It reads `view` and knows no rules                                                                                                                                                                      |
+| Add a new screen                         | new file in `scenes/`, then `go(it)`                                                           | Clean up in `exit()`                                                                                                                                                                                    |
 
 ## What gets into the game
 
@@ -84,7 +87,9 @@ Words are cheap to make, so the gate is approval.
 - **No ECS.** There are about ten things in play, not ten thousand. Plain objects are easier to read and to save.
 - **Pounds and chips never meet.** `sim` only knows chips. `story/money.ts` knows what one is worth. They change hands twice a day, in `bankDay()`.
 - **You can only lose what you bought in for.** The rest of your money stays in the bank, so one bad day is only a bad day.
-- **A tip's time is kept.** When a client says something happens at 0:38, the pit keeps that stall clear for it. A test checks every tip on every day.
+- **Decide, show, then do.** Every stall decides what's next, puts it in the picture, and only then does it. `tell()` reads the same notes the picture does, so they can't disagree, and a test checks that what happened is what was shown.
+- **Missions have their own dice.** `day.side` is separate from `day.rng`, so nobody's mission ever changes a price. A test checks that as well.
+- **One thing in the middle at a time.** Moments wait in a queue, so two people can never ask for opposite things.
 - **Saves have a version.** When the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves in `upgrade()` in `story/campaign.ts`.
 
 ## Getting to Steam

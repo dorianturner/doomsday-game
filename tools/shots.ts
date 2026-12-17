@@ -57,6 +57,15 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
       sel,
     );
   const D = 'game.session.day';
+  /** The first time there's a new stall, the pit stops and you get its card. */
+  let cards = 0;
+  const readCard = async (picture = true) => {
+    while (await ev<boolean>("!document.querySelector('#book').hidden")) {
+      if (picture && !cards++) await look('first-card');
+      await p.click('#shutbook');
+      await pass(p, 0.1);
+    }
+  };
   /** Nothing important may hang off the bottom or the side of the screen, or sit under the top bar. */
   const fits = async (what: string) => {
     const bad = await ev<string[]>(`(() => {
@@ -64,7 +73,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
       const bar = document.querySelector('#hud').hidden ? 0 : document.querySelector('#hud').getBoundingClientRect().bottom;
       const panel = document.querySelector('#panel');
       if (!panel.hidden && !/pit|belfry|office/.test(panel.className) && panel.getBoundingClientRect().top < bar + 120) out.push('the desk covers the picture: only ' + Math.round(panel.getBoundingClientRect().top - bar) + 'px left');
-      for (const b of document.querySelectorAll('#panel button, #panel .cell, #player button, .bub')) {
+      for (const b of document.querySelectorAll('#panel button:not(.pic), #panel .cell, #player button, #rules, #moment, .bub')) {
         const r = b.getBoundingClientRect();
         if (r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1)) out.push('off the edge: ' + (b.id || b.textContent.slice(0, 30)));
         if (b.tagName === 'BUTTON' && b.textContent.trim() && !b.matches('.door') && b.scrollWidth > b.clientWidth + 2) out.push('words cut off: ' + (b.id || b.textContent.slice(0, 30)));
@@ -108,6 +117,9 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   // The story: menu, opening, skip, tutorial.
   await pass(p, 1);
   await shot('menu');
+  await p.click('#rules');
+  await look('rules-before-anything');
+  await p.click('#shutbook');
   await p.click('#pick');
   await shot('day-select');
   if ((await ev<number>("document.querySelectorAll('.tile').length")) !== 10) errors.push(`${name}: not ten days`);
@@ -134,6 +146,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await look('bell');
   await p.click('#bell');
   await pass(p, 1);
+  if (!(await p.$('#shutbook'))) errors.push(`${name}: no card for the first stall`);
+  const read = await ev<number>(`${D}.t`);
+  await pass(p, 2);
+  if (read !== (await ev<number>(`${D}.t`))) errors.push(`${name}: the pit didn't wait for you to read`);
+  await readCard();
   await until(`!!game.session.director.blocked`);
   await look('tutorial');
   await noMoney();
@@ -142,6 +159,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   if (stuck !== (await ev<number>(`${D}.t`))) errors.push(`${name}: the tutorial did not wait`);
   let lessons = 0;
   for (let i = 0; i < 900 && (await scene(p)) === 'pit'; i++) {
+    await readCard();
     const told = await ev<{ do: string; id: string } | null>(`game.session.director.blocked?.until ?? null`);
     if (told) {
       if (lessons++ && lessons < 5) await look(`tutorial-${lessons}`);
@@ -207,6 +225,9 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 3);
   await expectScene('night');
   await look('overnight');
+  await p.click('#rules');
+  await look('rules-at-night');
+  await p.keyboard.press('Escape');
   await pass(p, 8);
   await look('overnight-all');
   await p.click('#dawn');
@@ -216,7 +237,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await expectScene('paper');
   await shot('paper-day-two');
 
-  // Day nine, with everything open and everybody cross.
+  // Day nine, with everything open and an enemy on the way.
   await reload();
   await p.evaluate(() => ((window as any).game.session.forcedSeed = 5));
   await p.click('#pick');
@@ -226,7 +247,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await shot('paper-day-nine');
   await p.click('#down');
   await p.evaluate(
-    `{ const c = game.session.campaign.clients; c.pellow.mood = 0; c.vane.mood = 2; c.hoshino.mood = 1; c.crumb.mood = 3; c.thrupp.mood = 2; }`,
+    `{ const c = game.session.campaign.clients; c.pellow.bond = -2; c.vane.bond = 2; c.hoshino.bond = -1; c.crumb.bond = 1; c.thrupp.bond = 0;
+      game.session.campaign.deals = { candle: { by: 'church', from: 9, until: 9, gift: false }, lifeboat: { by: 'bay', from: 9, until: 10, gift: true } }; }`,
   );
   await pass(p, 1);
   await look('colleagues-day-nine');
@@ -244,6 +266,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await meet(who[2], true, true);
   await p.click('#bell');
   await pass(p, 2);
+  await readCard(false);
   await look('pit-quiet');
   const paused = await ev<number>(`${D}.t`);
   await p.click('#deals');
@@ -263,14 +286,14 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
       for (const id of d.board.slice(0, d.opened)) {
         const s = d.stands[id], age = d.t - s.since;
         const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-        const short = id === 'harbour' ? s.n.dir < 0 : id === 'land';
+        const short = id === 'harbour' ? (s.n.still ? s.n.next : s.n.dir) < 0 : id === 'land';
         if ((d.pos[id]?.at.length ?? 0) < 3 && (s.phase === 'gather' || (s.phase === 'live' && age < 1))) { b((short ? '#short-' : '#buy-') + id); }
         else if (d.pos[id] && (age > 7 || s.phase === 'dazed' || s.phase === 'calm')) b('#cash-' + id);
       }
     }`);
     await pass(p, 0.17);
     const on = await ev<string[]>(
-      `${D}.sabotage.filter(s => s.stage === 'on' || s.stage === 'warning').map(s => s.who + '-' + s.stage).concat(${D}.resting ? ['lull'] : [], game.view.keith ? ['keith'] : [], ...${D}.board.filter(id => ${D}.stands[id].phase === 'live' || ${D}.stands[id].phase === 'dark').map(id => id + '-' + ${D}.stands[id].phase))`,
+      `[${D}.moment ? ${D}.moment.kind + '-' + ${D}.moment.who + (${D}.t >= ${D}.moment.at ? '' : '-warning') : '', ${D}.resting ? 'lull' : '', game.view.keith ? 'keith' : '', ...${D}.board.filter(id => ${D}.stands[id].phase === 'live' || ${D}.stands[id].phase === 'dark').map(id => id + '-' + ${D}.stands[id].phase)].filter(Boolean)`,
     );
     for (const k of on)
       if (!seen.has(k)) {
@@ -304,11 +327,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     await p.click('#carry');
     await pass(p, 1);
   };
-  await put('c.day = 6; c.bank = 14e6; c.tickets = ["Oswin"];');
+  await put('c.day = 6; c.bank = 20e6; c.tickets = ["Oswin"];');
   await carryOn();
   await look('count-rich');
   const env = await p.$('.port:not([disabled])');
-  if (!env) errors.push(`${name}: £14m won't buy a second ticket`);
+  if (!env) errors.push(`${name}: £20m won't buy a second ticket`);
   else {
     await env.click();
     await pass(p, 0.4);

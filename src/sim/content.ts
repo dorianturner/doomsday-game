@@ -1,32 +1,32 @@
-/** The seven stalls, the laws that can be nailed to them, and the numbers that make the Pit feel the way it does. */
-import type { Owner, StandId } from './types';
+/** The seven stalls, the four deals, and the numbers that make the Pit feel the way it does. */
+import type { ClientId, JobKind, Owner, Power, StandId } from './types';
 
-export type { ClientId, Dir, Owner, Power, StandId } from './types';
+export type { ClientId, Dir, JobKind, Owner, Power, StandId } from './types';
 
 export const TUNING = {
   /** You buy in for this many chips. */
   chips: 5,
-  /** The most you can have on one stall. */
+  /** The most you can have on one stall, and the most on one the bay has made deeper. */
   cap: 3,
+  deep: 5,
+  /** The Machine's assistant takes a pile out when it's this far up. */
+  assist: 2,
   /** How many stalls are open at the bell, and how many chips you need for each one after that. */
   open: 3,
   opensAt: [8, 10, 12, 15],
   /** A 10% move is this many times 10% of a chip. Whole chips need something to move them. */
-  swing: 3.5,
-  /** Seconds of people running before anything happens. This is your warning. */
+  swing: 2.1,
+  /** The least warning you ever get, in seconds. Nothing in the pit changes without it. */
+  warn: 2.6,
+  /** Seconds of people running before anything happens. */
   gather: 2.6,
   /** Seconds a stall sulks for afterwards. */
   dazed: 2,
-  /** How many mobs are in the building, and how many stalls can be busy early, in the middle and late. */
+  /** Seconds between something being on its way and people starting to run. Only Mrs Pellow's cat can tell. */
+  coming: 3,
   mobs: 5,
-  busy: [2, 3, 5],
-  /** Under 1 is less waiting between things. */
-  gap: 0.6,
   /** On the early days, seconds between one decision and the next. */
   breather: 1.4,
-  /** How often a burned crowd runs straight to another stall. */
-  chain: 0.45,
-  keithWrong: 0.7,
 };
 
 export interface StandDef {
@@ -35,9 +35,11 @@ export interface StandDef {
   short: string;
   /** Who is shouting. */
   seller: string;
-  /** One line on how it plays. Every stall must play differently, not just look different. */
-  trait: string;
   home: Owner;
+  /** How it works, on the card you get the first time you see it. Every word is true. */
+  how: string;
+  /** What to look for, and what it means. */
+  signs: { see: string; means: string; dir: 1 | -1 | 0 }[];
 }
 
 export const STANDS: StandDef[] = [
@@ -46,169 +48,142 @@ export const STANDS: StandDef[] = [
     name: 'Harbour Homes',
     short: 'Harbour',
     seller: 'Desmond',
-    trait: 'Tide out, price up. Tide in, price down',
     home: 'council',
+    how: 'The thing in the bay is the tide. When it stands up the water drops, and houses are worth more. Before every move it stops, the gulls land, and it looks where it’s going next.',
+    signs: [
+      { see: 'It stops and looks up', means: 'It’s about to stand', dir: 1 },
+      { see: 'It stops and looks down', means: 'It’s about to sit', dir: -1 },
+      { see: 'A big wave on its way in', means: 'A short, sharp drop', dir: -1 },
+    ],
   },
   {
     id: 'candle',
     name: 'Candle & Robe',
     short: 'Candles',
     seller: 'Brother Wick',
-    trait: 'Climbs till it goes out. A ducking flame may be the end',
     home: 'church',
+    how: 'A lit candle climbs, and climbs faster near the end. Get in early, and get out before it dies. Once it’s out, the price slides until somebody finds a match.',
+    signs: [
+      { see: 'The flame leans', means: 'Only a draught. It’ll come back stronger', dir: 1 },
+      { see: 'The flame sinks and smokes', means: 'It’s going out', dir: -1 },
+      { see: 'It’s out, and a match comes up', means: 'It’s about to be lit again', dir: 1 },
+    ],
   },
   {
     id: 'lemon',
     name: 'Pip’s Lemonade',
     short: 'Lemonade',
     seller: 'Arthur Pip',
-    trait: 'Watch what he picks up',
     home: 'pip',
+    how: 'Pip holds something up, and a few seconds later he does it. One thing, one jump.',
+    signs: [
+      { see: 'Calculator, paintbrush or lawyer', means: 'Good for business', dir: 1 },
+      { see: 'FREE sign, bucket or watch', means: 'Bad for business', dir: -1 },
+      { see: 'The lawyer, over another stall', means: 'He’s suing them. They’ll drop', dir: -1 },
+    ],
   },
   {
     id: 'miracle',
     name: 'Barry’s Miracles',
     short: 'Miracles',
     seller: 'Barry, provisional saint',
-    trait: 'Will he manage it? Look backstage',
     home: 'church',
+    how: 'Barry tries a miracle. Over his head is which one: the harder it is, the further the price goes. Behind the curtain is whether he’ll manage it.',
+    signs: [
+      { see: 'A wire and a trapdoor', means: 'He’ll do it', dir: 1 },
+      { see: 'He’s still reading the instructions', means: 'He won’t', dir: -1 },
+    ],
   },
   {
     id: 'lifeboat',
     name: 'Lifeboats Ltd',
     short: 'Lifeboats',
     seller: 'Cap’n Sue',
-    trait: 'Climbs as it fills. Sinks if it’s too full',
     home: 'council',
+    how: 'The price climbs as the boat fills. The tag on the steps says how many are getting on next. Count the empty seats.',
+    signs: [
+      { see: 'The tag is the same as the empty seats', means: 'Full. She sails', dir: 1 },
+      { see: 'The tag is more than the empty seats', means: 'She’ll sink', dir: -1 },
+      { see: 'Somebody stands up', means: 'She’ll sink', dir: -1 },
+    ],
   },
   {
     id: 'land',
     name: 'Dry Land',
     short: 'Dry Land',
     seller: 'Edna, mapmaker',
-    trait: 'Falls as it’s eaten. Springs up if it disagrees with him',
     home: 'bay',
+    how: 'He eats the coast a bite at a time, and the price drops with each one. Now and then something disagrees with him, and it all comes back.',
+    signs: [
+      { see: 'A shadow, and a tongue', means: 'A bite', dir: -1 },
+      { see: 'A shadow, and his stomach rumbles', means: 'It’s coming back up', dir: 1 },
+    ],
   },
   {
     id: 'machine',
     name: 'The Machine',
     short: 'Machine',
     seller: 'Unit 4',
-    trait: 'It draws with its price. Name the picture',
     home: 'machine',
+    how: 'It draws a picture, and the line is its own price. The pencil waits where the line is going next. Guess the picture, and you’ll know the line after that.',
+    signs: [
+      { see: 'The pencil waits higher up', means: 'Up next', dir: 1 },
+      { see: 'The pencil waits lower down', means: 'Down next', dir: -1 },
+      { see: 'Its hand shakes', means: 'It’s going to scribble the lot out', dir: 0 },
+    ],
   },
 ];
 export const stand = (id: StandId): StandDef => STANDS.find((t) => t.id === id)!;
 
 /**
- * What each law does, in one true line. Printed on the front page and on the stall itself.
- * A law may say how a stall works. It must never say which way the price will go.
+ * One deal for each power. A deal is a trade: something good, and something small it costs you. It only ever changes what your
+ * chips do. How a stall behaves, and how it warns you, is never for sale, and neither is getting your chips back.
  */
-export const RULES: Record<StandId, Record<Owner, string>> = {
-  harbour: {
-    council: 'Tides are half the size, and come twice as often.',
-    church: 'One tide in four stops dead for a while, then carries on.',
-    machine: 'Pumps. No stray waves and no second thoughts, until a pump fails. One will.',
-    bay: 'Tides are half as big again, and half as often.',
-    pip: 'Pip keeps a chip whenever you win two or more.',
+export interface Deal {
+  name: string;
+  good: string;
+  catch: string;
+}
+export const DEALS: Record<Power, Deal> = {
+  council: {
+    name: 'Rounded up',
+    good: 'A chip that’s half full pays out as a whole one.',
+    catch: 'A chip that’s half drained counts as lost.',
   },
-  candle: {
-    council: 'Half-length candles only, for safety.',
-    church: 'Extra tall candles. They’re draughty, and may go out with no warning.',
-    machine: 'Electric candles. No wax to judge them by, only the flicker.',
-    bay: 'Damp candles. More likely to go out, and half of them relight at once.',
-    pip: 'Pip keeps a chip whenever you win two or more.',
-  },
-  lemon: {
-    council: 'Licensed. Twice the warning, and everything moves about half as far.',
-    church: 'A sin. He trades in secret: no crowd, and no light in the window.',
-    machine: 'Pip has an assistant. He picks up two things, and only means one.',
-    bay: 'Salted. Everything goes nearly twice as far, either way.',
-    pip: 'Nobody tells Pip what to do.',
-  },
-  miracle: {
-    council: 'Harness on. Small miracles only.',
-    church: 'Barry believes in himself. Only the hardest miracles.',
-    machine: 'Special effects. The props come out whether he needs them or not, so they tell you less.',
-    bay: 'If he fails, he tries again at once.',
-    pip: 'Pip keeps a chip whenever you win two or more.',
-  },
-  lifeboat: {
-    council: 'Boats hold 10, not 20, and fill twice as fast.',
-    church: 'Blessed. One boat in four floats however full it is. You can’t tell which.',
-    machine: 'Luggage is weighed and labelled honestly. Nothing may go overboard, and people fidget more.',
-    bay: 'Something is nibbling seats off as it fills.',
-    pip: 'Pip keeps a chip whenever you win two or more.',
-  },
-  land: {
-    council: 'Edna fills in a form between bites. Longer waits, bigger bites.',
-    church: 'He says grace first. Longer warnings, and one bite in five he changes his mind.',
-    machine: 'The map updates itself. One shadow in four isn’t there, and his stomach is harder to hear.',
-    bay: 'Second helpings. Everything is nearly twice the size, both ways.',
-    pip: 'Pip keeps a chip whenever you win two or more.',
+  church: {
+    name: 'Forgiveness',
+    good: 'After a loss there, your next win pays 3 extra.',
+    catch: 'After a win there, your next win pays 1 less.',
   },
   machine: {
-    council: 'It only paints councillors. They all start with a hat.',
-    church: 'It only paints angels, arks and whales.',
-    machine: 'It paints half as fast again.',
-    bay: 'It only paints what’s at the window. Mostly that’s tentacles.',
-    pip: 'Pip keeps a chip whenever you win two or more.',
+    name: 'Assistant',
+    good: 'Takes your pile out for you at 2 up, or 1 down.',
+    catch: 'So it never wins more than 2.',
+  },
+  bay: {
+    name: 'Deep',
+    good: 'Holds 5 chips, not 3.',
+    catch: 'Any losing pile loses 1 more.',
   },
 };
 
-/** Barry's repertoire, easiest first: how often he manages it, and how far the price goes if he does. */
+/** Barry's repertoire, easiest first: how far the price goes if he manages it, and how far it drops if he doesn't. */
 export const MIRACLES = [
-  { name: 'Water into wine', chance: 0.8, up: 0.1 },
-  { name: 'Walking on the sea', chance: 0.65, up: 0.16 },
-  { name: 'Feeding five thousand', chance: 0.5, up: 0.25 },
-  { name: 'Waking the dead', chance: 0.38, up: 0.36 },
-  { name: 'Parting the sea', chance: 0.25, up: 0.52 },
+  { name: 'Water into wine', up: 0.14, down: 0.14 },
+  { name: 'Walking on the sea', up: 0.19, down: 0.18 },
+  { name: 'Feeding five thousand', up: 0.25, down: 0.23 },
+  { name: 'Waking the dead', up: 0.32, down: 0.29 },
+  { name: 'Parting the sea', up: 0.42, down: 0.36 },
 ];
 
-/** What Pip picks up. `usual` is what it normally does to the price, in stages: how far, and over how many seconds. */
-export interface Prop {
-  id: string;
-  clue: string;
-  usual: [number, number][];
-  odd: [number, number][];
-}
-export const PROPS: Prop[] = [
-  {
-    id: 'sign',
-    clue: 'A sign saying FREE',
-    usual: [
-      [-0.16, 3],
-      [0.4, 2.6],
-    ],
-    odd: [
-      [-0.16, 3],
-      [-0.1, 2.5],
-    ],
-  },
-  {
-    id: 'sums',
-    clue: 'A calculator',
-    usual: [
-      [0.22, 3],
-      [-0.27, 3.2],
-    ],
-    odd: [[-0.17, 3]],
-  },
-  {
-    id: 'bucket',
-    clue: 'A bucket of seawater',
-    usual: [
-      [0.17, 4.6],
-      [-0.28, 1.4],
-    ],
-    odd: [
-      [0.14, 4],
-      [0.16, 2],
-    ],
-  },
-  { id: 'watch', clue: 'His watch. It’s teatime', usual: [[-0.19, 3]], odd: [[0.2, 3]] },
-  { id: 'suit', clue: 'A small boy in a big suit', usual: [[0.17, 3.4]], odd: [[-0.2, 2.4]] },
-  { id: 'brush', clue: 'A paintbrush', usual: [[0.24, 3.6]], odd: [[-0.26, 2.6]] },
+/** What Pip picks up, and what it does to the price. One thing, one jump, the same every time. */
+export const PROPS: { id: string; clue: string; by: number }[] = [
+  { id: 'sums', clue: 'A calculator', by: 0.24 },
+  { id: 'brush', clue: 'A paintbrush', by: 0.2 },
+  { id: 'suit', clue: 'A small boy in a big suit', by: 0.18 },
+  { id: 'sign', clue: 'A sign saying FREE', by: -0.22 },
+  { id: 'bucket', clue: 'A bucket of seawater', by: -0.19 },
+  { id: 'watch', clue: 'His watch. It’s teatime', by: -0.17 },
 ];
 
 /** The Machine's pictures, one step up or down for each line it draws. Several start alike, on purpose. */
@@ -216,72 +191,34 @@ export interface Picture {
   id: string;
   name: string;
   lines: number[];
-  set?: 'council' | 'church' | 'bay';
-  also?: 'church';
 }
 export const PICTURES: Picture[] = [
-  { id: 'cat', name: 'A cat', lines: [2, -1, 1, -3, 0, 0, 0, 3] },
-  { id: 'castle', name: 'A castle', lines: [2, -2, 2, -2, 2, -2, 2, -3] },
-  { id: 'rocket', name: 'A rocket', lines: [2, -1, 1, 2, 2, 1, 0, -8] },
-  { id: 'stairs', name: 'Some stairs', lines: [1, 0, 1, 0, 1, 0, 1, -5] },
-  { id: 'cliff', name: 'A cliff', lines: [1, 0, 1, 0, 0, -4, -1, 0] },
-  { id: 'whale', name: 'A whale', lines: [1, 1, 1, 0, -1, -2, -1, 2], also: 'church' },
-  { id: 'mountain', name: 'A mountain', lines: [1, 1, 2, -1, -1, -2, -1, 0] },
-  { id: 'bath', name: 'A bath', lines: [-2, -1, 0, 0, 0, 1, 2, 0] },
-  { id: 'kettle', name: 'Mags’s kettle', lines: [-2, -1, 2, 0, 0, 2, -2, 1] },
-  { id: 'fish', name: 'A fish', lines: [-1, -1, 2, 2, -1, -2, 1, 0] },
-  { id: 'dray', name: 'Councillor Dray', lines: [0, 3, 0, -3, -2, 0, 1, 1], set: 'council' },
-  { id: 'tall', name: 'A councillor on a box', lines: [0, 3, 0, -3, 2, 0, 1, -3], set: 'council' },
-  { id: 'wet', name: 'A councillor in the sea', lines: [0, 3, 0, 1, -3, -2, -1, 2], set: 'council' },
-  { id: 'angel', name: 'An angel', lines: [1, 1, -1, 2, -1, -2, -1, 0], set: 'church' },
-  { id: 'ark', name: 'An ark', lines: [-1, 0, 2, 1, -1, 0, -3, 0], set: 'church' },
-  { id: 'dove', name: 'A dove', lines: [-1, 0, 2, -2, 2, -1, -2, 0], set: 'church' },
-  { id: 'arm', name: 'A tentacle', lines: [1, -2, 3, -4, 4, -3, 2, -1], set: 'bay' },
-  { id: 'wave', name: 'A tentacle, waving', lines: [1, -2, 3, 1, -2, -3, 2, 0], set: 'bay' },
-  { id: 'knock', name: 'A tentacle, knocking', lines: [1, -2, -1, 3, -1, 3, -3, 0], set: 'bay' },
+  { id: 'cat', name: 'A cat', lines: [2, -1, 1, -3, 0, 0, 3] },
+  { id: 'castle', name: 'A castle', lines: [2, -2, 2, -2, 2, -2] },
+  { id: 'rocket', name: 'A rocket', lines: [2, 2, 1, 1, -3, -3] },
+  { id: 'stairs', name: 'Some stairs', lines: [1, 0, 2, 0, 2, -4] },
+  { id: 'cliff', name: 'A cliff', lines: [1, 0, 1, 0, -4, -1] },
+  { id: 'whale', name: 'A whale', lines: [1, 2, 1, -1, -2, 2] },
+  { id: 'mountain', name: 'A mountain', lines: [1, 2, 2, -2, -2, -2] },
+  { id: 'bath', name: 'A bath', lines: [-2, -2, 0, 0, 2, 2] },
+  { id: 'kettle', name: 'Mags’s kettle', lines: [-2, 2, 0, 2, -2, 1] },
+  { id: 'fish', name: 'A fish', lines: [-1, 2, 2, -2, -2, 2] },
+  { id: 'hat', name: 'A councillor', lines: [0, 3, 0, -3, 0, 1] },
+  { id: 'arm', name: 'A tentacle', lines: [1, -2, 3, -3, 2, -1] },
 ];
 
-/** What people bring aboard, by how heavy it is. The first of each pair is lighter than the second. */
-export const LUGGAGE: Record<'s' | 'm' | 'b', [string, number][]> = {
-  s: [
-    ['A child with a balloon', 1],
-    ['A clerk and his hat', 2],
-  ],
-  m: [
-    ['A lady and a trunk', 3],
-    ['A grandfather clock', 4],
-  ],
-  b: [
-    ['The mayor, eleven oars', 5],
-    ['A piano', 7],
-  ],
+/** What each client's mission asks, level by level. `need` is how many times, or how many seconds for the cat. */
+export const MISSIONS: Record<ClientId, { kind: JobKind; need: number[]; secs: number[] }> = {
+  // One cat that stays put, then one that wanders, then two.
+  pellow: { kind: 'cat', need: [15, 25, 30, 35, 40], secs: [99, 22, 20, 16, 13] },
+  // How long he looks for.
+  hoshino: { kind: 'still', need: [1, 2, 2, 3, 3], secs: [2.5, 3, 4, 4, 5] },
+  pip: { kind: 'says', need: [2, 3, 3, 3, 4], secs: [6, 5.5, 4.5, 5, 4.5] },
+  // How long it is until the amen.
+  crumb: { kind: 'grace', need: [1, 2, 2, 2, 2], secs: [5, 5, 8, 10, 9] },
+  thrupp: { kind: 'drill', need: [1, 2, 2, 2, 2], secs: [4.5, 4, 3.5, 3.5, 3] },
+  // How often he's right, out of a hundred.
+  vane: { kind: 'duel', need: [1, 1, 1, 1], secs: [52, 60, 66, 70] },
 };
-/** What the same luggage looks like from across the room. */
-export const LOOKS: Record<'s' | 'm' | 'b', string> = {
-  s: 'Somebody small',
-  m: 'Somebody with a trunk',
-  b: 'Somebody with a piano-shaped box',
-};
-
-export const PLACES = [
-  'Kent',
-  'Little Tidmouth',
-  'Upper Sock',
-  'Norfolk',
-  'Nether Grimble',
-  'Dunmore Road',
-  'Much Wading',
-  'The Wash',
-  'Bogham',
-  'St Odo’s Elbow',
-  'Cold Trousers',
-  'Slough',
-];
-
-export const SABOTAGE = {
-  warn: 10,
-  warnFurious: 6,
-  man: 12,
-  dark: 10,
-  stare: 3,
-};
+/** From these levels on: a second cat, Pip's hat, a second pile to pray over, and a charge after the drill. */
+export const TWIST: Partial<Record<ClientId, number>> = { pellow: 3, pip: 4, crumb: 5, thrupp: 4 };

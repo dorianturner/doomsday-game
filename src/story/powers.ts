@@ -1,21 +1,18 @@
 /**
- * After hours. Four powerful people, each with their eye on two stalls. You choose who to spend the evening with before you
- * know what they'd do, and there's no going back. Then you pick one of two front pages, or neither. Tomorrow it's real, and
- * whoever lost out usually does something back.
+ * After hours. Four powerful people, and you spend the evening with one of them. Then you pick one of two front pages, or
+ * neither. Both are the same deal, on a different stall, and it lasts a day or two.
  *
- * What a law does to a stall is in RULES (sim/content.ts), and is always true. Everything anybody says about it is here.
+ * Each power has one deal: DEALS in sim/content.ts, which is always true. The morning after, they'd also like a moment of your
+ * time. That's in sim/missions.ts, and it only ever does you good. Everything anybody says is here.
  */
 import type { Power, StandId } from '../sim/content';
 import { allowed } from './approved';
 
-/** For a day, for good, or for good with a parade. It depends on how they feel about you. */
-export type Far = 'notice' | 'law' | 'parade';
 export interface PowerDef {
   name: string;
-  /** Who comes to the door, their face in ui/faces.ts, and how low they mumble. */
+  /** Who comes to the door, and their face in ui/faces.ts. Their voice is in ui/voices.ts. */
   who: string;
   face: string;
-  pitch: number;
   /** The first evening you spend with them. */
   meet: string[];
   /** Every one after that. */
@@ -24,7 +21,7 @@ export interface PowerDef {
   /** If you leave with nothing. */
   no: string;
   /** The front page, if you say yes. */
-  laws: Record<StandId, string>;
+  pages: Record<StandId, string>;
 }
 
 export const POWERS: Record<Power, PowerDef> = {
@@ -32,7 +29,6 @@ export const POWERS: Record<Power, PowerDef> = {
     name: 'The Council',
     who: 'Councillor Dray',
     face: 'dray',
-    pitch: 150,
     meet: [
       'Councillor Dray. I’m in charge. You can tell by the hat.',
       'The sea came in on Monday without a permit.',
@@ -47,21 +43,20 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'Stamped. I’ve got some on my tie.',
     no: 'Quite right. Nothing is the safest thing we do.',
-    laws: {
-      harbour: 'Tides cut to half-length',
-      candle: 'Candles halved ‘for safety’',
-      lemon: 'Lemonade must be licensed',
-      miracle: 'Saint to wear harness',
-      lifeboat: 'Lifeboats limited to ten ‘for comfort’',
-      land: 'Thing to apply before each bite',
-      machine: 'Council ‘finally captured’',
+    pages: {
+      harbour: 'Harbour rounded up',
+      candle: 'Half a candle ‘counts as one’',
+      lemon: 'Lemonade measured generously',
+      miracle: 'Near-miracles now count',
+      lifeboat: 'Half a boat ‘basically a boat’',
+      land: 'Coast rounded up to whole',
+      machine: 'Unfinished art ‘finished’, says Council',
     },
   },
   church: {
     name: 'The Church',
     who: 'The Bishop',
     face: 'bishop',
-    pitch: 120,
     meet: [
       'I’m the Bishop. Do sit. Not there, that’s a relic.',
       'Forty years I’ve said the end is nigh. Now it’s here, and they want a *refund*.',
@@ -76,21 +71,20 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'It’s in the big book now. In ink.',
     no: 'I shall pray for you. Briefly.',
-    laws: {
-      harbour: 'Sea stops to listen',
-      candle: 'Church orders taller candles',
-      lemon: 'Lemonade ‘a sin’',
-      miracle: 'Saint ‘believes in himself’',
-      lifeboat: 'Lifeboats blessed',
-      land: 'Thing says grace',
-      machine: 'Machine paints holy works',
+    pages: {
+      harbour: 'Sea forgiven',
+      candle: 'Candles ‘deserve another chance’',
+      lemon: 'Boy absolved. Boy asks what of',
+      miracle: 'Barry forgiven in advance',
+      lifeboat: 'Sunk boats pardoned',
+      land: 'Thing in bay ‘meant well’',
+      machine: 'Machine confesses, at length',
     },
   },
   machine: {
     name: 'The Machine',
     who: 'The Machine',
     face: 'machine',
-    pitch: 640,
     meet: [
       'Hello. I am the Machine. I was built to sort the post.',
       'I finished the post. Then I finished the town.',
@@ -105,21 +99,20 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'Done. It was done when you thought of it.',
     no: 'I am not offended. I have made a note of it.',
-    laws: {
-      harbour: 'Sea now pumped',
-      candle: 'Candles now electric',
-      lemon: 'Boy hires machine',
-      miracle: 'Miracles get special effects',
-      lifeboat: 'All luggage to be weighed',
-      land: 'Map ‘now live’',
-      machine: 'Machine speeds up',
+    pages: {
+      harbour: 'Harbour to get an assistant',
+      candle: 'Assistant to hold your candle',
+      lemon: 'Boy, 9, gets helpful box',
+      miracle: 'Box to decide when miracles stop',
+      lifeboat: 'Box to lower lifeboats',
+      land: 'Box to hold the map',
+      machine: 'Machine now assists itself',
     },
   },
   bay: {
     name: 'The bay',
     who: 'Mr Hoshino',
     face: 'hoshino',
-    pitch: 170,
     meet: [
       'It’s me again. He doesn’t fit in the lift, so I do his evenings.',
       'He’s very old. He was asleep. Somebody rang a bell.',
@@ -134,24 +127,17 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     yes: 'He’s written it on himself, so he won’t forget.',
     no: '…He’s heard. You may want to move your car.',
-    laws: {
-      harbour: 'Tides let out a size',
-      candle: 'Candles damp',
-      lemon: 'Lemonade ‘saltier’',
-      miracle: 'Encore demanded',
-      lifeboat: 'Lifeboats nibbled',
-      land: 'Thing has seconds',
-      machine: 'Machine paints the window',
+    pages: {
+      harbour: 'Harbour deeper than thought',
+      candle: 'Candles stocked underwater',
+      lemon: 'Lemonade now by the bucket',
+      miracle: 'Bigger miracles, wetter saint',
+      lifeboat: 'Lifeboats found bottomless',
+      land: 'More land, all of it under',
+      machine: 'Machine gets out of its depth',
     },
   },
 };
 export const ORDER: Power[] = ['council', 'church', 'machine', 'bay'];
-
-/** Pip doesn't ring. On some nights he just turns up with a brush. */
-export const PAINTED = [
-  'Stall changes hands. It was paint',
-  'Another stall ‘always was’ Pip’s',
-  'Sign painted over again',
-];
 
 export const isAllowed = (p: Power): boolean => allowed(`power:${p}`);

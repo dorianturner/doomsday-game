@@ -2,15 +2,15 @@
 import { $, esc } from './dom';
 import { after, clock } from './clock';
 import { play } from './audio';
+import { VOICES } from './voices';
 
 export type Who = 'mags' | 'oswin' | 'penny' | 'hoshino' | 'visitor';
-const PITCH: Record<Who, number> = { mags: 250, oswin: 430, penny: 640, hoshino: 170, visitor: 300 };
 export const bubs: Partial<Record<Who, { e: HTMLElement; end: number; talk: number }>> = {};
 
-/** Puts words in somebody's mouth. *Stars* mean the voice goes up. */
-export function say(who: Who, text: string, seconds = 3.6, pitch = PITCH[who]): void {
+/** Puts words in somebody's mouth. *Stars* mean the voice goes up. A visitor needs to say whose voice it is. */
+export function say(who: Who, text: string, seconds = 3.6, voice: string = who): void {
   hush(who);
-  mumble(pitch, text);
+  mumble(voice, text);
   if (innerWidth < 720) hushAll();
   const e = document.createElement('div');
   e.className = `bub ${who === 'visitor' ? 'beside' : ''}`;
@@ -32,7 +32,20 @@ export const expire = (): void => (Object.keys(bubs) as Who[]).forEach((k) => cl
 export const mouth = (who: Who): number =>
   bubs[who] && clock.now < bubs[who]!.talk ? Math.abs(Math.sin(clock.now * 17)) : 0;
 
-/** The noise of somebody talking. */
-function mumble(pitch: number, text: string): void {
-  for (let i = 0; i < Math.min(16, text.length / 3.4); i++) after(i * 0.085, () => play('blip', pitch));
+/** The noise of somebody talking, in their own voice. It stops for breath, and it goes up for a question and down for a full stop. */
+let saying = 0;
+export function mumble(who: string, text: string, side = 0): void {
+  const v = VOICES[who];
+  if (!v) return;
+  const mine = ++saying;
+  const n = Math.max(2, Math.min(16, Math.round(text.length / 4)));
+  const asks = /[?]\W*$/.test(text);
+  let at = 0;
+  for (let i = 0; i < n; i++) {
+    const last = i >= n - 2;
+    // The same line always sounds the same.
+    const off = ((((text.charCodeAt((i * 3) % text.length) * 7 + i * 5) % 11) - 5) / 5) * v.wander;
+    after(at, () => (side || saying === mine) && play(`say-${who}`, off + (last ? (asks ? 4 : -2) : 0), side));
+    at += v.gap * ((i + 1) % v.breath ? 1 : 2.2);
+  }
 }

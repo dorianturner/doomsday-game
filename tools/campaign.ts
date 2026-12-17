@@ -4,9 +4,9 @@ import {
   bailedOut,
   bankDay,
   buyTicket,
-  clash,
   daySeed,
-  grudges,
+  foesOf,
+  friendsOf,
   isLastDay,
   newCampaign,
   nextDay,
@@ -36,7 +36,7 @@ const WAYS: Record<string, { on: (day: number) => Player; refuses?: boolean; mos
   'steady, on a phone': { on: () => PLAYERS.steady, most: 4 },
 };
 console.log(
-  `${runs} stories each. They refuse the second of two promises that clash, say yes to somebody every night, and buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
+  `${runs} stories each. They take every contract, say yes to somebody every night, and buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
 );
 const kept: Record<string, [number, number]> = {};
 for (const [name, way] of Object.entries(WAYS)) {
@@ -44,6 +44,7 @@ for (const [name, way] of Object.entries(WAYS)) {
   const tickets = [0, 0, 0, 0];
   const grimble: Record<string, number> = {};
   let trouble = 0;
+  let pals = 0;
   let bails = 0;
   for (let i = 0; i < runs; i++) {
     const c = newCampaign(i * 101 + 1);
@@ -54,14 +55,15 @@ for (const [name, way] of Object.entries(WAYS)) {
         promises.push({
           client: id,
           visit,
-          taken: !way.refuses && !promises.some((p) => p.taken && clash(p.visit, visit) === 'never'),
+          taken: !way.refuses,
         });
-      trouble += grudges(c, promises).length;
+      trouble += foesOf(c).length;
+      pals += friendsOf(c).length;
       if (bailedOut(c)) bails++;
       const d = play(daySeed(c), way.on(c.day), setupFor(c, promises, way.most));
       if (name === 'steady' || name === 'good')
         for (const j of d.jobs) {
-          const k = `day ${String(c.day).padStart(2)} ${j.client.padEnd(8)} ${j.kind} ${j.target ?? ''} ${j.goal || ''}`;
+          const k = `day ${String(c.day).padStart(2)} ${j.client.padEnd(8)} ${j.kind}`;
           kept[k] ??= [0, 0];
           kept[k][1]++;
           if (j.status === 'kept') kept[k][0]++;
@@ -95,7 +97,7 @@ for (const [name, way] of Object.entries(WAYS)) {
     ' '.repeat(26),
     'tickets 0/1/2/3:',
     tickets.map(pc).join(' '),
-    `| trouble ${(trouble / runs).toFixed(1)}, bailed out ${(bails / runs).toFixed(1)} times a story | Grimble:`,
+    `| friends ${(pals / runs / 10).toFixed(1)} and enemies ${(trouble / runs / 10).toFixed(1)} a day, bailed out ${(bails / runs).toFixed(1)} times a story | Grimble:`,
     Object.entries(grimble)
       .sort((a, b) => b[1] - a[1])
       .map(([k, n]) => `${k}${pc(n)}`)
