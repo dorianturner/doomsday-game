@@ -1,0 +1,136 @@
+import { describe, it, expect } from 'vitest';
+import { apply, createDay, step, asks, tell, openStalls, type Day, type StandId } from '../src/sim/day';
+import { newCampaign, setupFor, visitsToday } from '../src/story/campaign';
+import { DAYS } from '../src/story/days';
+
+// Follow all the instructions, even at zero. Keep the board fully occupied
+// between requests to exercise the drill and Vane's fallback.
+function oblige(d: Day) {
+  const m = d.moment;
+  if (!m) for (const id of d.board) apply(d, { id, type: 'buy' });
+  if (!m || d.t < m.from + 1) return;
+  const id = m.targets[0];
+  if (m.kind === 'race') apply(d, { id, type: d.pos[id]?.dir === 1 ? 'short' : 'buy' });
+  if (m.kind === 'says') apply(d, { id, type: m.dir === 1 ? 'buy' : 'short' });
+  if (m.kind === 'drill') for (const id of d.board) apply(d, { id, type: 'cash' });
+  if (m.kind === 'offer') apply(d, { type: 'answer', n: m.answer });
+}
+
+describe('the score as played', () => {
+  it('introduces the seven performers in order, with room to see their first cue alone', () => {
+    const seen = new Set<StandId>();
+    for (const day of DAYS) {
+      const starts = day.setup.plans.slice().sort((a, b) => a.at - b.at);
+      for (const p of starts) {
+        if (seen.has(p.id)) continue;
+        if (p.id !== 'candle') {
+          expect(p).toBe(starts[0]);
+          expect(starts[1].at - p.at).toBeGreaterThanOrEqual(4);
+        }
+        seen.add(p.id);
+      }
+    }
+    expect([...seen]).toEqual(['harbour', 'candle', 'lemon', 'miracle', 'lifeboat', 'land', 'machine']);
+  });
+  it.each(DAYS.map((_, i) => i + 1))('day %i plays every round through, with two quiet intervals', (day) => {
+    const variants = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const c = { ...newCampaign(seed), day, caller: day === 1 ? null : ('machine' as const) };
+      const setup = setupFor(
+        c,
+        visitsToday(c).map(([client, visit]) => ({ client, visit, taken: true })),
+      );
+      if (day >= 3) setup.foes = ['crumb', 'vane'];
+      const d = createDay(seed, setup);
+      apply(d, { type: 'ring' });
+      expect(openStalls(d)).toEqual(DAYS[day - 1].board);
+      const starts: string[] = [],
+        ends: StandId[] = [],
+        contents: string[] = [];
+      const quiet = [0, 0],
+        waves = [0, 0, 0];
+      const times: Record<string, number> = {};
+      const directions: Record<string, number> = {};
+      const asksMade: Record<string, number> = {};
+      let shortest = Infinity;
+      while (d.phase === 'market') {
+        oblige(d);
+        for (const id of d.board) {
+          const dir = tell(d, id).next;
+          if (dir !== directions[id]) {
+            directions[id] = dir;
+            times[id] = d.t;
+          }
+        }
+        const foe = d.moment?.kind === 'foe' ? d.moment : null;
+        const lawyer = d.stands.lemon;
+        const target = lawyer?.phase === 'gather' ? lawyer.s.target : '';
+        const raised = lawyer?.since;
+        step(d);
+        const n = d.board.filter((id) => asks(d, id)).length;
+        const lull = setup.lulls.findIndex(([a, b]) => d.t >= a && d.t < b);
+        if (lull >= 0 && d.resting && !n) quiet[lull]++;
+        const wave = setup.lulls.filter(([, b]) => b <= d.t).length;
+        waves[wave] = Math.max(waves[wave], n);
+        for (const m of d.moves) {
+          if (m.key.includes(':sued')) {
+            expect(m.id).toBe(target);
+            expect(m.base).toBe(-2);
+            shortest = Math.min(shortest, d.t - raised);
+            continue;
+          }
+          if (/:(crumb|vane)/.test(m.key)) {
+            expect(foe?.targets).toContain(m.id);
+            expect(Math.sign(m.base)).toBe(foe?.dir);
+            shortest = Math.min(shortest, d.t - foe!.from);
+            continue;
+          }
+          if (Math.sign(m.base) !== directions[m.id]) throw Error(m.key + ' wrong at ' + d.t);
+          shortest = Math.min(shortest, d.t - times[m.id]);
+          if (m.key.endsWith(':tide') && !d.stands.harbour.n.len) ends.push('harbour');
+        }
+        for (const e of d.events.splice(0)) {
+          if (e.type === 'start' || (e.type === 'beat' && e.what === 'stops')) starts.push(e.id + ' ' + d.t);
+          if (e.type === 'settle' && (e.id !== 'candle' || e.why === 'good')) ends.push(e.id);
+          if (e.type === 'moment') asksMade[e.m.kind] = (asksMade[e.m.kind] ?? 0) + 1;
+          if (e.type === 'beat') contents.push(e.what + e.dir);
+        }
+      }
+      variants.add(contents.join());
+      expect(shortest).toBeGreaterThanOrEqual(2.5);
+      expect(starts.sort()).toEqual(setup.plans.map((p) => p.id + ' ' + p.at).sort());
+      expect(ends.sort()).toEqual(setup.plans.map((p) => p.id).sort());
+      expect(d.board.every((id) => !tell(d, id).next)).toBe(true);
+      expect(quiet).toEqual(setup.lulls.map(([a, b]) => (b - a) * 10));
+      expect(Math.min(...quiet)).toBeGreaterThanOrEqual(50);
+      expect(Math.min(...waves)).toBeGreaterThan(0);
+      if (day >= 8) expect(waves[2]).toBeGreaterThanOrEqual(4);
+      for (const j of d.jobs) {
+        if (j.kind !== 'cat') expect(asksMade[j.kind], j.kind + ' seed ' + seed).toBeGreaterThanOrEqual(j.need);
+        expect(j.status).toBe('kept');
+      }
+      if (day > 1) expect(d.task?.status).toBe('kept');
+    }
+    if (day > 1) expect(variants.size).toBeGreaterThan(1);
+  });
+  it('finishes even the longest drawing and omits rounds that would be cut off', () => {
+    const d = createDay(1, {
+      ...setupFor({ ...newCampaign(1), day: 10 }),
+      seconds: 22,
+      plans: [
+        { id: 'machine', at: 1, n: { quits: 99 }, s: { pic: 'cat' } },
+        { id: 'land', at: 7 },
+        { id: 'harbour', at: 16 },
+        { id: 'miracle', at: 12 },
+        { id: 'lemon', at: 18.1 },
+        { id: 'lifeboat', at: 12 },
+        { id: 'candle', at: 2, n: { leanAt: 4 } },
+      ],
+    });
+    apply(d, { type: 'ring' });
+    while (d.phase === 'market') step(d);
+    expect(d.events.filter((e) => e.type === 'start')).toHaveLength(1);
+    expect(d.events.filter((e) => e.type === 'beat').map((e) => e.what)).toEqual([...Array(7).fill('line'), 'signed']);
+    expect(d.board.every((id) => !tell(d, id).next)).toBe(true);
+  });
+});

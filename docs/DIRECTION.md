@@ -18,7 +18,7 @@
 | **The paper**        | One headline, and the deals at today's stalls                                                                                   | What your chips will do there                                              |
 | **The waiting room** | Your colleagues first, then the phone if you signed something, then faces and names. You see everybody, and then there's a bell | What else you'll be doing while you trade, and who's on your side          |
 | **The bell**         | Pounds go in, five chips come out                                                                                               | What a chip is worth today                                                 |
-| **The pit**          | Three stalls at first, up to seven as your pile grows. Read the picture, put chips on, get out                                  | Chips and promises                                                         |
+| **The pit**          | Two to seven stalls at the bell. Buy, Short or Out. More live positions multiply wins and losses                                  | Chips and promises                                                         |
 | **The count**        | Where every chip came from, one stall at a time                                                                                 | Who gets a seat on the ship                                                |
 | **After hours**      | Four doors, and you can only go through one. Then two front pages                                                               | A deal at one stall, for a day or two, and who'll be on the phone tomorrow |
 
@@ -32,12 +32,12 @@ Two on the first day, three on every day after. None of them ever gets in the wa
 
 | Who                                | Wants                                     | So you have to                       |
 | ---------------------------------- | ----------------------------------------- | ------------------------------------ |
-| **Mrs Pellow**, guesthouse         | Her cats minded                           | Keep a chip wherever they sit        |
-| **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | Press nothing while the eye's open   |
+| **Mrs Pellow**, guesthouse         | Her cats minded                           | Hold a position wherever they sit        |
+| **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | No trades while the eye's open   |
 | **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he points at                 |
-| **Father Crumb**                   | Both gods mentioned                       | Leave a pile alone till he says amen |
-| **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get every chip home when he whistles |
-| **Sterling Vane**, your rival      | To be first, and then to be met           | Get a chip down before his hat lands |
+| **Father Crumb**                   | Both gods mentioned                       | Hold your position till amen |
+| **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get Out everywhere at the whistle |
+| **Sterling Vane**, your rival      | To be first, and then to be met           | Get in before his hat lands |
 
 Keep two promises and they're a friend for the rest of the story. Break two and they're an enemy. Saying no is free. What each of those does is in `docs/DESIGN.md`.
 
@@ -84,7 +84,7 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - **Missions that grew a twist**: a second cat, Pip's hat, a second pile to pray over, a charge after the whistle. It got overwhelming, and the owner wants one gimmick each.
 - **Finishing with more than Vane.** He never reacted to anything you did, so it was only trading.
 - **The Assistant.** Robots made the same with it as without.
-- **Half of what Pip held up**: the calculator, the bucket and the watch. Three things are enough to learn, and each is worth a chip.
+- **Half of what Pip held up**: the calculator, the bucket and the watch. Three things are enough to learn, and each is worth two chips.
 
 - **Chip targets from clients** ("win 3 on Candles"), and their tips. They were bookkeeping, and they got in each other's way. Now everybody has a signature mission.
 - **Clients who clash.** The owner didn't want to have to let somebody down by arithmetic.
@@ -110,9 +110,9 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - **A minute's silence.** Too long.
 - Limits on how many people you can see, and skipping people. You see everybody.
 
-## New pit direction (Agreed; staged implementation)
+## The shared pot (Built)
 
-- Railway replaces Dry Land (the save id remains `land`). Its two visible tracks give the sequence of future movements.
-- Miracles has two phases: crowd expectations, then the actual act. A raised-arms reveal follows a full warning. The miracle still gives the magnitude.
-- Next implementation step: replace allocated piles with instant Buy / Out / Short and one shared daily chip pot. Qualifying simultaneous exposures multiply both wins and losses, including wrong positions. No banking button and no position cap. The candidate multipliers for one to seven exposures are 1, 2, 3, 5, 8, 12, 18, subject to balance tests. Dormant positions do not inflate exposure. Zero-pot recovery, deals, missions, tutorial and campaign economy need coherent migration and testing.
-- Author daily event sequences with controlled variations, deliberately interleaving lulls and frenzies. Never shorten the warning window. Preserve the introduction order, but replace the scheduler's decision cap with intentional overlaps. This scheduling work is not yet implemented.
+- All of today's stalls are available immediately, including on a phone. Each held position with a visible move counts once. The multiplier rises from ×1 to ×8. A wrong position counts too.
+- Grimble Rail keeps the save id `land`. Two tracks show the train order. At Barry's, the congregation moves the price first. The curtain shows what will happen after he raises his arms.
+- Ten scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.
+- See [Design](DESIGN.md) for the payouts, deals and promises. The owner's playtest will decide how the curve, sound and busiest moments feel.

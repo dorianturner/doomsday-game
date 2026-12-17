@@ -4,12 +4,12 @@ import type { ClientId, Job } from '../sim/types';
 
 /** What to do, in one line. */
 export const TASK: Record<ClientId, string> = {
-  pellow: 'Keep a chip by the cat',
-  hoshino: 'Press nothing while the eye is open',
+  pellow: 'Hold a position by the cat',
+  hoshino: 'Don’t trade while the eye is open',
   pip: 'Do what Pip points at',
-  crumb: 'Leave the pile alone till amen',
-  thrupp: 'Whistle: get every chip home',
-  vane: 'Get a chip down before Vane’s hat lands',
+  crumb: 'Hold your position till amen',
+  thrupp: 'At the whistle, Out of everything',
+  vane: 'Get in before Vane’s hat lands',
 };
 const times = (n: number): string => ['', 'Once', 'Twice', '3 times', '4 times'][n] ?? `${n} times`;
 /** How it works: how much of it, and how long you get. */

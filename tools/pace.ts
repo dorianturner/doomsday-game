@@ -5,8 +5,20 @@ import { newCampaign, setupFor } from '../src/story/campaign';
 export function pace(
   day: number,
   runs = 40,
-): { every: number; lasts: number; quickest: number; together: number; thirds: number[] } {
+): {
+  every: number;
+  lasts: number;
+  quickest: number;
+  together: number;
+  thirds: number[];
+  peak: number;
+  overload: number;
+  quiet: number;
+} {
   const long: number[] = [];
+  let peak = 0,
+    overload = 0,
+    quiet = 0;
   let secs = 0;
   let busy = 0;
   let both = 0;
@@ -14,8 +26,6 @@ export function pace(
   for (let seed = 1; seed <= runs; seed++) {
     const d = createDay(seed, setupFor({ ...newCampaign(seed), day }));
     apply(d, { type: 'ring' });
-    // As if you were doing well enough to have opened a few more.
-    if (day > 3) d.opened = Math.min(d.board.length, day < 7 ? 4 : 6);
     const since: Record<string, number> = {};
     while (d.phase === 'market') {
       step(d);
@@ -28,6 +38,9 @@ export function pace(
           thirds[Math.min(2, Math.floor((since[id] / d.setup.seconds) * 3))] += 1 / runs;
           delete since[id];
         }
+      peak = Math.max(peak, now.length);
+      if (now.length >= 4) overload++;
+      if (d.resting && !now.length) quiet++;
       if (now.length) busy++;
       if (now.length > 1) both++;
     }
@@ -37,9 +50,12 @@ export function pace(
   return {
     every: secs / long.length,
     lasts: long[Math.floor(long.length / 2)],
-    quickest: long[Math.floor(long.length * 0.05)],
+    quickest: long[0],
     together: both / Math.max(1, busy),
     thirds,
+    peak,
+    overload: overload / 10 / runs,
+    quiet: quiet / 10 / runs,
   };
 }
 
@@ -47,6 +63,30 @@ if (process.argv[1]?.endsWith('pace.ts'))
   for (let day = 1; day <= 10; day++) {
     const p = pace(day);
     console.log(
-      `day ${String(day).padStart(2)}: something to decide every ${p.every.toFixed(1)}s, for ${p.lasts.toFixed(1)}s (the quickest ${p.quickest.toFixed(1)}s). Two at once ${Math.round(p.together * 100)}% of the time. By thirds of the day: ${p.thirds.map((n) => n.toFixed(1)).join(', ')}`,
+      `day ${String(day).padStart(2)}: something to decide every ${p.every.toFixed(1)}s, for ${p.lasts.toFixed(1)}s (the quickest ${p.quickest.toFixed(1)}s). Two at once ${Math.round(p.together * 100)}% of the time. Peak ${p.peak}, 4+ for ${p.overload.toFixed(1)}s, quiet lulls ${p.quiet}s. By thirds of the day: ${p.thirds.map((n) => n.toFixed(1)).join(', ')}`,
     );
   }
+
+// npm run pace -- trace 10 12 prints the first visible frame, the last
+// payable beat, and simultaneous requests. Read actual events, never plans.
+function trace(day: number, seed: number) {
+  const d = createDay(seed, setupFor({ ...newCampaign(seed), day }));
+  apply(d, { type: 'ring' });
+  let previous = '';
+  while (d.phase === 'market') {
+    step(d);
+    const hot = d.board.filter((id) => asks(d, id)).join(' ');
+    const beats: string[] = [];
+    for (const e of d.events.splice(0)) {
+      if (e.type === 'beat') beats.push(e.id + ' ' + e.what);
+      if (e.type === 'start' || e.type === 'settle') beats.push(e.id + ' ' + e.type);
+      if (e.type === 'lull' || e.type === 'bell') beats.push(e.type);
+    }
+    if (!d.stands.harbour?.n.len && d.moves.some((m) => m.key.endsWith(':tide'))) beats.push('harbour end');
+    if (hot !== previous || beats.length)
+      console.log(d.t.toFixed(1).padStart(5), beats.join(', ').padEnd(38), '|', hot);
+    previous = hot;
+  }
+}
+if (process.argv[1]?.endsWith('pace.ts') && process.argv[2] === 'trace')
+  trace(Number(process.argv[3] ?? 10), Number(process.argv[4] ?? 1));

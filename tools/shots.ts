@@ -7,7 +7,7 @@ import { chromium, type Page } from 'playwright';
 import { createServer } from 'vite';
 
 const sizes = { desktop: [1280, 720], phone: [390, 780] } as const;
-const server = await createServer({ server: { port: 5199 }, logLevel: 'error' });
+const server = await createServer({ server: { port: 5199, hmr: false }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 mkdirSync('shots', { recursive: true });
@@ -24,7 +24,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   const p = await browser.newPage({ viewport: { width, height } });
   p.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   await p.addInitScript(() => ((window as any).__manual = true));
-  await p.goto('http://localhost:5199/');
+  await p.goto(server.resolvedUrls!.local[0]);
   await p.waitForFunction(() => 'game' in window);
   await p.evaluate(() => ((window as any).game.session.forcedSeed = 11));
   let n = 0;
@@ -77,6 +77,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
         const r = b.getBoundingClientRect();
         if (r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.left < -1)) out.push('off the edge: ' + (b.id || b.textContent.slice(0, 30)));
         if (b.tagName === 'BUTTON' && b.textContent.trim() && !b.matches('.door') && b.scrollWidth > b.clientWidth + 2) out.push('words cut off: ' + (b.id || b.textContent.slice(0, 30)));
+      }
+      const m = document.querySelector('#moment:not([hidden])');
+      if(m){
+        const {x,y,w,h}=game.view.self.box;
+        if(m.getBoundingClientRect().bottom>y+h-Math.min(h*.44,w*.25)+2)out.push('visitor over the pot');
       }
       return out;
     })()`);
@@ -247,7 +252,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await shot('paper-day-nine');
   await p.click('#down');
   await p.evaluate(
-    `{ const c = game.session.campaign.clients; c.pellow.bond = -2; c.vane.bond = 2; c.hoshino.bond = -1; c.crumb.bond = 1; c.thrupp.bond = 0;
+    `{ const c = game.session.campaign.clients; c.pellow.bond = -2; c.vane.bond = 2; c.hoshino.bond = -2; c.crumb.bond = 1; c.thrupp.bond = 0;
       game.session.campaign.deals = { candle: { deal: 'tidy', from: 9, until: 9, gift: false }, lifeboat: { deal: 'hungry', from: 9, until: 10, gift: true } }; }`,
   );
   await pass(p, 1);
@@ -288,24 +293,23 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#shut');
   await pass(p, 0.5);
   if ((await ev<number>(`${D}.t`)) === paused) errors.push(`${name}: the pit never started again`);
-  await p.evaluate(`${D}.hand = 16`);
 
   // Every stall, up close and busy. Passed as text, because the tool that runs this file rewrites functions.
   const seen = new Set<string>();
   for (let i = 0; i < 900 && (await scene(p)) === 'pit' && (await ev<string>(`${D}.phase`)) === 'market'; i++) {
     await p.evaluate(`{
       const d = game.session.day;
-      for (const id of d.board.slice(0, d.opened)) {
+      for (const id of d.board) {
         const s = d.stands[id], age = d.t - s.since;
         const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
         const short = id === 'harbour' ? (s.n.still ? s.n.next : s.n.dir) < 0 : id === 'land';
-        if ((d.pos[id]?.at.length ?? 0) < 3 && (s.phase === 'gather' || (s.phase === 'live' && age < 1))) { b((short ? '#short-' : '#buy-') + id); }
+        if (!d.pos[id] && (s.phase === 'gather' || (s.phase === 'live' && age < 1))) { b((short ? '#short-' : '#buy-') + id); }
         else if (d.pos[id] && (age > 7 || s.phase === 'dazed' || s.phase === 'calm')) b('#cash-' + id);
       }
     }`);
     await pass(p, 0.17);
     const on = await ev<string[]>(
-      `[${D}.moment ? ${D}.moment.kind + '-' + ${D}.moment.who + (${D}.t >= ${D}.moment.at ? '' : '-warning') : '', ${D}.resting ? 'lull' : '', game.view.keith ? 'keith' : '', ...${D}.board.filter(id => ${D}.stands[id].phase === 'live' || ${D}.stands[id].phase === 'dark').map(id => id + '-' + ${D}.stands[id].phase)].filter(Boolean)`,
+      `[${D}.stands.miracle.n.act===2 && ${D}.stands.miracle.phase==='live'?'reveal':'',${D}.t>=94?'finale':'',${D}.moment ? ${D}.moment.kind + '-' + ${D}.moment.who + (${D}.t >= ${D}.moment.at ? '' : '-warning') : '', ${D}.resting ? 'lull' : '', game.view.keith ? 'keith' : '', ...${D}.board.filter(id => ${D}.stands[id].phase === 'live' || ${D}.stands[id].phase === 'dark').map(id => id + '-' + ${D}.stands[id].phase)].filter(Boolean)`,
     );
     for (const k of on)
       if (!seen.has(k)) {
@@ -314,8 +318,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
         await look(`pit-${k}`);
       }
   }
-  if (await ev<boolean>(`document.querySelector('.shutter') !== null && ${D}.opened === ${D}.board.length`))
-    errors.push(`${name}: a stall opened and its shutter stayed down`);
+  if (await ev<boolean>(`document.querySelectorAll('.acts button').length!==21`))
+    errors.push(`${name}: missing controls`);
   await noMoney();
   await pass(p, 2.2);
   await expectScene('count');

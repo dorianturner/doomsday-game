@@ -102,30 +102,6 @@ const PROPS: Record<StandId, Draw> = {
     const still = stopped ? 0.12 : 1;
     for (let i = 1; i < 6; i++) wave(-128, sea + i * 19, 252, t * still + i, '#2c8c88', 1.8);
     wave(-128, sea, 252, t * 1.4 * still, '#a9ece0', 5);
-    if (p.n.sea) {
-      // You can see this one from a long way off.
-      const u = clamp(1 - (p.n.sea - p.now) / 3);
-      const X = 150 - u * 130;
-      const h = 40 + u * 62;
-      pa(
-        `M${X - 40} ${sea + 8}Q${X + 4} ${sea - 8} ${X + 6} ${sea - h}Q${X - 34} ${sea - h + 2} ${X - 30} ${sea - h * 0.5}Q${X - 22} ${sea - h - 34} ${X + 40} ${sea - h - 6}Q${X + 90} ${sea - h * 0.4} 190 ${sea + 8}z`,
-        '#2c8c88',
-      );
-      li(
-        `M${X - 30} ${sea - h * 0.5}Q${X - 22} ${sea - h - 34} ${X + 40} ${sea - h - 6}Q${X + 90} ${sea - h * 0.4} 190 ${sea + 8}`,
-        SOON,
-        6,
-      );
-    }
-    const splash = Math.max(0, p.n.wave ?? 0) * 6;
-    if (splash > 0.15) {
-      // A stray wave: an arm comes down, and the sea goes everywhere.
-      const r = 40 + splash * 70;
-      for (let i = 0; i < 9; i++) {
-        const a = -2.9 + i * 0.33;
-        pa(`M${cx + Math.cos(a) * r} ${sea + Math.sin(a) * r}q-5 12 0 16q6 -4 0 -16z`, '#a9ece0');
-      }
-    }
     x.restore();
     // Still, and about to say which way it's going. You can always see that, however deep it is.
     if (stopped) eyes();
@@ -158,7 +134,7 @@ const PROPS: Record<StandId, Draw> = {
       }
       return;
     }
-    if (!wax) return;
+    if (!wax && !dying) return;
     bx(30, -8 - hgt, 48, hgt, BO);
     bx(58, -8 - hgt, 20, hgt, hK);
     pa(
@@ -219,15 +195,14 @@ const PROPS: Record<StandId, Draw> = {
   miracle(p, t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
     const reveal = on && p.n.act === 2;
-    const strain = reveal ? 1 : 0;
+
     x.save();
-    x.translate(0, strain ? -strain * 14 : 0);
+    x.translate(0, reveal ? -14 : 0);
     face('miracle', -56, 0.86, { mood: on ? (p.n.wire ? 0.6 : -0.7) : 0.1 });
     if (reveal) {
-      const a = 0;
-      li(`M-104 -40L-122 ${-112 + a}M-8 -40L12 ${-112 - a}`, K, 15);
-      el(-122, -120 + a, 10, 13, BO);
-      el(12, -120 - a, 10, 13, BO);
+      li('M-104 -40L-122 -112M-8 -40L12 -112', K, 15);
+      el(-122, -120, 10, 13, BO);
+      el(12, -120, 10, 13, BO);
     }
     x.restore();
     // Backstage. The curtain is always open a little too far.
@@ -257,16 +232,17 @@ const PROPS: Record<StandId, Draw> = {
     // Front of house: big silhouettes. Raised hands or unmistakably folded arms.
     // During the reveal they go still; Barry's raised arms mark the handover to backstage.
     for (let i = 0; i < 4; i++) {
-      const X = -105 + i * 35;
-      const Y = -18 - (reveal ? 0 : Math.sin(t * 5 + i) * 2);
+      const X = -100 + i * 39;
+      const Y = -21 - (reveal ? -9 : Math.sin(t * 5 + i) * 3);
       el(X, Y - 17, 9, 10, BO);
       pa(`M${X - 13} ${Y + 12}Q${X - 12} ${Y - 7} ${X} ${Y - 7}T${X + 13} ${Y + 12}z`, K);
+      if (reveal) continue;
       if (p.n.crowd > 0) {
-        li(`M${X - 7} ${Y}L${X - 16} ${Y - 25}M${X + 7} ${Y}L${X + 16} ${Y - 25}`, BO, 5);
-        el(X - 16, Y - 26, 4, 5, BO);
-        el(X + 16, Y - 26, 4, 5, BO);
+        li(`M${X - 7} ${Y}L${X - 16} ${Y - 36}M${X + 7} ${Y}L${X + 16} ${Y - 36}`, BO, 5);
+        el(X - 16, Y - 37, 5, 7, BO);
+        el(X + 16, Y - 37, 5, 7, BO);
       } else {
-        li(`M${X - 11} ${Y - 3}L${X + 9} ${Y + 5}M${X + 11} ${Y - 3}L${X - 9} ${Y + 5}`, BO, 5);
+        li(`M${X - 15} ${Y - 5}L${X + 12} ${Y + 10}M${X + 15} ${Y - 5}L${X - 12} ${Y + 10}`, BO, 5);
       }
     }
   },
@@ -292,8 +268,8 @@ const PROPS: Record<StandId, Draw> = {
         if (up)
           li(`M${X} ${S + up + 8}V${Y}M${X - 12} ${S + up - 8}L${X} ${S + up + 14}L${X + 12} ${S + up - 8}`, SOON, 5);
       } else {
-        x.strokeStyle = B2;
-        x.lineWidth = 2.2;
+        x.strokeStyle = p.ask ? K : BO;
+        x.lineWidth = 3;
         x.beginPath();
         x.arc(X, S, 7, 0, 7);
         x.stroke();
@@ -326,17 +302,37 @@ const PROPS: Record<StandId, Draw> = {
 
   land(p, _t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
-    face('land', -90, 0.52, { mood: on ? 0.3 : 0 });
+    x.save();
+    x.translate(0, -122);
+    face('land', -80, 0.38, { mood: on ? 0.3 : 0 });
+    x.restore();
+    pa('M-64 -131L-14 -161L36 -131z', K);
+    li('M-64 -131L-14 -161L36 -131M-60 -130H32', BO, 3);
+    el(-14, -143, 8, 8, BO);
+    li('M-14 -149v6l4 2', K, 2);
+    for (const [X, Y, sign] of [
+      [-114, -90, 1],
+      [114, -28, -1],
+    ]) {
+      x.save();
+      x.translate(X, Y);
+      x.scale(1, sign);
+      pa('M0 -14L-10 6H10z', BO);
+      x.restore();
+    }
     // Opposite directions, on separate tracks. Distance to each signal encodes time.
     for (const Y of [-92, -30]) {
       for (let X = -105; X < 116; X += 15) li(`M${X} ${Y - 5}v22`, B3, 2);
       li(`M-110 ${Y}H115M-110 ${Y + 10}H115`, BO, 2.5);
     }
-    for (const [X, Y] of [[102, -92], [-102, -30]]) {
+    for (const [X, Y] of [
+      [102, -92],
+      [-102, -30],
+    ]) {
       bx(X - 2, Y - 29, 5, 36, R);
       el(X, Y - 29, 7, 7, SOON);
     }
-    li('M-110 -114h25m-7 -7l7 7l-7 7M110 -52h-25m7 -7l-7 7l7 7', BO, 3);
+
     if (!on) return;
     const order = p.s.trains ?? '';
     const first = p.n.train ?? 0;
@@ -344,14 +340,16 @@ const PROPS: Record<StandId, Draw> = {
       const incoming = order[i] === '+';
       const dir = incoming ? 1 : -1;
       const remain = p.n.next + (i - first) * RAIL_GAP - p.now;
-      const X = dir * (88 - clamp(remain / 17) * 182);
+      const X = dir * (82 - remain * 11.5);
       const Y = incoming ? -92 : -30;
       x.save();
       x.translate(X, Y);
       x.scale(dir, 1);
-      bx(-15, -22, 28, 20, K);
+      bx(-16, -24, 30, 23, BO);
+      bx(-14, -22, 26, 20, K);
       bx(-13, -19, 9, 8, BO);
-      bx(6, -30, 5, 9, K);
+      bx(6, -32, 6, 10, BO);
+      bx(3, -34, 12, 4, BO);
       pa('M13 -17l8 7l-8 5z', BO);
       el(-9, 0, 5, 5, BO);
       el(7, 0, 5, 5, BO);
@@ -545,77 +543,25 @@ function trim(by: Power, w: number, t: number): void {
   }
 }
 
-/* ---------- your chips ---------- */
-
-/**
- * A row of chips along the bottom of the window, face up. The last one is never quite finished: winning fills a new one like a
- * clock face, and when it's full it's yours. Losing drains one the same way. Bone if you bought, black and red if you shorted.
- */
-function pile(p: PitStand, half: number): void {
-  if (!p.dir) return;
-  const up = p.dir > 0;
-  const full = Math.floor(p.exact + 1e-6);
-  const part = p.exact - full;
-  const won = p.exact > p.placed;
-  const shown = full + (part > 0.02 ? 1 : 0);
-  const r = 21;
-  const step = Math.min(r * 2 + 4, (half * 2 - 60) / Math.max(1, shown));
-  const x0 = -((Math.max(1, shown) - 1) * step) / 2 + 12;
-  const Y = UNDER - r - 5;
-  const pop = clamp(1 - (clock.now - p.popAt) / 0.35);
-  const face = (X: number, k: number): void => {
-    el(X, Y, r * k, r * k, up ? BO : K);
-    for (let i = 0; i < 8; i++) {
-      x.strokeStyle = R;
-      x.lineWidth = r * 0.2 * k;
-      x.beginPath();
-      x.arc(X, Y, r * 0.88 * k, i * 0.785, i * 0.785 + 0.4);
-      x.stroke();
-    }
-    x.strokeStyle = K;
-    x.lineWidth = 2.5;
+// The only unfinished chip here is the signed fraction still to reach the pot.
+function feedback(p: PitStand, half: number) {
+  if (p.carry) {
+    const X = half - 29;
+    el(X, 26, 21, 21, K);
     x.beginPath();
-    x.arc(X, Y, r * k + 1, 0, 7);
+    x.arc(X, 26, 18, 0, TAU);
+    x.strokeStyle = B2;
+    x.lineWidth = 2;
     x.stroke();
-  };
-  const slice = (X: number, c: string): void => {
-    x.fillStyle = c;
     x.beginPath();
-    x.moveTo(X, Y);
-    x.arc(X, Y, r, -TAU / 4, -TAU / 4 + TAU * part);
-    x.fill();
-  };
-  write(up ? '▲' : '▼', x0 - step / 2 - 20, Y + 10, 30, up ? BO : LOSS);
-  if (p.deal === 'matched') {
-    // The Council's, beside yours. It goes first.
-    const X = x0 - step / 2 - 56;
-    el(X, Y, 16, 16, OWN.council);
-    x.strokeStyle = K;
-    x.lineWidth = 4;
-    x.setLineDash([6, 5]);
-    x.stroke();
-    x.setLineDash([]);
-    write('+1', X, Y + 7, 19, K, OWN.council);
-  }
-  for (let i = 0; i < full; i++) face(x0 + i * step, i === full - 1 ? 1 + pop * 0.35 : 1);
-  if (part <= 0.02) return;
-  const X = x0 + full * step;
-  el(X, Y, r + 1, r + 1, K);
-  if (won) slice(X, GAIN);
-  else {
-    face(X, 1);
-    // What's gone is gone red.
-    x.fillStyle = LOSS;
-    x.beginPath();
-    x.moveTo(X, Y);
-    x.arc(X, Y, r, -TAU / 4 + TAU * part, TAU * 0.75);
+    x.moveTo(X, 26);
+    x.arc(X, 26, 17, -TAU / 4, TAU * (Math.abs(p.carry) - 0.25));
+    x.fillStyle = p.carry > 0 ? GAIN : LOSS;
     x.fill();
   }
-  x.strokeStyle = won ? GAIN : LOSS;
-  x.lineWidth = 3.5;
-  x.beginPath();
-  x.arc(X, Y, r, 0, 7);
-  x.stroke();
+  if (clock.now - p.popAt < 0.9) {
+    write((p.gain > 0 ? '+' : '−') + Math.abs(p.gain), 0, 39, 46, p.gain > 0 ? GAIN : LOSS, K);
+  }
 }
 
 /* ---------- the people ---------- */
@@ -699,14 +645,14 @@ function umbrella(p: PitStand, t: number, dt: number, half: number): void {
   if (view.keith?.at !== p.id) return;
   if (keith.at !== p.id) Object.assign(keith, { at: p.id, x: -half - 60 });
   // On the seller's side, so he's never in front of anything you need to see.
-  const goal = -half + 56;
+  const goal = -half + 39;
   const gap = goal - keith.x;
   keith.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * 420);
   const run = Math.abs(gap) > 4;
   const up = view.keith.dir > 0;
   x.save();
   x.translate(keith.x, 26 - (run ? Math.abs(Math.sin(t * 14)) * 9 : 0));
-  x.scale(0.8, 0.8);
+  x.scale(0.64, 0.64);
   pa('M-20 40C-20 10 -13 2 0 2S20 10 20 40z', BO);
   pa('M2 2C14 3 20 12 20 40H6z', hK);
   el(0, -12, 13, 15, '#e9e0c8');
@@ -790,7 +736,8 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
   // Pip's is bigger than anybody's, because he asked for it to be.
   const r = m.kind === 'says' ? 48 : 37;
   x.save();
-  x.translate(-half + r + 12, up + r + 40);
+  x.translate(-half + 28, up + 28);
+  x.scale(0.53, 0.53);
   el(0, 0, r, r, K);
   x.strokeStyle = B3;
   x.lineWidth = 7;
@@ -828,16 +775,6 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
     // Four claw marks.
     for (let i = 0; i < 4; i++) li(`M${-15 + i * 9} ${-18 + i * 2}q-6 16 1 32`, LOSS, 5);
   }
-  if (m.kind === 'says') {
-    // And a great big finger, pointing down at the button. It stays on the seller's side, out of the way of the picture.
-    x.translate(0, r + 74 + Math.sin(t * 9) * 5);
-    x.rotate(-TAU / 4);
-    x.scale(0.72, 0.72);
-    const hand = 'M0 0l22 -17v9h44q9 0 9 8t-9 9h-5q5 12 -8 12q2 8 -10 8h-17q-12 0 -14 -12z';
-    pa(hand, BO);
-    li(hand, K, 3);
-    bx(73, -14, 14, 40, OWN.pip);
-  }
   x.restore();
 }
 
@@ -854,9 +791,8 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   last = clock.now;
   bx(0, 0, o.W, o.H, K);
   for (const p of view.pit) if (p.box.w) stall(p, t, dt, o.look);
-  if (view.self.box.w) self(t, o.look);
   race(t);
-  fly();
+  if (view.self.box.w) self(t, o.look);
 }
 
 function stall(p: PitStand, t: number, dt: number, look: number): void {
@@ -901,8 +837,8 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   if (p.eyed) {
     // Pip is looking over here, and that's what's in his hand.
     x.save();
-    x.translate(half - 36, up + 42);
-    x.scale(0.72, 0.72);
+    x.translate(half - 28, up + 27);
+    x.scale(0.56, 0.56);
     held(p.eyed, 0, 0, t);
     x.restore();
   }
@@ -913,17 +849,17 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   li(`M${-w} -2H${w}`, p.dir ? (p.dir > 0 ? BO : R) : B2, p.dir ? 6 : 3);
   if (p.by) trim(p.by, w, t);
 
-  crowd(p, t, dt, half);
+  if (p.id !== 'miracle' && p.id !== 'land') crowd(p, t, dt, half);
   umbrella(p, t, dt, half);
   for (let i = 0; i < p.cat; i++) cat(-half + 36 + i * 52, -2, t, p.mark?.who === 'pellow');
-  if (p.phase === 'calm' && !p.dir && !p.cat && !p.mark) {
+  if (p.phase === 'calm' && !p.eyed && !p.dir && !p.cat && !p.mark) {
     // Nothing on here. Not worth your eyes.
     x.globalAlpha = 0.6;
     bx(-half, up, half * 2, box.h / z, K);
     x.globalAlpha = 1;
   }
   if (p.mark) mark(p, half, up, t);
-  pile(p, half);
+  feedback(p, half);
   x.restore();
   if (p.mark?.kind === 'says') {
     x.strokeStyle = OWN.pip;
@@ -931,10 +867,8 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
     x.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
   }
   if (p.dir) {
-    // How you're doing here, big enough to see from the next stall.
-    const by = p.exact - p.placed;
-    x.strokeStyle = Math.abs(by) < 0.08 ? BO : by > 0 ? GAIN : LOSS;
-    x.lineWidth = Math.min(12, 5 + Math.abs(by) * 3);
+    x.strokeStyle = p.exposed ? SOON : B2;
+    x.lineWidth = p.exposed ? 4 : 2;
     x.strokeRect(box.x + x.lineWidth / 2, box.y + x.lineWidth / 2, box.w - x.lineWidth, box.h - x.lineWidth);
   }
 }
@@ -942,7 +876,7 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
 /** Your corner: what's at the window, the stopwatch, and the chips in your hand. */
 function self(t: number, look: number): void {
   const { box, left, chips } = view.self;
-  const strip = box.h < 150;
+
   x.save();
   x.beginPath();
   x.rect(box.x, box.y, box.w, box.h);
@@ -952,21 +886,18 @@ function self(t: number, look: number): void {
   bx(box.x, box.y, box.w, box.h, hB2);
   x.globalAlpha = 1;
   const { x: X, y: Y, w, h } = box;
-  if (strip) {
-    const u = Math.min(h, w * 0.27);
-    eye(X + w * 0.15, Y + h / 2, u * 0.42, t, look);
-    digits(X + w * 0.51, Y + h / 2, u * 0.5, left);
-    token(X + w * 0.85, Y + h / 2, u * 0.44, String(chips));
-  } else {
-    const r = Math.min(w * 0.3, h * 0.27);
-    eye(X + w / 2, Y + r + 14, r, t, look);
-    const row = Y + r * 2 + 14;
-    const rest = Y + h - row;
-    const k = Math.min(rest * 0.42, w * 0.17);
-    const gap = Math.min(w * 0.23, k * 2.1);
-    token(X + w / 2 - gap - k * 0.1, row + rest / 2, k, String(chips));
-    digits(X + w / 2 + gap, row + rest / 2, k * 1.15, left);
-  }
+  // The top portion can host a visitor. The entire lower row stays visible.
+  const band = Math.min(h * 0.44, w * 0.25);
+  const y = Y + h - band / 2;
+  const radius = band * 0.45;
+  const watching = view.cross || view.eyeT > 0.45;
+  eye(X + w * (watching ? 0.8 : 0.5), Y + (h - band) / 2, Math.min(w * 0.17, (h - band) * 0.44), t, look);
+  x.restore();
+  fly();
+  x.save();
+  token(X + w * 0.17, y, radius, String(chips));
+  write('×' + view.self.mult, X + w * 0.46, y + radius * 0.46, radius * 1.5, view.self.mult > 1 ? SOON : BO, K);
+  digits(X + w * 0.79, y, Math.min(radius, w * 0.128), left);
   x.restore();
 }
 
@@ -1075,10 +1006,19 @@ function fly(): void {
     const u = (clock.now - f.at) / FLIGHT;
     if (u < 0) continue;
     const e = u * u * (3 - 2 * u);
-    const mid = (b: Box): [number, number] => [b.x + b.w / 2, b.y + b.h * 0.72];
+    const mid = (b: Box): [number, number] => [
+      b.x + b.w * (b === view.self.box ? 0.17 : 0.5),
+      b.y + b.h * (b === view.self.box ? 0.8 : 0.92),
+    ];
     const [ax, ay] = mid(f.a);
     const [bx_, by] = mid(f.b);
-    chip(lerp(ax, bx_, e) + f.off * 26 * (1 - u), lerp(ay, by, e) - Math.sin(u * 3.14) * 90, 17, 8, f.dark);
+    const X = lerp(ax, bx_, e) + f.off * 22 * Math.sin(u * Math.PI);
+    const Y = lerp(ay, by, e) - Math.sin(u * Math.PI) * 28;
+    // Keep the sellers and their clues clear as chips cross the floor.
+    if (view.pit.some(({ box: b }) => X > b.x - 8 && X < b.x + b.w + 8 && Y > b.y - 6 && Y < b.y + b.h * 0.8)) continue;
+    x.globalAlpha = 0.72;
+    chip(X, Y, 9, 5, f.dark);
+    x.globalAlpha = 1;
   }
 }
 

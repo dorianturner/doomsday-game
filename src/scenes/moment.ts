@@ -1,7 +1,7 @@
 import { $, clamp, esc } from '../ui/dom';
 import { ownerMark, stallIcon } from '../ui/drawings';
 import { session } from '../app/session';
-import { apply, deal, highTide, ledger } from '../sim/day';
+import { apply, exposed, deal, highTide, ledger } from '../sim/day';
 import { stand, type StandId } from '../sim/content';
 import type { Day, Moment } from '../sim/types';
 import { client } from '../story/clients';
@@ -26,7 +26,7 @@ function offer(m: Moment, d: Day): string {
     case 'church':
     case 'bay':
       // He can't take what you haven't got.
-      return `<b>${m.who === 'church' ? 'Spare a chip?' : 'It wants feeding'}</b><div><button data-n="0" class="pic" ${d.hand < 1 ? 'disabled' : ''}>${m.who === 'church' ? PLATE : SLOT}</button></div>${d.hand < 1 ? '<small>Nothing in your hand</small>' : ''}`;
+      return `<b>${m.who === 'church' ? 'Spare a chip?' : 'It wants feeding'}</b><div><button data-n="0" class="pic" ${d.hand < 1 ? 'disabled' : ''}>${m.who === 'church' ? PLATE : SLOT}</button></div>${d.hand < 1 ? '<small>Empty pot</small>' : ''}`;
     default: {
       const what = stand(m.pictures[m.answer]).short;
       return `<b>Human? Pick ${esc(what)}</b><div>${m.pictures.map((id, i) => b(i, stallIcon(id), 'shot')).join('')}</div>`;
@@ -38,17 +38,17 @@ function words(m: Moment, d: Day): string {
   const names = m.targets.map((id) => stand(id).short).join(' and ');
   switch (m.kind) {
     case 'still':
-      return d.t < m.at ? 'Hands off in a moment…' : 'Press *nothing*';
+      return d.t < m.at ? 'Hands off in a moment…' : 'No *trades*';
     case 'says':
       return `${m.dir > 0 ? 'Buy' : 'Short'} ${names}!`;
     case 'grace':
       return `Leave ${names} alone`;
     case 'drill':
-      return 'Everybody *home*!';
+      return 'All positions *Out*!';
     case 'race':
-      return `Beat him to *${names}*!`;
+      return d.pos[m.targets[0]] ? `Switch or re-enter *${names}*!` : `Beat him to *${names}*!`;
     default:
-      return m.who === 'hoshino' && d.t >= m.at ? 'Don’t put anything *down*' : client(m.who as never).foe;
+      return m.who === 'hoshino' && d.t >= m.at ? 'Buy or Short costs 1' : client(m.who as never).foe;
   }
 }
 
@@ -119,16 +119,21 @@ export function due(d: Day, id: StandId): string {
     case 'penance':
       return l.saved ? good(`+${l.saved}`) : '';
     case 'multi': {
-      const n = Math.min(3, Object.keys(d.pos).filter((k) => k !== id).length);
+      const n = Math.min(3, d.board.filter((k) => k !== id && exposed(d, k)).length);
       return n ? good(`+${n}`) : bad('−1');
     }
     case 'tidy':
-      // A jar, filling up or running out, like the last chip in a pile.
-      return `<i class="jar ${l.jar < 0 ? 'bad' : ''}" style="--u:${Math.round(Math.abs(l.jar) * 100)}%"></i>`;
+      return good('save 2') + bad('−1');
+    case 'matched':
+      return good('×1½') + bad('−2');
+    case 'rounded':
+      return good('×1½') + bad('×1¼');
+    case 'deep':
+      return good('max +4') + bad('×1½');
     case 'hungry':
       return l.run ? good(`+${Math.min(3, l.run)}`) + bad(`−${l.extra + 1}`) : '';
     case 'tide':
-      return highTide(d) ? good('+2') : '';
+      return highTide(d) ? good('+2') : bad('−1');
     default:
       return '';
   }

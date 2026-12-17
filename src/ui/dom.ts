@@ -11,7 +11,7 @@ export function money(v: number): string {
   v = Math.round(v);
   const a = Math.abs(v);
   const s = v < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}£${Number((a / 1e6).toFixed(2))}m`;
+  if (a >= 1e6) return `${s}£${Number((a / 1e6).toFixed(3))}m`;
   if (a >= 1e3) return `${s}£${Math.round(a / 1e3)}k`;
   return `${s}£${a}`;
 }

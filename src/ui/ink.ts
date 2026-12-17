@@ -155,5 +155,5 @@ export const token = (X: number, Y: number, r: number, n: string): void => {
   x.font = `700 ${r * (n.length > 2 ? 0.8 : 1.12)}px "Grenze Gotisch", serif`;
   x.textAlign = 'center';
   x.fillStyle = K;
-  x.fillText(n, X, Y + r * 0.36);
+  x.fillText(n, X, Y + r * (n.length > 2 ? 0.25 : 0.36), r * 1.38);
 };

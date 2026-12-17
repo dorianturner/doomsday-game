@@ -4,10 +4,10 @@
 
 | Part                        | State                                                                                                                                                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Menu, opening, tutorial day | Working. Story mode and Day select. The tutorial teaches buying, cashing out and shorting on Harbour, then leaves you with a candle. No settings or credits.                                                 |
+| Menu, opening, tutorial day | Working. Story mode and Day select. The tutorial teaches buying, cashing out and shorting on Harbour, then overlaps a tide and a candle. No settings or credits.                                                 |
 | Overnight and the paper     | Working. What you did, then one headline and the deals today.                                                                                                                                                |
 | Waiting room                | Six clients with an introduction and a story each, 29 visits, and a signature mission, perk and grudge each. Colleagues every morning. Then the bell.                                                        |
-| The pit                     | Whole chips. Seven stalls in a ring that open as your pile grows, a card each, and every change shown first. Missions, one at a time, in the middle window. Balanced by robots. Not yet played by strangers. |
+| The pit                     | Whole chips. One pot, instant switches, up to seven stalls from the bell. Three waves and two rests. Missions, one at a time, in the middle window. Balanced by robots. Not yet played by strangers. |
 | The count                   | Working. A line for every stall and every promise. The ship comes in on the third night.                                                                                                                     |
 | After hours                 | Four people, eleven deals, one evening a night, two front pages. Rivals answer, and whoever you signed with rings in the morning.                                                                            |
 | Ten days and endings        | All playable. Who sailed, and who runs Grimble.                                                                                                                                                              |
@@ -29,10 +29,10 @@ After that:
 
 ## Open questions
 
-- A steady robot who takes every contract ends with two tickets or three, about even. Is that the right race for people?
+- Steady robots typically get two seats. The best get three. Is that the right race for people?
 - Are three missions at once too many on a busy day?
 - Blessing paid 2 extra at first, and beat everything. At 1 it's level with the rest. Is it still worth signing for?
 - Forgiveness, Penance and Expenses only help if you lose. Robots hardly do. Do people?
 - Are clues drawn clearly enough without words? If not, which stall?
 - When robots see somebody different every night, all four powers tie and nobody runs Grimble. Does somebody playing with a plan win the town?
-- A phone stops at four stalls. Robots earn about the same there. Do people?
+- Can you read the two tracks and Barry’s curtain on a phone with seven stalls open?

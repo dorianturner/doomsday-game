@@ -16,7 +16,7 @@ export const chipIcon = (n: number | string): string => {
   ).join('');
   return svg(
     '0 0 52 52',
-    `<circle cx="26" cy="26" r="25" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/>${edge}<circle cx="26" cy="26" r="18.5" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/><text x="26" y="35" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="27" fill="#0a090b">${n}</text>`,
+    `<circle cx="26" cy="26" r="25" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/>${edge}<circle cx="26" cy="26" r="18.5" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/><text x="26" y="${String(n).length > 2 ? 33 : 35}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="${Math.min(27, 62 / String(n).length)}" fill="#0a090b">${n}</text>`,
     `${n} chip${n === 1 ? '' : 's'}`,
     'chip',
   );

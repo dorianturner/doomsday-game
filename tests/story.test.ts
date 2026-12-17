@@ -34,7 +34,7 @@ import {
   type Promise_,
 } from '../src/story/campaign';
 import { CLIENTS, client, visitOn } from '../src/story/clients';
-import { DAYS, ON_A_PHONE } from '../src/story/days';
+import { DAYS } from '../src/story/days';
 import { Director } from '../src/story/director';
 import { GRIMBLE, MORNINGS, RENAMED, SHIP, TICKETED, epilogue } from '../src/story/lines';
 import { CHIP, TICKETS, buyIn, chipWorth } from '../src/story/money';
@@ -54,7 +54,7 @@ const answer = (c: Campaign, take: (i: number) => boolean): Promise_[] =>
     visit: visitOn(id, c.day)!,
     taken: take(i),
   }));
-/** A quick, clumsy day: buys one chip of whatever starts. */
+/** A quick, clumsy day: buys whatever starts. */
 function work(c: Campaign, promises: Promise_[]): Day {
   const d = createDay(c.seed + c.day, setupFor(c, promises));
   apply(d, { type: 'ring' });
@@ -96,7 +96,7 @@ describe('the ten days', () => {
     for (let i = 1; i < 10; i++) expect(CHIP[i]).toBeGreaterThan(CHIP[i - 1]);
     expect(new Set(DAYS.flatMap((d) => d.board)).size).toBe(STANDS.length);
     DAYS.reduce((a, b) => (expect(b.board.length).toBeGreaterThanOrEqual(a.board.length), b));
-    expect(DAYS[9].board.length).toBe(TUNING.open + TUNING.opensAt.length);
+    expect(DAYS[9].board.length).toBe(STANDS.length);
   });
   it('brings two people on the first morning, and at least three on every one after', () => {
     DAYS.forEach((d, i) => {
@@ -136,7 +136,8 @@ describe('the ten days', () => {
   });
   it('fits on a phone, with nothing missing that anybody asked for', () => {
     const c = { ...newCampaign(1), day: 9 };
-    expect(setupFor(c, [], ON_A_PHONE).board).toHaveLength(ON_A_PHONE);
+    expect(setupFor(c).board).toEqual(DAYS[8].board);
+    expect(setupFor(c).board).toHaveLength(7);
   });
   it('has any day ready to play from the menu', () => {
     for (let day = 1; day <= 10; day++) {
@@ -198,6 +199,8 @@ describe('the ten days', () => {
     });
     expect(Object.keys(next).sort()).toEqual(Object.keys(newCampaign(1)).sort());
     createDay(1, setupFor(next));
+    const seven = { ...sampleDay(9, 42), version: 7, bank: 4567890 };
+    expect(upgrade(JSON.parse(JSON.stringify(seven)))).toEqual({ ...seven, version: newCampaign(1).version, seen: [] });
     expect(upgrade(null)).toBeNull();
     expect(upgrade({ hello: 1 })).toBeNull();
   });
@@ -220,7 +223,7 @@ describe('the tutorial', () => {
         const c: Command = { type: u.do === 'close' ? 'cash' : u.do, id: u.id };
         expect(director.allows(c)).toBe(true);
         expect(apply(day, c)).toBe(true);
-        // Nobody stops you putting down the other two.
+        // Repeated presses are harmless.
         for (let i = 0; u.do !== 'close' && i < 2; i++) apply(day, c);
       } else step(day);
       director.feed(day, day.events.splice(0));
@@ -250,10 +253,27 @@ describe('the tutorial', () => {
   it('teaches buying, cashing out and shorting, and never gets stuck', () => {
     const { day, asked, at } = obey();
     expect(asked.slice(0, 5)).toEqual(['buy harbour', 'close harbour', 'short harbour', 'close harbour', 'buy candle']);
+    expect(asked.slice(5)).toEqual(['short harbour', 'close harbour', 'close candle']);
+    expect(day.net.harbour).toBe(8);
+    expect(day.net.candle).toBeGreaterThanOrEqual(4);
     // You get to ride each move before you're told to get out.
     expect(at[1] - at[0]).toBeGreaterThan(8);
     expect(at[3] - at[2]).toBeGreaterThan(8);
     expect(day.phase).toBe('done');
+  });
+  it('never waits for a redundant button press or asks for the first Buy on a later fall', () => {
+    const d = createDay(1, setupFor(newCampaign(1)));
+    const director = new Director(TUTORIAL.beats);
+    apply(d, { type: 'ring' });
+    apply(d, { id: 'harbour', type: 'buy' });
+    apply(d, { id: 'candle', type: 'buy' });
+    while (d.t < 38) {
+      if (d.t === 7) apply(d, { id: 'harbour', type: 'cash' });
+      if (d.t === 36) apply(d, { id: 'harbour', type: 'short' });
+      step(d);
+      director.feed(d, d.events.splice(0));
+      expect(director.blocked).toBeNull();
+    }
   });
   it('makes you money if you just do as you are told', () => {
     const { day } = obey();

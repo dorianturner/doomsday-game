@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 
 const server = process.argv[2] ? null : await preview({ preview: { port: 5198 }, logLevel: 'error' });
-const address = process.argv[2] ?? 'http://localhost:5198/';
+const address = process.argv[2] ?? server!.resolvedUrls!.local[0];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors: string[] = [];
@@ -67,7 +67,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       if (d.moment?.kind === 'says') b((d.moment.dir > 0 ? '#buy-' : '#short-') + d.moment.targets[0]);
       if (d.moment?.kind === 'race') b('#buy-' + d.moment.targets[0]);
       if (d.moment?.kind === 'still') return 'still';
-      for (const id of d.board.slice(0, d.opened)) {
+      for (const id of d.board) {
         const s = d.stands[id], age = d.t - s.since;
         if (!d.pos[id] && s.phase === 'gather') b((id === 'land' ? '#short-' : '#buy-') + id);
         else if (d.pos[id] && (age > 6 || s.phase === 'dazed' || s.phase === 'calm')) b('#cash-' + id);

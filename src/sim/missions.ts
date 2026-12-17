@@ -4,26 +4,16 @@
  *
  * Moments come one at a time, so nobody's can get in the way of anybody else's. And nothing here ever stops you cashing out.
  */
-import { MISSIONS, SUED, TUNING, type StandId } from './content';
+import { MISSIONS, TUNING, type StandId } from './content';
 import { pick, rnd, shuffle } from './rng';
-import { TICK, full, tell } from './stalls';
-import type { ClientId, Command, Day, DayEvent, Dir, Job, Moment, Stand } from './types';
+import { TICK, intervene, tell } from './stalls';
+import type { ClientId, Command, Day, DayEvent, Dir, Job, Moment } from './types';
 
 const { warn: WARN } = TUNING;
-const up = (d: Day): StandId[] => d.board.slice(0, d.opened);
+const up = (d: Day): StandId[] => d.board;
 const held = (d: Day): StandId[] => d.board.filter((id) => d.pos[id]);
 const secs = (who: ClientId): number => MISSIONS[who].secs;
 export const friend = (d: Day, who: ClientId): boolean => d.setup.friends.includes(who);
-
-/** What day.ts lends us, so that every chip still moves through one place. */
-export interface Till {
-  /** Takes one chip off a pile, wherever it is. */
-  nick(d: Day, id: StandId): void;
-  /** The stall goes, whatever it was doing. */
-  bang(d: Day, s: Stand): void;
-  /** Everybody walks out. */
-  empty(d: Day, s: Stand): void;
-}
 
 /* ---------- before the bell ---------- */
 
@@ -40,7 +30,7 @@ export function arrange(d: Day): void {
   }
   for (const who of shuffle(d.side, setup.foes).slice(0, 2)) list.push({ kind: 'foe', who, at: 0 });
   // The first few things on any day are only the market. After that they're spread out to the end.
-  const from = Math.max(16, setup.wild + 4);
+  const from = setup.visitorsAt ?? 12;
   const mixed = shuffle(d.side, list);
   // They rang this morning, so it comes in the first half, and there's time for a second go.
   if (setup.task) {
@@ -87,7 +77,7 @@ function over(d: Day, good: boolean): void {
   d.moment = null;
   // A breath before the next one.
   const next = d.queue[0];
-  if (next) next.at = Math.max(next.at, d.t + 2);
+  if (next) for (const q of d.queue) q.at = Math.max(q.at, d.t + 1.2);
   d.events.push({ type: 'over', m: { ...m }, good });
 }
 const gift = (d: Day, who: ClientId | Moment['who'] | 'mags', n: number, id?: StandId): void => {
@@ -99,8 +89,6 @@ const gift = (d: Day, who: ClientId | Moment['who'] | 'mags', n: number, id?: St
 export { gift };
 
 /* ---------- moments ---------- */
-
-const biggest = (d: Day): StandId | undefined => held(d).sort((a, b) => d.pos[b]!.at.length - d.pos[a]!.at.length)[0];
 
 /** Opens the next moment, if there's somewhere for it to happen. Returns null to wait a little. */
 function open(d: Day, q: Day['queue'][number]): Moment | null {
@@ -122,34 +110,27 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
       m.until = m.at + secs('hoshino');
       return m;
     case 'says': {
-      // Never something you couldn't do.
-      const id = pick(
-        d.side,
-        up(d).filter((i) => !d.pos[i]),
-      );
-      if (!id || d.hand < 1) return null;
+      const choices = d.board.map((id) => ({ id, dir: tell(d, id).next || ((rnd(d.side) < 0.5 ? 1 : -1) as Dir) }));
+      const available = choices.filter((c) => d.pos[c.id]?.dir !== c.dir);
+      const { id, dir } = pick(d.side, available.length ? available : choices);
       m.targets = [id];
-      // And never straight into something you can already see coming.
-      const { ask, next } = tell(d, id);
-      m.dir = ask && next ? next : rnd(d.side) < 0.5 ? 1 : -1;
+      m.dir = dir;
       m.until = d.t + secs('pip');
       return m;
     }
     case 'race': {
-      // He only wants a stall that's just lit up, and that you haven't got to yet.
-      const id = pick(
-        d.side,
-        up(d).filter((i) => !d.pos[i] && d.lit[i] !== undefined && d.t - d.lit[i] < 0.5),
-      );
-      if (!id || d.hand < 1) return null;
+      const fresh = up(d).filter((i) => d.lit[i] !== undefined && d.t - d.lit[i] < 0.5);
+      const free = fresh.filter((i) => !d.pos[i]);
+      const id = pick(d.side, held(d).length === d.board.length ? fresh : free);
+      if (!id) return null;
       m.targets = [id];
       m.until = d.t + secs('vane');
       return m;
     }
     case 'grace': {
-      const piles = held(d).slice(0, 1);
-      if (!piles.length) return null;
-      m.targets = piles;
+      const positions = held(d).slice(0, 1);
+      if (!positions.length) return null;
+      m.targets = positions;
       m.until = d.t + secs('crumb');
       return m;
     }
@@ -174,7 +155,7 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
 }
 
 function foe(d: Day, m: Moment): Moment | null {
-  const own = biggest(d);
+  const own = held(d)[0];
   switch (m.who) {
     case 'pellow':
     case 'thrupp':
@@ -190,7 +171,8 @@ function foe(d: Day, m: Moment): Moment | null {
       m.at = m.until = d.t + 6;
       return m;
     case 'pip':
-      m.targets = up(d).filter((id) => id !== 'harbour' && id !== 'lemon');
+      m.targets = up(d).filter((id) => id !== 'lemon' && d.stands[id].mobs > 0);
+      if (!m.targets.length) return null;
       m.dir = -1;
       m.at = m.until = d.t + 7;
       return m;
@@ -203,60 +185,36 @@ function foe(d: Day, m: Moment): Moment | null {
   }
 }
 /** It lands, on whoever's still there. */
-function land(d: Day, m: Moment, till: Till): boolean {
-  const hit = m.targets.some((id) => d.pos[id]);
-  switch (m.who) {
-    case 'pellow':
-      for (const id of m.targets) if (d.pos[id]) till.nick(d, id);
-      break;
-    case 'thrupp':
-    case 'crumb':
-      for (const id of m.targets) till.bang(d, d.stands[id]);
-      break;
-    case 'pip':
-      for (const id of m.targets) till.empty(d, d.stands[id]);
-      break;
-    case 'vane': {
-      // He copied you, and now he's dumped it.
-      const s = d.stands[m.targets[0]];
-      const by = m.dir > 0 ? 1 + SUED : 1 - SUED;
-      if (s.id === 'harbour') s.n.wave = by < 1 ? SUED : -SUED;
-      else {
-        s.price *= by;
-        if (s.glide) s.glide = { ...s.glide, a: s.glide.a * by, b: s.glide.b * by };
-      }
-      break;
+function land(d: Day, m: Moment): boolean {
+  if (m.who === 'hoshino') return true;
+  for (const id of m.targets) {
+    if (m.who === 'pellow') {
+      if (d.pos[id]) gift(d, 'pellow', -1, id);
+    } else {
+      const size = m.who === 'pip' ? 1 : m.who === 'vane' ? 2 : 3;
+      intervene(d, d.stands[id], size * (m.who === 'vane' ? m.dir : -1), m.who);
     }
   }
-  return !hit;
+  return !m.targets.some((id) => d.pos[id]);
 }
 
-/* ---------- what you press ---------- */
-
-/** Told about every chip you put down or take back, after it's happened. The chips have already moved: all this can do is mind. */
-export function noticed(d: Day, e: DayEvent): void {
+/** Only a change of position counts as a press. Reversals are one change. */
+export function noticed(d: Day, e: DayEvent) {
   const m = d.moment;
   if (!m || (e.type !== 'put' && e.type !== 'took')) return;
-  const mine = e.type === 'put' || e.why === 'you';
   const j = jobOf(d, m.who);
-  const open = d.t >= m.at;
-  if (m.kind === 'still' && mine && open && j) {
+  if (m.kind === 'still' && d.t >= m.at && j) {
     fail(d, j);
     over(d, false);
-  } else if (m.kind === 'foe' && m.who === 'hoshino' && e.type === 'put' && open) gift(d, 'hoshino', -1);
-  else if (m.kind === 'says' && e.type === 'put' && e.id === m.targets[0] && e.dir === m.dir) {
+  } else if (m.kind === 'foe' && m.who === 'hoshino' && e.type === 'put' && d.t >= m.at) gift(d, 'hoshino', -1);
+  else if (m.kind === 'drill' && !held(d).length) {
     tick(d, m.who);
     over(d, true);
-  } else if (m.kind === 'race' && e.type === 'put' && e.id === m.targets[0]) {
-    // First. Which side you took is your own business.
-    tick(d, m.who);
-    over(d, true);
-  } else if (m.kind === 'grace' && e.type === 'took' && m.targets.includes(e.id)) {
-    if (e.why === 'you' && j) {
+  } else if (m.targets.includes(e.id)) {
+    if (m.kind === 'grace' && j) {
       fail(d, j);
       over(d, false);
-    } else if (!m.targets.some((id) => d.pos[id])) {
-      // It ended by itself. He says amen a bit early.
+    } else if (e.type === 'put' && (m.kind === 'race' || (m.kind === 'says' && e.dir === m.dir))) {
       tick(d, m.who);
       over(d, true);
     }
@@ -300,35 +258,33 @@ function again(d: Day): void {
 
 /* ---------- every tenth of a second ---------- */
 
-export function stepMissions(d: Day, till: Till): void {
+export function stepMissions(d: Day): void {
   cats(d);
   const m = d.moment;
   if (m) {
     if (m.kind === 'drill' && !held(d).length) {
       tick(d, m.who);
       over(d, true);
-    } else if (d.t >= m.until) finish(d, m, till);
+    } else if (m.kind === 'says' && d.pos[m.targets[0]]?.dir === m.dir) {
+      tick(d, m.who);
+      over(d, true);
+    } else if (d.t >= m.until) finish(d, m);
     return;
   }
-  const q = d.queue[0];
-  if (!q || d.t < q.at || d.t > d.setup.seconds - 7) return;
-  // Vane needs something to race you to. Everybody else waits for a gap, so it's never one thing too many.
-  if (q.kind !== 'race' && d.setup.asks < 3 && full(d)) return;
-  const next = open(d, q);
-  if (!next) {
-    // Nowhere for it to happen yet. Let somebody else go first.
-    d.queue.push(d.queue.shift()!);
-    // Vane's on his toes. He goes the moment there's something to go for, and nobody has to wait for him.
-    if (q.kind === 'race') return;
-    d.queue.forEach((x) => (x.at = Math.max(x.at, d.t + 1)));
+  // A waiting visitor (for example Vane between warnings) cannot hold up another.
+  if (d.resting) return;
+  for (const q of d.queue) {
+    if (d.t < q.at) continue;
+    const next = open(d, q);
+    if (!next || next.until > d.setup.seconds) continue;
+    d.queue.splice(d.queue.indexOf(q), 1);
+    d.moment = next;
+    d.events.push({ type: 'moment', m: { ...next } });
     return;
   }
-  d.queue.shift();
-  d.moment = next;
-  d.events.push({ type: 'moment', m: { ...next } });
 }
 
-function finish(d: Day, m: Moment, till: Till): void {
+function finish(d: Day, m: Moment): void {
   switch (m.kind) {
     case 'still':
     case 'grace':
@@ -343,7 +299,7 @@ function finish(d: Day, m: Moment, till: Till): void {
       over(d, false);
       return again(d);
     case 'foe':
-      return over(d, land(d, m, till));
+      return over(d, land(d, m));
   }
 }
 
@@ -351,7 +307,7 @@ function finish(d: Day, m: Moment, till: Till): void {
 function cats(d: Day): void {
   const j = jobOf(d, 'pellow');
   if (!d.cats.length || !j) return;
-  if (d.t < Math.max(6, d.setup.wild - 8)) return;
+  if (d.t < (d.setup.catAt ?? 6)) return;
   d.cats.forEach((c) => {
     if (d.t < c.until) return;
     c.id =
@@ -376,7 +332,11 @@ export function settleJobs(d: Day): void {
   if (d.moment) over(d, false);
   for (const j of d.jobs.filter((x) => x.status === 'open'))
     // If they never got round to asking, that isn't your fault. You did have to turn up, though.
-    if (j.kind !== 'cat' && d.calls.n && j.need - j.have <= d.queue.filter((q) => q.who === j.client).length)
+    if (
+      j.kind !== 'cat' &&
+      Object.keys(d.results).length &&
+      j.need - j.have <= d.queue.filter((q) => q.kind === j.kind).length
+    )
       keep(d, j);
     else fail(d, j);
   if (d.task?.status === 'open') d.task.status = 'missed';

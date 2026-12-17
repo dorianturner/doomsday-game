@@ -145,7 +145,7 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     s.start(t + at);
     s.stop(t + at + len + 0.02);
   };
-  const noise = (f: number, len: number, v: number, at = 0, q = 1) => {
+  const noise = (f: number, len: number, v: number, at = 0, q = 1, rise = 0) => {
     const b = ac.createBuffer(1, Math.max(1, (ac.sampleRate * len) | 0), ac.sampleRate),
       d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
@@ -156,7 +156,8 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     fl.type = 'bandpass';
     fl.frequency.value = f;
     fl.Q.value = q;
-    g.gain.value = v;
+    g.gain.setValueAtTime(rise ? 0 : v, t + at);
+    if (rise) g.gain.linearRampToValueAtTime(v, t + at + rise);
     s.connect(fl).connect(g).connect(dst);
     s.start(t + at);
   };
@@ -286,7 +287,13 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     },
     /** The water going out, or coming in. */
     water: () => {
-      for (let i = 0; i < 14; i++) noise((a > 0 ? 380 + i * 55 : 1100 - i * 55) | 0, 0.5, 0.05, i * 0.2, 0.8);
+      noise(160, 2.3, 0.33, 0, 0.66, 0.68);
+      noise(680, 1.85, 0.14, 0.57, 0.58, 0.13);
+      noise(2900, 2.5, 0.045, 0.66, 0.65, 0.21);
+    },
+    train: () => {
+      o('sine', 330, 294, 0.55, 0.08);
+      o('sine', 494, 440, 0.5, 0.045, 0.04);
     },
     'ask-candle': () => {
       for (let i = 0; i < 6; i++) noise(3200 - i * 260, 0.07, 0.4, i * 0.055, 3);

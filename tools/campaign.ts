@@ -1,4 +1,4 @@
-/** Five kinds of player go through the whole ten days, to show whether the prices are fair and the contracts can be kept. Run `npm run campaign`. */
+/** Different players go through the whole ten days, to show whether the prices are fair and the contracts can be kept. Run `npm run campaign`. */
 import {
   NAMES,
   bailedOut,
@@ -24,8 +24,8 @@ import { ORDER } from '../src/story/powers';
 import { PLAYERS, play, quantiles, type Player } from './bots';
 
 const runs = Number(process.argv[2] ?? 120);
-/** `most` is how many stalls the screen has room for. */
-const WAYS: Record<string, { on: (day: number) => Player; refuses?: boolean; most?: number }> = {
+
+const WAYS: Record<string, { on: (day: number) => Player | 'random'; refuses?: boolean; plain?: boolean }> = {
   'new, and never improves': { on: () => PLAYERS.new },
   'new to steady': { on: (d) => (d < 4 ? PLAYERS.new : d < 7 ? PLAYERS.casual : PLAYERS.steady) },
   casual: { on: () => PLAYERS.casual },
@@ -33,16 +33,28 @@ const WAYS: Record<string, { on: (day: number) => Player; refuses?: boolean; mos
   good: { on: () => PLAYERS.good },
   great: { on: () => PLAYERS.great },
   'steady, refuses everybody': { on: () => PLAYERS.steady, refuses: true },
-  'steady, on a phone': { on: () => PLAYERS.steady, most: 4 },
+  'steady, no deals': { on: () => PLAYERS.steady, plain: true },
+  'steady, trading only': { on: () => PLAYERS.steady, plain: true, refuses: true },
+  'steady, bust first': { on: () => ({ ...PLAYERS.steady, bust: true }), refuses: true, plain: true },
+  'great, trading only': { on: () => PLAYERS.great, plain: true, refuses: true },
+  'cautious, one at once': { on: () => ({ ...PLAYERS.great, eyes: 1 }), refuses: true, plain: true },
+  'buy all': { on: () => ({ ...PLAYERS.new, blind: 1 }), refuses: true, plain: true },
+  'short all': { on: () => ({ ...PLAYERS.new, blind: -1 }), refuses: true, plain: true },
+  random: { on: () => 'random', refuses: true, plain: true },
+  reckless: { on: () => ({ ...PLAYERS.new, eyes: 7, reckless: true }), refuses: true, plain: true },
 };
 console.log(
-  `${runs} stories each. They take every contract, say yes to somebody every night, and buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
+  `${runs} stories each. Unless marked, players through great accept all jobs and a deal each night. Cautious, bust and blind controls trade only. All buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
 );
 const kept: Record<string, [number, number]> = {};
 for (const [name, way] of Object.entries(WAYS)) {
   const made: number[][] = [];
   const tickets = [0, 0, 0, 0];
   const grimble: Record<string, number> = {};
+  const cash: number[] = [],
+    chips: number[] = [];
+  let rescues = 0,
+    recovered = 0;
   let trouble = 0;
   let pals = 0;
   let bails = 0;
@@ -60,7 +72,7 @@ for (const [name, way] of Object.entries(WAYS)) {
       trouble += foesOf(c).length;
       pals += friendsOf(c).length;
       if (bailedOut(c)) bails++;
-      const d = play(daySeed(c), way.on(c.day), setupFor(c, promises, way.most));
+      const d = play(daySeed(c), way.on(c.day), setupFor(c, promises));
       if (name === 'steady' || name === 'good')
         for (const j of d.jobs) {
           const k = `day ${String(c.day).padStart(2)} ${j.client.padEnd(8)} ${j.kind}`;
@@ -68,6 +80,11 @@ for (const [name, way] of Object.entries(WAYS)) {
           kept[k][1]++;
           if (j.status === 'kept') kept[k][0]++;
         }
+      chips.push(d.hand);
+      if (d.bailed) {
+        rescues++;
+        if (d.hand > 5) recovered++;
+      }
       bankDay(c, d, promises);
       for (let p = nextTicket(c); p !== null && c.bank - p >= (isLastDay(c) ? 0 : buyIn(c.day + 1)); p = nextTicket(c))
         if (
@@ -78,13 +95,14 @@ for (const [name, way] of Object.entries(WAYS)) {
         )
           break;
       b.push(c.bank + TICKETS.slice(0, c.tickets.length).reduce((s, t) => s + t, 0));
-      if (!isLastDay(c)) {
+      if (!way.plain && !isLastDay(c)) {
         const who = ORDER[(i + c.day) % 4];
         visitPower(c, who);
         const offer = proposals(c)[who][(i >> 2) % 2];
         if (offer) ring(c, offer);
       }
     } while (nextDay(c));
+    cash.push(c.bank);
     made.push(b);
     tickets[c.tickets.length]++;
     const w = whoRunsGrimble(c) ?? 'nobody';
@@ -92,6 +110,16 @@ for (const [name, way] of Object.entries(WAYS)) {
   }
   const mid = made[0].map((_, day) => (quantiles(made.map((b) => b[day]))[1] / 1e6).toFixed(1).padStart(5));
   const pc = (n: number) => `${Math.round((n / runs) * 100)}%`.padStart(4);
+  console.log(
+    name,
+    'chips',
+    quantiles(chips),
+    'cash £m',
+    quantiles(cash).map((n) => (n / 1e6).toFixed(2)),
+    'recovered/rescues',
+    recovered,
+    rescues,
+  );
   console.log(name.padEnd(26), '£m by each night', mid.join(' '));
   console.log(
     ' '.repeat(26),

@@ -55,12 +55,12 @@ export const CLIENTS: Client[] = [
       'So that’s nearly sorted.',
     ],
     perk: 'Gerald sits by whichever stall starts next',
-    foe: 'The cat is cross with you',
+    foe: 'Get out or Gerald nicks a chip',
     visits: [
       {
         day: 1,
-        says: 'Would you mind Gerald for me? He’s a cat. Keep a chip wherever he sits.',
-        yes: 'Lovely. He likes a warm chip.',
+        says: 'Would you mind Gerald for me? He’s a cat. Trade wherever he sits.',
+        yes: 'Lovely. He likes the company.',
         no: 'Never mind. I’ll put him in the oven. It’s off.',
         kept: 'Cat ‘had a nice time’',
         broken: 'Cat came home cold',
@@ -134,11 +134,11 @@ export const CLIENTS: Client[] = [
       'He isn’t a monster. He’s a very *large* client.',
     ],
     perk: 'The eye looks at whatever can’t wait',
-    foe: 'Touch nothing. It’s looking for you',
+    foe: 'Buy or Short costs 1 when it opens',
     visits: [
       {
         day: 1,
-        says: 'He’ll look in twice today. When the eye opens, please don’t press anything.',
+        says: 'He’ll look in twice today. When the eye opens, please don’t trade.',
         yes: 'I’ll put it in the minutes. I *am* the minutes.',
         no: 'Then I’ll stand in front of it.',
         kept: 'Thing in bay sees nothing wrong',
@@ -148,7 +148,7 @@ export const CLIENTS: Client[] = [
         day: 3,
         after: {
           kept: 'He said the office looked dead. It’s his highest praise.',
-          broken: 'He saw you press something. He’s been asking what it did.',
+          broken: 'He saw you trade. He’s been asking what it did.',
           refused: 'I stood in front of the eye. I’ve gone a bit see-through.',
         },
         life: 'My wife’s sent me a photograph of my house. I’ve pinned it up.',
@@ -211,8 +211,8 @@ export const CLIENTS: Client[] = [
       'Two of them are bears. One’s a lawyer.',
       'I’m going to own everything by bedtime. Not *this* bedtime.',
     ],
-    perk: 'Shutters open 2 chips sooner',
-    foe: 'Free lemonade! Everybody’s leaving',
+    perk: 'Two extra chips at the opening bell',
+    foe: 'Free lemonade! Marked stalls fall',
     visits: [
       {
         day: 2,
@@ -291,11 +291,11 @@ export const CLIENTS: Client[] = [
       'I can’t say no to anybody. I’ve four dogs.',
     ],
     perk: 'Your first lost chip each day comes back',
-    foe: 'The gods are cross. Lightning',
+    foe: 'Lightning. Marked stalls fall',
     visits: [
       {
         day: 3,
-        says: 'I’d like to bless your chips. Leave the pile I’m on till I say amen.',
+        says: 'I’d like to bless your chips. Stay as you are till I say amen.',
         yes: 'Bless you. *Somebody* will.',
         no: 'I’ll bless the stapler.',
         kept: 'Chips blessed, vicar ‘overcome’',
@@ -323,7 +323,7 @@ export const CLIENTS: Client[] = [
           refused: 'I did the goose again. It’s started giving sermons.',
         },
         life: 'One of the gods is staying with me. He’s under the stairs. And over them.',
-        says: 'They’ve both asked to be mentioned. Don’t move the pile. They *look*.',
+        says: 'They’ve both asked to be mentioned. Don’t change sides. They *look*.',
         yes: 'I’ll mention you as well.',
         no: 'I’ll do it in the shower.',
         kept: 'Prayer reaches end',
@@ -347,7 +347,7 @@ export const CLIENTS: Client[] = [
         day: 9,
         after: {
           kept: 'It went well. The moon’s moved, slightly.',
-          broken: 'You took your chips, and they stopped eating. We don’t have a Thursday now.',
+          broken: 'You moved, and they stopped eating. We don’t have a Thursday now.',
           refused: 'I hummed for three hours. They’ve asked me to do it again.',
         },
         life: 'They’ve asked me to marry them. To *each other*. I was relieved.',
@@ -368,12 +368,12 @@ export const CLIENTS: Client[] = [
       'The Ministry sent me here to win a war. They didn’t say with whom.',
       'I’ve been round the town twice. Everyone’s *very* friendly.',
     ],
-    perk: 'His men rescue one pile a day',
-    foe: 'Incoming shell',
+    perk: 'Covers one disaster loss a day',
+    foe: 'Incoming shell. Price falls',
     visits: [
       {
         day: 2,
-        says: 'I want to see a drill. When I blow the whistle, get every chip home.',
+        says: 'I want to see a drill. When I blow the whistle, get out of everything.',
         yes: 'Good man. Stand easy. Not that easy.',
         no: 'I’ll drill the band.',
         kept: 'Colonel’s retreat ‘best ever seen’',
@@ -383,7 +383,7 @@ export const CLIENTS: Client[] = [
         day: 3,
         after: {
           kept: 'Splendid retreat. Nothing to retreat *from*, but splendid.',
-          broken: 'Somebody left a chip out there. We held a service.',
+          broken: 'Somebody stayed in. We held a service.',
           refused: 'I drilled the band. They retreated. They’ve not come back.',
         },
         life: 'There’s a hedge on the east road. It won’t say what it wants.',
@@ -391,7 +391,7 @@ export const CLIENTS: Client[] = [
         yes: 'I’ll warm the whistle.',
         no: 'I’ll whistle to myself.',
         kept: 'Troops home in record time',
-        broken: 'Chip left behind. Flags lowered',
+        broken: 'Trader left behind. Flags lowered',
       },
       {
         day: 5,
@@ -446,7 +446,7 @@ export const CLIENTS: Client[] = [
       'I’ve watched you do this for years. It’s like watching a dog drive.',
       'I could buy you. I’d have to think what to do with you.',
     ],
-    perk: 'Matches your best win each day',
+    perk: 'Matches your best win, up to 5 chips',
     foe: 'Vane’s copied you. Now he’ll dump it',
     visits: [
       {

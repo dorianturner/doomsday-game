@@ -19,7 +19,7 @@ function thick(): number {
 }
 
 export function drawCount(t: number, vw: number, bar: number): void {
-  roof = bar;
+  roof = Math.min(bar, TABLE - 84);
   const c = view.count;
   const h = thick();
   const r = innerWidth < 600 ? 34 : 42;
@@ -36,12 +36,16 @@ export function drawCount(t: number, vw: number, bar: number): void {
 
   const whole = Math.floor(c.chips + 1e-6);
   const bounce = clamp(1 - (clock.now - c.landedAt) / 0.16) * 2.4;
+  // Compress layers for hundreds of chips. Keep the true height and
+  // every top face without drawing thousands of sub-pixel outlines.
+  const stride = Math.max(1, Math.ceil(5 / h));
   for (let i = 0; i < whole; i++) {
     const col = i % c.cols;
     const layer = Math.floor(i / c.cols);
     const lean = Math.sin(t * 1.9 + col) * layer * 0.045 * (c.cols < 2 ? 1 : 0.5);
     const top = i >= whole - c.cols;
-    chip(X(col) + lean + (((i * 37) % 5) - 2) * 0.7, TABLE - 4 - (layer + 1) * h + (top ? bounce : 0), r, h);
+    if (!top && layer % stride !== stride - 1) continue;
+    chip(X(col) + lean + (((i * 37) % 5) - 2) * 0.7, TABLE - 4 - (layer + 1) * h + (top ? bounce : 0), r, h * stride);
   }
   const top = TABLE - 4 - Math.ceil(whole / c.cols) * h;
 

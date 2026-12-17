@@ -7,8 +7,8 @@ import { shift } from './mood';
 import { ORDER } from './powers';
 
 /** Pounds in the bank on the morning of each day, after buying the tickets below. */
-const BANK = [0.5, 1.5, 3.5, 2.1, 5.8, 10.8, 2.2, 8.3, 18.4, 30.4].map((m) => m * 1e6);
-const TICKETS = [0, 0, 0, 1, 1, 1, 2, 2, 2, 2];
+const BANK = [0.1, 0.9, 2.5, 0.7, 3.2, 6.1, 9.2, 13.4, 1.8, 7].map((m) => m * 1e6);
+const TICKETS = [0, 0, 0, 1, 1, 1, 1, 1, 2, 2];
 
 export function sampleDay(day: number, seed: number): Campaign {
   const c = newCampaign(seed);

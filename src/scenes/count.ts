@@ -42,7 +42,8 @@ let left = 0;
 /** Chips on the table from today, and pounds that were there before. */
 let chips = 0;
 let base = 0;
-let gap = 0;
+let gap = 0,
+  batch = 1;
 let next = 0;
 let notes = 0;
 let state: 'full' | 'pouring' | 'cashing' | 'done' = 'full';
@@ -96,7 +97,8 @@ export const count: Scene = {
       state = 'pouring';
       next = clock.now;
       const all = rows.reduce((n, r) => n + Math.abs(r.n), 0);
-      gap = clamp(5 / Math.max(1, all), 0.09, 0.22);
+      batch = Math.max(1, Math.ceil(all / 42));
+      gap = clamp(4 / Math.max(1, all), 0.08, 0.2);
       $('#pour').textContent = 'Skip';
       if (!rows.length) cash();
       else row();
@@ -130,7 +132,7 @@ function tally(): Row[] {
   const bad = [...out, ...people].filter((r) => r.n < 0);
   const good = [...people, ...out].filter((r) => r.n > 0);
   const all = [...bad, ...good];
-  // Last night's company, and anybody who did you a favour. What a cat took is already in the stall's.
+  // Last night's company, and anybody who did you a favour.
   for (const [who, n] of Object.entries(d.gifts))
     if (n && who !== 'mags') {
       const power = POWERS[who as Power];
@@ -142,10 +144,20 @@ function tally(): Row[] {
       if (n < 0) all.unshift(r);
       else all.splice(all.length - out.filter((o) => o.n > 0).length, 0, r);
     }
-  const rest = d.hand - d.setup.chips - all.reduce((n, r) => n + r.n, 0);
+  const rest = d.gifts.mags;
   // Whatever Mags found you.
   if (rest)
     all.splice(bad.length, 0, { pic: '<canvas data-who="mags" data-mood="0"></canvas>', name: 'Mags', n: rest });
+  // Replaying losses first can suggest debt. Bring forward only the
+  // earnings needed to fund them, leaving the largest win until last.
+  let balance = d.setup.chips;
+  for (let i = 0; i < all.length; i++) {
+    if (balance + all[i].n < 0) {
+      const k = all.findIndex((r, j) => j > i && r.n > 0);
+      if (k >= 0) all.splice(i, 0, ...all.splice(k, 1));
+    }
+    balance += all[i].n;
+  }
   return all;
 }
 
@@ -163,13 +175,15 @@ function step(): void {
   const v = view.count;
   const up = r.n > 0;
   next += gap;
-  left -= Math.sign(r.n);
-  chips += Math.sign(r.n);
+  const group = Math.sign(left) * Math.min(Math.abs(left), batch);
+  left -= group;
+  chips += group;
   $(`#tr-${at} b`).textContent = signed(r.n - left);
   const n = Math.max(0, Math.floor(base / worth()) + chips);
   if (up) {
     v.air.push({ at: clock.now, len: FALL, way: 'in', col: (n - 1) % v.cols, off: ((n * 7) % 5) / 2.5 - 0.8 });
-    after(FALL, () => state !== 'done' && land(chips));
+    const arrived = chips;
+    after(FALL, () => state !== 'done' && land(arrived));
     // Every one is a note higher than the last.
     play('chip', Math.min(44, notes++ * 1.6));
   } else {
@@ -179,7 +193,7 @@ function step(): void {
   }
   if (left) return;
   $(`#tr-${at}`).classList.add('in');
-  next += up ? 0.22 : 0.38;
+  next += up ? FALL : 0.22;
   at++;
   if (at < rows.length) {
     left = rows[at].n;
@@ -191,7 +205,7 @@ function land(n: number): void {
   v.chips = Math.max(0, base / worth() + n);
   v.landedAt = clock.now;
   if ($('#left')) $('#left').innerHTML = chipIcon(Math.max(0, n));
-  if (!crossed && v.line && v.chips >= v.line) cross();
+  if (!crossed && v.line && v.chips >= v.line && session.campaign.bank >= v.line * worth()) cross();
 }
 
 /** Chips in, pounds out. */
@@ -259,7 +273,7 @@ function settle(ledger = ''): void {
   const v = view.count;
   v.chips = c.bank / worth();
   v.landedAt = clock.now;
-  if (!crossed && v.line && v.chips >= v.line) cross();
+  if (!crossed && v.line && v.chips >= v.line && session.campaign.bank >= v.line * worth()) cross();
   const best = ledger ? d.calls.best : null;
   const show = (): void => {
     panel(

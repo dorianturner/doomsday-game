@@ -29,7 +29,7 @@ export const size = () => {
   x.setTransform(r, 0, 0, r, 0, 0);
   fx.setTransform(r, 0, 0, r, 0, 0);
   const p = $('#panel');
-  sh = p.hidden ? H : H - p.offsetHeight;
+  sh = p.hidden ? H : Math.max(1, H - p.offsetHeight);
   view.sh = view.sh || sh;
 };
 addEventListener('resize', size);
@@ -104,7 +104,7 @@ const arch = (X: number, w: number, top: number, bot: number) => {
 /** How much of the window the desk leaves clear. The bell hangs in front of the window, so it doesn't count. */
 export const measure = () => {
   const p = $('#panel');
-  sh = p.hidden || p.className === 'belfry' ? H : H - p.offsetHeight;
+  sh = p.hidden || p.className === 'belfry' ? H : Math.max(1, H - p.offsetHeight);
 };
 export function scene() {
   const t = clock.now;

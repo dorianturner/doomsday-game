@@ -25,11 +25,9 @@ export interface PitStand {
   deal: DealId | null;
   /** It wants a decision from you. Its window lights up. */
   ask: boolean;
-  /** What your pile has come to, to the last crumb. */
-  exact: number;
-  /** What your pile is worth, how many you put in, and which way you bet. In chips. */
-  pile: number;
-  placed: number;
+  carry: number;
+  exposed: boolean;
+  gain: number;
   dir: -1 | 0 | 1;
   /** How many of Mrs Pellow's cats are sitting on it. */
   cat: number;
@@ -37,11 +35,9 @@ export interface PitStand {
   mark: { who: ClientId; kind: Moment['kind']; left: number; dir: Dir | 0 } | null;
   /** Pip is looking at it, and this is what he's holding. */
   eyed: string | null;
-  /** The shutter is up. */
-  open: boolean;
   /** Where it is on the screen, in pixels. */
   box: Box;
-  /** When your pile last gained or lost a whole chip there. */
+  /** When you last gained or lost a whole chip there. */
   popAt: number;
   /** When it last went, for the picture of it going. */
   burstAt: number;
@@ -78,7 +74,7 @@ export const view = {
   keith: null as { at: StandId; dir: 1 | -1 } | null,
   keithIn: false,
   /** Your corner of the pit: the stopwatch, and the chips in your hand. */
-  self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0 },
+  self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0, mult: 1 },
   /** Chips on their way between your hand and a stall. */
   flying: [] as { at: number; a: Box; b: Box; dark: boolean; off: number }[],
   /** The centre eye: how far open it is, how angry, and which stall it's glancing at. */

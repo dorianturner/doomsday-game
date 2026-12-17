@@ -16,7 +16,7 @@ export interface Line {
 
 export type When =
   | { time: number }
-  /** This stall is giving itself away, and you have chips on it. Or haven't, if `idle`. */
+  /** This stall is giving itself away, and you have a position there. Or haven't, if `idle`. */
   | { hot: StandId; idle?: boolean }
   | { event: DayEvent['type']; id?: StandId; dir?: Dir; what?: string };
 

@@ -1,3 +1,4 @@
+import { MULTIPLIERS } from '../sim/day';
 import { $, esc } from '../ui/dom';
 import { bookOpen, closeBook, openBook } from '../ui/book';
 import { chipIcon } from '../ui/drawings';
@@ -17,10 +18,14 @@ export function showRules(): void {
     <article class="card basics">${chipIcon(TUNING.chips)}<h2>Chips</h2>
       <ul><li><b class="up">▲</b><span><b>Buy</b> if you think it’s going up.</span></li>
       <li><b class="down">▼</b><span><b>Short</b> if you think it’s going down.</span></li>
-      <li><b>●</b><span>A new chip fills as you win. <b>Full, it’s yours.</b> One drains as you lose. Empty, it’s gone.</span></li>
-      <li><b>✓</b><span><b>Cash out</b> whenever you like. It always works.</span></li></ul></article>
+      <li><b>●</b><span>One pot. Whole chips go straight in or out. Stay in for as much of a move as you like.</span></li>
+      <li><b>✓</b><span>Switch sides in one press. <b>Out</b> ends your position. Getting in is free. Press the same side twice and nothing changes.</span></li>
+      <li><b>×</b><span>Each × button counts. Hold through a warning or a move to multiply <b>wins and losses</b>. Quiet stalls don’t count.</span></li>
+      <li><b>7</b><span>From one to seven moving at once, the pot pays ${MULTIPLIERS.slice(1)
+        .map((n) => '×' + n)
+        .join(', ')}.</span></li></ul></article>
     ${seen.map((s) => standCard(s.id)).join('') || '<p class="none">Each stall gets a card in here, once you’ve seen it.</p>'}
-    ${met ? `<article class="card deals"><h2>Deals</h2>${(Object.keys(DEALS) as DealId[]).map((k) => dealRow(k)).join('')}</article>` : ''}
+    ${met ? `<article class="card deals"><h2>Deals</h2><p>A tide, a train or one part of an act counts once, on its first whole chip. Fractions stay with the stall, even when you’re Out. A deduction always leaves one winning chip.</p>${(Object.keys(DEALS) as DealId[]).map((k) => dealRow(k)).join('')}</article>` : ''}
     </section>`);
 }
 

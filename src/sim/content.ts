@@ -6,14 +6,6 @@ export type { ClientId, DealId, Dir, JobKind, Owner, Power, StandId } from './ty
 export const TUNING = {
   /** You buy in for this many chips. */
   chips: 5,
-  /** The most you can have on one stall, and the most on one the bay has made deeper. */
-  cap: 3,
-  deep: 5,
-  /** How many stalls are open at the bell, and how many chips you need for each one after that. */
-  open: 3,
-  opensAt: [8, 10, 12, 15],
-  /** A 10% move is this many times 10% of a chip. Whole chips need something to move them. */
-  swing: 2.1,
   /** The least warning you ever get, in seconds. Nothing in the pit changes without it. */
   warn: 2.6,
   /** Seconds of people running before anything happens. */
@@ -22,9 +14,6 @@ export const TUNING = {
   dazed: 2,
   /** Seconds between something being on its way and people starting to run. Only Mrs Pellow's cat can tell. */
   coming: 3,
-  mobs: 5,
-  /** On the early days, seconds between one decision and the next. */
-  breather: 1.4,
 };
 
 export interface StandDef {
@@ -47,11 +36,10 @@ export const STANDS: StandDef[] = [
     short: 'Harbour',
     seller: 'Desmond',
     home: 'council',
-    how: 'The thing in the bay is the tide. When it stands up the water drops, and houses are worth more. Before every move it stops, the gulls land, and it looks where it’s going next.',
+    how: 'A whole tide pays two chips. When it stands up the water drops, and houses are worth more. Before every move it stops, the gulls land, and it looks where it’s going next.',
     signs: [
       { see: 'It stops and looks up', means: 'It’s about to stand', dir: 1 },
       { see: 'It stops and looks down', means: 'It’s about to sit', dir: -1 },
-      { see: 'A big wave on its way in', means: 'A short, sharp drop', dir: -1 },
     ],
   },
   {
@@ -73,7 +61,7 @@ export const STANDS: StandDef[] = [
     short: 'Lemonade',
     seller: 'Arthur Pip',
     home: 'pip',
-    how: 'Pip holds something up, and a few seconds later he does it. One thing, one jump.',
+    how: 'Pip holds something up, and a few seconds later he does it. Two chips either way.',
     signs: [
       { see: 'A paintbrush', means: 'A lick of paint. Up', dir: 1 },
       { see: 'A lawyer', means: 'Up, and whoever he’s pointing at goes down', dir: 1 },
@@ -86,12 +74,12 @@ export const STANDS: StandDef[] = [
     short: 'Miracles',
     seller: 'Barry, provisional saint',
     home: 'church',
-    how: 'Raised hands send the price up; folded arms send it down. When Barry raises his arms, watch backstage: a rig means success, instructions mean failure. The picture above him says how big.',
+    how: 'The crowd sets the price first. When Barry raises his arms, look backstage. From wine to parting the sea, the bigger the miracle, the bigger the jump.',
     signs: [
       { see: 'Hands raised', means: 'The build-up goes up', dir: 1 },
       { see: 'Arms folded', means: 'The build-up goes down', dir: -1 },
-      { see: 'Barry raises his arms; a wire and a trapdoor', means: 'The reveal goes up', dir: 1 },
-      { see: 'Barry raises his arms; the instructions', means: 'The reveal goes down', dir: -1 },
+      { see: 'A wire and a trapdoor', means: 'The reveal goes up', dir: 1 },
+      { see: 'The instructions', means: 'The reveal goes down', dir: -1 },
     ],
   },
   {
@@ -139,7 +127,7 @@ export const stand = (id: StandId): StandDef => STANDS.find((t) => t.id === id)!
 /**
  * What you can sign. A deal is a trade: something good, and something smaller it costs you. It only ever changes what your chips
  * do. How a stall behaves, and how it warns you, is never for sale, and neither is getting in or out. How each works is in
- * `reckon()` in day.ts.
+ * `post()` in shared.ts.
  */
 export interface Deal {
   by: Power;
@@ -151,68 +139,68 @@ export const DEALS: Record<DealId, Deal> = {
   rounded: {
     by: 'council',
     name: 'Rounded up',
-    good: 'A chip that’s half full pays out as a whole one.',
-    catch: 'A chip that’s half drained counts as lost.',
+    good: 'Wins here pay half as much again.',
+    catch: 'Losses here cost a quarter as much again.',
   },
   expenses: {
     by: 'council',
     name: 'Expenses',
-    good: 'Your first losing pile there each day is paid back in full.',
-    catch: 'Every losing pile after that loses 1 more.',
+    good: 'Your first losing move here each day is covered.',
+    catch: 'Later losing moves cost 1 extra.',
   },
   matched: {
     by: 'council',
     name: 'Matched funding',
-    good: 'A free chip goes down beside yours. You keep what it wins, and it’s lost first.',
+    good: 'Wins here pay half as much again. Losses stay the same.',
     catch: 'They send a bill for 2 chips at the bell.',
   },
   forgive: {
     by: 'church',
     name: 'Forgiveness',
-    good: 'After a loss there, your next win there pays 3 extra.',
-    catch: 'After a win there, your next win there pays 1 less.',
+    good: 'After a losing move here, your next winning move here pays 3 extra.',
+    catch: 'After a win here, the next win here pays 1 less.',
   },
   blessing: {
     by: 'church',
     name: 'Blessing',
-    good: 'After a win there, your next win anywhere pays 1 extra.',
-    catch: 'After a loss there, your next win anywhere pays 1 less.',
+    good: 'After a winning move here, your next winning move anywhere pays 1 extra.',
+    catch: 'After a losing move here, your next winning move anywhere pays 1 less.',
   },
   penance: {
     by: 'church',
     name: 'Penance',
-    good: 'Every chip you lose there is saved. Your next win there pays them all back.',
+    good: 'Every chip you lose here is saved. Your next winning move here pays them back.',
     catch: 'Any still saved at the bell are gone for good.',
   },
   multi: {
     by: 'machine',
     name: 'Multitasking',
-    good: 'A win there pays 1 extra for every other stall you’re on.',
-    catch: 'If you’re on no others, it pays 1 less.',
+    good: 'A winning move here pays 1 extra per other exposed stall, up to 3.',
+    catch: 'On its own, a winning move here pays 1 less.',
   },
   tidy: {
     by: 'machine',
     name: 'Nothing wasted',
-    good: 'A part-filled chip is kept, and added to your next pile there.',
-    catch: 'So is a part-drained one.',
+    good: 'Up to 2 chips of each losing move here are covered.',
+    catch: 'Each winning move here pays 1 less.',
   },
   deep: {
     by: 'bay',
     name: 'Deep',
-    good: 'Holds 5 chips, not 3.',
-    catch: 'Any losing pile there loses 1 more.',
+    good: 'Wins here pay double, up to 4 extra per move.',
+    catch: 'Losses here cost half as much again.',
   },
   hungry: {
     by: 'bay',
     name: 'Hungry',
-    good: 'Each win in a row there pays 1 more than the last, up to 3 extra.',
-    catch: 'A loss takes back every extra from that run, and 1 more.',
+    good: 'Each win here after the first pays 1 more, up to 3 extra.',
+    catch: 'A losing move takes back every extra from that run, and 1 more.',
   },
   tide: {
     by: 'bay',
     name: 'High tide',
-    good: 'Wins there in the last 40 seconds pay 2 extra.',
-    catch: 'Before that, a losing pile there loses 1 more.',
+    good: 'Winning moves here in the last 40 seconds pay 2 extra.',
+    catch: 'Before that, each losing move here costs 1 extra.',
   },
 };
 export const dealsOf = (p: Power): DealId[] => (Object.keys(DEALS) as DealId[]).filter((k) => DEALS[k].by === p);
@@ -221,11 +209,11 @@ export const HIGH_TIDE = 40;
 
 /** Barry's repertoire, easiest first: how far the price goes if he manages it, and how far it drops if he doesn't. */
 export const MIRACLES = [
-  { name: 'Water into wine', up: 0.14, down: 0.14 },
-  { name: 'Walking on the sea', up: 0.19, down: 0.18 },
-  { name: 'Feeding five thousand', up: 0.25, down: 0.23 },
-  { name: 'Waking the dead', up: 0.32, down: 0.29 },
-  { name: 'Parting the sea', up: 0.42, down: 0.36 },
+  { name: 'Water into wine', chips: 1 },
+  { name: 'Walking on the sea', chips: 2 },
+  { name: 'Feeding five thousand', chips: 3 },
+  { name: 'Waking the dead', chips: 4 },
+  { name: 'Parting the sea', chips: 5 },
 ];
 
 /** Trains pass the station signal at this interval. Their entire order is visible from the start. */
@@ -235,15 +223,15 @@ export const RAIL_RUNS = ['++--', '+-++', '--++', '-+--', '+--+', '-++-'];
 /** Barry's performance has a gradual build-up and a still, fully warned reveal. */
 export const MIRACLE_BUILD = 5;
 
-/** What Pip picks up, and what it does to the price. One thing, one jump, the same every time, and always enough for a chip on three. */
+/** What Pip picks up, and what it does to the price. One thing, one jump, the same every time, and worth two chips. */
 export const PROPS: { id: string; clue: string; by: number; often: number }[] = [
-  { id: 'brush', clue: 'A paintbrush', by: 0.22, often: 1 },
-  { id: 'suit', clue: 'A lawyer', by: 0.2, often: 1 },
+  { id: 'brush', clue: 'A paintbrush', by: 2, often: 1 },
+  { id: 'suit', clue: 'A lawyer', by: 2, often: 1 },
   // Half the time, or anybody could make a living by always buying.
-  { id: 'sign', clue: 'A sign saying FREE', by: -0.22, often: 2 },
+  { id: 'sign', clue: 'A sign saying FREE', by: -2, often: 2 },
 ];
 /** What the lawyer does to whoever he's pointing at. */
-export const SUED = 0.2;
+export const SUED = -2;
 
 /** The Machine's pictures, one step up or down for each line it draws. Several start alike, on purpose. */
 export interface Picture {
@@ -281,5 +269,5 @@ export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: nu
   crumb: { kind: 'grace', need: 2, tries: 2, secs: 6 },
   thrupp: { kind: 'drill', need: 2, tries: 2, secs: 5 },
   // How long his hat takes to get there.
-  vane: { kind: 'race', need: 3, tries: 5, secs: 2.5 },
+  vane: { kind: 'race', need: 3, tries: 5, secs: TUNING.warn },
 };

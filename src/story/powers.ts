@@ -87,7 +87,7 @@ export const POWERS: Record<Power, PowerDef> = {
       ['The Bishop, calling. It’s about the plate. There’s only a button on it.', 'It’s my button.'],
     ],
     task: 'Put a chip on the Bishop’s plate',
-    how: 'Give 1, get 3 back. Keep one in your hand',
+    how: 'Give 1, get 3 back. Keep one in the pot',
     tomorrow: 'The Bishop will pass the plate round',
     done: 'Plate passed. Contains chip',
   },
@@ -146,16 +146,16 @@ export const POWERS: Record<Power, PowerDef> = {
       ['It’s me. He’s got one eye open and it’s gone all… *slotty*.', 'I think he wants feeding.'],
     ],
     task: 'Feed the eye a chip',
-    how: 'Give 1, get 3 back. Keep one in your hand',
+    how: 'Give 1, get 3 back. Keep one in the pot',
     tomorrow: 'The thing in the bay will want a chip',
     done: 'Thing in bay ‘fed’',
   },
 };
 /** The front page for each deal, with the name of the stall put in. */
 const PAGES: Record<DealId, string> = {
-  rounded: '{s}: half now counts as whole',
+  rounded: '{s} wins get half as much again',
   expenses: 'Losses at {s} ‘on expenses’',
-  matched: 'Council to match every chip at {s}',
+  matched: 'Council backs {s}. Invoice follows',
   forgive: '{s} forgiven',
   blessing: '{s} blessed. Queue forms',
   penance: '{s} opens for confession',

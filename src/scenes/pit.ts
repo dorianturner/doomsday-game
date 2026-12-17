@@ -2,7 +2,7 @@ import { $, calm, clamp, esc } from '../ui/dom';
 import { overlay, panel, showTopBar } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
 import { play, setRoar } from '../ui/audio';
-import { chipIcon, ownerMark } from '../ui/drawings';
+import { ownerMark } from '../ui/drawings';
 import { hush, hushAll, mumble, say } from '../ui/talk';
 import { bookOpen } from '../ui/book';
 import { flash, kick, view, type Box, type PitStand } from '../ui/view';
@@ -12,24 +12,22 @@ import {
   TICK,
   apply,
   asks,
-  cap,
+  exposed,
+  multiplier,
+  threat,
   deal,
-  exactly,
   friend,
   height,
   open,
   openStalls,
-  opensAt,
-  placed,
   step,
   tell,
-  worth,
   type ClientId,
   type Command,
   type DayEvent,
   type Moment,
 } from '../sim/day';
-import { DEALS, TUNING, stand, type Power, type StandId } from '../sim/content';
+import { DEALS, stand, type Power, type StandId } from '../sim/content';
 import { POWERS } from '../story/powers';
 import { VOICES } from '../ui/voices';
 import { count } from './count';
@@ -61,7 +59,7 @@ export const pit: Scene = {
     $('#hud').classList.add('in-pit');
     panel(
       `<div id="cells" class="${small() ? 'small' : ''}" data-n="${n}">${d.board.map(cell).join('')}
-      <div id="self"><div id="moment" hidden></div><div class="pills" id="pills-self"></div></div></div>`,
+      <div id="self" role="group"><div id="moment" hidden></div><div class="pills" id="pills-self"></div></div></div>`,
       'pit',
     );
     d.board.forEach(wire);
@@ -78,8 +76,10 @@ export const pit: Scene = {
     pick(0);
     addEventListener('keydown', onKey);
     addEventListener('resize', measure);
+    feedback.clear();
+    lastNote = -1;
     measure();
-    direct([]);
+    drain();
     refresh();
   },
   update(dt) {
@@ -98,7 +98,7 @@ export const pit: Scene = {
     const left = d.setup.seconds - d.t;
     refresh();
     const hot = Math.max(0, ...view.pit.map((p) => (p.phase === 'live' ? p.strain : 0)));
-    const busy = view.pit.filter((p) => p.mobs > 0).length / Math.max(1, d.opened);
+    const busy = view.pit.filter((p) => p.mobs > 0).length / Math.max(1, d.board.length);
     const quiet = frozen || (d.moment?.kind === 'still' && d.t > d.moment.at) || clock.now < hushed;
     setRoar(quiet ? 0.02 : d.resting ? 0.07 : 0.14 + busy * 0.34 + hot * 0.4);
     if (!quiet && clock.now - lastBeat > (left < 10 ? 0.25 : d.resting ? 1.1 : 0.66 - hot * 0.26)) {
@@ -137,12 +137,10 @@ function meet(): boolean {
   return true;
 }
 
-function cell(id: StandId, i: number): string {
+function cell(id: StandId): string {
   const name = esc(stand(id).short);
-  const at = opensAt(session.day, i);
-  return `<div class="cell" id="col-${id}"><div class="head"><b class="name">${name}</b><span class="by" id="pills-${id}"></span></div><div class="art" id="art-${id}"></div>
-    <div class="acts"><button class="buy" id="buy-${id}">Buy<i></i></button><button class="short" id="short-${id}">Short<i></i></button><button class="cash" id="cash-${id}" disabled>Cash out</button></div>
-    ${i >= session.day.opened ? `<div class="shutter" id="shutter-${id}" aria-label="Opens at ${at} chips">${chipIcon(at)}</div>` : ''}</div>`;
+  return `<div class="cell" id="col-${id}"><div class="head"><b class="name">${name}</b><span class="by" id="pills-${id}"></span></div><div class="art" id="art-${id}" role="img"></div>
+  <div class="acts"><button class="buy" id="buy-${id}">Buy</button><button class="cash" id="cash-${id}">Out</button><button class="short" id="short-${id}">Short</button></div></div>`;
 }
 function wire(id: StandId): void {
   const down = (sel: string, c: Command): void => {
@@ -174,15 +172,15 @@ const blank = (id: StandId): PitStand => ({
   by: null,
   deal: null,
   ask: false,
-  exact: 0,
+  carry: 0,
+  exposed: false,
+  gain: 0,
   popAt: -9,
-  pile: 0,
-  placed: 0,
   dir: 0,
   cat: 0,
   mark: null,
   eyed: null,
-  open: false,
+
   box: { x: 0, y: 0, w: 0, h: 0 },
   burstAt: -9,
 });
@@ -196,6 +194,7 @@ function measure(): void {
     const r = $(sel).getBoundingClientRect();
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   };
+  $('#cells').classList.toggle('small', small());
   for (const p of view.pit) p.box = box(`#art-${p.id}`);
   const s = box('#self');
   const foot = ($('#pills-self').offsetHeight || 0) + 4;
@@ -206,7 +205,7 @@ function measure(): void {
 function refresh(): void {
   const d = session.day;
   const lemon = d.stands.lemon;
-  const suing = lemon && (lemon.phase === 'gather' || (lemon.phase === 'live' && !lemon.glide)) ? lemon.s.target : '';
+  const suing = lemon?.phase === 'gather' ? lemon.s.target : '';
   const m = d.moment;
   // Mrs Pellow's cats, if you're minding them. If you're only friends, one of them knows what's next.
   const minding = d.jobs.some((j) => j.kind === 'cat' && j.status === 'open');
@@ -218,18 +217,16 @@ function refresh(): void {
     const s = d.stands[p.id];
     const t = tell(d, p.id);
     const q = d.pos[p.id];
-    const n = placed(d, p.id);
-    const ask = asks(d, p.id);
-    const pile = worth(d, p.id);
-    if (ask && !p.ask) play(`ask-${p.id}`, t.next, side(p));
-    // A whole chip, won or lost. You should hear it as well as see it.
-    if (n && n === p.placed && pile !== p.pile) {
-      p.popAt = clock.now;
-      play(pile > p.pile ? 'whole' : 'crack', Math.max(0, pile - n) * 2, side(p));
-    }
+    const ask = t.ask;
+    if (ask && !p.ask) play('ask-' + p.id, t.next, side(p));
+    const outside = threat(d, p.id);
+    const clue = t.clue + (outside ? (outside > 0 ? '. Also facing a rise' : '. Also facing a drop') : '');
+    const art = $('#art-' + p.id);
+    if (art.ariaLabel !== clue) art.ariaLabel = clue;
     Object.assign(p, {
       ask,
-      exact: exactly(d, p.id),
+      carry: d.carry[p.id] ?? 0,
+      exposed: exposed(d, p.id),
       phase: s.phase,
       price: s.price,
       n: s.n,
@@ -240,19 +237,20 @@ function refresh(): void {
       now: d.t,
       water: p.id === 'harbour' ? 1 - height(d, s) : 0,
       by: p.deal && DEALS[p.deal].by,
-      pile,
-      placed: n,
+
       dir: q?.dir ?? 0,
       cat: sits.filter((id) => id === p.id).length,
       mark: m?.targets.includes(p.id) ? marked(m, d.t) : null,
       eyed: suing === p.id ? lemon.s.prop : null,
-      open: openStalls(d).includes(p.id),
     });
     buttons(p);
   }
   view.keith = d.keith && d.keith.until > d.t ? { at: d.keith.id, dir: d.keith.dir } : null;
   view.self.left = d.setup.seconds - d.t;
   view.self.chips = d.hand;
+  view.self.mult = multiplier(d);
+  const status = `${d.hand} chips. Times ${view.self.mult}. ${Math.ceil(view.self.left)} seconds left.`;
+  if ($('#self').ariaLabel !== status) $('#self').ariaLabel = status;
   eye(m, d.t);
   if (m?.kind === 'race')
     view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.until - m.from)), since: 0 };
@@ -282,7 +280,7 @@ function eye(m: Moment | null, t: number): void {
   $('#cells').classList.toggle('home', m?.kind === 'drill');
   // If it likes you, it looks at whichever stall has been waiting the longest.
   const asking = friend(d, 'hoshino') && !on ? openStalls(d).filter((id) => asks(d, id)) : [];
-  view.glance = asking.includes(view.glance as StandId) ? view.glance : (asking[0] ?? null);
+  view.glance = asking.sort((a, b) => (d.lit[a] ?? d.t) - (d.lit[b] ?? d.t))[0] ?? null;
 }
 
 /** Returns true if anything changed. */
@@ -295,17 +293,23 @@ const html = (sel: string, t: string): boolean => {
 function buttons(p: PitStand): void {
   const d = session.day;
   const shut = !open(d, p.id);
-  const full = d.hand < 1 || p.placed >= cap(d, p.id);
-  const pips = '●'.repeat(p.placed) + '○'.repeat(Math.max(0, cap(d, p.id) - p.placed));
-  $<HTMLButtonElement>(`#buy-${p.id}`).disabled = shut || full || p.dir < 0;
-  $<HTMLButtonElement>(`#short-${p.id}`).disabled = shut || full || p.dir > 0;
-  html(`#buy-${p.id} i`, p.dir > 0 ? pips : '');
-  html(`#short-${p.id} i`, p.dir < 0 ? pips : '');
-  const cash = $<HTMLButtonElement>(`#cash-${p.id}`);
-  html(`#cash-${p.id}`, p.dir ? `Cash out ${p.pile}` : 'Cash out');
-  cash.disabled = shut || !p.dir;
-  cash.classList.toggle('good', p.pile > p.placed);
-  cash.classList.toggle('bad', p.pile < p.placed);
+  for (const [name, dir] of [
+    ['buy', 1],
+    ['cash', 0],
+    ['short', -1],
+  ] as const) {
+    const b = $<HTMLButtonElement>('#' + name + '-' + p.id);
+    const active = dir === p.dir;
+    if (b.disabled !== shut) b.disabled = shut;
+    if (b.ariaPressed !== String(active)) b.ariaPressed = String(active);
+    b.classList.toggle('exposed', active && p.exposed);
+    const label =
+      (dir === 1 ? 'Buy' : dir === 0 ? 'Out' : 'Short') +
+      ' ' +
+      stand(p.id).short +
+      (active && p.exposed ? ', counts towards multiplier' : '');
+    if (b.ariaLabel !== label) b.ariaLabel = label;
+  }
 }
 
 /** The deal on each stall, and how you're doing with what you promised. */
@@ -330,7 +334,7 @@ function read(yes: boolean): void {
   else overlay('');
 }
 function pick(i: number): void {
-  picked = clamp(i, 0, session.day.opened - 1);
+  picked = clamp(i, 0, session.day.board.length - 1);
   session.day.board.forEach((id, j) => $(`#col-${id}`).classList.toggle('picked', j === picked));
 }
 function onKey(e: KeyboardEvent): void {
@@ -341,7 +345,7 @@ function onKey(e: KeyboardEvent): void {
   if (reading) return;
   const id = d.board[picked];
   const n = Number(e.code.replace('Digit', ''));
-  if (n >= 1 && n <= d.opened) pick(n - 1);
+  if (n >= 1 && n <= d.board.length) pick(n - 1);
   else if (key === 'arrowright' || key === 'arrowleft') pick(picked + (key === 'arrowright' ? 1 : -1));
   else if ((key === 'arrowup' || key === 'w') && !e.repeat) press({ type: 'buy', id });
   else if ((key === 'arrowdown' || key === 's') && !e.repeat) press({ type: 'short', id });
@@ -353,13 +357,7 @@ function onKey(e: KeyboardEvent): void {
 /** Every move goes through here. */
 function press(c: Command): void {
   const d = session.day;
-  // Pressing twice to get out is only somebody being sure.
-  if (c.type === 'cash' && !d.pos[c.id]) return;
-  if (!session.director.allows(c) || !apply(d, c)) {
-    play('bad');
-    if ('id' in c) jolt(c.id);
-    return;
-  }
+  if (!session.director.allows(c) || !apply(d, c)) return;
   drain();
   refresh();
 }
@@ -392,26 +390,24 @@ function direct(events: DayEvent[]): void {
 }
 
 const NOISE: Record<string, string> = {
-  sails: 'horn',
+  sails: 'ding',
   miracle: 'jack',
-  arrives: 'horn',
-  departs: 'horn',
+  arrives: 'train',
+  departs: 'train',
   curtain: 'tell',
   scribble: 'flip',
   heavy: 'clunk',
   stood: 'clunk',
-  swell: 'moan',
   stands: 'bad',
   relit: 'tell',
   caught: 'tell',
-  wave: 'knock',
   tide: 'water',
   aboard: 'chip',
   line: 'chip',
 };
 
 function send(a: Box, b: Box, n: number, dark: boolean): void {
-  for (let i = 0; i < Math.min(calm ? 1 : 14, n); i++)
+  for (let i = 0; i < Math.min(calm ? 1 : 5, n); i++)
     view.flying.push({ at: clock.now + i * 0.035, a, b, dark, off: ((i * 7) % 5) / 2 - 1 });
 }
 
@@ -430,32 +426,21 @@ function show(e: DayEvent): void {
     case 'go':
       break;
     case 'beat':
-      if (e.what === 'scribble') d.stands.machine.s.went = 'scribble';
       if (NOISE[e.what]) play(NOISE[e.what], e.dir * 3, side(at(e.id)));
       break;
     case 'settle':
-      if (e.why === 'left') play('run');
       if (e.why !== 'burst') break;
       at(e.id).burstAt = clock.now;
-      play('pop');
-      kick(9);
-      jolt(e.id);
       break;
     case 'put':
-      play('chip', (e.dir > 0 ? 4 : -4) + e.n * 3);
-      send(view.self.box, at(e.id).box, 1, e.dir < 0);
+      play('chip', e.dir * 3);
       break;
     case 'took':
-      took(e);
+      play('flip');
       break;
-    case 'opens': {
-      play('seat');
-      kick(5);
-      const s = $(`#shutter-${e.id}`);
-      s?.classList.add('up');
-      after(0.7, () => s?.remove());
+    case 'trade':
+      trade(e.id, e.gain);
       break;
-    }
     case 'bail':
       play('seat');
       flash(0.3);
@@ -504,22 +489,25 @@ function show(e: DayEvent): void {
   }
 }
 
-function took(e: Extract<DayEvent, { type: 'took' }>): void {
-  const gain = e.got - e.owed - e.put;
-  send(at(e.id).box, view.self.box, e.got, false);
-  if (gain) float(e.id, `${gain > 0 ? '+' : '−'}${Math.abs(gain)}`, gain > 0);
-  if (gain > 0) {
-    // Good news is only ever played for real profit, and it gets louder with the size of it.
-    play('cash', clamp(gain * 2, 0, 14));
-    if (gain > 4) {
-      play('jack');
-      flash(0.4);
-      kick(18);
-    }
-  } else if (gain < 0 && e.why !== 'you') {
-    // A loss is silence. Everything stops for a moment, so you can hear it.
-    hushed = clock.now + 1;
-  } else play('clunk');
+let lastNote = -1;
+const feedback = new Map<StandId, number>();
+function trade(id: StandId, gain: number) {
+  const p = at(id),
+    now = clock.now;
+  // Combine adjacent chips from a single sustained move, clear on reversal.
+  p.gain = now - p.popAt < 0.45 && Math.sign(p.gain) === Math.sign(gain) ? p.gain + gain : gain;
+  p.popAt = now;
+  if (now - (feedback.get(id) ?? -1) > 0.14) {
+    const a = p.box,
+      b = view.self.box;
+    send(gain > 0 ? a : b, gain > 0 ? b : a, Math.abs(gain), gain < 0);
+    feedback.set(id, now);
+  }
+  if (gain < 0) hushed = now + 0.55;
+  else if (now - lastNote > 0.18 && now > hushed) {
+    play('whole', Math.min(10, p.gain), side(p));
+    lastNote = now;
+  }
 }
 
 /* ---------- somebody wants something ---------- */
@@ -551,8 +539,8 @@ function over(m: Moment, good: boolean): void {
   if (m.kind !== 'foe') return;
   if (m.who === 'thrupp' || m.who === 'crumb') {
     play('boom');
-    kick(40);
-    flash(0.6);
+    kick(5);
+    flash(0.1);
   } else if (m.who === 'vane') play('clunk');
 }
 

@@ -7,16 +7,14 @@
  * The five players differ in how much they can watch at once, how fast they are, and how often they misread a stall.
  * Run `npm run bots` after any change to sim/. Nobody uses anything that isn't on the screen.
  */
+import { newCampaign, setupFor } from '../src/story/campaign';
 import { pathToFileURL } from 'node:url';
 import { DEALS, STANDS } from '../src/sim/content';
 import {
   STANDARD_DAY,
   apply,
-  cap,
+  threat,
   createDay,
-  open,
-  openStalls,
-  placed,
   step,
   tell,
   type Day,
@@ -26,20 +24,8 @@ import {
   type StandId,
 } from '../src/sim/day';
 
-/** What a careful player would want to be holding on this stall right now: buying, shorting or nothing. */
-export function read(d: Day, id: StandId): -1 | 0 | 1 {
-  const s = d.stands[id];
-  const t = tell(d, id);
-  const had = d.pos[id]?.dir ?? 0;
-  if (t.ask) return t.next;
-  if (id === 'harbour') return d.t - s.n.at < 0.8 && t.next ? t.next : had;
-  if (id === 'candle' && s.phase === 'live') return 1;
-  // Nothing new to see, so you leave it as it is.
-  return had;
-}
-
 export interface Player {
-  /** How many stalls they can have chips on at once and still keep up. */
+  /** How many stalls they can follow at once and still keep up. */
   eyes: number;
   /** Seconds to get in, and to get out. */
   react: number;
@@ -48,6 +34,9 @@ export interface Player {
   wrong: number;
   /** Doesn't look. Always bets this way. */
   blind?: Dir;
+  reckless?: boolean;
+  /** Deliberately take the wrong side until broke twice, then play normally. */
+  bust?: boolean;
   /** Only ever touches this one. */
   only?: StandId;
 }
@@ -59,89 +48,79 @@ export const PLAYERS: Record<string, Player> = {
   great: { eyes: 4, react: 0.35, late: 0.3, wrong: 0.04 },
 };
 
-/** Things people ask for, while the market goes on. `sure` is whether they're paying attention this time. */
-function oblige(d: Day, w: Player, roll: () => number, sure: { m: unknown; yes: boolean }): 'still' | StandId[] | null {
-  const m = d.moment;
-  if (!m) return null;
-  if (sure.m !== m) Object.assign(sure, { m, yes: roll() > w.wrong });
-  const taken = d.jobs.some((j) => j.client === m.who && j.status === 'open');
-  const seen = d.t - m.from > w.react + 0.4;
-  if (m.kind === 'offer' && seen) {
-    const right = sure.yes ? m.answer : (m.answer + 1) % 4;
-    apply(d, { type: 'answer', n: right });
-    return null;
-  }
-  if (m.kind === 'foe')
-    return m.who === 'hoshino'
-      ? sure.yes && d.t > m.at - 0.5
-        ? 'still'
-        : null
-      : (m.targets.forEach((id) => sure.yes && seen && m.who !== 'vane' && apply(d, { type: 'cash', id })), null);
-  if (!taken || !sure.yes) return null;
-  switch (m.kind) {
-    case 'still':
-      return d.t > m.at - 0.5 ? 'still' : null;
-    case 'says':
-      if (seen) apply(d, { type: m.dir > 0 ? 'buy' : 'short', id: m.targets[0] });
-      return null;
-    case 'race':
-      // Whichever way it's going, as long as there's something down.
-      if (seen) apply(d, { type: tell(d, m.targets[0]).next < 0 ? 'short' : 'buy', id: m.targets[0] });
-      return null;
-    case 'grace':
-      return m.targets;
-    case 'drill':
-      if (seen) for (const id of d.board) apply(d, { type: 'cash', id });
-      return 'still';
-  }
-  return null;
-}
-
-/** Plays a whole day. Player randomness is separate from the day's, so everybody sees the same days. */
+// One decision per reaction interval. A missed or misread signal stays missed
+// until a new cue. Closing a dormant position also takes a turn.
 export function play(seed: number, w: Player | 'random', setup: DaySetup = STANDARD_DAY): Day {
   const d = createDay(seed, setup);
-  let r = (seed * 48271) % 2147483647;
+  let r = Math.abs(seed * 48271) % 2147483647;
   const roll = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const mind: Record<string, { want: number; t: number; key: string; bad: boolean; skip: boolean }> = {};
-  const fed: Record<string, number> = {};
-  const sure = { m: null as unknown, yes: true };
+  const mind: Record<string, { key: string; want: number; at: number }> = {};
+  let next = 0,
+    visitor = d.moment,
+    oblige = false;
   apply(d, { type: 'ring' });
+  const set = (id: StandId, n: number) => apply(d, { id, type: n > 0 ? 'buy' : n < 0 ? 'short' : 'cash' });
+  if (w !== 'random' && (w.blind || w.reckless))
+    for (const id of d.board) if (!w.only || id === w.only) set(id, w.blind ?? (roll() < 0.5 ? 1 : -1));
+  function think(w: Player) {
+    if (w.blind) return;
+    if (w.bust && !(d.bailed && d.wealth.includes(0))) {
+      for (const id of d.board) {
+        const cue = threat(d, id) || tell(d, id).next;
+        if (cue && d.pos[id]?.dir !== -cue) return set(id, -cue);
+      }
+      return;
+    }
+    const m = d.moment;
+    if (visitor !== m) {
+      visitor = m;
+      oblige = roll() >= w.wrong;
+    }
+    if (m && oblige && d.t >= m.from + w.react) {
+      const id = m.targets[0];
+      if (m.kind === 'offer') return apply(d, { type: 'answer', n: m.answer });
+      if (m.kind === 'says') return set(id, m.dir);
+      if (m.kind === 'race') return set(id, d.pos[id] ? 0 : tell(d, id).next || 1);
+      if (m.kind === 'still' || (m.kind === 'foe' && m.who === 'hoshino')) return;
+      if (m.kind === 'drill') {
+        const held = d.board.find((i) => d.pos[i]);
+        if (held) return set(held, 0);
+      }
+    }
+    const cat = d.cats.find((c) => c.until)?.id;
+    const held = Object.keys(d.pos).length;
+    const choices: StandId[] = [];
+    for (const id of d.board) {
+      if (w.only && id !== w.only) continue;
+      const t = tell(d, id),
+        outside = threat(d, id);
+      const key = [t.next, outside, t.clue].join('/');
+      const old = d.pos[id]?.dir ?? 0;
+      if (mind[id]?.key !== key) {
+        const signal = outside || t.next;
+        const miss = roll() < w.wrong * 0.7;
+        const want = !signal ? (w.reckless ? old : 0) : miss ? old : roll() < w.wrong ? -signal : signal;
+        mind[id] = { key, want, at: d.t + (old ? w.late : w.react) };
+      }
+      const a = mind[id];
+      if (id === cat && !a.want) a.want = old || 1;
+      if (m?.kind === 'grace' && oblige && m.targets.includes(id)) continue;
+      if (d.t < a.at || old === a.want) continue;
+      if (!old && held >= w.eyes && id !== cat) continue;
+      choices.push(id);
+    }
+    const id = choices.sort((a, b) => mind[a].at - mind[b].at)[0];
+    if (id) set(id, mind[id].want);
+  }
   while (d.phase === 'market') {
-    const duty = w === 'random' ? null : oblige(d, w, roll, sure);
-    for (const id of openStalls(d)) {
-      if (!open(d, id) || duty === 'still' || (w !== 'random' && w.only && w.only !== id)) continue;
-      const p = d.pos[id];
+    if (d.t >= next) {
       if (w === 'random') {
-        if (roll() < 0.03)
-          apply(d, p && roll() < 0.6 ? { type: 'cash', id } : { type: roll() < 0.5 ? 'buy' : 'short', id });
-        continue;
-      }
-      const s = d.stands[id];
-      const on = id === 'harbour' || s.phase === 'gather' || s.phase === 'live';
-      let want = w.blind ? (on ? w.blind : 0) : read(d, id);
-      const t = tell(d, id);
-      // A new thing to look at is a new chance to get it wrong.
-      const key = `${s.rounds}${s.phase === 'dark'}${t.ask ? t.clue : ''}${id === 'harbour' ? s.n.at : ''}`;
-      const m = (mind[id] ??= { want: 0, t: 0, key: '', bad: false, skip: false });
-      if (m.key !== key && (t.ask || !m.key)) Object.assign(m, { key, bad: roll() < w.wrong, skip: roll() < 0.15 });
-      if (m.bad && t.ask) want = -want as Dir;
-      const cat = d.cats.some((c) => c.id === id) && d.jobs.some((j) => j.kind === 'cat' && j.status === 'open');
-      // One chip by the cat, whatever it's doing.
-      if (cat && !want && !w.blind) want = p?.dir ?? (t.next || 1);
-      if (m.want !== want) Object.assign(m, { want, t: d.t });
-      if (d.t - m.t < (p ? w.late : w.react)) continue;
-      if (Array.isArray(duty) && duty.includes(id)) continue;
-      if (p && p.dir !== want) {
-        apply(d, { type: 'cash', id });
-        continue;
-      }
-      if (!want || m.skip || d.t > d.setup.seconds - 3) continue;
-      if (!p && Object.keys(d.pos).length >= w.eyes + (cat ? 1 : 0)) continue;
-      // Half of what's in hand, one press at a time.
-      if (!p) fed[`${id}n`] = cat && !t.ask ? 1 : Math.ceil(d.hand / 2);
-      if (placed(d, id) < Math.min(cap(d, id), fed[`${id}n`]) && d.t - (fed[id] ?? -9) > 0.15) {
-        fed[id] = d.t;
-        apply(d, { type: want > 0 ? 'buy' : 'short', id });
+        set(d.board[Math.floor(roll() * d.board.length)], Math.floor(roll() * 3) - 1);
+        next = d.t + 0.45;
+      } else {
+        const before = d.events.length;
+        think(w);
+        if (d.events.length !== before) next = d.t + w.react * (0.75 + roll() * 0.6);
       }
     }
     step(d);
@@ -160,7 +139,7 @@ const alone = (id: StandId, by?: DealId, gift = false): DaySetup => ({
   chips: 12,
   // Only this one ever has anything put on it. The others are there so there's somebody to sue.
   board: [id, ...(['harbour', 'candle', 'lemon'] as StandId[]).filter((x) => x !== id)].slice(0, 3) as StandId[],
-  busy: [2, 2, 2],
+
   deals: by ? { [id]: by } : {},
   gifts: gift ? [id] : [],
   keith: false,
@@ -188,36 +167,43 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
         .map((x) => x.name.slice(0, 7).padStart(8))
         .join(''),
     );
-    for (const { id } of STANDS.filter((s) => !only || s.id === only))
+    for (const { id } of STANDS.filter((s) => !only || s.id === only)) {
+      const normal = perDay(id);
       console.log(
         id.padEnd(10),
         n(perDay(id, undefined, { ...PLAYERS.steady, blind: 1 })),
         n(perDay(id, undefined, { ...PLAYERS.steady, blind: -1 })),
         '| ',
-        n(perDay(id)),
+        n(normal),
         n(perDay(id, undefined, PLAYERS.good)),
         '|',
-        (Object.keys(DEALS) as DealId[]).map((p) => n(perDay(id, p) - perDay(id)).padStart(8)).join(''),
+        (Object.keys(DEALS) as DealId[]).map((p) => n(perDay(id, p) - normal).padStart(8)).join(''),
       );
+    }
   }
   if (!only || only === 'days') {
     const days = 300;
-    console.log(`\n${days} full days each. Everybody starts with ${STANDARD_DAY.chips} chips.\n`);
-    console.log('player'.padEnd(16), 'bad day', 'typical', 'great day', ' all seven open', ' bailed out');
+    console.log(
+      `\n${days} campaign days each, rotating through all ten. Everybody starts with ${STANDARD_DAY.chips} chips.\n`,
+    );
+    console.log('player'.padEnd(16), 'bad day', 'typical', 'great day', ' rescued, ends >5', ' bailed out');
     const all: Record<string, Player | 'random'> = {
       'clicks at random': 'random',
       'always buys': { ...PLAYERS.steady, blind: 1 },
       'always shorts': { ...PLAYERS.steady, blind: -1 },
+      reckless: { ...PLAYERS.new, eyes: 7, reckless: true },
       ...PLAYERS,
     };
     for (const [name, w] of Object.entries(all)) {
-      const runs = Array.from({ length: days }, (_, i) => play(i + 1, w));
+      const runs = Array.from({ length: days }, (_, i) =>
+        play(i + 1, w, setupFor({ ...newCampaign(i + 1), day: (i % 10) + 1 })),
+      );
       console.log(
         name.padEnd(16),
         quantiles(runs.map((r) => r.hand))
           .map((x) => String(x).padStart(7))
           .join(' '),
-        pc(runs.filter((r) => r.opened === r.board.length).length / days).padStart(16),
+        pc(runs.filter((r) => r.bailed && r.hand > 5).length / days).padStart(16),
         pc(runs.filter((r) => r.bailed).length / days).padStart(12),
       );
     }

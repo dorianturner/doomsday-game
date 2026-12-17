@@ -21,7 +21,7 @@ import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { BEST, FINE, FOND, WORST, shift, type Mood } from './mood';
 import { ORDER, POWERS, headline } from './powers';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -115,6 +115,7 @@ export function upgrade(saved: unknown): Campaign | null {
   if (!c || typeof c.day !== 'number' || typeof c.bank !== 'number') return null;
   if (c.version === SAVE_VERSION) return c;
   const fresh = newCampaign(c.seed ?? 1);
+  if (c.version === 7) return { ...c, version: SAVE_VERSION, seen: [] };
   if (c.version === 6) {
     // There was one deal for each of them then. The Machine's has gone, so it gets another of its own.
     const was: Record<Power, DealId> = { council: 'rounded', church: 'forgive', machine: 'multi', bay: 'deep' };
@@ -123,7 +124,14 @@ export function upgrade(saved: unknown): Campaign | null {
       const { by, ...when } = d as unknown as Signed & { by: Power };
       return [id, { ...when, deal: was[by] }];
     });
-    return { ...fresh, ...rest, version: SAVE_VERSION, deals: Object.fromEntries(deals), caller: visited ?? null };
+    return {
+      ...fresh,
+      ...rest,
+      seen: [],
+      version: SAVE_VERSION,
+      deals: Object.fromEntries(deals),
+      caller: visited ?? null,
+    };
   }
   if (c.version !== 4 && c.version !== 5) return { ...fresh, day: c.day, bank: c.bank };
   // Laws became deals and moods became friendships. The money, the seats and who you've met are still yours.
@@ -162,7 +170,7 @@ export interface Promise_ {
   taken: boolean;
 }
 /** In chips. Every contract you've already signed this morning makes the next one worth 1 more. */
-const PAYS = 2;
+const PAYS = 3;
 export const COSTS = 2;
 export const pays = (already: number): number => PAYS + already;
 
@@ -186,10 +194,10 @@ export const dealOn = (c: Campaign, id: StandId, day = c.day): Signed | null => 
   return s && day >= s.from && day <= s.until ? s : null;
 };
 
-/** The day's setup, with last night and this morning added. `most` is how many stalls the screen has room for. */
-export function setupFor(c: Campaign, promises: Promise_[] = [], most = 99): DaySetup {
+/** The day's setup, with last night and this morning added. */
+export function setupFor(c: Campaign, promises: Promise_[] = []): DaySetup {
   const s = script(c);
-  const board = s.board.slice(0, most);
+  const board = s.board.slice();
   const on = board.filter((id) => dealOn(c, id));
   return {
     ...s.setup,
@@ -313,7 +321,7 @@ export function proposals(c: Campaign): Record<Power, Offer[]> {
   ) as Record<Power, Offer[]>;
 }
 function stallsFor(c: Campaign): Record<Power, StandId[]> {
-  // The first three tomorrow are the ones you're sure to see.
+  // Every offer must be playable tomorrow.
   const tomorrow = DAYS[Math.min(DAYS.length, c.day + 1) - 1].board;
   const seen = known(c);
   const out = everyone(ORDER, () => [] as StandId[]);
@@ -322,11 +330,10 @@ function stallsFor(c: Campaign): Record<Power, StandId[]> {
     const p = ORDER[(i + c.day) % ORDER.length];
     const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
     const rank = (id: StandId) => {
-      const at = tomorrow.indexOf(id);
-      return (at < 0 ? 10 : at < 3 ? 0 : 2) + (taken.get(id) ?? 0) * 8 + rnd(dice) * 3;
+      return (taken.get(id) ?? 0) * 8 + rnd(dice) * 3;
     };
     const best = seen
-      .filter((id) => byOf(dealOn(c, id, c.day + 1)) !== p)
+      .filter((id) => tomorrow.includes(id) && byOf(dealOn(c, id, c.day + 1)) !== p)
       .map((id) => [id, rank(id)] as const)
       .sort((a, b) => a[1] - b[1]);
     const pairs = Object.values(out).map((x) => x.slice().sort().join());
