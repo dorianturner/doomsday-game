@@ -9,7 +9,7 @@ import { FALL } from '../ui/count-scene';
 import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, session } from '../app/session';
-import { stand, type StandId } from '../sim/content';
+import { stand, type ClientId, type Power, type StandId } from '../sim/content';
 import {
   NAMES,
   bankDay,
@@ -22,6 +22,7 @@ import {
   type Name,
 } from '../story/campaign';
 import { client } from '../story/clients';
+import { POWERS } from '../story/powers';
 import { RENAMED, SHIP, TICKETED } from '../story/lines';
 import { ON_SALE, buyIn, chipWorth } from '../story/money';
 import { converse, stopTalking } from './converse';
@@ -129,8 +130,20 @@ function tally(): Row[] {
   const bad = [...out, ...people].filter((r) => r.n < 0);
   const good = [...people, ...out].filter((r) => r.n > 0);
   const all = [...bad, ...good];
-  // Whatever Mags found you, less anything you gave away.
+  // Last night's company, and anybody who did you a favour. What a cat took is already in the stall's.
+  for (const [who, n] of Object.entries(d.gifts))
+    if (n && who !== 'mags') {
+      const power = POWERS[who as Power];
+      const r: Row = {
+        pic: `<canvas data-who="${power ? power.face : who}" data-mood="${n > 0 ? 0.8 : -0.8}"></canvas>`,
+        name: power ? power.who : client(who as ClientId).name,
+        n,
+      };
+      if (n < 0) all.unshift(r);
+      else all.splice(all.length - out.filter((o) => o.n > 0).length, 0, r);
+    }
   const rest = d.hand - d.setup.chips - all.reduce((n, r) => n + r.n, 0);
+  // Whatever Mags found you.
   if (rest)
     all.splice(bad.length, 0, { pic: '<canvas data-who="mags" data-mood="0"></canvas>', name: 'Mags', n: rest });
   return all;

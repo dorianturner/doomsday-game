@@ -159,6 +159,168 @@ svg.mark {
   }
 }
 
+/* ---------- the rules, which are always one press away ---------- */
+#rules {
+  position: absolute;
+  z-index: 9;
+  left: 12px;
+  top: 8px;
+  padding: 5px 13px;
+  background: var(--ink);
+  color: var(--bone);
+  border: 2px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
+}
+#book {
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: safe center;
+  overflow: auto;
+  padding: 20px 16px;
+  background: rgb(10 9 11 / 0.88);
+}
+#book[hidden] {
+  display: none;
+}
+.book {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 12px;
+  width: min(1120px, 100%);
+}
+.book.one {
+  grid-template-columns: 1fr;
+  width: min(560px, 100%);
+}
+.book h1,
+.book > .go,
+.book .none,
+.card.deals {
+  grid-column: 1 / -1;
+}
+.book h1 {
+  font: 700 44px/1 var(--slab);
+  text-align: center;
+}
+.book > .go {
+  justify-self: center;
+  min-width: 180px;
+}
+/* A long read keeps its way out where you can see it. */
+.book > header {
+  position: sticky;
+  z-index: 1;
+  top: -20px;
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 10px;
+  background: var(--ink);
+}
+.book .none {
+  color: #a89d86;
+  text-align: center;
+}
+.card {
+  padding: 16px 20px 18px;
+  background: var(--bone);
+  color: var(--ink);
+}
+.card > svg {
+  float: right;
+  width: 58px;
+  height: 58px;
+  margin: -2px -4px 4px 12px;
+  padding: 7px;
+  background: var(--ink);
+}
+.card > svg.chip {
+  padding: 0;
+  background: none;
+}
+.card h2 {
+  margin-bottom: 7px;
+  font: 700 33px/1 var(--slab);
+}
+.card p {
+  font-size: 19px;
+  line-height: 1.24;
+}
+.card ul {
+  clear: both;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.card li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: baseline;
+  padding: 5px 0;
+  border-top: 2px solid #a89d86;
+  font-size: 18.5px;
+  line-height: 1.2;
+}
+.card li > .down {
+  color: var(--red);
+}
+.card li > .up {
+  color: #2f6b12;
+}
+.card li span b,
+.deal b {
+  font-weight: 600;
+}
+/* A deal: what's good about it, and what it costs. */
+.deal .good,
+.deal .catch {
+  display: block;
+  padding-left: 20px;
+  text-indent: -20px;
+  line-height: 1.2;
+}
+.deal .good::before,
+.deal .catch::before {
+  content: '+';
+  display: inline-block;
+  width: 20px;
+  text-indent: 0;
+  font-weight: 700;
+  color: #2f6b12;
+}
+.deal .catch::before {
+  content: '−';
+  color: var(--red);
+}
+.deal .catch.off {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.card.deals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 10px 24px;
+}
+.card.deals h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.card .deal {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: start;
+}
+.card .deal .mark {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  background: var(--ink);
+}
+
 /* ---------- the top bar ---------- */
 #hud {
   position: absolute;
@@ -168,7 +330,7 @@ svg.mark {
   align-items: center;
   gap: 4px 24px;
   min-height: 52px;
-  padding: 6px 16px;
+  padding: 6px 16px 6px 104px;
   background: var(--ink);
 }
 #hud b {
@@ -272,20 +434,6 @@ svg.mark {
   opacity: 0;
   pointer-events: none;
 }
-#tick {
-  position: absolute;
-  z-index: 8;
-  inset: 0 0 auto;
-  min-height: var(--bar, 52px);
-  display: grid;
-  place-items: center;
-  background: var(--red);
-  color: #f1e8d2;
-  font: 700 clamp(24px, 4vw, 36px)/1.05 var(--slab);
-  padding: 6px 18px;
-  text-align: center;
-}
-
 /* ---------- what people say ---------- */
 .bub {
   position: absolute;
@@ -431,6 +579,11 @@ svg.mark {
   font-size: 18px;
   font-weight: 600;
   opacity: 0.85;
+}
+.box small {
+  margin-left: 9px;
+  font-size: 16px;
+  opacity: 0.8;
 }
 .box b {
   font: 600 24px/1.15 var(--type);
@@ -612,15 +765,45 @@ svg.mark {
   text-decoration-thickness: 3px;
   text-underline-offset: 5px;
 }
-.name {
+.head {
   position: absolute;
   z-index: 1;
   left: 8px;
   top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+.name {
   font: 700 27px/1 var(--slab);
   -webkit-text-stroke: 0.2em var(--ink);
   paint-order: stroke fill;
-  pointer-events: none;
+}
+/* Whose deal this stall is under, and what the Bishop owes you. */
+.by {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.by:empty {
+  display: none;
+}
+.by svg {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.by b {
+  padding: 1px 7px 2px;
+  background: var(--gain);
+  color: var(--ink);
+  font: 700 21px/1 var(--slab);
+}
+.by .down {
+  background: var(--loss);
 }
 .art {
   flex: 1;
@@ -633,8 +816,7 @@ svg.mark {
   padding: 5px;
   background: var(--ink);
 }
-.acts button,
-.feed {
+.acts button {
   min-height: 42px;
   padding: 2px 4px;
   font: 700 21px/1 var(--slab);
@@ -684,12 +866,6 @@ svg.mark {
     grid-column: 1 / -1;
   }
 }
-.feed {
-  position: absolute;
-  inset: auto 5px 5px;
-  background: var(--soon);
-  color: var(--ink);
-}
 /* Down the side, where the picture never reaches. */
 .pills {
   position: absolute;
@@ -716,20 +892,12 @@ svg.mark {
   white-space: nowrap;
 }
 .pill svg {
-  width: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
+  width: 19px;
 }
-.pill.soon {
-  order: -1;
-  background: var(--ink);
-  color: var(--soon);
-  border: 2px solid var(--soon);
-}
-.pill.coming {
-  background: var(--red);
-  color: #f1e8d2;
+.pill canvas {
+  width: 34px;
+  height: 34px;
+  margin: -2px 0;
 }
 .pill.kept {
   background: var(--gain);
@@ -741,7 +909,9 @@ svg.mark {
 .pill.broken {
   background: var(--blood);
   color: var(--bone);
-  text-decoration: line-through;
+}
+.pill.broken::before {
+  content: '✕';
 }
 #self .pills {
   position: static;
@@ -751,6 +921,151 @@ svg.mark {
 }
 #self {
   justify-content: flex-end;
+  container-type: size;
+}
+#self .pill {
+  padding: 1px 9px 1px 4px;
+  font: 700 22px/1 var(--slab);
+}
+/* Whoever wants something from you right now. It covers your own window and nobody else's. */
+#moment {
+  --own: var(--soon);
+  position: absolute;
+  z-index: 3;
+  inset: 8px 8px auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 12px 6px;
+  background: var(--bone);
+  color: var(--ink);
+  border: 4px solid var(--own);
+  animation: card-in 0.16s ease-out;
+}
+#moment[hidden] {
+  display: none;
+}
+#moment > canvas {
+  flex: none;
+  width: 74px;
+  height: 84px;
+}
+#moment .ask {
+  flex: 1;
+}
+#moment b {
+  display: block;
+  font: 700 clamp(20px, 8.6cqw, 34px) / 1 var(--slab);
+}
+#moment .ask > div {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+#moment small {
+  display: block;
+  font-size: 16px;
+}
+#moment .run {
+  position: absolute;
+  inset: auto 0 0;
+  height: 7px;
+  background: var(--red);
+  transform-origin: left;
+}
+#moment.waiting .run {
+  background: var(--line);
+}
+#moment.foe {
+  --own: var(--loss);
+  background: var(--red);
+  color: #f6eedb;
+}
+#moment.foe em {
+  color: var(--soon);
+}
+#moment.foe .run {
+  background: var(--ink);
+}
+/* The eye has to be seen, so these two keep out of its way. */
+#moment.still,
+#moment.foe.hoshino {
+  inset: auto 8px 46px;
+  padding: 5px 10px 11px;
+  text-align: center;
+}
+#moment.still > canvas,
+#moment.foe.hoshino > canvas,
+#moment.offer > canvas {
+  display: none;
+}
+#moment.offer {
+  padding-left: 12px;
+  text-align: center;
+}
+#moment.council {
+  --own: var(--council);
+}
+#moment.church {
+  --own: var(--church);
+}
+#moment.machine {
+  --own: var(--machine);
+}
+#moment.bay {
+  --own: var(--bay);
+}
+#moment button {
+  flex: 1;
+  min-height: 52px;
+  padding: 4px;
+  background: #f1e8d2;
+  color: var(--red);
+  border: 3px dashed var(--red);
+  font: 700 20px/1 var(--slab);
+}
+#moment button.done {
+  background: var(--red);
+  color: #f6eedb;
+  border-style: solid;
+}
+#moment button.pic {
+  flex: none;
+  padding: 2px;
+  background: none;
+  border: 0;
+}
+#moment button.pic svg {
+  width: auto;
+  height: clamp(48px, 25cqh, 110px);
+  animation: slide 2.4s ease-in-out infinite alternate;
+}
+#moment button.shot {
+  padding: 5px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+}
+#moment button.shot svg {
+  width: 100%;
+  max-width: 52px;
+}
+@keyframes slide {
+  from {
+    translate: -14px 0;
+  }
+  to {
+    translate: 14px 0;
+  }
+}
+/* He's looking. The buttons still work, but they know better. */
+#cells.still .acts button:not(:disabled) {
+  box-shadow: inset 0 0 0 4px var(--loss);
+  opacity: 0.6;
+}
+#cells.home .cash:not(:disabled) {
+  outline: 5px solid var(--soon);
+  outline-offset: -3px;
 }
 .shutter {
   position: absolute;
@@ -1231,6 +1546,11 @@ svg.mark {
   color: var(--ink);
   box-shadow: 14px 16px 0 #0008;
 }
+.paper,
+.papers {
+  margin-top: 46px;
+  max-height: calc(100% - 46px);
+}
 .paper {
   rotate: -0.7deg;
   margin-top: 46px;
@@ -1261,14 +1581,14 @@ svg.mark {
 .news h3 {
   font: 700 25px/1.1 var(--slab);
 }
-.laws {
+.deals {
   display: grid;
   gap: 8px;
   margin-top: 14px;
   padding-top: 12px;
   border-top: 2px solid;
 }
-.laws p {
+.deals p {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -1311,6 +1631,32 @@ svg.mark {
   height: 78px;
   flex: none;
   align-self: end;
+}
+.sheet > div {
+  flex: 1;
+}
+.sheet .so {
+  flex: none;
+}
+/* Somebody on your side, and somebody who isn't. */
+.side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  line-height: 1.15;
+}
+.side canvas {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: var(--gain);
+}
+.side.bad canvas {
+  background: var(--loss);
+}
+.side b {
+  font-weight: 600;
 }
 .sheet .chip {
   margin-left: auto;
@@ -1441,6 +1787,39 @@ svg.mark {
   grid-area: 1 / 1 / 2 / -1;
   padding-top: 84px;
 }
+/* There's only a strip to fit it in, so it takes all of it. */
+#cells.small #moment {
+  inset: 0;
+  padding: 2px 10px 9px 4px;
+}
+#cells.small #moment > canvas {
+  width: 78px;
+  height: 92px;
+  align-self: end;
+}
+#cells.small #moment.still,
+#cells.small #moment.foe.hoshino {
+  inset: 4px 4px 4px 31%;
+}
+#cells.small #moment.offer .ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#cells.small #moment.offer b {
+  flex: 0 1 34%;
+  font-size: 23px;
+}
+#cells.small #moment.offer .ask > div {
+  flex: 1;
+  margin: 0;
+}
+#cells.small #moment button.pic svg {
+  height: 78px;
+}
+#cells.small .sheet {
+  font-size: 19px;
+}
 #cells.small[data-n='2'] {
   grid-template-columns: 1fr;
 }
@@ -1455,12 +1834,34 @@ svg.mark {
     font-size: 19px;
   }
   #hud {
-    gap: 2px 12px;
-    padding: 4px 10px;
+    gap: 2px 7px;
+    padding: 4px 4px 4px 52px;
     min-height: 46px;
   }
   #hud b {
-    font-size: 26px;
+    flex: none;
+    font-size: 25px;
+  }
+  #hud #deals,
+  #hud #read {
+    flex: none;
+    padding: 5px 7px;
+    font-size: 16.5px;
+  }
+  #rules {
+    left: 8px;
+    top: 5px;
+    width: 38px;
+    height: 36px;
+    padding: 0;
+    font-size: 0;
+  }
+  #rules::before {
+    content: '?';
+    font: 700 25px/1 var(--slab);
+  }
+  .sheet b {
+    font-size: 22px;
   }
   #player {
     gap: 0;
@@ -1719,11 +2120,18 @@ svg.mark {
   .end {
     padding: 14px 16px 18px;
   }
-  .laws p {
+  .deals p {
     font-size: 18px;
   }
+  .sheet {
+    gap: 8px;
+  }
+  .sheet canvas {
+    width: 50px;
+    height: 60px;
+  }
   .sheet b {
-    font-size: 23px;
+    font-size: 21px;
   }
 }
 @media (max-height: 479px) {
@@ -1748,10 +2156,4 @@ svg.mark {
   .teach {
     box-shadow: 0 0 0 6px var(--soon);
   }
-}
-
-.papers .soon {
-  margin: 4px 0;
-  color: var(--red);
-  font-weight: 600;
 }

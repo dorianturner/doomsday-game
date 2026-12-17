@@ -5,7 +5,7 @@
     <title>Shorting Doomsday</title>
     <meta
       name="claude:search"
-      content="A dark comedy trading game. Promise everything to a waiting room of odd clients, trade at seven stalls that each go wrong in their own way, then stay late and talk a church, a council, a machine or a sea god into changing the rules. Drawn like a woodcut in ink, bone and blood red. Genre: trading sim, arcade gambling, comedy, cosmic horror."
+      content="A dark comedy trading game. Promise everything to a waiting room of odd clients, trade at seven stalls that each go wrong in their own way, then stay late and make a deal with a church, a council, a machine or a sea god. Drawn like a woodcut in ink, bone and blood red. Genre: trading sim, arcade gambling, comedy, cosmic horror."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
   </head>
@@ -15,17 +15,17 @@
         id="c"
         aria-label="A trading office with a window over a harbour. Something large is in the sea."
       ></canvas>
+      <button id="rules" aria-label="Rules">Rules</button>
       <div id="hud" hidden>
-        <b id="day"></b><b id="cash"></b>
-        <button id="deals" hidden>Contracts</button><button id="read" hidden>Paper</button
-        >
+        <b id="day"></b><b id="cash"></b> <button id="deals" hidden>Contracts</button
+        ><button id="read" hidden>Paper</button>
         <div id="player"></div>
       </div>
       <div id="bubs"></div>
-      <div id="tick" hidden role="status"></div>
       <section id="panel" hidden></section>
       <div id="over" hidden></div>
       <div id="veil"></div>
+      <div id="book" hidden></div>
       <canvas id="fx"></canvas>
     </main>
     <script type="module" src="/src/main.ts"></script>

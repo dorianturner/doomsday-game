@@ -1,13 +1,13 @@
 /** Writes every word a player can read into docs/CONTENT.md, so it can be reviewed like a script. Run `npm run content`. */
 import { writeFileSync } from 'node:fs';
-import { PICTURES, RULES, STANDS, type Owner } from '../src/sim/content';
+import { DEALS, PICTURES, STANDS, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
 import { DAYS } from '../src/story/days';
 import { GRIMBLE, MORNINGS, SHIP } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
-import { ORDER, PAINTED, POWERS } from '../src/story/powers';
-import { inFull } from '../src/story/terms';
+import { ORDER, POWERS } from '../src/story/powers';
+import { detail, task } from '../src/story/terms';
 
 const out: string[] = [];
 const ids: string[] = [];
@@ -23,13 +23,11 @@ p('## Clients');
 p();
 for (const c of CLIENTS) {
   head(`client:${c.id}`, `${c.name}. ${c.about}`);
-  p(`If you let them down: **${c.sabotage}.**`);
+  p(`As a friend: **${c.perk}.** As an enemy: **${c.foe}.**`);
   p();
   for (const t of c.meet) p(`> ${t}`);
   p();
-  p(`- Paper if turned away: **${c.snubbed.join('** / **')}**`);
-  p();
-  for (const v of c.visits) {
+  for (const [i, v] of c.visits.entries()) {
     p(`**Day ${v.day}**`);
     p();
     if (v.after) {
@@ -42,9 +40,7 @@ for (const c of CLIENTS) {
     }
     p(`> **${v.says}**`);
     p();
-    p(
-      `- Task: **${inFull(v.job)}.** Pays ${v.job.pays}. Info: ${v.info.text.replace('{t}', `${v.info.plan.at} seconds in`)}`,
-    );
+    p(`- Task: **${task(c.id, i + 1)}.** Info: ${detail(c.id, i + 1)}`);
     p(`- Accept: ${v.yes} / Refuse: ${v.no}`);
     p(`- Paper: **${v.kept}** / **${v.broken}**`);
     p();
@@ -60,16 +56,17 @@ for (const id of ORDER) {
   for (const t of P.chats) p(`> ${t.join(' / ')}\n`);
   p();
   p(`- Yes: ${P.yes} / No: ${P.no}`);
-  for (const s of STANDS) p(`- **${P.laws[s.id]}.** ${RULES[s.id][id]}`);
+  p(`- Deal: **${DEALS[id].name}.** ${DEALS[id].good} ${DEALS[id].catch}`);
+  for (const s of STANDS) p(`- ${s.short}: **${P.pages[s.id]}**`);
   p();
 }
 p('## Stalls in the pit');
 p();
 for (const s of STANDS) {
   head(`stand:${s.id}`, `${s.name}, sold by ${s.seller}`);
-  p(`${s.trait}.`);
+  p(s.how);
   p();
-  p(`- Pip’s: ${RULES[s.id].pip}`);
+  for (const g of s.signs) p(`- ${g.see}: ${g.means}`);
   if (s.id === 'machine') p(`- Paints: ${PICTURES.map((x) => x.name).join(', ')}`);
   p();
 }
@@ -86,10 +83,6 @@ DAYS.forEach((d, i) => {
 p('## When the ship comes in');
 p();
 for (const l of SHIP) p(`- ${l.who}: ${l.text}`);
-p();
-p('## Pip’s brush');
-p();
-for (const x of PAINTED) p(`- **${x}**`);
 p();
 p('## Who is left in charge');
 p();

@@ -1,0 +1,258 @@
+/**
+ * How everybody talks. Nobody in Grimble says real words out loud: they each make their own noise, at their own speed, so you
+ * know who it is with your eyes shut. To add somebody, give them a line here, under the same name as their face.
+ */
+export interface Voice {
+  wave: OscillatorType;
+  /** How high, in Hz, and how far it wanders about from one syllable to the next, in semitones. */
+  pitch: number;
+  wander: number;
+  /** Where each syllable ends up, as a multiple of where it started. Over 1 goes up, like a question. */
+  bend: number;
+  /** Seconds each syllable lasts, and seconds between them. */
+  long: number;
+  gap: number;
+  /** The shape of their mouth: what note it rings at, and how tightly. Low is mumbling, and high is pinched. */
+  mouth: number;
+  tight: number;
+  loud: number;
+  /** A wobble, in Hz. */
+  warble?: number;
+  /** Breath, gravel or static. */
+  rough?: number;
+  /** Syllables in a row before they stop for breath. */
+  breath: number;
+}
+
+export const VOICES: Record<string, Voice> = {
+  // Staff. Mags has smoked since she was nine. Oswin has never finished a sentence at the pitch he started it. PENNY is a till.
+  mags: {
+    wave: 'sawtooth',
+    pitch: 165,
+    wander: 2,
+    bend: 0.82,
+    long: 0.09,
+    gap: 0.115,
+    mouth: 700,
+    tight: 2,
+    loud: 0.5,
+    rough: 0.5,
+    breath: 5,
+  },
+  oswin: {
+    wave: 'triangle',
+    pitch: 400,
+    wander: 7,
+    bend: 1.3,
+    long: 0.05,
+    gap: 0.062,
+    mouth: 1500,
+    tight: 1,
+    loud: 0.7,
+    breath: 9,
+  },
+  penny: {
+    wave: 'square',
+    pitch: 660,
+    wander: 5,
+    bend: 1,
+    long: 0.045,
+    gap: 0.09,
+    mouth: 1900,
+    tight: 3,
+    loud: 0.32,
+    breath: 4,
+  },
+  // Clients. A warbling landlady, a man speaking from under water, a squeak, a tremble, a bark and a drawl.
+  pellow: {
+    wave: 'triangle',
+    pitch: 350,
+    wander: 4,
+    bend: 1.12,
+    long: 0.13,
+    gap: 0.14,
+    mouth: 1000,
+    tight: 1.5,
+    loud: 0.65,
+    warble: 9,
+    breath: 4,
+  },
+  hoshino: {
+    wave: 'sine',
+    pitch: 150,
+    wander: 1,
+    bend: 0.94,
+    long: 0.12,
+    gap: 0.17,
+    mouth: 360,
+    tight: 1,
+    loud: 0.6,
+    warble: 3,
+    breath: 3,
+  },
+  pip: {
+    wave: 'square',
+    pitch: 620,
+    wander: 3,
+    bend: 1.22,
+    long: 0.045,
+    gap: 0.07,
+    mouth: 2400,
+    tight: 2,
+    loud: 0.3,
+    breath: 7,
+  },
+  crumb: {
+    wave: 'triangle',
+    pitch: 230,
+    wander: 5,
+    bend: 1.06,
+    long: 0.07,
+    gap: 0.12,
+    mouth: 900,
+    tight: 1.5,
+    loud: 0.8,
+    warble: 13,
+    breath: 2,
+  },
+  thrupp: {
+    wave: 'sawtooth',
+    pitch: 118,
+    wander: 1,
+    bend: 0.6,
+    long: 0.09,
+    gap: 0.16,
+    mouth: 560,
+    tight: 1.5,
+    loud: 0.55,
+    rough: 0.8,
+    breath: 2,
+  },
+  vane: {
+    wave: 'sawtooth',
+    pitch: 190,
+    wander: 3,
+    bend: 0.78,
+    long: 0.17,
+    gap: 0.19,
+    mouth: 1250,
+    tight: 5,
+    loud: 0.75,
+    breath: 4,
+  },
+  // After hours. Dray is a filing cabinet. The Bishop is an organ. The Machine was built to sort the post.
+  dray: {
+    wave: 'square',
+    pitch: 140,
+    wander: 0.6,
+    bend: 0.97,
+    long: 0.07,
+    gap: 0.105,
+    mouth: 480,
+    tight: 1,
+    loud: 0.45,
+    breath: 8,
+  },
+  bishop: {
+    wave: 'sine',
+    pitch: 110,
+    wander: 0.4,
+    bend: 1,
+    long: 0.3,
+    gap: 0.26,
+    mouth: 300,
+    tight: 0.7,
+    loud: 0.6,
+    warble: 5,
+    breath: 5,
+  },
+  machine: {
+    wave: 'square',
+    pitch: 480,
+    wander: 12,
+    bend: 1,
+    long: 0.035,
+    gap: 0.055,
+    mouth: 1200,
+    tight: 1,
+    loud: 0.22,
+    rough: 0.2,
+    breath: 6,
+  },
+  // The stalls. They only ever shout.
+  harbour: {
+    wave: 'sawtooth',
+    pitch: 250,
+    wander: 3,
+    bend: 1.15,
+    long: 0.08,
+    gap: 0.1,
+    mouth: 1300,
+    tight: 2,
+    loud: 0.4,
+    breath: 3,
+  },
+  candle: {
+    wave: 'sine',
+    pitch: 205,
+    wander: 0.5,
+    bend: 1,
+    long: 0.2,
+    gap: 0.19,
+    mouth: 420,
+    tight: 1,
+    loud: 0.5,
+    warble: 6,
+    breath: 3,
+  },
+  lemon: {
+    wave: 'square',
+    pitch: 590,
+    wander: 2,
+    bend: 1.3,
+    long: 0.06,
+    gap: 0.085,
+    mouth: 2300,
+    tight: 2,
+    loud: 0.24,
+    breath: 4,
+  },
+  miracle: {
+    wave: 'triangle',
+    pitch: 290,
+    wander: 8,
+    bend: 1.25,
+    long: 0.11,
+    gap: 0.13,
+    mouth: 1100,
+    tight: 1.5,
+    loud: 0.75,
+    warble: 11,
+    breath: 3,
+  },
+  lifeboat: {
+    wave: 'sawtooth',
+    pitch: 300,
+    wander: 1,
+    bend: 1.4,
+    long: 0.13,
+    gap: 0.15,
+    mouth: 1500,
+    tight: 2.5,
+    loud: 0.42,
+    breath: 2,
+  },
+  land: {
+    wave: 'triangle',
+    pitch: 270,
+    wander: 2,
+    bend: 0.75,
+    long: 0.07,
+    gap: 0.13,
+    mouth: 800,
+    tight: 2,
+    loud: 0.45,
+    rough: 0.35,
+    breath: 2,
+  },
+};

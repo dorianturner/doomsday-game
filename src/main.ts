@@ -15,28 +15,30 @@ import { ease, view } from './ui/view';
 import { go, sceneName, updateScene } from './app/flow';
 import { session } from './app/session';
 import { apply } from './sim/day';
-import { isDark, staring } from './sim/day';
 import { rules } from './story/approved';
+import { bookOpen } from './ui/book';
 import { menu } from './scenes/menu';
+import { mountRules } from './scenes/rules';
 
 /** The music steps back for tension and goes for the count, so the game's own sounds carry those moments. */
 function musicLevel(): number {
   if (view.stage === 'count') return 0;
   if (view.stage === 'evening') return 0.5;
-  const d = session.day;
-  if (view.stage === 'market' && (isDark(d) || staring(d) || d.sabotage.some((s) => s.stage === 'warning')))
-    return 0.15;
+  const m = session.day.moment;
+  // The music holds its breath with you.
+  if (view.stage === 'market' && m && (m.kind === 'still' || m.kind === 'foe')) return 0.15;
   return 1;
 }
 
 /** One frame. The order matters: staged moments, then the scene, then the picture. */
 function frame(dt: number): void {
+  // You're reading, so everything waits.
+  if (bookOpen()) dt = 0;
   advance(dt);
   expire();
   updateScene(dt);
   fadeMusic(musicLevel());
   ease(dt);
-  if (clock.now - view.headlineAt > 3) $('#tick').hidden = true;
   fx.clearRect(0, 0, W, H);
   scene();
   drawNotes(dt);
@@ -48,6 +50,7 @@ function frame(dt: number): void {
 }
 
 mountPlayer();
+mountRules();
 
 // Tests and filming drive the game by hand through this. Nothing in the game itself uses it.
 const w = window as unknown as Record<string, unknown>;

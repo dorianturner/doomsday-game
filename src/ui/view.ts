@@ -1,5 +1,5 @@
 /** What the picture looks like right now. Screens set the targets (the `T` fields) and the loop eases towards them. */
-import type { Owner, StallPhase, StandId } from '../sim/types';
+import type { ClientId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
 export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'fin';
@@ -16,13 +16,12 @@ export interface PitStand {
   mobs: number;
   /** How close it is to going, 0 to 1. */
   strain: number;
-  /** It is giving itself away. */
-  hot: boolean;
+  /** What time it is in the pit, to set against the times in `n`. */
+  now: number;
   /** 0 at low tide, 1 at high. Harbour only. */
   water: number;
-  law: Owner | null;
-  /** How likely it is to go wrong next. Only Candles and the Machine use it. */
-  risk: number;
+  /** Whose deal is on it. */
+  by: Power | null;
   /** It wants a decision from you. Its window lights up. */
   ask: boolean;
   /** What your pile has come to, to the last crumb. */
@@ -31,9 +30,12 @@ export interface PitStand {
   pile: number;
   placed: number;
   dir: -1 | 0 | 1;
-  shutBy: 'man' | 'paint' | null;
-  /** Something is about to land on it. */
-  aimed: boolean;
+  /** How many of Mrs Pellow's cats are sitting on it. */
+  cat: number;
+  /** Something somebody wants to do with it, and how long is left, 1 to 0. */
+  mark: { who: ClientId; kind: Moment['kind']; left: number; dir: Dir | 0; hat: boolean } | null;
+  /** Vane's chips. */
+  rival: { dir: Dir; n: number } | null;
   /** Pip is looking at it, and this is what he's holding. */
   eyed: string | null;
   /** The shutter is up. */
@@ -69,7 +71,6 @@ export const view = {
   flash: 0,
   party: false,
   sabotagedAt: -9,
-  headlineAt: -9,
   /** Who is sitting in front of you, and how they feel, -1 to 1. */
   visitor: null as string | null,
   visitorMood: 0,
@@ -81,11 +82,11 @@ export const view = {
   self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0 },
   /** Chips on their way between your hand and a stall. */
   flying: [] as { at: number; a: Box; b: Box; dark: boolean; off: number }[],
-  parade: false,
-  black: 0,
-  blackT: 0,
-  stare: 0,
-  stareT: 0,
+  /** The centre eye: how far open it is, how angry, and which stall it's glancing at. */
+  eye: 0.45,
+  eyeT: 0.45,
+  cross: false,
+  glance: null as StandId | null,
   /** When Oswin last fell off his chair. */
   fellAt: -9,
   /** The table at the end of the day. Everything is in chips. */
@@ -118,11 +119,10 @@ export const resetView = (): void =>
     keith: null,
     keithIn: false,
     flying: [],
-    parade: false,
-    black: 0,
-    blackT: 0,
-    stare: 0,
-    stareT: 0,
+    eye: 0.45,
+    eyeT: 0.45,
+    cross: false,
+    glance: null,
     fellAt: -9,
   });
 
@@ -130,14 +130,13 @@ export const kick = (n: number): void => void (view.shake = calm ? 0 : Math.max(
 export const flash = (n: number): void => void (view.flash = calm ? 0 : n);
 
 export function ease(dt: number): void {
-  const to = (k: 'god' | 'dark' | 'veil' | 'black' | 'stare', rate: number) => {
+  const to = (k: 'god' | 'dark' | 'veil' | 'eye', rate: number) => {
     view[k] += (view[`${k}T`] - view[k]) * Math.min(1, dt * rate);
   };
   to('god', 0.9);
   to('dark', 6);
   to('veil', 4.5);
-  to('black', 9);
-  to('stare', 3);
+  to('eye', 2.2);
   view.shake = view.shake < 0.3 ? 0 : view.shake * Math.exp(-dt * 7);
   view.flash = clamp(view.flash - dt * 2.6);
 }

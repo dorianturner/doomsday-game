@@ -1,6 +1,7 @@
 /** Every sound effect is made in code. Background music is the one exception: see music.ts. */
 import { clock } from './clock';
 import { startMusic } from './music';
+import { VOICES, type Voice } from './voices';
 
 let ac: AudioContext | null = null;
 let out: AudioNode | null = null;
@@ -86,7 +87,51 @@ export function play(name: string, a = 0, side = 0): void {
   synth(ac, pan, ac.currentTime, name, a);
 }
 
+/** One syllable. `up` is how many semitones off their usual note. */
+function syllable(ac: BaseAudioContext, dst: AudioNode, t: number, v: Voice, up: number): void {
+  const f = v.pitch * 2 ** (up / 12);
+  const s = ac.createOscillator();
+  const ring = ac.createBiquadFilter();
+  const g = ac.createGain();
+  s.type = v.wave;
+  s.frequency.setValueAtTime(f, t);
+  s.frequency.exponentialRampToValueAtTime(f * v.bend, t + v.long);
+  ring.type = 'bandpass';
+  // The mouth opens and shuts again, which is most of what makes it sound like talking.
+  ring.frequency.setValueAtTime(v.mouth * 0.7, t);
+  ring.frequency.linearRampToValueAtTime(v.mouth * 1.25, t + v.long * 0.4);
+  ring.frequency.linearRampToValueAtTime(v.mouth * 0.8, t + v.long);
+  ring.Q.value = v.tight;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v.loud, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + v.long);
+  if (v.warble) {
+    const w = ac.createOscillator();
+    const deep = ac.createGain();
+    w.frequency.value = v.warble;
+    deep.gain.value = f * 0.06;
+    w.connect(deep).connect(s.frequency);
+    w.start(t);
+    w.stop(t + v.long + 0.02);
+  }
+  s.connect(ring).connect(g).connect(dst);
+  s.start(t);
+  s.stop(t + v.long + 0.02);
+  if (!v.rough) return;
+  const b = ac.createBuffer(1, Math.max(1, (ac.sampleRate * v.long) | 0), ac.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const n = ac.createBufferSource();
+  const q = ac.createGain();
+  n.buffer = b;
+  q.gain.value = v.rough * v.loud * 0.35;
+  n.connect(ring);
+  n.connect(q);
+  n.start(t);
+}
+
 export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string, a = 0): void {
+  if (n.startsWith('say-')) return syllable(ac, dst, t, VOICES[n.slice(4)] ?? VOICES.mags, a);
   const o = (type: OscillatorType, f0: number, f1: number, len: number, v: number, at = 0) => {
     const s = ac.createOscillator(),
       g = ac.createGain();
@@ -116,7 +161,6 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     s.start(t + at);
   };
   const k: Record<string, () => void> = {
-    blip: () => o('triangle', a * (0.9 + Math.random() * 0.25), a * 0.8, 0.06, 0.1),
     ring: () => {
       for (let i = 0; i < 8; i++) o('square', i % 2 ? 880 : 740, i % 2 ? 880 : 740, 0.045, 0.05, i * 0.05);
     },
@@ -263,6 +307,25 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     shell: () => {
       o('sine', 1900, 420, 1.5, 0.1);
       o('triangle', 1880, 410, 1.5, 0.05);
+    },
+    /** Colonel Thrupp's whistle. */
+    whistle: () => {
+      for (let i = 0; i < 12; i++) o('sine', i % 2 ? 2350 : 2150, i % 2 ? 2300 : 2200, 0.06, 0.13, i * 0.05);
+      noise(5200, 0.6, 0.12);
+    },
+    meow: () => {
+      o('sawtooth', 520, 900, 0.16, 0.06);
+      o('sawtooth', 900, 430, 0.36, 0.07, 0.15);
+    },
+    /** Amen. */
+    amen: () => {
+      for (const f of [262, 330, 392]) o('triangle', f, f, 0.5, 0.09);
+      for (const f of [247, 294, 392]) o('triangle', f, f, 1, 0.09, 0.45);
+    },
+    /** Something very large opening one eye. */
+    lid: () => {
+      o('sine', 42, 96, 2.2, 0.5);
+      o('triangle', 63, 140, 2.2, 0.1, 0.2);
     },
     seat: () => {
       o('square', 196, 196, 0.1, 0.1);

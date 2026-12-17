@@ -2,23 +2,22 @@ import { $, esc } from '../ui/dom';
 import { click, overlay, panel, showTopBar } from '../ui/chrome';
 import { after } from '../ui/clock';
 import { play } from '../ui/audio';
+import { dealTerms } from '../ui/cards';
 import { moodFace, ownerMark, stallIcon } from '../ui/drawings';
 import { hushAll, say } from '../ui/talk';
 import { kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, openDay, session } from '../app/session';
-import { stand, type Power, type StandId } from '../sim/content';
-import { farFor, frontPage, leave, nailedOn, nextDay, ownerOf, proposals, ring, visitPower } from '../story/campaign';
+import { DEALS, stand, type Power, type StandId } from '../sim/content';
+import { frontPage, leave, nextDay, ownerOf, proposals, ring, termsFor, visitPower } from '../story/campaign';
 import { shift } from '../story/mood';
-import { ORDER, POWERS, isAllowed, type Far } from '../story/powers';
+import { ORDER, POWERS, isAllowed } from '../story/powers';
 import { converse, stopTalking } from './converse';
 import { night } from './night';
 
-const FAR: Record<Far, string> = { notice: 'Tomorrow only', law: 'For good', parade: 'For good, with a parade' };
-
 /**
  * After hours. Four doors. You can see who's behind each one, how they feel about you, and which two stalls they have their eye
- * on. What they'd do to them, you only find out by going in, and once you're in you can't try another.
+ * on. Once you're in you can't try another, and whoever you see will want a moment of your time tomorrow.
  */
 export const evening: Scene = {
   name: 'evening',
@@ -78,20 +77,21 @@ function sure(p: Power): void {
     converse(
       lines.map((text) => ({ who: 'visitor' as const, text })),
       () => pages(p),
-      { name: P.who, pitch: P.pitch },
+      { name: P.who, voice: P.face },
     );
   });
 }
 
-/** Tomorrow's front page, twice. Each is exactly what will be true if you pick it. */
+/** Tomorrow's front page, twice. The same deal, at one stall or the other, and exactly what will be true. */
 function pages(p: Power): void {
   const c = session.campaign;
   const P = POWERS[p];
   view.visitor = P.face;
   const speak = (text: string, feeling: number): void => {
     view.visitorMood = feeling;
-    say('visitor', text, 99, P.pitch);
+    say('visitor', text, 99, P.face);
   };
+  const { days, gift } = termsFor(c, p);
   const page = (id: StandId): string => {
     const f = frontPage(p, id);
     const was = ownerOf(c, id);
@@ -103,8 +103,8 @@ function pages(p: Power): void {
           `<span>${ownerMark(o)}${moodFace(c.powers[o])}<i>→</i>${moodFace(shift(c.powers[o], o === p ? 1 : -1))}</span>`,
       )
       .join('');
-    return `<button class="front" id="pick-${id}"><div class="law">${stallIcon(id)}<b>${esc(stand(id).short)}</b><i>${nailedOn(c, id) ? 'Only loosens the old law' : FAR[farFor(c, p)]}</i></div>
-      <h3>${esc(f.title)}</h3><p>${esc(f.law!.rule)}</p><div class="feels">${feels}</div></button>`;
+    return `<button class="front" id="pick-${id}"><div class="law">${stallIcon(id)}<b>${esc(stand(id).short)}</b><i>${days > 1 ? `${days} days` : 'Tomorrow'}</i></div>
+      <h3>${esc(f.title)}</h3><p class="deal"><b>${DEALS[p].name}</b>${dealTerms(p)}${gift ? '<em>No catch tomorrow</em>' : ''}</p><div class="feels">${feels}</div></button>`;
   };
   const wants = proposals(c)[p];
   panel(

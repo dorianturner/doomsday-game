@@ -1,6 +1,6 @@
 /**
  * The ten days, in order. Each switches on one new thing. Who visits is in story/clients.ts. The money is in story/money.ts.
- * The first three stalls on a board are open at the bell, so anything a client asks about must be one of those.
+ * The first three stalls on a board are open at the bell. How a stall works is on its card, so nobody has to explain it here.
  */
 import { TUNING, type StandId } from '../sim/content';
 import type { DaySetup } from '../sim/types';
@@ -8,7 +8,7 @@ import { visitors, type ClientId } from './clients';
 import type { Beat } from './director';
 import { TUTORIAL } from './tutorial';
 
-export type Rules = Omit<DaySetup, 'board' | 'chips' | 'laws' | 'jobs' | 'sabotage' | 'parade'>;
+export type Rules = Omit<DaySetup, 'board' | 'chips' | 'deals' | 'gifts' | 'jobs' | 'friends' | 'foes' | 'visited'>;
 export interface DayScript {
   headline: string;
   /** Who is in the waiting room, in the order they sit. */
@@ -19,18 +19,29 @@ export interface DayScript {
   beats: Beat[];
 }
 
-const PROPS = ['sums', 'bucket', 'watch', 'sign', 'suit', 'brush'];
+/** How much goes on at once, early, in the middle and late. It's the same all day to begin with, and it's only a scramble once you've had a week. */
+const BUSY: [number, number, number][] = [
+  [1, 1, 2],
+  [1, 2, 2],
+  [1, 2, 2],
+  [1, 2, 3],
+  [2, 2, 3],
+  [2, 3, 3],
+  [2, 3, 3],
+  [2, 3, 4],
+  [3, 3, 4],
+  [3, 4, 5],
+];
 const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
   seconds: 110,
   plans: [],
-  wild: true,
+  wild: 0,
   keith: n >= 4,
-  tide: 0.1 + n * 0.003,
-  sink: 0,
-  props: PROPS.slice(0, n < 4 ? 3 : n < 5 ? 5 : 6),
-  safe: 0,
-  // One thing to decide at a time, then two, then everything at once.
-  asks: n < 4 ? 1 : n < 7 ? 2 : 99,
+  tide: 0.08 + n * 0.002,
+  // One thing to decide at a time, then two, then three.
+  asks: n < 4 ? 1 : n < 7 ? 2 : 3,
+  busy: BUSY[n - 1],
+  ease: [2, 1.9, 1.8, 1.5, 1.4, 1.3, 1.1, 1, 0.9, 0.8][n - 1],
   ...more,
 });
 
@@ -40,51 +51,32 @@ const REST: Draft[] = [
     headline: 'It sat up',
     board: ['harbour', 'candle', 'lemon'],
     setup: { seconds: 90 },
-    beats: [
-      { when: { event: 'start', id: 'lemon' }, lines: [{ who: 'oswin', text: 'Look at what he’s holding up!' }] },
-    ],
+    beats: [],
   },
   {
     headline: 'Bell rung. No one admits it',
     board: ['miracle', 'candle', 'harbour', 'lemon'],
-    beats: [
-      { when: { event: 'start', id: 'miracle' }, lines: [{ who: 'oswin', text: 'That’s Barry! Look *backstage*!' }] },
-      { when: { event: 'opens' }, lines: [{ who: 'mags', text: 'More chips, more stalls.' }] },
-    ],
+    beats: [{ when: { event: 'opens' }, lines: [{ who: 'mags', text: 'More chips, more stalls.' }] }],
   },
   {
     headline: 'Lifeboats ‘mostly for show’',
     board: ['harbour', 'miracle', 'lifeboat', 'candle', 'lemon'],
     beats: [
       {
-        when: { event: 'start', id: 'lifeboat' },
-        lines: [{ who: 'mags', text: 'Count the seats, and look who’s next.' }],
-      },
-      {
         when: { event: 'keith' },
-        lines: [{ who: 'mags', text: 'That’s Keith. Do the opposite. Usually.' }],
+        lines: [{ who: 'mags', text: 'That’s Keith. He’s always wrong. Do the opposite.' }],
       },
     ],
   },
   {
     headline: 'Coast ‘slightly shorter’',
     board: ['miracle', 'land', 'candle', 'lemon', 'harbour'],
-    beats: [
-      {
-        when: { event: 'start', id: 'land' },
-        lines: [{ who: 'mags', text: 'He’s eating it, so it falls. Listen to his stomach.' }],
-      },
-    ],
+    beats: [],
   },
   {
     headline: 'Machine takes up painting',
     board: ['lifeboat', 'machine', 'land', 'harbour', 'candle', 'miracle'],
-    beats: [
-      {
-        when: { event: 'start', id: 'machine' },
-        lines: [{ who: 'mags', text: 'It draws its own price. Guess the picture.' }],
-      },
-    ],
+    beats: [],
   },
   {
     headline: 'Two gods seen holding hands',

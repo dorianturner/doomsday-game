@@ -226,17 +226,6 @@ const SPECS: Record<string, Spec> = {
       bx(34, -112, 18, 9, R, 2);
     },
   },
-  /** The man from room six. Nobody knows what he does. He sits. */
-  six: {
-    w: 42,
-    h: 46,
-    brow: -0.4,
-    over: () => {
-      pa('M-52 -120Q0 -106 52 -120L34 -130Q30 -160 0 -160Q-30 -160 -34 -130z', K2);
-      li('M-52 -120Q0 -106 52 -120M-34 -130Q-30 -160 0 -160Q30 -160 34 -130', B2, 2.4);
-      li('M-14 -70q14 -4 28 0', K, 3);
-    },
-  },
   /* ---------- clients ---------- */
   pellow: {
     w: 38,

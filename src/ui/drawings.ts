@@ -1,6 +1,7 @@
 /** Small pictures used inside the HTML screens. A picture that stands for a word always carries that word for screen readers. */
 import type { Owner, StandId } from '../sim/types';
 import { drawFace } from './faces';
+import { hat } from './pit-scene';
 import { drawOn, x } from './ink';
 
 export const THING = `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="130" fill="#a89d86"/><circle cx="178" cy="28" r="14" fill="#d8ceb6"/><path d="M48 104C44 40 76 14 108 14s66 26 60 90z" fill="#0a090b"/><path d="M168 100c26-8 30-40 14-58 16 2 34 34 18 62z" fill="#0a090b"/><g fill="#d8ceb6"><circle cx="90" cy="54" r="9"/><circle cx="122" cy="50" r="12"/><circle cx="106" cy="78" r="6"/></g><g fill="#0a090b"><circle cx="91" cy="55" r="4"/><circle cx="123" cy="52" r="5"/></g><path d="M0 98q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v32H0z" fill="#5b5548"/></svg>`;
@@ -112,6 +113,7 @@ export function portraits(t: number): void {
       x.translate(w / 2, near ? h * 1.27 : h);
       x.scale(k, k);
       drawFace(cv.dataset.who!, { t, swell: 1, talk: 0, look: 0, mood: Number(cv.dataset.mood ?? 0) });
+      if (cv.dataset.hat) hat(0, -128, 1.15);
     });
   });
 }

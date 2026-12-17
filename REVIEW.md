@@ -19,18 +19,22 @@ Run these yourself. Don't accept "tests pass" from the description.
 
 Any one of these means the change can't go in.
 
-- A picture, time or law on screen that isn't true.
+- A picture, time or deal on screen that isn't true.
+- Anything that changes a price without showing it first, for two and a half seconds.
+- Anything that stops, delays or hides cashing out, or covers what a stall is doing.
+- A deal that adds luck, or that has no catch.
+- Two missions that can't both be kept.
 - Pounds, pence or percentages in the pit.
 - A save that no longer loads.
 - A day, the tutorial or the opening that can get stuck.
 - `sim` or `story` using the screen, a timer or loose randomness.
 - A rule changed inside a screen, instead of through `apply()`.
 - A test loosened, skipped or deleted without a reason in the description.
-- `npm run bots` shows a sure thing: betting blind making more than about a tenth on any stall under any law, or random play making good money.
+- `npm run bots` shows that not looking pays: always buying, always shorting or clicking at random making good money.
 - Text clipped or overlapping, or sideways scrolling, at 390px or 1280px wide.
 - Anything added to `story/approved.ts` by anyone but the owner.
-- Sabotage that arrives without its warning, or in a lull.
-- A law whose words aren't exactly what the stall does.
+- An enemy who arrives without a warning, or who can't be got away from.
+- A deal or a card whose words aren't exactly what happens.
 - A secret, key or private file in the change.
 
 ## 3. The trading screen

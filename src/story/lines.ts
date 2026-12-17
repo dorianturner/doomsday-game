@@ -106,5 +106,5 @@ export const GRIMBLE: Record<Owner | 'nobody', { title: string; text: string }> 
   machine: { title: 'The Machine runs Grimble', text: 'Everything is fine. Everyone has been helped.' },
   bay: { title: 'The bay runs Grimble', text: 'It has come ashore, with its husband. They’re very quiet neighbours.' },
   pip: { title: 'Grimble is now Pip’s (Global)', text: 'Bedtime is at seven, for everybody.' },
-  nobody: { title: 'Nobody runs Grimble', text: 'All five have claimed victory.' },
+  nobody: { title: 'Nobody runs Grimble', text: 'All four have claimed victory. So has Pip.' },
 };

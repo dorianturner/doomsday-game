@@ -1,55 +1,52 @@
-/** What a contract says. The same words on the paper you sign, on the stall, and in the list you can open at any time. */
-import { stand } from '../sim/content';
-import type { Job } from '../sim/types';
+/** What a contract says. The same words on the paper you sign and in the list you can open at any time. */
+import { MISSIONS, TWIST } from '../sim/content';
+import type { ClientId, Job } from '../sim/types';
 
-type Goal = Pick<Job, 'kind' | 'target' | 'dir' | 'goal' | 'secs'>;
-const DONT = (dir?: number): string => (dir === -1 ? 'short' : dir === 1 ? 'buy' : 'touch');
-const chips = (n: number): string => `${n} chip${n === 1 ? '' : 's'}`;
+const times = (n: number): string => ['', 'Once', 'Twice', '3 times', '4 times'][n] ?? `${n} times`;
+const twisted = (who: ClientId, level: number): boolean => level >= (TWIST[who] ?? 99);
 
-export function inFull(j: Goal): string {
-  const n = j.target ? stand(j.target).short : '';
-  const how = j.dir === -1 ? `shorting ${n}` : j.dir === 1 ? `buying ${n}` : n ? `on ${n}` : 'in one go';
-  switch (j.kind) {
-    case 'win':
-      return `Win ${chips(j.goal)} ${how}`;
-    case 'lose':
-      return `Lose ${chips(j.goal)} ${how}`;
-    case 'hold':
-      return `Have ${chips(j.goal)} on ${n} as one goes out`;
-    case 'avoid':
-      return n ? `Don’t ${DONT(j.dir)} ${n}` : 'Don’t short anything';
-    case 'park':
-      return `Keep ${chips(j.goal)} on ${n} for ${j.secs} seconds`;
-    case 'room':
-      return `Cash out of a boat with ${j.goal} seats left`;
-    case 'finish':
-      return `Finish with ${chips(j.goal)}`;
+/** What to do, in one line. */
+export function task(who: ClientId, level: number): string {
+  const twist = twisted(who, level);
+  switch (who) {
+    case 'pellow':
+      return twist ? 'Keep a chip by both cats' : 'Keep a chip by the cat';
+    case 'hoshino':
+      return 'Press nothing while the eye is open';
+    case 'pip':
+      return twist ? 'Do what Pip says, if his hat’s on' : 'Do what Pip says';
+    case 'crumb':
+      return twist ? 'Leave two piles alone till amen' : 'Leave a pile alone till amen';
+    case 'thrupp':
+      return twist ? 'Whistle: all chips home. Then 2 stalls, fast' : 'Whistle: get every chip home';
+    case 'vane':
+      return 'Finish with more chips than Vane';
   }
 }
-/** As short as it can be, for when it's pinned to the stall it's about. ▲ is a buy and ▼ is a short, as they are on your chips. */
-export function inShort(j: Goal): string {
-  const way = j.dir === -1 ? ' ▼' : j.dir === 1 ? ' ▲' : '';
-  switch (j.kind) {
-    case 'win':
-      return `Win ${j.goal}${way}`;
-    case 'lose':
-      return `Lose ${j.goal}`;
-    case 'hold':
-      return `Hold ${j.goal}`;
-    case 'avoid':
-      return way ? `No${way}` : 'Hands off';
-    case 'park':
-      return `Keep ${j.goal}, ${j.secs}s`;
-    case 'room':
-      return `Out at ${j.goal}`;
-    case 'finish':
-      return `End on ${j.goal}`;
+/** How it works: how much of it, and how long you get. */
+export function detail(who: ClientId, level: number): string {
+  const { need, secs } = MISSIONS[who];
+  const n = need[level - 1];
+  const s = secs[level - 1];
+  switch (who) {
+    case 'pellow':
+      return `${n} seconds in all${level > 1 ? '. Cats move' : ''}`;
+    case 'hoshino':
+    case 'crumb':
+      return `${times(n)}, ${s} seconds each`;
+    case 'pip':
+    case 'thrupp':
+      return `${times(n)}. You get ${s} seconds`;
+    case 'vane':
+      return 'You’ll see every chip he puts down';
   }
 }
+/** How far through it you are. */
+export const progress = (j: Job): string =>
+  j.kind === 'duel' ? '' : j.status === 'kept' ? `${j.need}/${j.need}` : `${Math.floor(j.have)}/${j.need}`;
+
 /** The stopwatch counts down, so every time anybody tells you is a time on it. */
 export const onTheClock = (left: number): string => {
   const s = Math.max(0, Math.ceil(left));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
-export const told = (text: string, at: number, seconds: number): string =>
-  text.replace('{t}', onTheClock(seconds - at));

@@ -36,6 +36,8 @@ const seen = new Set<string>();
 let last = '';
 let still = 0;
 let turn = 0;
+let cards = 0;
+const moments: Record<string, number> = {};
 let trail = '';
 await pass(1);
 for (let i = 0; i < 6000 && !errors.length; i++) {
@@ -50,11 +52,19 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
   seen.add(now);
   if (now === 'ending') break;
   let did = '';
+  if (await press('#shutbook')) {
+    cards++;
+    await pass(0.2);
+    continue;
+  }
   if (now === 'pit' && (await p.evaluate(`game.session.day.phase`)) === 'market') {
     did = (await p.evaluate(`(() => {
       const d = game.session.day, u = game.session.director.blocked?.until;
       const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
       if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
+      if (d.moment?.kind === 'offer') b('[data-n="' + d.moment.answer + '"]');
+      if (d.moment?.kind === 'says') b((d.moment.dir > 0 ? '#buy-' : '#short-') + d.moment.targets[0]);
+      if (d.moment?.kind === 'still') return 'still';
       for (const id of d.board.slice(0, d.opened)) {
         const s = d.stands[id], age = d.t - s.since;
         if (!d.pos[id] && s.phase === 'gather') b((id === 'land' ? '#short-' : '#buy-') + id);
@@ -62,6 +72,10 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       }
       return 'trade';
     })()`)) as string;
+    const m = (await p.evaluate(
+      `(() => { const m = game.session.day.moment; return m ? m.kind + ' ' + m.who : ''; })()`,
+    )) as string;
+    if (m) moments[m] = (moments[m] ?? 0) + 1;
     await pass(0.25);
   } else {
     did = await press(
@@ -94,6 +108,8 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       `stuck in ${now} on day ${day}. Last press: ${did || 'nothing to press'}. Screen says: ${text.slice(0, 400)}`,
     );
 }
+if (cards !== 7) errors.push(`${cards} cards for seven stalls`);
+console.log(`Moments: ${Object.keys(moments).sort().join(', ')}`);
 if (!seen.has('ending')) errors.push('never reached the ending');
 else console.log(await p.evaluate(`document.body.innerText`));
 await browser.close();
