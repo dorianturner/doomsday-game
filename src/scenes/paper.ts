@@ -19,7 +19,7 @@ export function showPaper(done: () => void, button = 'Go in'): void {
     <h1>${esc(p.headline)}</h1>${p.deals.length < 3 ? `<div class="pic">${THING}</div>` : ''}
     ${
       p.deals.length
-        ? `<div class="deals">${p.deals.map((l) => dealRow(l.by, stand(l.id).short, l.gift)).join('')}</div>`
+        ? `<div class="deals">${p.deals.map((l) => dealRow(l.deal, stand(l.id).short, l.gift)).join('')}</div>`
         : ''
     }
     <button class="go" id="down">${button}</button></article>`);

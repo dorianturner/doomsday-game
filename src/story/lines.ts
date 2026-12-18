@@ -35,7 +35,7 @@ export const MORNINGS: Line[][] = [
     { who: 'penny', text: 'The map is smaller today. I have deleted your dentist.' },
   ],
   [
-    { who: 'penny', text: 'My brother has taken up painting. He has painted me. I look *ready*.' },
+    { who: 'penny', text: 'My brother copied me yesterday. I spoke to her. I liked her.' },
     { who: 'oswin', text: 'I live here now! I’ve named the chair!' },
     { who: 'mags', text: 'Thirty years I’ve paid into that pension. There’s a tentacle in the building.' },
   ],
@@ -71,7 +71,7 @@ export const SHIP: Line[] = [
 export const TICKETED: Record<Name, { who: 'mags' | 'oswin'; text: string }> = {
   You: { who: 'mags', text: 'Very sensible.' },
   Mags: { who: 'mags', text: 'Don’t be daft. …I’ll keep it in my shoe.' },
-  Oswin: { who: 'oswin', text: 'Is that MY name? I’ve got to ring my mum!' },
+  Oswin: { who: 'oswin', text: 'Does this include luggage? I’ve brought a typewriter.' },
 };
 export const RENAMED: Record<Name, string> = {
   You: 'I see.',
@@ -108,3 +108,41 @@ export const GRIMBLE: Record<Owner | 'nobody', { title: string; text: string }> 
   pip: { title: 'Grimble is now Pip’s (Global)', text: 'Bedtime is at seven, for everybody.' },
   nobody: { title: 'Nobody runs Grimble', text: 'All four have claimed victory. So has Pip.' },
 };
+
+/** Back at the office after the visitors have gone. */
+export function afterWork(c: import('./campaign').Campaign, price: number | null, money: (n: number) => string) {
+  const seats = c.tickets,
+    short = price === null ? 0 : price - c.bank;
+  const left = seats.length === 2 && !seats.includes('You');
+  const day = c.history.at(-1);
+  return {
+    mags:
+      seats.length === 3
+        ? 'Three tickets. I might actually take my coat off.'
+        : left
+          ? 'You’ve forgotten somebody. You.'
+          : seats.length === 1 && seats[0] === 'You'
+            ? 'I see you’ve made your arrangements.'
+            : c.last
+              ? 'I’ve put the contract somewhere safe. Under the kettle.'
+              : day && day.chips > 100
+                ? 'You made a fortune today. I made the tea.'
+                : 'I’ve left the light on. In case tomorrow turns up.',
+    oswin:
+      seats.length === 3
+        ? 'I’ve packed the office biscuits!'
+        : c.day === 10
+          ? 'Shall I wait with you?'
+          : seats.includes('Oswin')
+            ? 'Do you reckon they count a typewriter as hand luggage?'
+            : c.day < 3
+              ? 'There’s a ship outside. They’re painting over the return fares.'
+              : 'They’ve stopped selling returns at the station. Apparently it’s insensitive.',
+    penny:
+      price === null
+        ? 'Three passengers. One machine left behind.'
+        : short > 0
+          ? 'We are ' + money(short) + ' short of our next berth.'
+          : 'We can afford another passenger. I have drawn up a shortlist.',
+  };
+}

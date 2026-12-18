@@ -27,6 +27,9 @@ const FACE = '#e9e0c8';
 const bow = (y: number, c = R) => pa(`M0 ${y}l-17-9v18zM0 ${y}l17-9v18z`, c);
 const collar = () => pa('M-22 -62L0 -34L22 -62L14 -70H-14z', BO);
 
+/** What people are wearing this week. Arthur Pip buys a hat. */
+export const wardrobe = { hat: false };
+
 const SPECS: Record<string, Spec> = {
   /** You. Nobody has ever got a good look. */
   you: {
@@ -185,13 +188,6 @@ const SPECS: Record<string, Spec> = {
   miracle: {
     w: 34,
     h: 43,
-    under: (m) => {
-      x.strokeStyle = BO;
-      x.lineWidth = 4.5;
-      x.beginPath();
-      x.ellipse(Math.sin(m.t * 1.7) * 4, -170 + Math.sin(m.t * 2) * 3, 32, 8, 0.12, 0, 7);
-      x.stroke();
-    },
     over: (m) => {
       // A bath towel, worn with conviction.
       pa('M-38 -112Q-40 -148 0 -148Q40 -148 38 -112Q26 -132 0 -130Q-26 -132 -38 -112z', B2);
@@ -279,6 +275,12 @@ const SPECS: Record<string, Spec> = {
       bow(-48);
       el(28, -24, 9, 7, BO);
       li('M22 -24h12', K, 1.5);
+      if (!wardrobe.hat) return;
+      // It's far too big for him.
+      bx(-31, -190, 62, 50, '#f28b3c');
+      bx(-31, -156, 62, 11, K);
+      bx(-54, -145, 108, 9, '#f28b3c');
+      li('M-31 -145V-190H31V-145M-54 -145H54V-136H-54z', K, 3);
     },
   },
   crumb: {

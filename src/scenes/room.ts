@@ -2,16 +2,17 @@ import { $, esc, money } from '../ui/dom';
 import { click, overlay, panel, showTopBar } from '../ui/chrome';
 import { after } from '../ui/clock';
 import { play } from '../ui/audio';
-import { BELL, chipIcon, moodFace } from '../ui/drawings';
+import { BELL, PHONE, chipIcon, moodFace } from '../ui/drawings';
 import { hushAll, say } from '../ui/talk';
 import { kick, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { refresh, ringBell, session } from '../app/session';
 import { COSTS, bailedOut, pays } from '../story/campaign';
-import { client, levelOn, visitOn, type ClientId, type Visit } from '../story/clients';
-import { moodOf } from '../story/mood';
+import { client, visitOn, type ClientId, type Visit } from '../story/clients';
+import { moodOf, shift } from '../story/mood';
 import { buyIn } from '../story/money';
-import { detail, task } from '../story/terms';
+import { POWERS } from '../story/powers';
+import { TASK, detail } from '../story/terms';
 import { MORNINGS } from '../story/lines';
 import { showContracts } from './contracts';
 import { converse, stopTalking, type Said } from './converse';
@@ -19,12 +20,15 @@ import { pit } from './pit';
 import { showPaper } from './paper';
 
 let seeing: ClientId | null = null;
+/** You've put the phone down. */
+let answered = false;
 
 /** Your colleagues first, then everybody who's waiting, one at a time. Then there's a bell. */
 export const room: Scene = {
   name: 'room',
   enter() {
     view.stage = 'morning';
+    answered = false;
     overlay('');
     showTopBar(true);
     $('#read').hidden = false;
@@ -32,7 +36,7 @@ export const room: Scene = {
     $('#deals').hidden = !session.promises.some((p) => p.taken);
     click('#deals', () => showContracts(() => overlay('')));
     // The three you share an office with get a word in before anybody's let through the door.
-    converse(session.promises.length ? [] : MORNINGS[session.campaign.day - 1], waiting);
+    converse(session.promises.length ? [] : MORNINGS[session.campaign.day - 1], () => call(waiting));
   },
   exit() {
     stopTalking();
@@ -43,6 +47,42 @@ export const room: Scene = {
 
 const visit = (id: ClientId): Visit => visitOn(id, session.campaign.day)!;
 const answer = (id: ClientId) => session.promises.find((p) => p.client === id);
+
+/** You signed something last night, so the phone goes before anybody's let in. It isn't a question. */
+function call(done: () => void): void {
+  const c = session.campaign;
+  if (!c.caller || session.promises.length || answered) return done();
+  const P = POWERS[c.caller];
+  play('ring');
+  const again = (): void => after(2.4, () => $('#pickup') && (play('ring'), again()));
+  again();
+  panel(`<button id="pickup" aria-label="Pick up the phone">${PHONE}</button>`, 'waiting');
+  click('#pickup', () => {
+    play('clunk');
+    const lines = P.calls[c.day % P.calls.length];
+    converse(
+      lines.map((text) => ({ who: 'phone' as const, text })),
+      () => {
+        panel(
+          `<div id="deal"><div class="terms"><div class="box task"><span>${esc(P.who)} wants</span><b>${esc(P.task)}</b></div>
+          <div class="box"><span>Pays</span><b>2 chips</b></div>
+          <div class="box"><span>Favour</span><b class="feels">${moodFace(c.powers[c.caller!])}<i>→</i>${moodFace(shift(c.powers[c.caller!], 1))}</b></div>
+          <div class="box"><span>Info</span><b>${esc(P.how)}</b></div></div>
+          <div class="stamps"><button class="go" id="fine">Fine</button></div></div>`,
+          'meeting',
+        );
+        say('phone', lines[lines.length - 1], 99, P.face);
+        click('#fine', () => {
+          answered = true;
+          hushAll();
+          play('clunk');
+          done();
+        });
+      },
+      { name: P.who, about: 'On the phone', voice: P.face },
+    );
+  });
+}
 
 /** Faces and names. What they want, you find out by asking. */
 function waiting(): void {
@@ -110,18 +150,18 @@ function business(id: ClientId): void {
   const c = client(id);
   const v = visit(id);
   const camp = session.campaign;
-  const level = levelOn(id, camp.day);
   const already = session.promises.filter((p) => p.taken).length;
+  const fee = pays(id, v.day, already);
   const speak = (text: string, feeling: number): void => {
     say('visitor', text, 99, id);
     view.visitorMood = feeling;
   };
   panel(
     `<div id="deal"><div class="terms">
-      <div class="box task"><span>Task</span><b>${esc(task(id, level))}</b></div>
-      <div class="box"><span>Pays</span><b>${chips(pays(camp, id, already))}</b>${already ? `<small>(${already} extra)</small>` : ''}</div>
+      <div class="box task"><span>Task</span><b>${esc(TASK[id])}</b></div>
+      <div class="box"><span>Pays</span><b>${chips(fee)}</b>${already ? `<small>(${fee - pays(id, v.day, 0)} extra)</small>` : ''}</div>
       <div class="box fail"><span>Failure</span><b>Lose ${chips(COSTS)}</b></div>
-      <div class="box"><span>Info</span><b>${esc(detail(id, level))}</b></div>
+      <div class="box"><span>Info</span><b>${esc(detail(id, session.day.board.length))}</b></div>
     </div><div class="stamps"><button class="go" id="take">Accept</button><button class="go q" id="refuse">Refuse</button></div></div>`,
     'meeting',
   );

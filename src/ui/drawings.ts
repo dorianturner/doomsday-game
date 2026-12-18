@@ -1,7 +1,6 @@
 /** Small pictures used inside the HTML screens. A picture that stands for a word always carries that word for screen readers. */
 import type { Owner, StandId } from '../sim/types';
 import { drawFace } from './faces';
-import { hat } from './pit-scene';
 import { drawOn, x } from './ink';
 
 export const THING = `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="130" fill="#a89d86"/><circle cx="178" cy="28" r="14" fill="#d8ceb6"/><path d="M48 104C44 40 76 14 108 14s66 26 60 90z" fill="#0a090b"/><path d="M168 100c26-8 30-40 14-58 16 2 34 34 18 62z" fill="#0a090b"/><g fill="#d8ceb6"><circle cx="90" cy="54" r="9"/><circle cx="122" cy="50" r="12"/><circle cx="106" cy="78" r="6"/></g><g fill="#0a090b"><circle cx="91" cy="55" r="4"/><circle cx="123" cy="52" r="5"/></g><path d="M0 98q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v32H0z" fill="#5b5548"/></svg>`;
@@ -17,7 +16,7 @@ export const chipIcon = (n: number | string): string => {
   ).join('');
   return svg(
     '0 0 52 52',
-    `<circle cx="26" cy="26" r="25" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/>${edge}<circle cx="26" cy="26" r="18.5" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/><text x="26" y="35" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="27" fill="#0a090b">${n}</text>`,
+    `<circle cx="26" cy="26" r="25" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/>${edge}<circle cx="26" cy="26" r="18.5" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/><text x="26" y="${String(n).length > 2 ? 33 : 35}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="${Math.min(27, 62 / String(n).length)}" fill="#0a090b">${n}</text>`,
     `${n} chip${n === 1 ? '' : 's'}`,
     'chip',
   );
@@ -86,8 +85,8 @@ const STALLS: Record<StandId, [string, string]> = {
     '<path d="M4 24h40l-7 14H11z"/><circle cx="15" cy="17" r="5"/><circle cx="26" cy="17" r="5"/><circle cx="36" cy="18" r="4"/>',
   ],
   land: [
-    'Dry Land',
-    '<path d="M5 10l12-4 14 4 12-4v32l-12 4-14-4-12 4z"/><circle cx="34" cy="32" r="9" fill="#b3141b"/>',
+    'Railway',
+    '<path d="M5 13h29v19H5zM29 7h7v10h-7zM34 21l10 7-10 5z"/><circle cx="12" cy="34" r="5"/><circle cx="29" cy="34" r="5"/><path d="M3 43h42" stroke="#d8ceb6" stroke-width="3"/>',
   ],
   machine: [
     'Machine',
@@ -97,6 +96,9 @@ const STALLS: Record<StandId, [string, string]> = {
 /** A stall, as small as it can be and still be itself. */
 export const stallIcon = (id: StandId): string =>
   svg('0 0 48 48', `<g fill="#d8ceb6">${STALLS[id][1]}</g>`, STALLS[id][0], 'stall');
+
+/** A telephone, off the hook if it's being talked into. */
+export const PHONE = `<svg class="phone" viewBox="0 0 120 100" role="img" aria-label="A telephone"><path d="M24 92l10-38q4-12 18-12h16q14 0 18 12l10 38z" fill="#17151a" stroke="#d8ceb6" stroke-width="3"/><circle cx="60" cy="68" r="16" fill="#d8ceb6"/><circle cx="60" cy="68" r="6" fill="#17151a"/><path class="handset" d="M10 40Q8 14 30 14h60q22 0 20 26H86q0-12-10-12H44q-10 0-10 12z" fill="#17151a" stroke="#d8ceb6" stroke-width="3"/></svg>`;
 
 export const BELL = `<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M52 4h16v16H52z" fill="#a89d86"/><path d="M60 14C30 14 30 46 28 66 26 84 20 92 10 102h100C100 92 94 84 92 66 90 46 90 14 60 14z" fill="#d8ceb6"/><path d="M66 15c24 4 24 33 26 51 2 18 8 26 18 36H76c8-30 2-60-10-87z" fill="#a89d86"/><path d="M8 102h104v8H8z" fill="#b3141b"/><circle cx="60" cy="117" r="11" fill="#a89d86"/></svg>`;
 
@@ -113,7 +115,21 @@ export function portraits(t: number): void {
       x.translate(w / 2, near ? h * 1.27 : h);
       x.scale(k, k);
       drawFace(cv.dataset.who!, { t, swell: 1, talk: 0, look: 0, mood: Number(cv.dataset.mood ?? 0) });
-      if (cv.dataset.hat) hat(0, -128, 1.15);
     });
   });
+}
+
+const cuts = new Map<StandId, HTMLImageElement>();
+export function emblem(id: StandId, X: number, Y: number, size: number) {
+  if (!cuts.has(id)) {
+    const img = new Image();
+    img.src =
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(
+        stallIcon(id).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '),
+      );
+    cuts.set(id, img);
+  }
+  const img = cuts.get(id)!;
+  if (img.naturalWidth) x.drawImage(img, X - size / 2, Y - size / 2, size, size);
 }

@@ -38,7 +38,7 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 - New content is data: `sim/content.ts`, `story/clients.ts`, `story/money.ts`, `story/powers.ts`, `story/days.ts`, `story/paper.ts`, `story/tutorial.ts`, `story/opening.ts`. If content needs an `if` about one day or one stand inside the rules, add an option to `DaySetup` or `StandDef` instead. How one stall behaves lives in `sim/stalls.ts`, what people want from you while you trade in `sim/missions.ts`, and what a deal does is a line in `DEALS` plus the code in `sim/day.ts` that makes that line true.
 - **Never add an id to `story/approved.ts`.** Only the owner approves content. If you change the words of something approved, take it off the list and say so.
 - Anything the picture tells you about a stall is true, and comes from its own state in `sim/stalls.ts`. There are no pounds, pence or percentages in the pit. **Nothing at a stall changes without about two and a half seconds of warning** (`TUNING.warn`), and a test watches every stall to make sure.
-- **Cashing out always works, at once.** Nothing may block it, delay it or hide it. A mission can fail because you did it, and that's all.
+- **Getting in and out always works, at once.** One press buys, shorts or cashes out. Nothing may block it, delay it or hide it. A mission can fail because you did it, and that's all.
 - A deal's line in `DEALS` is true, and it only changes what your chips do: never how a stall behaves, what it shows, or anybody's luck.
 - If the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves.
 - Never loosen a test to make it pass. Say what broke.
@@ -70,14 +70,33 @@ Stop and ask about these. Offer two or three options and say which you would pic
 
 What the owner has said they want from the game, in play after play. Anything new should fit all of it.
 
-- **The picture always tells the truth.** You can always see exactly what's happening at a stall. Nothing covers it, hides it, fakes it or turns the lights off, whoever's angry with you. What makes it hard is how much there is to watch, never that you couldn't have known.
+**Trading**
+
+- **In and out, instantly.** One press buys, shorts or cashes out, with no delay, no lock and no "are you sure". Nobody can ever block it, whoever's angry with you.
+- **The picture always tells the truth.** You can always see exactly what's happening at a stall. Nothing covers it, hides it, fakes it or turns the lights off.
 - **No surprises.** If something changes, you saw it coming. If it's against you, you had time to get out.
-- **Getting out is always instant.** Chips are whole, buttons answer on the press, and nobody ever stands in the way.
-- **A deal is a trade.** Something good and something small it costs, in character. No added luck, and no deal that's right everywhere.
-- **Missions are extra, and they're for showing off.** Saying no is free. Taking several pays more. They're things to keep an eye on while you trade, they stack, and no two people ever want opposite things.
-- **Everybody has a signature.** One sort of mission, one perk and one grudge each, and nobody else has anything like it. The same goes for their voice: you should know who's talking with your eyes shut.
+- **Whole chips.** You can see one filling, and it's yours when it's full.
+- **Every choice matters.** If the right move is always the same, it isn't a choice.
+
+**People**
+
+- **Everybody has a gimmick, and it's only theirs.** Every client, every power and every stall is one idea you could say in a sentence. If two feel alike, one of them changes.
+- **One gimmick, for good.** A mission on day ten is the one you learned the first time. It doesn't grow a twist, and it doesn't get faster. Nothing piles up until it's overwhelming.
+- **Make it obvious.** Say what's wanted, show where, and give enough time to do it. Let people miss one.
+- **Missions are extra, and they're for showing off.** Saying no is free. Taking several pays more. They stack, and no two people ever want opposite things.
 - **How you treat people lasts.** Friends and enemies change the pit for the rest of the story, and you can see it happening.
-- **What a power does for you in the pit is a treat.** Small, quick, different every time, and it never costs you anything to miss.
+- **Everybody sounds like themselves.** You should know who's talking with your eyes shut.
+
+**Deals**
+
+- **A strong upside and a weakish catch.** It's a real trade, it's in character, and it isn't annoying to live with. No luck, and no deal that's right everywhere.
+- **You know what you're signing.** What it does, how long for, and what they'll ring up about in the morning are all on the page.
+- **If you can't say no, it can't hurt you.** The job they ring about pays chips and favour, and missing it costs nothing.
+
+**Pace and feel**
+
+- **Harder means more to juggle.** More stalls and more contracts if you want them. Never less time, worse luck or hidden information.
 - **Start gently.** The first days are for learning, and they end no faster than they begin. A new stall gets a card the first time it's seen, and the card can be read again from any screen.
 - **Less text.** Short bubbles, one click each, drawn moods, icons for stalls and powers.
 - **It should feel good to press.** Chips that stack and land, sounds that climb, quiet after a loss.
+- **A sound you'll hear ten times a day has to be pleasant the tenth time.**

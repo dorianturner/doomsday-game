@@ -16,7 +16,7 @@ export interface Line {
 
 export type When =
   | { time: number }
-  /** This stall is giving itself away, and you have chips on it. Or haven't, if `idle`. */
+  /** This stall is giving itself away, and you have a position there. Or haven't, if `idle`. */
   | { hot: StandId; idle?: boolean }
   | { event: DayEvent['type']; id?: StandId; dir?: Dir; what?: string };
 
@@ -25,6 +25,7 @@ export interface Beat {
   /** Extra condition, for example on what the player did days ago. */
   only?: (day: Day, campaign: Campaign | null) => boolean;
   lines: Line[];
+  example?: 'gain' | 'loss';
   /** Freeze the pit until this is done. */
   until?: { id: StandId; do: 'buy' | 'short' | 'close' };
 }

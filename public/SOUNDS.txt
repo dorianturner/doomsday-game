@@ -1,0 +1,4 @@
+Trench Whistle.m4a is the sound supplied for Colonel Thrupp.
+
+harbour.wav uses a public domain recording by Dsw4.
+https://commons.wikimedia.org/wiki/File:Waves.ogg

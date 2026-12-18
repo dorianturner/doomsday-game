@@ -1,3 +1,4 @@
+import { scores } from './score';
 /** Day one teaches three things by doing them: buy when it's going up, get out when you see the sign, and bet on a fall. About eight words a line. */
 import type { DayScript } from './days';
 
@@ -6,50 +7,39 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
   board: ['harbour', 'candle'],
   setup: {
     seconds: 90,
-    // Each of these is when it moves. It stops and looks for a couple of seconds first, like always, and the
-    // first two are bigger than it'll be later, so that each is worth a chip.
-    plans: [
-      { id: 'harbour', at: 2.6, n: { dir: 1, len: 10, big: 0.3 } },
-      { id: 'harbour', at: 15.5, n: { dir: -1, len: 10, big: 0.1 } },
-      { id: 'harbour', at: 28.5, n: { dir: 1, len: 10, big: 0.08 } },
-      { id: 'candle', at: 33, n: { wax: 10 }, mobs: 1 },
+    plans: scores[0],
+    lulls: [
+      [45, 54],
+      [67, 72],
     ],
-    wild: 52,
     keith: false,
-    tide: 0.07,
-    asks: 1,
-    busy: [1, 1, 1],
-    ease: 3,
+    visitorsAt: 58,
+    catAt: 43,
   },
   beats: [
     {
       when: { hot: 'harbour', idle: true },
+      only: (d) => d.t < 2.7,
       until: { id: 'harbour', do: 'buy' },
       lines: [
         { who: 'mags', text: 'It’s stopped, and it’s looking up. It’s *about* to stand. Buy, now.', seconds: 60 },
       ],
     },
     {
-      when: { time: 5 },
-      lines: [{ who: 'oswin', text: 'It’s standing up! The pile’s growing!', seconds: 3 }],
+      when: { time: 3.5 },
+      lines: [{ who: 'mags', text: 'One live trade. That’s ×1. Watch the counter.', seconds: 2.8 }],
     },
     {
-      when: { hot: 'harbour' },
-      // Not the stop you bought in. The next one, at the top.
-      only: (d) => d.pos.harbour?.dir === 1 && d.stands.harbour.n.next < 0,
-      until: { id: 'harbour', do: 'close' },
-      lines: [{ who: 'mags', text: 'Stopped again, and looking down. Cash out before it sits.', seconds: 60 }],
-    },
-    {
-      when: { event: 'took', id: 'harbour', dir: 1 },
+      when: { time: 6.4 },
+      only: (d) => d.t < 8.9 && d.stands.harbour.n.next < 0,
       until: { id: 'harbour', do: 'short' },
-      lines: [{ who: 'mags', text: 'Now *short* it. We get paid when it falls.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'That paid out. You’re Out again. Looking down now. *Short* it.', seconds: 60 }],
     },
     {
-      when: { hot: 'harbour' },
-      only: (d) => d.pos.harbour?.dir === -1 && d.stands.harbour.n.next > 0,
+      when: { time: 11 },
+      only: (d) => d.t < 12 && d.pos.harbour?.dir === -1,
       until: { id: 'harbour', do: 'close' },
-      lines: [{ who: 'mags', text: 'It’s stopped. Out, before it gets up.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'Fancy leaving early? Press Out. We keep what we’ve made.', seconds: 60 }],
     },
     {
       when: { event: 'start', id: 'candle' },
@@ -58,12 +48,38 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     },
     {
       when: { event: 'go', id: 'candle' },
-      lines: [{ who: 'mags', text: 'Up to three chips. Watch the wax.', seconds: 3.5 }],
+      lines: [{ who: 'mags', text: 'Buy or Short switches sides at once.', seconds: 3.5 }],
+    },
+    {
+      when: { time: 36.9 },
+      until: { id: 'candle', do: 'buy' },
+      lines: [{ who: 'mags', text: 'Buy Candles again. Let’s try two at once.', seconds: 60 }],
+    },
+    {
+      when: { time: 37 },
+      only: (d) => d.t < 37.1,
+      until: { id: 'harbour', do: 'short' },
+      lines: [{ who: 'mags', text: 'Short Harbour. Two moving at once doubles what you win *and* lose.', seconds: 60 }],
+    },
+    {
+      when: { time: 37.1 },
+      example: 'gain',
+      lines: [{ who: 'mags', text: 'See the ×2? One chip becomes two on *both* trades.', seconds: 4 }],
+    },
+    {
+      when: { time: 40.5 },
+      example: 'loss',
+      only: (d) => !!d.pos.candle && !!d.pos.harbour,
+      lines: [{ who: 'mags', text: 'A loss of one would cost us two. Works both ways.', seconds: 2.7 }],
+    },
+    {
+      when: { time: 43.3 },
+      lines: [{ who: 'mags', text: 'Harbour’s finished. With one live trade it’s ×1 again.', seconds: 3 }],
     },
     {
       when: { event: 'beat', id: 'candle', what: 'sinks' },
       until: { id: 'candle', do: 'close' },
-      lines: [{ who: 'mags', text: 'It’s sinking. That’s it going out. Cash out. *Now.*', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'It’s sinking. More trades would multiply the loss. Press *Out.*', seconds: 60 }],
     },
     {
       when: { event: 'beat', id: 'candle', what: 'out' },
@@ -74,7 +90,7 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
       lines: [{ who: 'mags', text: 'It’s only leaning. That’s a draught. It’ll be back.', seconds: 5 }],
     },
     {
-      when: { time: 50 },
+      when: { time: 60 },
       lines: [
         {
           who: 'mags',
@@ -84,4 +100,14 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
       ],
     },
   ],
+};
+
+export const INTRO: Record<import('../sim/content').StandId, string> = {
+  harbour: 'Look at his eyes. Leave the houses to the estate agents.',
+  candle: 'You’ll want the last inch. Don’t stay for the smoke.',
+  lemon: 'Watch what he’s waving. Especially if it’s a solicitor.',
+  miracle: 'First we back the congregation. Then we see where Barry’s going.',
+  lifeboat: 'Count the seats. The captain’s taken her glasses off.',
+  land: 'Watch the signals. You can do the next train in your head.',
+  machine: 'It copies the other window. Sometimes the paper goes in upside down.',
 };

@@ -6,7 +6,8 @@ import { chipIcon } from '../ui/drawings';
 import { session } from '../app/session';
 import { stand } from '../sim/content';
 import { client } from '../story/clients';
-import { detail, progress, task } from '../story/terms';
+import { POWERS } from '../story/powers';
+import { TASK, detail, progress } from '../story/terms';
 
 /** What you signed and how it's going, who's on your side, and the deals at today's stalls. Nothing moves while you read. */
 export function showContracts(done: () => void): void {
@@ -18,9 +19,14 @@ export function showContracts(done: () => void): void {
           ? `<b class="so">${progress(j)}</b>${chipIcon(`+${j.pays}`)}`
           : `<i class="stamp ${j.status === 'kept' ? '' : 'no'}">${j.status === 'kept' ? 'Done' : 'Broken'}</i>`;
       return `<div class="sheet ${j.status}"><canvas data-who="${j.client}" data-mood="${j.status === 'broken' ? -1 : j.status === 'kept' ? 0.8 : 0.1}"></canvas>
-        <div><b>${esc(task(j.client, j.level))}</b><p>${esc(detail(j.client, j.level))}</p></div>${end}</div>`;
+        <div><b>${esc(TASK[j.client])}</b><p>${esc(detail(j.client, d.board.length))}</p></div>${end}</div>`;
     })
     .join('');
+  const P = d.task && POWERS[d.task.who];
+  const job = P
+    ? `<div class="sheet ${d.task!.status}"><canvas data-who="${P.face}" data-mood="0.3"></canvas><div><b>${esc(P.task)}</b><p>${esc(P.how)}</p></div>
+        ${d.task!.status === 'open' ? chipIcon('+2') : `<i class="stamp ${d.task!.status === 'kept' ? '' : 'no'}">${d.task!.status === 'kept' ? 'Done' : 'Too late'}</i>`}</div>`
+    : '';
   const side = (ids: typeof d.setup.friends, good: boolean): string =>
     ids
       .map(
@@ -33,7 +39,7 @@ export function showContracts(done: () => void): void {
     .map((id) => dealRow(d.setup.deals[id]!, stand(id).short, d.setup.gifts.includes(id)))
     .join('');
   play('flip');
-  overlay(`<section class="papers"><h1>Contracts</h1>${sheets || `<p>You haven’t signed any.</p>`}
+  overlay(`<section class="papers"><h1>Contracts</h1>${job}${sheets || (job ? '' : `<p>You haven’t signed any.</p>`)}
     ${side(d.setup.friends, true)}${side(d.setup.foes, false)}${deals ? `<div class="deals">${deals}</div>` : ''}
     <button class="go" id="shut">Back</button></section>`);
   click('#shut', done);

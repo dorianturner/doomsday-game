@@ -76,7 +76,7 @@ export function startMusic(context: AudioContext | null): void {
 export function fadeMusic(to: number): void {
   if (to === fadeTo) return;
   fadeTo = to;
-  if (ac && fade) fade.gain.setTargetAtTime(to, ac.currentTime, to < 1 ? 0.35 : 0.8);
+  if (ac && fade) fade.gain.setTargetAtTime(to, ac.currentTime, to === 0.08 ? 0.025 : to < 1 ? 0.35 : 0.8);
   else level();
 }
 

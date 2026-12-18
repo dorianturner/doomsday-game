@@ -4,9 +4,11 @@
  *
  * The test for every stall: cover the name, and you should still know which one it is and how close it is to going.
  */
-import { PICTURES, STANDS } from '../sim/content';
+import { RAIL_GAP, STANDS } from '../sim/content';
 import type { Power, StandId } from '../sim/types';
-import { clamp, lerp } from './dom';
+import { calm, clamp, lerp } from './dom';
+import { arms, business, shell, visitor, watch } from './visitors';
+import { emblem } from './drawings';
 import { clock } from './clock';
 import { drawFace, type Mood } from './faces';
 import { B2, B3, BO, GAIN, K, K2, K3, LOSS, OWN, R, SEA, SOON } from './ink';
@@ -22,7 +24,28 @@ const wave = (X: number, Y: number, w: number, t: number, c: string, thick: numb
 
 /* ---------- one drawing per stall, standing on the counter at 0,0 ---------- */
 
-type Draw = (p: PitStand, t: number, face: (who: string, X: number, size: number, m?: Partial<Mood>) => void) => void;
+type Illustration = Pick<
+  PitStand,
+  'id' | 'phase' | 'price' | 'n' | 's' | 'age' | 'mobs' | 'strain' | 'now' | 'water' | 'ask' | 'box'
+>;
+export function illustrate(p: Illustration, t: number) {
+  x.save();
+  x.translate(130, 179);
+  bx(-130, -179, 260, 181, p.ask ? '#c9951a' : K2);
+  PROPS[p.id](p, t, (who, X, z, m) => {
+    x.save();
+    x.translate(X, 0);
+    x.scale(z, z);
+    drawFace(who, { t, swell: 1, talk: 0, mood: 0, look: 0, ...m });
+    x.restore();
+  });
+  x.restore();
+}
+type Draw = (
+  p: Illustration,
+  t: number,
+  face: (who: string, X: number, size: number, m?: Partial<Mood>) => void,
+) => void;
 const PROPS: Record<StandId, Draw> = {
   harbour(p, t, face) {
     // The tide is the thing in the bay, standing up and sitting down. It stands, and the water drops away from it. It
@@ -58,21 +81,25 @@ const PROPS: Record<StandId, Draw> = {
     const gaze = stopped ? -p.n.next : rising ? -1 : 1;
     const eyes = () => {
       for (const [ex, ey, er] of [
-        [-28, 34, 13],
-        [6, 24, 19],
-        [38, 40, 11],
+        [-34, 38, 16],
+        [4, 27, 22],
+        [41, 42, 14],
       ]) {
-        el(cx + ex, top + ey, er, er, stopped ? SOON : BO);
-        el(cx + ex, top + ey + gaze * er * 0.5, er * 0.42, er * 0.5, K);
+        x.save();
+        x.translate(cx + ex, top + ey + gaze * (stopped ? 5 : 0));
+        x.rotate(gaze * ex * 0.009);
+        el(0, 0, er, er, stopped ? SOON : BO);
+        el(0, gaze * er * 0.56, er * 0.45, er * 0.44, K);
+        x.restore();
       }
     };
     eyes();
     if (stopped)
       for (let i = 0; i < 3; i++) {
         // The gulls only land on it when it's still.
-        const X = cx - 26 + i * 26;
+        const X = cx - 32 + i * 32;
         const Y = top - 8 + Math.abs(i - 1) * 9;
-        pa(`M${X - 9} ${Y}q9 -12 19 -3l7 2l-7 3q-9 7 -19 -2z`, BO);
+        pa(`M${X - 9} ${Y}q9 -17 21 -4l9 3l-9 3q-10 10 -21 -2z`, BO);
         el(X + 8, Y - 4, 1.6, 1.6, K);
         li(`M${X} ${Y + 3}v6`, SOON, 2.4);
       }
@@ -102,30 +129,6 @@ const PROPS: Record<StandId, Draw> = {
     const still = stopped ? 0.12 : 1;
     for (let i = 1; i < 6; i++) wave(-128, sea + i * 19, 252, t * still + i, '#2c8c88', 1.8);
     wave(-128, sea, 252, t * 1.4 * still, '#a9ece0', 5);
-    if (p.n.sea) {
-      // You can see this one from a long way off.
-      const u = clamp(1 - (p.n.sea - p.now) / 3);
-      const X = 150 - u * 130;
-      const h = 40 + u * 62;
-      pa(
-        `M${X - 40} ${sea + 8}Q${X + 4} ${sea - 8} ${X + 6} ${sea - h}Q${X - 34} ${sea - h + 2} ${X - 30} ${sea - h * 0.5}Q${X - 22} ${sea - h - 34} ${X + 40} ${sea - h - 6}Q${X + 90} ${sea - h * 0.4} 190 ${sea + 8}z`,
-        '#2c8c88',
-      );
-      li(
-        `M${X - 30} ${sea - h * 0.5}Q${X - 22} ${sea - h - 34} ${X + 40} ${sea - h - 6}Q${X + 90} ${sea - h * 0.4} 190 ${sea + 8}`,
-        SOON,
-        6,
-      );
-    }
-    const splash = Math.max(0, p.n.wave ?? 0) * 6;
-    if (splash > 0.15) {
-      // A stray wave: an arm comes down, and the sea goes everywhere.
-      const r = 40 + splash * 70;
-      for (let i = 0; i < 9; i++) {
-        const a = -2.9 + i * 0.33;
-        pa(`M${cx + Math.cos(a) * r} ${sea + Math.sin(a) * r}q-5 12 0 16q6 -4 0 -16z`, '#a9ece0');
-      }
-    }
     x.restore();
     // Still, and about to say which way it's going. You can always see that, however deep it is.
     if (stopped) eyes();
@@ -158,7 +161,7 @@ const PROPS: Record<StandId, Draw> = {
       }
       return;
     }
-    if (!wax) return;
+    if (!wax && !dying) return;
     bx(30, -8 - hgt, 48, hgt, BO);
     bx(58, -8 - hgt, 20, hgt, hK);
     pa(
@@ -168,17 +171,20 @@ const PROPS: Record<StandId, Draw> = {
     const lit = p.phase === 'live' || p.phase === 'gather';
     if (lit) {
       // Leaning is only a draught: it's as big as ever, and it's bent over. Sinking is small, red and full of smoke.
-      const big = dying ? 0.62 + Math.sin(t * 30) * 0.05 : (1 + p.mobs * 0.55) * (p.phase === 'gather' ? 0.8 : 1);
+      const big = dying ? 0.46 + Math.sin(t * 30) * 0.05 : (1 + p.mobs * 0.55) * (p.phase === 'gather' ? 0.8 : 1);
       x.save();
       x.translate(54, -8 - hgt);
-      if (duck && !dying) x.rotate(1.05 + Math.sin(t * 9) * 0.12);
+      if (duck && !dying) {
+        x.rotate(1.31 + Math.sin(t * 9) * 0.08);
+        x.scale(1.45, 2.62 / big);
+      }
       flame(0, 0, big, t, dying ? LOSS : SOON);
       x.restore();
       if (dying)
         for (let i = 0; i < 5; i++) {
           const u = (t * 0.6 + i * 0.2) % 1;
           x.globalAlpha = 1 - u;
-          li(`M${54 + Math.sin(u * 7 + i) * 10} ${-30 - hgt - u * 70}q9 -10 0 -20`, B2, 5);
+          li(`M${54 + Math.sin(u * 7 + i) * 10} ${-30 - hgt - u * 94}q15 -12 0 -25`, i % 2 ? LOSS : K, 7);
           x.globalAlpha = 1;
         }
       if (duck && !dying)
@@ -209,83 +215,158 @@ const PROPS: Record<StandId, Draw> = {
     const on = p.phase === 'gather' || p.phase === 'live';
     x.save();
     x.translate(0, -66);
-    x.rotate(Math.sin(t * 2.2) * 0.04);
-    face('lemon', 0, 0.62, { mood: p.phase === 'gather' ? 0.8 : on ? 0.4 : 0.1 });
+    const target = view.pit.find((q) => q.eyed);
+    const look = target
+      ? (target.box.x === p.box.x ? Math.sign(target.box.y - p.box.y) : Math.sign(target.box.x - p.box.x)) * 180
+      : 0;
+    x.rotate(target ? look * 0.0009 : Math.sin(t * 2.2) * 0.04);
+    face('lemon', 0, 0.62, { look, mood: p.phase === 'gather' ? 0.8 : on ? 0.4 : 0.1 });
     x.restore();
     if (!on) return;
-    held(p.s.prop, 82, -118 * (p.phase === 'gather' ? Math.min(1, p.age * 4) : 1), t);
+    const y = -118 + 18 * clamp(1 - p.age * 4);
+    li(`M30 -90Q52 -48 81 ${y + 36}`, K, 17);
+    li(`M30 -90Q52 -48 81 ${y + 36}`, BO, 8);
+    held(p.s.prop, 82, y, t);
+    el(79, y + 41, 12, 9, BO);
+    li(`M72 ${y + 40}h14m-13 5h11`, K, 2);
   },
 
   miracle(p, t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
-    const strain = p.phase === 'live' ? p.strain : 0;
+    const reveal = on && p.n.act === 2;
+
     x.save();
-    x.translate(0, strain ? -strain * 14 : 0);
-    face('miracle', -56, 0.86, { mood: on ? (p.n.wire ? 0.6 : -0.7) : 0.1 });
-    if (p.phase === 'live') {
-      const a = Math.sin(t * 22) * 3 * strain;
-      li(`M-104 -40L-122 ${-112 + a}M-8 -40L12 ${-112 - a}`, K, 15);
-      el(-122, -120 + a, 10, 13, BO);
-      el(12, -120 - a, 10, 13, BO);
-    }
+    const heavenly = !!p.n.heaven;
+    const done = p.phase === 'dazed';
+    const u = done ? clamp(p.age * 1.9) : 0;
+    if (reveal || done) {
+      // The entire silhouette changes at the curtain, before either act pays.
+      pa('M-19 -180H19L118 0H-118Z', heavenly ? SOON : R);
+      x.translate(0, heavenly ? -15 - 55 * u - 4 * Math.sin(t * 4) : u * u * 160);
+      for (const side of [-1, 1]) {
+        x.save();
+        x.scale(side, 1);
+        if (heavenly) {
+          x.translate(18, -48);
+          x.rotate(-0.09 * Math.sin(7 * t));
+          const wing = 'M0 0Q12 -66 106 -100Q101 -62 80 -55L99 -60Q87 -24 62 -22L78 -22Q57 14 0 0Z';
+          pa(wing, BO);
+          li(wing, K, 4);
+          for (let i = 0; i < 4; i++) li(`M10 -9Q24 ${-40 + i * 7} ${94 - i * 10} ${-83 + i * 17}`, B3, 2);
+        } else {
+          const horn = 'M12 -101Q59 -102 76 -166Q93 -87 33 -67Z';
+          pa(horn, R);
+          li(horn, K, 5);
+          li('M42 -94Q68 -108 73 -137', BO, 4);
+        }
+        x.restore();
+      }
+      face('miracle', 0, 0.92, { mood: heavenly ? 1 : -1 });
+      if (heavenly) {
+        el(0, -146, 46, 12, K);
+        el(0, -146, 40, 9, BO);
+        el(0, -146, 31, 5, SOON);
+      }
+    } else face('miracle', 0, 0.8, { mood: 0.1 });
     x.restore();
-    // Backstage. The curtain is always open a little too far.
-    bx(40, -124, 82, 124, K);
-    pa('M36 -130H126V-118H36z', B2);
-    pa('M36 -120Q50 -60 38 0H52Q62 -60 50 -120zM126 -120Q114 -60 124 0H112Q102 -60 114 -120z', R);
-    li('M43 -118Q56 -60 45 -2M119 -118Q108 -60 118 -2', K, 1.8);
-    if (!on) return;
-    if (p.n.wire) {
-      li(`M82 -118V${-66 + Math.sin(t * 3) * 4}`, BO, 3);
-      pa(`M76 ${-66 + Math.sin(t * 3) * 4}h12l-3 10h-6z`, BO);
-      pa('M58 -12L68 -44H98L108 -12z', BO);
-      pa('M64 -14L72 -40H94L102 -14z', K);
-      li('M70 -24h26M74 -33h20', B2, 2.4);
-    } else {
+    for (const side of [-1, 1]) {
       x.save();
-      x.translate(82, -58);
-      x.rotate(-0.12 + Math.sin(t * 6) * 0.04);
-      bx(-24, -32, 48, 62, BO);
-      li('M-16 -20h32M-16 -10h32M-16 0h22M-16 10h28', K, 2.6);
+      x.scale(side, 1);
+      const edge = reveal || done ? 112 : 87;
+      pa(`M${edge} -177H130V0H${edge}Q113 -90 ${edge} -177Z`, R);
+      li('M118 -175Q127 -85 115 0', K, 3);
+      if ((reveal || done) && !heavenly) {
+        for (let i = 0; i < 5; i++)
+          pa(`M${20 * i} 0q-6 -27 12 ${-55 - 27 * Math.sin(10 * t + i)}q-4 34 18 28L${20 * i + 27} 0Z`, R);
+        li('M103 0Q102 -76 49 -47L69 -23M54 -65Q87 -75 100 -40', K, 9);
+        li('M104 0Q102 -76 49 -47L69 -23', SOON, 4);
+      }
       x.restore();
     }
-    // What he's about to try, in his head.
-    el(-20, -122, 4, 4, BO);
-    el(-12, -129, 5.5, 5.5, BO);
-    miracle(Math.min(4, p.n.hard ?? 0), 20, -143);
+    if (!on || reveal) return;
+    for (let i = 0; i < 4; i++) {
+      const X = -87 + i * 58;
+      const Y = -24 - Math.sin(t * 5 + i) * 4;
+      el(X, Y - 19, 12, 13, K);
+      el(X, Y - 19, 9, 10, BO);
+      pa(`M${X - 13} ${Y + 12}Q${X - 12} ${Y - 7} ${X} ${Y - 7}T${X + 13} ${Y + 12}z`, K);
+      x.save();
+      x.translate(X, Y);
+      x.scale(1.3, 1.3);
+      x.translate(-X, -Y);
+      if (p.n.crowd > 0) {
+        li(`M${X - 7} ${Y}L${X - 16} ${Y - 47}M${X + 7} ${Y}L${X + 16} ${Y - 47}`, BO, 8);
+        el(X - 16, Y - 48, 6, 9, BO);
+        el(X + 16, Y - 48, 6, 9, BO);
+      } else {
+        li(`M${X - 15} ${Y - 5}L${X + 12} ${Y + 10}M${X + 15} ${Y - 5}L${X - 12} ${Y + 10}`, BO, 8);
+      }
+      x.restore();
+    }
   },
 
   lifeboat(p, t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
     const cap = p.n.cap ?? 12;
-    const aboard = on ? Math.min(cap, p.n.aboard ?? 0) : 0;
+    const wreck = p.phase === 'dazed' && !!p.s.went;
+    const sailing = p.phase === 'dazed' && !wreck;
+    const fall = calm ? 1 : clamp(p.age * 2);
+    const aboard = on || wreck || sailing ? Math.min(cap, p.n.aboard ?? 0) : 0;
     const full = aboard / cap;
     const stands = on && p.n.stands > 0;
     const deep = on ? full * 16 + (stands ? Math.sin(t * 9) * 4 : 0) : 0;
     face('lifeboat', -86, 0.62, { mood: stands ? -0.8 : 0.5, talk: on ? Math.abs(Math.sin(t * 9)) : 0 });
     const half = 58;
     const X0 = 4;
-    const Y = -34 + deep;
-    // Two rows of six. An empty seat is an empty ring, so you can count them.
-    for (let i = 0; on && i < cap; i++) {
+    const Y = -43 + deep;
+    const bad = on && (stands || p.n.weight > cap - aboard);
+    x.save();
+    if (wreck) x.translate(0, 135 * fall ** 2);
+    if (sailing) x.translate(-230 * fall, 0);
+    if (bad && !calm) x.rotate(Math.sin(21 * t) * 0.25);
+    // Empty benches have a back and an open seat. Occupied ones show heads.
+    for (let i = 0; (on || wreck || sailing) && i < cap; i++) {
       const X = X0 - half + 9 + (i % 6) * ((half * 2 - 18) / 5);
       const S = Y - 10 - Math.floor(i / 6) * 21;
       const up = stands && i === aboard - 1 ? -20 + Math.sin(t * 12) * 3 : 0;
       if (i < aboard) {
-        el(X, S + up, 7.6, 8.6, up ? SOON : i % 3 ? BO : B2);
+        const jump = calm ? 1 : clamp((p.now - p.n.boardedAt) * 2.8);
+        const newMan = i >= aboard - p.n.boarded;
+        const a = newMan ? lerp(92, X, jump) : X,
+          b = newMan ? S - 75 * Math.sin(jump * Math.PI) : S + up;
+        li(`M${a} ${b + 5}v10`, K, 13);
+        el(a, b, 9, 10, K);
+        el(a, b, 7.6, 8.6, up ? SOON : BO);
+        el(a - 3, b, 1.4, 2, K);
+        el(a + 3, b, 1.4, 2, K);
+        if (i % 2) li(`M${a - 9} ${b - 7}h18`, K, 3);
+
         if (up)
           li(`M${X} ${S + up + 8}V${Y}M${X - 12} ${S + up - 8}L${X} ${S + up + 14}L${X + 12} ${S + up - 8}`, SOON, 5);
       } else {
-        x.strokeStyle = B2;
-        x.lineWidth = 2.2;
+        x.strokeStyle = p.ask ? K : BO;
+        x.lineWidth = 3;
         x.beginPath();
-        x.arc(X, S, 7, 0, 7);
+        x.rect(X - 7, S - 8, 14, 14);
         x.stroke();
+        li(`M${X - 7} ${S + 2}h14`, p.ask ? K : BO, 2);
       }
     }
     pa(`M${X0 - half - 12} ${Y - 4}H${X0 + half + 12}L${X0 + half - 8} ${Y + 38}H${X0 - half + 8}z`, BO);
     pa(`M${X0 + half * 0.2} ${Y - 4}H${X0 + half + 12}L${X0 + half - 8} ${Y + 38}H${X0 + half * 0.1}z`, hK);
     li(`M${X0 - half - 6} ${Y + 7}H${X0 + half + 6}`, K, 2.4);
+    x.restore();
+    if (wreck) {
+      for (let i = -9; i <= 9; i++) {
+        const h = clamp(p.age / 1.2);
+        const a = i * 13 * h,
+          b = -12 - (160 + 100 * Math.cos(i * 13)) * Math.sin(h * Math.PI) * 0.6;
+        li(`M${a} ${b}l${i * 1.3} -15`, i % 3 ? SEA : BO, 7);
+      }
+      el(8, -24, 25, 9, R);
+      el(8, -24, 13, 4, K);
+      li('M-67 -28h31M-60 -33h18', BO, 6);
+    }
     x.save();
     x.beginPath();
     x.rect(-122, -30, 244, 30);
@@ -293,12 +374,17 @@ const PROPS: Record<StandId, Draw> = {
     bx(-122, -12, 244, 20, '#14575b');
     wave(-126, -12, 250, t * 1.5, p.strain > 0.6 ? LOSS : '#a9ece0', 5);
     x.restore();
+    if (on) {
+      write(String(cap - aboard), 5, -119, 48, BO, K);
+      li('M-32 -147v36h67v-36', BO, 4);
+    }
     if (!on || stands) return;
     // Who's getting on next, and the tag that says how many.
     const n = p.n.weight ?? 0;
+    li(`M64 ${Y}L120 -10M64 ${Y + 6}L120 -4`, B2, 5);
     for (let i = 0; i < n; i++) {
       const X = 88 + (i % 2) * 22;
-      const S = -16 - Math.floor(i / 2) * 25 + Math.abs(Math.sin(t * 6 + i)) * -4;
+      const S = -29 + (i % 2) * 8 - Math.floor(i / 2) * 25 + Math.abs(Math.sin(t * 6 + i)) * -4;
       pa(`M${X - 10} ${S + 14}Q${X - 9} ${S - 6} ${X} ${S - 6}T${X + 10} ${S + 14}z`, B2);
       el(X, S - 12, 7.6, 8.6, BO);
     }
@@ -310,150 +396,108 @@ const PROPS: Record<StandId, Draw> = {
 
   land(p, t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
-    face('land', -78, 0.7, { mood: on ? -0.5 : 0.2 });
-    bx(-28, -134, 148, 130, BO);
-    pa('M60 -134H120V-4H74z', hK);
-    li('M-28 -134H120V-4H-28z', K, 3);
-    const eaten = on || p.phase === 'dazed' ? (p.n.bites ?? 0) : 0;
     x.save();
-    x.beginPath();
-    x.rect(-26, -132, 144, 126);
-    x.clip();
-    pa(
-      'M0 -24Q-18 -52 2 -70Q-6 -104 24 -112Q46 -126 64 -110Q96 -116 100 -86Q114 -64 98 -44Q96 -18 66 -20Q44 -6 26 -18Q12 -12 0 -24z',
-      K,
-    );
-    li('M22 -90q14 8 30 -2M50 -60q18 -8 30 4M20 -44q12 -6 22 2', B2, 2);
-    const bite = [
-      [96, -40, 30],
-      [88, -96, 30],
-      [34, -20, 31],
-      [10, -88, 31],
-    ];
-    for (let i = 0; i < Math.min(4, eaten); i++) {
-      const [X, Y, r] = bite[i];
-      // Rubbed out, with tooth marks.
-      for (let k = 0; k < 9; k++) {
-        const a = (k / 9) * TAU;
-        el(X + Math.cos(a) * r * 0.66, Y + Math.sin(a) * r * 0.66, r * 0.44, r * 0.44, BO);
-      }
-      el(X, Y, r * 0.8, r * 0.8, BO);
-    }
-    if (on && p.s.state === 'shadow' && eaten < 4) {
-      const [X, Y] = bite[eaten];
-      const u = clamp(1 - (p.n.next - p.now - 1.4) / 1.2);
-      x.globalAlpha = 0.82;
-      pa(
-        `M${X + 130 - u * 130} ${Y - 46}Q${X - 56} ${Y - 44} ${X - 26} ${Y + 20}Q${X - 8} ${Y + 40} ${X + 12} ${Y + 12}Q${X + 34} ${Y - 10} ${X + 130} ${Y + 8}z`,
-        R,
-      );
-      x.globalAlpha = 1;
-      for (let i = 0; i < 4; i++) el(X - 14 + i * 13, Y - 6 + Math.sin(i + t * 3) * 3, 4, 3, BO);
-    }
+    x.translate(0, -122);
+    face('land', -80, 0.38, { mood: on ? 0.3 : 0 });
     x.restore();
-    if (on && p.s.state === 'shadow') {
-      if (p.n.sick) {
-        const j = Math.sin(t * 30) * 3;
-        li(`M-16 ${-150 + j}l9 -13l9 13l9 -13l9 13l9 -13l9 13l9 -13`, SOON, 5);
-      } else {
-        pa(`M22 -154Q46 -168 70 -154Q64 ${-134 + Math.sin(t * 6) * 5} 46 -134Q28 -138 22 -154z`, R);
-        li('M46 -158V-142', K, 2);
+    pa('M-64 -131L-14 -161L36 -131z', K);
+    li('M-64 -131L-14 -161L36 -131M-60 -130H32', BO, 3);
+    el(-14, -143, 8, 8, BO);
+    li('M-14 -149v6l4 2', K, 2);
+    for (const [X, Y, sign] of [
+      [-114, -90, 1],
+      [114, -28, -1],
+    ]) {
+      x.save();
+      x.translate(X, Y);
+      x.scale(1, sign);
+      pa('M0 -14L-10 6H10z', BO);
+      x.restore();
+    }
+    // Opposite directions, on separate tracks. Distance to each signal encodes time.
+    for (const Y of [-92, -30]) {
+      for (let X = -105; X < 116; X += 15) li(`M${X} ${Y - 5}v22`, B3, 2);
+      li(`M-110 ${Y}H115M-110 ${Y + 10}H115`, BO, 2.5);
+    }
+    for (const [X, Y] of [
+      [102, -92],
+      [-102, -30],
+    ]) {
+      bx(X - 2, Y - 29, 5, 36, R);
+      const next = on && (p.s.trains?.[p.n.train ?? 0] === '+') === X > 0;
+      const side = Math.sign(X);
+      const arm = `M${X} ${Y - 29}l${-side * 27} ${next ? -20 : 0}`;
+      li(arm, K, 10);
+      li(arm, next ? SOON : R, 6);
+      el(X, Y - 29, 7, 7, next ? SOON : B2);
+    }
+
+    if (!on) return;
+    const order = p.s.trains ?? '';
+    const first = p.n.train ?? 0;
+    for (let i = order.length - 1; i >= first; i--) {
+      const incoming = order[i] === '+';
+      const dir = incoming ? 1 : -1;
+      const remain = p.n.next + (i - first) * RAIL_GAP - p.now;
+      const X = dir * (82 - remain * 11.5);
+      const Y = incoming ? -92 : -30;
+      x.save();
+      x.translate(X, Y);
+      x.scale(dir * 1.1, 1.12);
+      for (let j = 0; j < 3; j++) {
+        const u = (t + j / 3) % 1;
+        x.globalAlpha = (1 - u) * 0.76;
+        el(8 - u * 23, -37 - u * 14, 4 + u * 7, 4 + u * 6, BO);
       }
+      x.globalAlpha = 1;
+      bx(-16, -24, 30, 23, BO);
+      bx(-14, -22, 26, 20, K);
+      bx(-13, -19, 9, 8, BO);
+      bx(6, -32, 6, 10, BO);
+      bx(3, -34, 12, 4, BO);
+      pa('M13 -17l8 7l-8 5z', BO);
+      el(-9, 0, 5, 5, BO);
+      el(7, 0, 5, 5, BO);
+      x.restore();
     }
   },
 
   machine(p, t, face) {
     const on = p.phase === 'gather' || p.phase === 'live';
-    face('machine', -78, 0.68, { mood: on ? 0.7 : 0.1 });
-    // An easel, with whatever it has drawn so far.
-    li('M4 0L26 -140M118 0L96 -140', B2, 5);
-    bx(-20, -138, 142, 116, BO);
-    li('M-20 -138H122V-22H-20z', K, 3.4);
-    bx(-26, -24, 154, 7, B2);
-    const pic = PICTURES.find((q) => q.id === p.s.pic);
-    if (!pic || !(on || p.phase === 'dazed')) return;
-    const n = Math.min(p.n.line ?? 0, pic.lines.length);
-    let h = 0;
-    const pts: [number, number][] = [[0, 0]];
-    for (let i = 0; i < n; i++) pts.push([i + 1, (h += pic.lines[i])]);
-    const Y = (v: number) => -62 - v * 8.2;
-    // Its hand only shakes when it's about to scribble the whole thing out.
-    const shake = on && p.n.shaky ? 5 : 0;
-    const j = (i: number) => Math.sin(i * 7.3 + t * 26) * shake;
-    let d = '';
-    pts.forEach(([a, b], i) => {
-      const X = -8 + a * 14.6;
-      const y = clamp(Y(b), -132, -28);
-      if (i && shake) {
-        const [c, e] = pts[i - 1];
-        for (let k = 1; k < 4; k++)
-          d += `L${X - 14.6 + (X - (-8 + c * 14.6)) * (k / 4)} ${clamp(Y(e), -132, -28) + (y - clamp(Y(e), -132, -28)) * (k / 4) + j(i * 4 + k)}`;
-      }
-      d += `${i ? 'L' : 'M'}${X} ${y}`;
-    });
-    li(d, K, 6);
-    const [a, b] = pts[pts.length - 1];
-    if (on && n < pic.lines.length) {
-      // The pencil has gone on ahead. It's waiting where the line will end up: that's the next price.
-      const next = p.n.shaky ? 0 : b + pic.lines[n];
-      const X = -8 + (a + 1) * 14.6 + (shake ? Math.sin(t * 40) * 5 : 0);
-      const y = clamp(Y(next), -132, -28) + (shake ? Math.cos(t * 37) * 5 : 0);
-      x.setLineDash([3, 6]);
-      li(`M${-8 + a * 14.6} ${clamp(Y(b), -132, -28)}L${X} ${y}`, shake ? R : B3, 3);
-      x.setLineDash([]);
-      pa(`M${X} ${y}l6 -12l24 -24l8 8l-24 24z`, shake ? LOSS : SOON);
-      li(`M${X} ${y}l6 -12l24 -24l8 8l-24 24z`, K, 2);
-    }
-    el(-8 + a * 14.6, clamp(Y(b), -132, -28), 6, 6, R);
-    if (p.phase === 'dazed' && p.s.went === 'scribble')
-      li('M-6 -120L110 -40M4 -44L100 -124M-4 -84L112 -80M20 -126L70 -32M60 -128L20 -36', R, 5);
+    const original = view.pit.find((q) => q.id === p.s.copy);
+    const side = original && original.box.x < p.box.x ? -1 : 1;
+    const up = original && original.box.y < p.box.y ? -1 : 1;
+    face('machine', -69, 0.7, { mood: on ? 0.85 : 0 });
+    if (!on) return;
+    x.save();
+    x.translate(-66, -119);
+    x.scale(side, 1);
+    x.rotate(up * 0.36);
+    bx(-28, -20, 52, 40, BO);
+    bx(-24, -16, 44, 32, K);
+    pa('M20 -8L48 -21V21L20 8Z', B2);
+    el(47, 0, 6, 21, SOON);
+    el(47, 0, 4, 15, K);
+    x.restore();
+    x.save();
+    x.translate(49, -88);
+    if (p.n.flip) x.rotate(Math.PI);
+    bx(-67, -78, 134, 156, K);
+    bx(-63, -74, 126, 148, BO);
+    bx(-56, -55, 112, 104, K2);
+    for (let i = -2; i <= 2; i++) el(i * 22, -65, 5, 4, K);
+    emblem(p.s.copy as StandId, 0, -21, 71);
+    // The arrow turns with the paper. Its final direction is always the trade.
+    x.save();
+    x.translate(0, 26);
+    x.scale(1, p.n.dir * (p.n.flip ? -1 : 1));
+    pa('M-38 4L0 -23L38 4H14V21H-14V4Z', p.n.dir > 0 ? GAIN : LOSS);
+    x.restore();
+    bx(-43, 58, 86, 7, B2);
+    x.restore();
   },
 };
 
-/** The five miracles, easiest first. */
-function miracle(n: number, X: number, Y: number): void {
-  x.save();
-  x.translate(X, Y);
-  for (const [a, b, r] of [
-    [-20, 4, 17],
-    [20, 4, 17],
-    [0, -7, 22],
-    [0, 8, 20],
-  ])
-    el(a, b, r * 1.15, r, BO);
-  switch (n) {
-    case 0: // wine
-      pa('M-11 -18H11Q12 2 0 4Q-12 2 -11 -18z', R);
-      li('M-11 -18H11Q12 2 0 4Q-12 2 -11 -18zM0 4V17M-8 17H8', K, 2.6);
-      break;
-    case 1: // a walk on the sea
-      li('M-27 13q7 -8 13 0t13 0t13 0t13 0', SEA, 5);
-      el(0, -20, 5, 6, K);
-      li('M0 -14V-2M0 -2L-7 8M0 -2L8 7M-9 -8H9', K, 3.4);
-      break;
-    case 2: // loaves
-      for (const [a, b] of [
-        [-14, 11],
-        [14, 11],
-        [0, -5],
-      ]) {
-        el(a, b, 14, 8.5, K);
-        li(`M${a - 6} ${b - 3}l3 5M${a} ${b - 4}l3 5M${a + 6} ${b - 4}l3 5`, BO, 2);
-      }
-      break;
-    case 3: // a coffin, knocking
-      pa('M-9 -22H9L17 -6L9 20H-9L-17 -6z', K);
-      li('M0 -14V4M-6 -8H6', BO, 3);
-      break;
-    default: // a parted sea
-      pa('M-34 14V-8Q-24 -20 -10 -14Q-14 0 -6 14zM34 14V-8Q24 -20 10 -14Q14 0 6 14z', SEA);
-      el(0, -6, 3.6, 4.4, K);
-      li('M0 -2V8M0 8l-4 6M0 8l4 6', K, 2.6);
-  }
-  x.restore();
-}
-
-/** Something in Pip's hand. Six shapes nobody could mix up. */
 function held(id: string, X: number, Y: number, t: number): void {
   x.save();
   x.translate(X, Y);
@@ -548,66 +592,32 @@ function trim(by: Power, w: number, t: number): void {
   }
 }
 
-/* ---------- your chips ---------- */
-
-/**
- * A row of chips along the bottom of the window, face up. The last one is never quite finished: winning fills a new one like a
- * clock face, and when it's full it's yours. Losing drains one the same way. Bone if you bought, black and red if you shorted.
- */
-function pile(p: PitStand, half: number): void {
-  if (!p.dir) return;
-  const up = p.dir > 0;
-  const full = Math.floor(p.exact + 1e-6);
-  const part = p.exact - full;
-  const won = p.exact > p.placed;
-  const shown = full + (part > 0.02 ? 1 : 0);
-  const r = 21;
-  const step = Math.min(r * 2 + 4, (half * 2 - 60) / Math.max(1, shown));
-  const x0 = -((Math.max(1, shown) - 1) * step) / 2 + 12;
-  const Y = UNDER - r - 5;
-  const pop = clamp(1 - (clock.now - p.popAt) / 0.35);
-  const face = (X: number, k: number): void => {
-    el(X, Y, r * k, r * k, up ? BO : K);
-    for (let i = 0; i < 8; i++) {
-      x.strokeStyle = R;
-      x.lineWidth = r * 0.2 * k;
-      x.beginPath();
-      x.arc(X, Y, r * 0.88 * k, i * 0.785, i * 0.785 + 0.4);
-      x.stroke();
-    }
-    x.strokeStyle = K;
-    x.lineWidth = 2.5;
+// The only unfinished chip here is the signed fraction still to reach the pot.
+function feedback(p: PitStand, half: number) {
+  if (p.carry) {
+    const X = half - 29;
+    el(X, 26, 21, 21, K);
     x.beginPath();
-    x.arc(X, Y, r * k + 1, 0, 7);
+    x.arc(X, 26, 18, 0, TAU);
+    x.strokeStyle = B2;
+    x.lineWidth = 2;
     x.stroke();
-  };
-  const slice = (X: number, c: string): void => {
-    x.fillStyle = c;
     x.beginPath();
-    x.moveTo(X, Y);
-    x.arc(X, Y, r, -TAU / 4, -TAU / 4 + TAU * part);
-    x.fill();
-  };
-  write(up ? '▲' : '▼', x0 - step / 2 - 20, Y + 10, 30, up ? BO : LOSS);
-  for (let i = 0; i < full; i++) face(x0 + i * step, i === full - 1 ? 1 + pop * 0.35 : 1);
-  if (part <= 0.02) return;
-  const X = x0 + full * step;
-  el(X, Y, r + 1, r + 1, K);
-  if (won) slice(X, GAIN);
-  else {
-    face(X, 1);
-    // What's gone is gone red.
-    x.fillStyle = LOSS;
-    x.beginPath();
-    x.moveTo(X, Y);
-    x.arc(X, Y, r, -TAU / 4 + TAU * part, TAU * 0.75);
+    x.moveTo(X, 26);
+    x.arc(X, 26, 17, -TAU / 4, TAU * (Math.abs(p.carry) - 0.25));
+    x.fillStyle = p.carry > 0 ? GAIN : LOSS;
     x.fill();
   }
-  x.strokeStyle = won ? GAIN : LOSS;
-  x.lineWidth = 3.5;
-  x.beginPath();
-  x.arc(X, Y, r, 0, 7);
-  x.stroke();
+  const e = p.effect;
+  if (e && e.delta && clock.now - e.at < 0.86) {
+    const a = clock.now - e.at;
+    const y = 32 - (calm ? 0 : 6 * Math.sin(a * 4));
+    el(-half + 37, y - 7, 32, 20, OWN[e.by]);
+    write((e.delta > 0 ? '+' : '−') + Math.abs(e.delta), -half + 37, y + 3, 29, K, OWN[e.by]);
+  }
+  if (clock.now - p.popAt < 0.9) {
+    write((p.gain > 0 ? '+' : '−') + Math.abs(p.gain), 0, 39, 46, p.gain > 0 ? GAIN : LOSS, K);
+  }
 }
 
 /* ---------- the people ---------- */
@@ -691,14 +701,14 @@ function umbrella(p: PitStand, t: number, dt: number, half: number): void {
   if (view.keith?.at !== p.id) return;
   if (keith.at !== p.id) Object.assign(keith, { at: p.id, x: -half - 60 });
   // On the seller's side, so he's never in front of anything you need to see.
-  const goal = -half + 56;
+  const goal = -half + 39;
   const gap = goal - keith.x;
   keith.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * 420);
   const run = Math.abs(gap) > 4;
   const up = view.keith.dir > 0;
   x.save();
   x.translate(keith.x, 26 - (run ? Math.abs(Math.sin(t * 14)) * 9 : 0));
-  x.scale(0.8, 0.8);
+  x.scale(0.64, 0.64);
   pa('M-20 40C-20 10 -13 2 0 2S20 10 20 40z', BO);
   pa('M2 2C14 3 20 12 20 40H6z', hK);
   el(0, -12, 13, 15, '#e9e0c8');
@@ -716,11 +726,42 @@ function umbrella(p: PitStand, t: number, dt: number, half: number): void {
 /* ---------- things people want, drawn where they want them ---------- */
 
 /** Gerald, or the other one. Red eyes and his back up mean he's cross. */
-function cat(X: number, Y: number, t: number, cross: boolean): void {
+function leap(t: number) {
+  const g = view.gerald;
+  if (!g || clock.now - g.at >= 0.42) return;
+  const u = clamp((clock.now - g.at) / 0.42);
+  const at = (id: StandId | null) => {
+    const b = view.pit.find((p) => p.id === id)?.box ?? view.self.box;
+    const z = Math.min(b.w / 258, b.h / 234);
+    return [b.x + 38 * z, b.y + b.h - 54 * z, z];
+  };
+  const a = at(g.from),
+    b = at(g.id);
+  x.save();
+  x.globalAlpha = 0.5 + 0.5 * u;
+  x.translate(lerp(a[0], b[0], u), lerp(a[1], b[1], u) - Math.sin(u * Math.PI) * 24);
+  x.scale(b[2], b[2]);
+  cat(0, 0, t, false);
+  x.restore();
+}
+function cat(X: number, Y: number, t: number, cross: boolean, progress = 0, asleep = false): void {
   x.save();
   x.translate(X, Y);
   const c = cross ? R : SOON;
-  const tail = Math.sin(t * 2.4) * 8;
+  if (asleep) {
+    el(0, -17, 33, 17, c);
+    li('M29 -11Q-9 10 -11 -16Q-7 -26 0 -19', K, 4);
+    pa('M-33 -19L-36 -41L-26 -33L-11 -34L-4 -44L-2 -18Z', c);
+    li('M-29 -24q3 5 7 0M-15 -24q3 5 7 0', K, 3);
+    x.restore();
+    return;
+  }
+  if (progress) {
+    x.scale(1 + progress * 0.18, 0.82 - progress * 0.18);
+    li(`M-20 -12Q-12 -6 ${progress * 30} -14`, SOON, 9);
+    li('M20 -57q12 5 6 15M29 -65q17 9 10 27', SOON, 3);
+  } else if (!cross) x.scale(0.87, 1.17);
+  const tail = Math.sin(t * (progress ? 2 : 8)) * (progress ? 4 : 13);
   li(`M16 -6Q36 -8 ${32 + tail} ${-34}`, K, 13);
   li(`M16 -6Q36 -8 ${32 + tail} ${-34}`, c, 7);
   pa('M-19 0Q-22 -34 -5 -42Q18 -40 20 0z', c);
@@ -728,32 +769,65 @@ function cat(X: number, Y: number, t: number, cross: boolean): void {
   pa('M-27 -46L-25 -70L-13 -60H1L13 -70L15 -46Q12 -32 -6 -32T-27 -46z', c);
   li('M-27 -46L-25 -70L-13 -60H1L13 -70L15 -46Q12 -32 -6 -32T-27 -46z', K, 2.6);
   if (cross) li('M-21 -54l11 5M9 -54l-11 5', K, 3);
-  const shut = !cross && t % 4 < 0.2;
+  const shut = !cross && (progress > 0 || t % 4 < 0.2);
   for (const k of [-15, 3]) shut ? li(`M${k - 4} -47h8`, K, 2.4) : el(k, -47, 3.4, 5, K);
   li('M-9 -40l3 3l3 -3M-27 -42l-9 -2M-27 -39l-9 2M15 -42l9 -2M15 -39l9 2', K, 1.8);
   x.restore();
 }
 
-/** Vane's chips, in the corner under his hat, so you can always see what he's up to. */
-function vane(r: { dir: number; n: number }, left: number, up: number): void {
-  const X = left + 34;
-  const Y = up + 70;
-  bx(X - 24, Y - 24, 76, 56, K, 4);
-  bx(X - 18, Y - 4, 36, 5, BO);
-  bx(X - 11, Y - 20, 22, 17, BO);
-  bx(X - 11, Y - 9, 22, 4, R);
-  for (let i = 0; i < r.n; i++) chip(X, Y + 18 - i * 7, 14, 6, r.dir < 0);
-  write(r.dir > 0 ? '▲' : '▼', X + 34, Y + 14, 28, r.dir > 0 ? BO : LOSS);
+/** Vane's. Very tall, very expensive, and coming towards you. */
+function topper(X: number, Y: number, k: number, tilt: number): void {
+  x.save();
+  x.translate(X, Y);
+  x.scale(k, k);
+  x.rotate(tilt);
+  pa('M-30 -4V-62Q0 -70 30 -62V-4z', K);
+  li('M-30 -4V-62Q0 -70 30 -62V-4z', BO, 4);
+  bx(-30, -20, 60, 12, R);
+  el(0, 0, 50, 11, K);
+  x.strokeStyle = BO;
+  x.lineWidth = 4;
+  x.stroke();
+  x.restore();
+}
+/** It slides out of your window and over to the stall, and everybody can see how long you've got. */
+function race(t: number): void {
+  const h = view.hat;
+  const p = h && view.pit.find((q) => q.id === h.to);
+  if (!h || !p || h.how === 'sat') return;
+  const a = view.self.box;
+  const from = [a.x + a.w / 2, a.y + a.h * 0.5];
+  const to = [p.box.x + Math.min(40, p.box.w * 0.17), p.box.y + p.box.h * 0.72];
+  const k = Math.min(1.1, p.box.h / 190, p.box.w / 250);
+  const age = clock.now - h.since;
+  const u = h.how === 'racing' ? h.u : 1 - clamp(age / 0.7);
+  const at = h.how === 'home' ? lerp(0, h.u, u) : u;
+  const X = lerp(from[0], to[0], at);
+  const Y = lerp(from[1], to[1], at);
+  if (h.how === 'racing') {
+    // Where it's going, and how much of the way is left.
+    x.setLineDash([4, 12]);
+    li(`M${X} ${Y}L${to[0]} ${to[1]}`, SOON, 2);
+    x.setLineDash([]);
+  }
+  x.globalAlpha = h.how === 'home' ? clamp(u * 2) : 1;
+  if (h.how === 'home') chip(X, Y + 3, 26 * k, 8 * k);
+  if (view.pit.some(({ box: b }) => X > b.x + 44 && X < b.x + b.w - 44 && Y > b.y && Y < b.y + b.h))
+    x.globalAlpha *= 0.26;
+  topper(X, Y, k, h.how === 'home' ? age * 9 : Math.sin(t * 16) * 0.14);
+  x.globalAlpha = 1;
 }
 
 /** A ring that runs down, round a picture of what's going on. Yellow if it's somebody's mission, and red if it's aimed at you. */
 function mark(p: PitStand, half: number, up: number, t: number): void {
   const m = p.mark!;
   const bad = m.kind === 'foe';
-  const c = bad ? LOSS : SOON;
-  const r = 37;
+  const c = bad ? LOSS : m.kind === 'says' ? OWN.pip : SOON;
+  // Pip's is bigger than anybody's, because he asked for it to be.
+  const r = m.kind === 'says' ? 43 : 37;
   x.save();
-  x.translate(-half + r + 12, up + r + (p.rival ? 84 : 46));
+  x.translate(-half + (m.kind === 'says' ? 68 : 28), up + 29);
+  x.scale(0.61, 0.61);
   el(0, 0, r, r, K);
   x.strokeStyle = B3;
   x.lineWidth = 7;
@@ -766,12 +840,10 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
   x.stroke();
   const j = Math.sin(t * 10) * 2;
   if (m.kind === 'says') {
-    // What he wants you to do here. With no hat on, he doesn't mean it.
-    write(m.dir > 0 ? '▲' : '▼', 0, 19 + j, 46, m.hat ? (m.dir > 0 ? BO : LOSS) : B3);
-    if (m.hat) hat(0, -24, 0.62);
-  } else if (m.kind === 'grace') {
-    pa('M-2 22Q-18 14 -15 -2L-4 -25Q0 -20 -2 -8zM2 22Q18 14 15 -2L4 -25Q0 -20 2 -8z', BO);
-    li('M0 -18V20', K, 2);
+    // What he wants you to do here.
+    write(m.dir > 0 ? '▲' : '▼', 0, 20 + j, 52, m.dir > 0 ? BO : LOSS);
+  } else if (m.kind === 'race') {
+    topper(0, 22, 0.52, 0);
   } else if (m.who === 'thrupp') {
     pa(`M-8 ${14 + j}V${-6 + j}Q0 ${-26 + j} 8 ${-6 + j}V${14 + j}L14 ${22 + j}H-14z`, BO);
     bx(-8, 2 + j, 16, 5, R);
@@ -792,16 +864,6 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
   }
   x.restore();
 }
-/** Pip's, and it's far too big for him. */
-export function hat(X: number, Y: number, k: number): void {
-  x.save();
-  x.translate(X, Y);
-  x.scale(k, k);
-  pa('M-38 0H38V7H-38zM-25 0V-38H25V0z', OWN.pip);
-  li('M-38 0H38V7H-38zM-25 0V-38H25V0', K, 3);
-  bx(-25, -12, 50, 8, K);
-  x.restore();
-}
 
 /* ---------- the whole floor ---------- */
 
@@ -816,10 +878,59 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   last = clock.now;
   bx(0, 0, o.W, o.H, K);
   for (const p of view.pit) if (p.box.w) stall(p, t, dt, o.look);
-  if (view.self.box.w) self(t, o.look);
-  fly();
+  watch(o.W, o.H);
+  if (view.self.box.w) {
+    self(t, o.look);
+    arms(t);
+    shell();
+    race(t);
+    leap(t);
+  }
 }
 
+// A signed front page changes the fabric of the whole hall. The actual
+// contract still hangs only at its own counter.
+function hall(by: Power, w: number, up: number, t: number) {
+  const colour = OWN[by];
+  x.save();
+  x.globalAlpha = 0.4;
+  bx(-w, up, w * 2, -up, '#17151a');
+  if (by === 'bay') {
+    for (let y = up; y < 0; y += 24) wave(-w, y, 2 * w, t, colour, 3);
+    for (const a of [-1, 1]) {
+      x.save();
+      x.scale(a, 1);
+      li(`M${w - 30} 0q-70 -88 15 -130q30 -15 0 -34`, colour, 16);
+      for (let i = 0; i < 5; i++) el(w - 13 - i * 8, -135 + i * 6, 4, 3, K);
+      x.restore();
+    }
+  } else if (by === 'church') {
+    for (let i = 0; i < 16; i++) {
+      x.save();
+      x.translate(0, up * 0.63);
+      x.rotate((i * Math.PI) / 8);
+      pa(`M0 0L-15 ${up}H15Z`, colour);
+      x.restore();
+    }
+    for (const a of [-1, 1]) li(`M${a * (w - 18)} 0V${up * 0.65}Q${a * w} ${up * 0.86} 0 ${up}`, colour, 9);
+  } else if (by === 'machine') {
+    for (let i = 0; i < 5; i++) {
+      const q = w - i * 15;
+      li(`M${-q} 0V${up + 18 * i}H${q}V0`, colour, 3);
+      el(-q, up + 18 * i + 20, 6, 6, colour);
+      el(q, up + 18 * i + 20, 6, 6, colour);
+    }
+  } else {
+    for (let i = -2; i <= 2; i++) {
+      const q = w * i * 0.43;
+      bx(q - 9, up + 22, 18, -up - 22, colour);
+      bx(q - 15, up + 17, 30, 9, colour);
+      li(`M${q} ${up + 26}V0`, K, 3);
+    }
+    pa(`M${-w} ${up + 17}L0 ${up}L${w} ${up + 17}Z`, colour);
+  }
+  x.restore();
+}
 function stall(p: PitStand, t: number, dt: number, look: number): void {
   const { box } = p;
   const z = Math.min(box.w / 258, box.h / TALL);
@@ -838,6 +949,7 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   bx(-half, up, half * 2, box.h / z, hB2);
   x.globalAlpha = 1;
   const arch = `M${-half * 0.82} 0V${up * 0.45}Q${-half * 0.78} ${up * 0.8} 0 ${up * 0.95}Q${half * 0.78} ${up * 0.8} ${half * 0.82} ${up * 0.45}V0z`;
+  if (view.patron) hall(view.patron, half, up, t);
   // The light goes on when it wants you. It's the one thing you can see without looking at it.
   pa(arch, p.ask ? '#c9951a' : K);
   li(arch, p.ask ? BO : B3, p.ask ? 6 : 2);
@@ -856,42 +968,61 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
       talk: Math.max(0, Math.sin(t * (busy ? 15 : 3) + cx)) * (busy ? 0.8 : 0.25),
       ...(p.phase === 'dazed' ? {} : m),
     });
+    const hat = view.hat;
+    if (hat?.how === 'sat' && hat.to === p.id) {
+      x.globalAlpha = clamp(3 - (clock.now - hat.since));
+      topper(0, -132, 0.78, -0.12);
+    }
     x.restore();
   });
 
-  if (p.eyed) {
-    // Pip is looking over here, and that's what's in his hand.
+  const copier = view.pit.find((q) => q.id === 'machine');
+  if (copier?.ask && copier.s.copy === p.id) {
     x.save();
-    x.translate(half - 36, up + 42);
-    x.scale(0.72, 0.72);
-    held(p.eyed, 0, 0, t);
+    x.translate(-half + 30, up + 26);
+    bx(-24, -16, 48, 32, BO);
+    bx(-14, -22, 18, 8, BO);
+    el(0, 0, 15, 15, K);
+    el(0, 0, 10, 10, SOON);
+    el(0, 0, 6, 6, K);
     x.restore();
   }
-
   const w = Math.min(half - 4, 150);
   pa(`M${-w} -2H${w}V70H${-w}z`, K);
   pa(`M${-w} -2H${-w * 0.45}L${-w * 0.5} 70H${-w}z`, hB);
   li(`M${-w} -2H${w}`, p.dir ? (p.dir > 0 ? BO : R) : B2, p.dir ? 6 : 3);
   if (p.by) trim(p.by, w, t);
 
-  crowd(p, t, dt, half);
+  if (p.id !== 'miracle' && p.id !== 'land') crowd(p, t, dt, half);
   umbrella(p, t, dt, half);
-  for (let i = 0; i < p.cat; i++) cat(-half + 36 + i * 52, -2, t, p.mark?.who === 'pellow');
-  if (p.phase === 'calm' && !p.dir && !p.cat && !p.mark) {
+  const gerald = view.gerald;
+  const home = gerald?.id === p.id;
+  const asleep = home && gerald.asleep > 0 && clock.now - gerald.asleep < 1.8;
+  if (asleep || (p.cat && (!home || clock.now - gerald.at >= 0.42)))
+    cat(-half + 38, -2, t, false, home && p.dir ? gerald.progress + 0.1 : 0, asleep);
+  if (p.mark?.who === 'pellow') {
+    const u = 1 - p.mark.left;
+    cat(-half + 36 + u * 26, -3, t, true);
+    li(`M${-half + 45 + u * 26} -17l${28 * u} 12`, LOSS, 9);
+  }
+  if (p.phase === 'calm' && !p.eyed && !p.dir && !p.cat && !p.mark) {
     // Nothing on here. Not worth your eyes.
     x.globalAlpha = 0.6;
     bx(-half, up, half * 2, box.h / z, K);
     x.globalAlpha = 1;
   }
-  if (p.rival) vane(p.rival, -half, up);
+  business(p, half, up, t);
   if (p.mark) mark(p, half, up, t);
-  pile(p, half);
+  feedback(p, half);
   x.restore();
+  if (p.mark?.kind === 'says') {
+    x.strokeStyle = OWN.pip;
+    x.lineWidth = 5 + Math.sin(t * 9) * 1.5;
+    x.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
+  }
   if (p.dir) {
-    // How you're doing here, big enough to see from the next stall.
-    const by = p.exact - p.placed;
-    x.strokeStyle = Math.abs(by) < 0.08 ? BO : by > 0 ? GAIN : LOSS;
-    x.lineWidth = Math.min(12, 5 + Math.abs(by) * 3);
+    x.strokeStyle = p.exposed ? SOON : B2;
+    x.lineWidth = p.exposed ? 4 : 2;
     x.strokeRect(box.x + x.lineWidth / 2, box.y + x.lineWidth / 2, box.w - x.lineWidth, box.h - x.lineWidth);
   }
 }
@@ -899,7 +1030,7 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
 /** Your corner: what's at the window, the stopwatch, and the chips in your hand. */
 function self(t: number, look: number): void {
   const { box, left, chips } = view.self;
-  const strip = box.h < 150;
+
   x.save();
   x.beginPath();
   x.rect(box.x, box.y, box.w, box.h);
@@ -909,21 +1040,67 @@ function self(t: number, look: number): void {
   bx(box.x, box.y, box.w, box.h, hB2);
   x.globalAlpha = 1;
   const { x: X, y: Y, w, h } = box;
-  if (strip) {
-    const u = Math.min(h, w * 0.27);
-    eye(X + w * 0.15, Y + h / 2, u * 0.42, t, look);
-    digits(X + w * 0.51, Y + h / 2, u * 0.5, left);
-    token(X + w * 0.85, Y + h / 2, u * 0.44, String(chips));
-  } else {
-    const r = Math.min(w * 0.3, h * 0.27);
-    eye(X + w / 2, Y + r + 14, r, t, look);
-    const row = Y + r * 2 + 14;
-    const rest = Y + h - row;
-    const k = Math.min(rest * 0.42, w * 0.17);
-    const gap = Math.min(w * 0.23, k * 2.1);
-    token(X + w / 2 - gap - k * 0.1, row + rest / 2, k, String(chips));
-    digits(X + w / 2 + gap, row + rest / 2, k * 1.15, left);
+  // The top portion can host a visitor. The entire lower row stays visible.
+  const band = Math.min(h * 0.44, w * 0.25);
+  const y = Y + h - band / 2;
+  const radius = band * 0.45;
+  if (!visitor(t)) eye(X + w * 0.5, Y + (h - band) / 2, Math.min(w * 0.17, (h - band) * 0.44), t, look);
+  x.restore();
+  fly();
+  x.save();
+  token(X + w * 0.17, y, radius, String(chips));
+  const { mult, changed, split } = view.self;
+  const dial = X + w * 0.46;
+  const age = calm ? 2 : t - changed;
+  if (mult > 1 && age < 0.42) {
+    x.save();
+    x.globalAlpha = 0.65 * (1 - age / 0.42);
+    for (const p of view.pit)
+      if (p.exposed) {
+        const b = p.box;
+        li(`M${b.x + b.w / 2} ${b.y + b.h}L${dial} ${y}`, SOON, 2);
+      }
+    x.restore();
   }
+  x.save();
+  x.translate(dial + (mult >= 7 && !calm ? Math.sin(t * 42) * 1.5 : 0), y);
+  const pulse = 1 + 0.15 * clamp(1 - age / 0.32);
+  x.scale(pulse, pulse);
+  if (mult > 1) {
+    x.strokeStyle = SOON;
+    x.lineWidth = mult >= 5 ? 2.4 : 1.4;
+    for (let i = 0; i < (mult >= 3 ? 2 : 1); i++) {
+      x.beginPath();
+      x.arc(0, 0, radius * (1 - i * 0.14), 0, TAU);
+      x.stroke();
+    }
+    if (mult >= 5)
+      for (let i = 0; i < 12; i++) {
+        const angle = (i * TAU) / 12 + (calm ? 0 : t * mult * 0.27);
+        const len = radius * (mult >= 6 ? 1.19 : 1.07);
+        li(
+          `M${Math.cos(angle) * radius * 0.92} ${Math.sin(angle) * radius * 0.92}L${Math.cos(angle) * len} ${Math.sin(angle) * len}`,
+          mult === 8 ? BO : SOON,
+          2,
+        );
+      }
+  }
+  write('×' + mult, 0, radius * 0.36, radius * 1.15, mult > 1 ? SOON : BO, K);
+  x.restore();
+  if (!calm && t - split < 0.5) {
+    const u = clamp((t - split) * 2);
+    for (const sign of [-1, 1])
+      chip(lerp(dial, X + w * 0.17, u), y + sign * radius * 0.65 * Math.sin(u * Math.PI), radius * 0.34, 3);
+  }
+  const warning = t - view.self.danger;
+  if (warning < 1.8) {
+    x.save();
+    x.globalAlpha = clamp((1.8 - warning) * 3);
+    for (const sign of [-1, 1])
+      chip(dial + sign * radius * 0.65 * (calm ? 1 : clamp(warning * 3)), y - radius * 1.6, radius * 0.53, 5, true);
+    x.restore();
+  }
+  digits(X + w * 0.79, y, Math.min(radius, w * 0.128), left);
   x.restore();
 }
 
@@ -1032,10 +1209,19 @@ function fly(): void {
     const u = (clock.now - f.at) / FLIGHT;
     if (u < 0) continue;
     const e = u * u * (3 - 2 * u);
-    const mid = (b: Box): [number, number] => [b.x + b.w / 2, b.y + b.h * 0.72];
+    const mid = (b: Box): [number, number] => [
+      b.x + b.w * (b === view.self.box ? 0.17 : 0.5),
+      b.y + b.h * (b === view.self.box ? 0.8 : 0.92),
+    ];
     const [ax, ay] = mid(f.a);
     const [bx_, by] = mid(f.b);
-    chip(lerp(ax, bx_, e) + f.off * 26 * (1 - u), lerp(ay, by, e) - Math.sin(u * 3.14) * 90, 17, 8, f.dark);
+    const X = lerp(ax, bx_, e) + f.off * 22 * Math.sin(u * Math.PI);
+    const Y = lerp(ay, by, e) - Math.sin(u * Math.PI) * 28;
+    // Keep the sellers and their clues clear as chips cross the floor.
+    if (view.pit.some(({ box: b }) => X > b.x - 8 && X < b.x + b.w + 8 && Y > b.y - 6 && Y < b.y + b.h * 0.8)) continue;
+    x.globalAlpha = 0.72;
+    chip(X, Y, 9, 5, f.dark);
+    x.globalAlpha = 1;
   }
 }
 

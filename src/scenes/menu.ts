@@ -6,12 +6,13 @@ import { resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { load, save } from '../app/save';
 import { openDay, session } from '../app/session';
-import { STANDS } from '../sim/content';
+import { DEALS, STANDS } from '../sim/content';
 import { dealOn, newCampaign, type Campaign } from '../story/campaign';
 import { DAYS } from '../story/days';
 import { sampleDay } from '../story/sample';
 import { opening } from './opening';
 import { count } from './count';
+import { office } from './office';
 import { evening } from './evening';
 import { night } from './night';
 import { paper } from './paper';
@@ -53,7 +54,7 @@ function begin(): void {
 function resume(c: Campaign): void {
   startAudio();
   openDay(c, false);
-  go(!c.evening ? (c.news.length ? night : paper) : c.rung || c.with ? evening : count);
+  go(!c.evening ? (c.news.length ? night : paper) : c.atOffice || c.rung ? office : c.with ? evening : count);
 }
 
 /** Ten days. A new stall is new every time you play it, so any of them can be played again. */
@@ -65,7 +66,7 @@ function days(): void {
       return `<button class="tile mine" data-day="${n}"><b>${n}</b><span>Your story</span><i>${money(saved.bank)}</i></button>`;
     const c = sampleDay(n, 7);
     const marks = STANDS.filter((s) => dealOn(c, s.id))
-      .map((s) => ownerMark(c.deals[s.id]!.by))
+      .map((s) => ownerMark(DEALS[c.deals[s.id]!.deal].by))
       .join('');
     const boats = c.tickets.length ? `${c.tickets.length} ticket${c.tickets.length > 1 ? 's' : ''}` : '';
     return `<button class="tile" data-day="${n}"><b>${n}</b><span>${esc(boats)}</span><i>${money(c.bank)}</i><em>${marks}</em></button>`;

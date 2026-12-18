@@ -1,8 +1,17 @@
-/** Every sound effect is made in code. Background music is the one exception: see music.ts. */
 import { clock } from './clock';
 import { startMusic } from './music';
 import { VOICES, type Voice } from './voices';
 
+// Skip the quiet lead-in and stop after the blast, before the handling noise.
+const whistleOffset = 0.86;
+export const whistleDuration = 1.85;
+let retreat: AudioBuffer | undefined;
+let priority: AudioNode | null = null;
+
+// Harbour is a 3.6s mono excerpt of Dsw4’s public-domain Lake Ontario field recording.
+// https://commons.wikimedia.org/wiki/File:Waves.ogg
+let shore: AudioBuffer | undefined;
+const noiseBank = new WeakMap<BaseAudioContext, AudioBuffer>();
 let ac: AudioContext | null = null;
 let out: AudioNode | null = null;
 let volume: GainNode | null = null;
@@ -23,7 +32,20 @@ export function startAudio(): void {
     volume = ac.createGain();
     level();
     squash.connect(volume).connect(ac.destination);
-    out = squash;
+    priority = squash;
+    out = ac.createGain();
+    out.connect(squash);
+    const context = ac;
+    void fetch(new URL('../assets/Trench Whistle.m4a', import.meta.url))
+      .then((r) => r.arrayBuffer())
+      .then((bytes) => context.decodeAudioData(bytes))
+      .then((b) => (retreat = b))
+      .catch(() => undefined);
+    void fetch(new URL('../assets/harbour.wav', import.meta.url))
+      .then((r) => r.arrayBuffer())
+      .then((bytes) => context.decodeAudioData(bytes))
+      .then((b) => (shore = b))
+      .catch(() => undefined);
   } catch {
     ac = null;
   }
@@ -79,6 +101,14 @@ export function setRoar(loud: number): void {
 export function play(name: string, a = 0, side = 0): void {
   soundLog.push([clock.now, name, a]);
   if (!ac || !out || prefs.muted || clock.manual) return;
+  if (name === 'whistle' && priority) {
+    const mix = (out as GainNode).gain,
+      t = ac.currentTime;
+    mix.cancelScheduledValues(t);
+    mix.setTargetAtTime(0.14, t, 0.014);
+    mix.setTargetAtTime(1, t + whistleDuration, 0.15);
+    return synth(ac, priority, t, name, a);
+  }
   if (!side) return synth(ac, out, ac.currentTime, name, a);
   // From the same side as the stall it came from.
   const pan = ac.createStereoPanner();
@@ -145,10 +175,14 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     s.start(t + at);
     s.stop(t + at + len + 0.02);
   };
-  const noise = (f: number, len: number, v: number, at = 0, q = 1) => {
-    const b = ac.createBuffer(1, Math.max(1, (ac.sampleRate * len) | 0), ac.sampleRate),
-      d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const noise = (f: number, len: number, v: number, at = 0, q = 1, rise = 0) => {
+    let b = noiseBank.get(ac);
+    if (!b) {
+      b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+      const samples = b.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      noiseBank.set(ac, b);
+    }
     const s = ac.createBufferSource(),
       fl = ac.createBiquadFilter(),
       g = ac.createGain();
@@ -156,11 +190,17 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     fl.type = 'bandpass';
     fl.frequency.value = f;
     fl.Q.value = q;
-    g.gain.value = v;
+    g.gain.setValueAtTime(rise ? 0 : v, t + at);
+    if (rise) g.gain.linearRampToValueAtTime(v, t + at + rise);
+    g.gain.linearRampToValueAtTime(0, t + at + len);
     s.connect(fl).connect(g).connect(dst);
-    s.start(t + at);
+    s.start(t + at, Math.random() * Math.max(0, 3 - len), len);
   };
   const k: Record<string, () => void> = {
+    /** Vane's hat, setting off. */
+    whoosh: () => {
+      for (let i = 0; i < 6; i++) noise(500 + i * 170, 0.18, 0.16, i * 0.05, 1.4);
+    },
     ring: () => {
       for (let i = 0; i < 8; i++) o('square', i % 2 ? 880 : 740, i % 2 ? 880 : 740, 0.045, 0.05, i * 0.05);
     },
@@ -268,8 +308,31 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       noise(180, 1.6, 0.12);
     },
     /* One sound for each stall that wants you. You should be able to play with your eyes on another one. */
+    /** Two buoys, a long way out. Up if it's about to stand, and down if it's about to sit. */
     'ask-harbour': () => {
-      for (let i = 0; i < 3; i++) o('sawtooth', 1250 - i * 90, 780, 0.16, 0.05, i * 0.17);
+      const [lo, hi] = a < 0 ? [330, 220] : [294, 440];
+      for (const [f, at] of [
+        [lo, 0],
+        [hi, 0.24],
+      ]) {
+        o('sine', f, f * 0.985, 0.5, 0.13, at);
+        o('sine', f * 2.01, f * 2, 0.22, 0.035, at);
+        noise(f * 2, 0.05, 0.16, at, 3);
+      }
+    },
+    /** The water going out, or coming in. */
+    water: () => {
+      if (!shore) return noise(240, 2.9, 0.4, 0, 0.6, 0.75);
+      const surf = ac.createBufferSource(),
+        level = ac.createGain();
+      surf.buffer = shore;
+      level.gain.value = 0.65;
+      surf.connect(level).connect(dst);
+      surf.start(t);
+    },
+    train: () => {
+      o('sine', 330, 294, 0.55, 0.08);
+      o('sine', 494, 440, 0.5, 0.045, 0.04);
     },
     'ask-candle': () => {
       for (let i = 0; i < 6; i++) noise(3200 - i * 260, 0.07, 0.4, i * 0.055, 3);
@@ -285,10 +348,13 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       for (const t of [0, 0.22]) o('square', 620, 600, 0.12, 0.07, t);
     },
     'ask-land': () => {
-      for (let i = 0; i < 5; i++) o('sawtooth', 95 - i * 6, 58, 0.14, 0.2, i * 0.1);
+      o('triangle', 523, 510, 0.36, 0.08);
+      o('sine', 392, 380, 0.42, 0.07, 0.16);
     },
     'ask-machine': () => {
-      for (let i = 0; i < 4; i++) noise(5200, 0.035, 0.35, i * 0.07, 6);
+      noise(530, 0.12, 0.4);
+      o('triangle', 220, 110, 0.18, 0.16);
+      o('sine', 720, 720, 0.28, 0.11, 0.09);
     },
     /** A chip filling up, and one running out. */
     whole: () => {
@@ -310,20 +376,77 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     },
     /** Colonel Thrupp's whistle. */
     whistle: () => {
-      for (let i = 0; i < 12; i++) o('sine', i % 2 ? 2350 : 2150, i % 2 ? 2300 : 2200, 0.06, 0.13, i * 0.05);
-      noise(5200, 0.6, 0.12);
+      if (retreat) {
+        const src = ac.createBufferSource();
+        src.buffer = retreat;
+        src.connect(dst);
+        src.start(t, whistleOffset, whistleDuration);
+        return;
+      }
+      for (const at of [0, 0.19, 0.4]) {
+        const len = at === 0.4 ? 0.79 : 0.21;
+        o('sine', 1780, 2020, len, 0.26, at);
+        o('sine', 1815, 2060, len, 0.18, at);
+        noise(3600, len, 0.13, at);
+      }
+    },
+    ratchet: () => {
+      o('triangle', 330 * 2 ** (a / 12), 440 * 2 ** (a / 12), 0.13, 0.08);
+      noise(1200, 0.045, 0.08);
+    },
+    unwind: () => {
+      o('triangle', 380, 145, 0.15, 0.08);
+    },
+    pipHorn: () => {
+      noise(1300, 0.06, 0.23, 0.42);
+      o('triangle', 245, 135, 0.1, 0.28, 0.44);
+      for (const at of [0, 0.22]) for (const f of [415, 523]) o('triangle', f, f * 0.78, 0.48, 0.25, at);
+    },
+    service: () => {
+      for (const f of [196, 392, 591, 802]) o('sine', f, f, 2.6, 0.17);
+    },
+    hooves: () => {
+      for (const at of [0, 0.08, 0.29, 0.37]) {
+        noise(660, 0.13, 0.45, at);
+        o('sine', 179, 56, 0.14, 0.35, at);
+      }
+      o('triangle', 523, 784, 0.7, 0.18, 0.31);
+    },
+    printer: () => {
+      noise(850, 0.4, 0.4);
+      o('triangle', 125, 422, 0.4, 0.2);
+      o('sine', 920, 920, 0.31, 0.16, 0.3);
+    },
+    splash: () => {
+      noise(330, 1.1, 0.9, 0, 0.6, 0.09);
+      noise(1600, 1.4, 0.17, 0.1);
+    },
+    curtain: () => {
+      for (const at of [0, 0.15, 0.32]) o('sine', 164, 48, 0.35, 0.45, at);
+    },
+    heaven: () => {
+      for (const f of [330, 415, 494, 660]) o('triangle', f * 0.97, f, 1.6, 0.13);
+    },
+    hell: () => {
+      o('sawtooth', 147, 42, 1, 0.14);
+      o('sine', 196, 66, 1.35, 0.27);
     },
     meow: () => {
+      o('triangle', 780, 460, 0.47, 0.22, 0.48);
       o('sawtooth', 520, 900, 0.16, 0.06);
       o('sawtooth', 900, 430, 0.36, 0.07, 0.15);
     },
     /** Amen. */
     amen: () => {
-      for (const f of [262, 330, 392]) o('triangle', f, f, 0.5, 0.09);
-      for (const f of [247, 294, 392]) o('triangle', f, f, 1, 0.09, 0.45);
+      for (const f of [131, 262, 330, 392]) o('triangle', f, f, 1.25, 0.16);
+      for (const f of [98, 247, 294, 392]) o('triangle', f, f, 1.75, 0.16, 0.45);
     },
     /** Something very large opening one eye. */
     lid: () => {
+      for (const at of [0, 0.79, 1.58]) {
+        o('sine', 118, 46, 0.29, 0.38, at);
+        o('sine', 104, 39, 0.23, 0.27, at + 0.17);
+      }
       o('sine', 42, 96, 2.2, 0.5);
       o('triangle', 63, 140, 2.2, 0.1, 0.2);
     },

@@ -1,8 +1,8 @@
 /** What the picture looks like right now. Screens set the targets (the `T` fields) and the loop eases towards them. */
-import type { ClientId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
+import type { ClientId, DealId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
-export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'fin';
+export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'office' | 'fin';
 
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
 export interface PitStand {
@@ -22,27 +22,24 @@ export interface PitStand {
   water: number;
   /** Whose deal is on it. */
   by: Power | null;
+  deal: DealId | null;
   /** It wants a decision from you. Its window lights up. */
   ask: boolean;
-  /** What your pile has come to, to the last crumb. */
-  exact: number;
-  /** What your pile is worth, how many you put in, and which way you bet. In chips. */
-  pile: number;
-  placed: number;
+  carry: number;
+  exposed: boolean;
+  gain: number;
+  effect?: { at: number; by: Power; delta: number };
+  closed?: number;
   dir: -1 | 0 | 1;
   /** How many of Mrs Pellow's cats are sitting on it. */
   cat: number;
   /** Something somebody wants to do with it, and how long is left, 1 to 0. */
-  mark: { who: ClientId; kind: Moment['kind']; left: number; dir: Dir | 0; hat: boolean } | null;
-  /** Vane's chips. */
-  rival: { dir: Dir; n: number } | null;
+  mark: { who: ClientId; kind: Moment['kind']; left: number; dir: Dir | 0 } | null;
   /** Pip is looking at it, and this is what he's holding. */
   eyed: string | null;
-  /** The shutter is up. */
-  open: boolean;
   /** Where it is on the screen, in pixels. */
   box: Box;
-  /** When your pile last gained or lost a whole chip there. */
+  /** When you last gained or lost a whole chip there. */
   popAt: number;
   /** When it last went, for the picture of it going. */
   burstAt: number;
@@ -79,7 +76,8 @@ export const view = {
   keith: null as { at: StandId; dir: 1 | -1 } | null,
   keithIn: false,
   /** Your corner of the pit: the stopwatch, and the chips in your hand. */
-  self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0 },
+  patron: null as Power | null,
+  self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0, mult: 1, changed: -10, split: -10, danger: -10 },
   /** Chips on their way between your hand and a stall. */
   flying: [] as { at: number; a: Box; b: Box; dark: boolean; off: number }[],
   /** The centre eye: how far open it is, how angry, and which stall it's glancing at. */
@@ -87,9 +85,16 @@ export const view = {
   eyeT: 0.45,
   cross: false,
   glance: null as StandId | null,
+  visit: null as Moment | null,
+  reaction: null as { m: Moment; good: boolean; at: number } | null,
+  gerald: null as { from: StandId | null; id: StandId; at: number; asleep: number; progress: number } | null,
+  summons: null as { id: StandId; at: number } | null,
+  /** Vane's hat: on its way to a stall, sat there, or on its way home with nothing. `u` is how far along it is, 0 to 1. */
+  hat: null as { to: StandId; how: 'racing' | 'sat' | 'home'; u: number; since: number } | null,
   /** When Oswin last fell off his chair. */
   fellAt: -9,
   /** The table at the end of the day. Everything is in chips. */
+  passage: null as boolean[] | null,
   count: {
     chips: 0,
     /** The tallest it will get, so it always fits. */
@@ -97,9 +102,9 @@ export const view = {
     line: null as number | null,
     label: '',
     cols: 1,
-    landedAt: -9,
-    pouring: 0,
-    air: [] as { at: number; len: number; way: 'in' | 'lost' | 'ticket'; col: number; off: number }[],
+    /** Includes chips still falling from the top of the desk. */
+    released: 0,
+    air: [] as { at: number; len: number; col: number }[],
     /** Money on the table, in pounds, as it climbs. */
     pounds: '',
   },
@@ -113,6 +118,7 @@ export const resetView = (): void =>
     hurt: 0,
     lamp: 1,
     party: false,
+    passage: null,
     sabotagedAt: -9,
     visitor: null,
     pit: [],
@@ -123,6 +129,11 @@ export const resetView = (): void =>
     eyeT: 0.45,
     cross: false,
     glance: null,
+    hat: null,
+    visit: null,
+    reaction: null,
+    gerald: null,
+    summons: null,
     fellAt: -9,
   });
 
