@@ -162,12 +162,18 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   if (read !== (await ev<number>(`${D}.t`))) errors.push(`${name}: the pit didn't wait for you to read`);
   const demo = p.locator('.book.one .demo');
   await p.click('.replay button:first-child');
-  if ((await p.textContent('.folio')) !== '6 / 6') errors.push(name + ' Harbour examples did not wrap');
+  if ((await p.textContent('.folio')) !== '2 / 2') errors.push(name + ' Harbour examples did not wrap');
   await p.click('.replay button:last-child');
-  if ((await p.textContent('.folio')) !== '1 / 6' || (await demo.getAttribute('data-action')) !== 'buy')
+  if ((await p.textContent('.folio')) !== '1 / 2' || (await demo.getAttribute('data-action')) !== 'buy')
     errors.push(name + ' missing first Buy cue');
   await p.click('.replay button:nth-of-type(2)');
-  await pass(p, 2);
+  await pass(p, 3.2);
+  if ((await demo.getAttribute('data-action')) !== 'out' || !(await demo.textContent())?.includes('+2'))
+    errors.push(name + ' Harbour should pay a full tide in half the time in the notebook');
+  if (await ev<boolean>(`document.querySelectorAll('.acts button').length !== 9`))
+    errors.push(name + ' day one must have three sets of controls');
+  await p.click('.replay button:nth-of-type(2)');
+  await pass(p, 0.8);
   if (read !== (await ev<number>(`${D}.t`))) errors.push(name + ' replay moved the market');
   await readCard();
   await until(`!!game.session.director.blocked`);

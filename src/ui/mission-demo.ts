@@ -1,7 +1,7 @@
 /** Loop the actual pit props beside miniature controls. These are illustrations,
  * independent of the market clock, orders, visitor queue and random draws. */
 import { plateValue, MISSIONS, TUNING, type ClientId } from '../sim/content';
-import { clock } from './clock';
+import { clock, DEMO_SPEED } from './clock';
 import { calm, clamp } from './dom';
 import { cat, topper } from './pit-scene';
 import { flag, plate, pupil, sign } from './visitors';
@@ -130,7 +130,7 @@ function draw(id: ClientId, t: number) {
 export function missionFilms() {
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-film]').forEach((cv) => {
     if (!cv.clientWidth) return;
-    const t = clock.now - Number(cv.dataset.start);
+    const t = (clock.now - Number(cv.dataset.start)) * DEMO_SPEED;
     drawOn(cv, 460, 144, () => draw(cv.dataset.film as ClientId, t));
   });
 }

@@ -36,12 +36,10 @@ export const STANDS: StandDef[] = [
     short: 'Harbour',
     seller: 'Desmond',
     home: 'council',
-    how: 'Eyes first. Switch at the full ring.',
+    how: 'Eyes up? Buy. Eyes down? Short.',
     signs: [
       { see: 'Eyes up', means: 'Water drains. Buy', dir: 1 },
       { see: 'Eyes down', means: 'Houses flood. Short', dir: -1 },
-      { see: 'Up arrow', means: 'Buy for the last gulp', dir: 1 },
-      { see: 'Down arrow', means: 'Short for the sneeze', dir: -1 },
     ],
   },
   {

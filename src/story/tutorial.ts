@@ -4,7 +4,7 @@ import type { DayScript } from './days';
 
 export const TUTORIAL: Omit<DayScript, 'clients'> = {
   headline: 'It waved',
-  board: ['harbour', 'candle', 'lemon', 'land'],
+  board: ['harbour', 'candle', 'lemon'],
   setup: {
     seconds: 90,
     fresh: true,

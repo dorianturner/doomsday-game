@@ -231,8 +231,7 @@ function start(d: Day, s: Stand, plan: Plan) {
     d.events.push({ type: 'closed', id: s.id });
   }
   if (s.id === 'harbour') {
-    s.n.surge = plan.n?.surge ?? (plan.n?.breath ? (rnd(d) < 0.5 ? 1 : -1) : 0);
-    stopAndLook(d, s, (plan.n?.dir ?? (s.n.surge ? (rnd(d) < 0.5 ? 1 : -1) : -s.n.dir)) as Dir);
+    stopAndLook(d, s, (plan.n?.dir ?? -s.n.dir) as Dir);
     return;
   }
   s.n = { ...plan.n };
