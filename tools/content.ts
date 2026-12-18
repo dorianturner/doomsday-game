@@ -3,9 +3,9 @@ import { writeFileSync } from 'node:fs';
 import { DEALS, STANDS, dealsOf, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
-import { pays } from '../src/story/campaign';
+import { pays, newCampaign } from '../src/story/campaign';
 import { DAYS } from '../src/story/days';
-import { GRIMBLE, MORNINGS, SHIP } from '../src/story/lines';
+import { GRIMBLE, MORNINGS, SHIP, afterWork, TICKETED } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
 import { ORDER, POWERS, headline } from '../src/story/powers';
 import { INTRO } from '../src/story/tutorial';
@@ -98,6 +98,24 @@ DAYS.forEach((d, i) => {
 p('## When the ship comes in');
 p();
 for (const l of SHIP) p(`- ${l.who}: ${l.text}`);
+p();
+for (const [name, l] of Object.entries(TICKETED)) p(`- ${name} boards — ${l.text}`);
+const c = newCampaign(1);
+const evening = new Set<string>();
+for (const day of [1, 6, 10])
+  for (const tickets of [[], ['You'], ['Oswin'], ['Mags', 'Oswin'], ['You', 'Mags', 'Oswin']] as (typeof c.tickets)[])
+    for (const price of [0, 1e6, null]) {
+      const offer = day === 6 ? { set: 'harbour' as const, by: 'bay' as const, hurt: null } : null;
+      for (const [who, line] of Object.entries(
+        afterWork(
+          { ...c, day, tickets, last: offer, history: [{ day, chips: day === 10 ? 110 : 30, kept: 1, broken: 0 }] },
+          price,
+          () => '£…',
+        ),
+      ))
+        evening.add(`- ${who} — ${line}`);
+    }
+for (const line of evening) p(line);
 p();
 p('## Who is left in charge');
 p();

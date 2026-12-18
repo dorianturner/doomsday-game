@@ -23,7 +23,7 @@ import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { BEST, FINE, FOND, WORST, shift, type Mood } from './mood';
 import { ORDER, POWERS, headline } from './powers';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -61,6 +61,7 @@ export interface Campaign {
   evening: boolean;
   /** You have had your evening with somebody, whatever came of it. */
   rung: boolean;
+  atOffice: boolean;
   /** Who you're spending tonight with. Once it's settled there's no going back. */
   with: Power | null;
   /** How many evenings you've spent with each of them. */
@@ -93,6 +94,7 @@ export const newCampaign = (seed: number): Campaign => ({
   day: 1,
   evening: false,
   rung: false,
+  atOffice: false,
   bank: buyIn(1),
   clients: everyone(
     CLIENTS.map((c) => c.id),
@@ -116,8 +118,9 @@ export function upgrade(saved: unknown): Campaign | null {
   const c = saved as Campaign | null;
   if (!c || typeof c.day !== 'number' || typeof c.bank !== 'number') return null;
   if (c.version === SAVE_VERSION) return c;
+  if (c.version === 9) return { ...c, version: SAVE_VERSION, atOffice: false };
   const fresh = newCampaign(c.seed ?? 1);
-  if (c.version === 8 || c.version === 7) return { ...c, version: SAVE_VERSION, seen: [] };
+  if (c.version === 8 || c.version === 7) return { ...c, version: SAVE_VERSION, atOffice: false, seen: [] };
   if (c.version === 6) {
     // There was one deal for each of them then. The Machine's has gone, so it gets another of its own.
     const was: Record<Power, DealId> = { council: 'rounded', church: 'forgive', machine: 'multi', bay: 'deep' };
@@ -266,6 +269,7 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
   for (const s of STANDS) if ((c.deals[s.id]?.until ?? 99) <= c.day) delete c.deals[s.id];
   c.evening = true;
   c.rung = false;
+  c.atOffice = false;
   c.with = null;
   c.last = null;
 }
@@ -414,6 +418,7 @@ export function nextDay(c: Campaign): boolean {
   c.day++;
   c.evening = false;
   c.rung = false;
+  c.atOffice = false;
   c.with = null;
   return true;
 }

@@ -48,6 +48,9 @@ export const pit: Scene = {
   enter() {
     const d = session.day;
     view.stage = 'market';
+    view.self.mult = 1;
+    view.self.changed = -10;
+    view.self.split = view.self.danger = -10;
     dirty = false;
     unspent = lastBeat = hushed = 0;
     reading = false;
@@ -268,7 +271,12 @@ function refresh(): void {
   view.keith = d.keith && d.keith.until > d.t ? { at: d.keith.id, dir: d.keith.dir } : null;
   view.self.left = d.setup.seconds - d.t;
   view.self.chips = d.hand;
-  view.self.mult = multiplier(d);
+  const factor = multiplier(d);
+  if (factor !== view.self.mult) {
+    play(factor > view.self.mult ? 'ratchet' : 'unwind', factor * 2);
+    view.self.changed = clock.now;
+    view.self.mult = factor;
+  }
   const status = `${d.hand} chips. Times ${view.self.mult}. ${Math.ceil(view.self.left)} seconds left.`;
   if ($('#self').ariaLabel !== status) $('#self').ariaLabel = status;
   eye(m, d.t);
@@ -408,6 +416,10 @@ function direct(events: DayEvent[]): void {
   const beats = session.director.feed(session.day, events);
   const now = session.director.blocked;
   if (was && !now) was.lines.forEach((l) => hush(l.who));
+  for (const b of beats) {
+    if (b.example === 'gain') view.self.split = clock.now;
+    if (b.example === 'loss') view.self.danger = clock.now;
+  }
   for (const b of beats) for (const l of b.lines) say(l.who, l.text, l.seconds ?? 4);
   if (was === now) return;
   document.querySelectorAll('.teach').forEach((e) => e.classList.remove('teach'));
@@ -469,6 +481,8 @@ function show(e: DayEvent): void {
       play('flip');
       break;
     case 'closed':
+      play('tick', -5, side(at(e.id)));
+      send(at(e.id).box, view.self.box, 1, false);
       at(e.id).closed = clock.now;
       break;
     case 'effect': {
@@ -553,6 +567,7 @@ function trade(id: StandId, gain: number) {
     send(gain > 0 ? a : b, gain > 0 ? b : a, Math.abs(gain), gain < 0);
     feedback.set(id, now);
   }
+  if (gain >= 2 && view.self.mult === 2) view.self.split = clock.now;
   if (gain < 0) hushed = now + 0.55;
   else if (now - lastNote > 0.18 && now > hushed) {
     play('whole', Math.min(10, p.gain), side(p));
@@ -581,10 +596,12 @@ function moment(m: Moment): void {
   else if (m.kind === 'offer')
     play({ church: 'service', machine: 'printer', bay: 'splash', council: 'stamp' }[m.who as Power]);
   if (m.kind === 'offer') mumble(POWERS[m.who as Power].face, 'If you would, please.');
-  else if (m.kind !== 'still') mumble(m.who, m.kind === 'says' ? 'Do it now!' : 'Now then, listen here.');
+  else if (m.kind !== 'still' && m.kind !== 'drill')
+    mumble(m.who, m.kind === 'says' ? 'Do it now!' : 'Now then, listen here.');
 }
 function over(m: Moment, good: boolean): void {
   view.reaction = { m, good, at: clock.now };
+  if (m.kind === 'drill' && good) play('whole', 10);
   if (m.kind === 'grace' && good) play('amen');
   if (m.kind === 'race' && view.hat) {
     Object.assign(view.hat, { how: good ? 'home' : 'sat', since: clock.now });

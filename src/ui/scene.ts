@@ -224,7 +224,7 @@ export function scene() {
         Y = gy + Math.pow(Math.abs(u), 2.3) * 190 + 4;
       pa(`M${X - 9} ${Y + 9}L${X + u * 26} ${Y - 26 - 6 * Math.sin(t * 1.3 + i)}L${X + 9} ${Y + 9}z`, K);
     }
-    const bl = Math.sin(t * 0.7) > 0.985 || t % 6.3 < 0.13;
+    const bl = view.stage === 'office' || Math.sin(t * 0.7) > 0.985 || t % 6.3 < 0.13;
     [
       [-84, 82, 23],
       [-14, 58, 32],
@@ -271,6 +271,23 @@ export function scene() {
       const X = -190 + Math.sin(i * 2.1 + t * 1.6) * (10 + i * 2.4),
         w = 44 - i * 1.2;
       bx(X - w / 2, sy + 3 + i * 3.6, w, 1.9, BO);
+    }
+    if (view.stage === 'office' && view.passage) {
+      x.save();
+      x.translate(0, 292 + Math.sin(t * 1.45) * 1.6);
+      pa('M-84 -5H46L83 -15L64 12H-63Z', K);
+      li('M-84 -5H46L83 -15L64 12H-63Z', BO, 2);
+      bx(-58, -29, 103, 23, BO);
+      for (const u of [-36, -8]) {
+        bx(u, -43, 13, 15, K);
+        bx(u, -41, 13, 4, R);
+      }
+      view.passage.forEach((on, i) => {
+        el(i * 29 - 35, -17, 8, 8, K);
+        if (on) el(i * 29 - 35, -17, 6, 6, '#f5c542');
+      });
+      li('M-86 16q17-6 34 0t34 0t34 0t34 0t34 0', BO, 1.6);
+      x.restore();
     }
     bx(-h, 330, 2 * h, 24, '#6a6252');
     x.fillStyle = hK;
@@ -457,7 +474,7 @@ export function magsPortrait(glance: number, talk: number, party = false) {
   li('M-30 352q8 8 10 20M-24 350q8 6 10 16M30 350q-8 8-10 20', K, 1.6);
   x.restore();
   for (const s of [-1, 1]) {
-    pa(`M${s * 3} 324L${s * 44} 308Q${s * 38} 348 ${s * 20} 348T${s * 3} 324z`, R);
+    if (view.stage !== 'office') pa(`M${s * 3} 324L${s * 44} 308Q${s * 38} 348 ${s * 20} 348T${s * 3} 324z`, R);
     pa(`M${s * 8} 328Q${s * 19} 319 ${s * 31} 325Q${s * 28} 341 ${s * 19} 341T${s * 8} 328z`, '#e9e0c8');
     el(s * 19 + glance, 332, 3.6, 5, K);
   }
@@ -549,12 +566,19 @@ function people(t: number) {
     else if (m > 2) el(0, 411, 7, 2 + m * 0.8, K);
     else li('M-7 412q7-5 14 0', K, 3);
     {
-      bx(52, 414, 14, 54, BO);
-      bx(59, 414, 7, 54, hK);
-      pa('M52 414q2 12 0 20q5 2 5-8z', BO);
-      flame(59, 414, 1.05, t);
-      el(59, 474, 15, 13, '#e9e0c8');
-      li('M50 470h16M49 476h16', K, 1.6);
+      if (view.stage === 'office' && !party) {
+        pa('M-68 441L-59 446L-48 440L-40 445L-26 440L-30 495H-64Z', B2);
+        li('M-61 454L-58 491M-39 455L-43 482', K, 2);
+        el(-30, 469, 11, 10, BO);
+        el(-65, 475, 10, 10, BO);
+      } else {
+        bx(52, 414, 14, 54, BO);
+        bx(59, 414, 7, 54, hK);
+        pa('M52 414q2 12 0 20q5 2 5-8z', BO);
+        flame(59, 414, 1.05, t);
+        el(59, 474, 15, 13, '#e9e0c8');
+        li('M50 470h16M49 476h16', K, 1.6);
+      }
     }
     x.restore();
   }

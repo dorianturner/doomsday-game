@@ -132,9 +132,17 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
       m.until = m.at + secs('hoshino');
       return m;
     case 'says': {
-      const choices = d.board.map((id) => ({ id, dir: tell(d, id).next || ((rnd(d.side) < 0.5 ? 1 : -1) as Dir) }));
-      const available = choices.filter((c) => d.pos[c.id]?.dir !== c.dir);
-      const { id, dir } = pick(d.side, available.length ? available : choices);
+      // Tip only at the very start of a warning. Never point into a lawsuit.
+      const choices = d.board.filter(
+        (id) =>
+          d.lit[id] === d.t &&
+          tell(d, id).next &&
+          !(d.stands.lemon?.phase === 'gather' && d.stands.lemon.s.target === id),
+      );
+      if (!choices.length) return null;
+      const fresh = choices.filter((id) => d.pos[id]?.dir !== tell(d, id).next);
+      const id = pick(d.side, fresh.length ? fresh : choices)!;
+      const dir = tell(d, id).next;
       m.targets = [id];
       m.dir = dir;
       m.until = d.t + secs('pip');
@@ -285,7 +293,7 @@ export function stepMissions(d: Day, active: (day: Day, id: StandId) => boolean)
   cats(d);
   const m = d.moment;
   if (m) {
-    if ((m.kind === 'grace' && m.pictures.length === 3) || (m.kind === 'drill' && m.done && !held(d).length)) {
+    if ((m.kind === 'grace' && m.pictures.length === 3) || (m.kind === 'drill' && !held(d).length)) {
       tick(d, m.who);
       over(d, true);
     } else if (m.kind === 'says' && d.pos[m.targets[0]]?.dir === m.dir) {
@@ -304,6 +312,10 @@ export function stepMissions(d: Day, active: (day: Day, id: StandId) => boolean)
     if (next.kind === 'drill') next.targets = held(d).filter((id) => active(d, id));
     d.moment = next;
     d.events.push({ type: 'moment', m: { ...next } });
+    if (next.kind === 'says' && d.pos[next.targets[0]]?.dir === next.dir) {
+      tick(d, next.who);
+      over(d, true);
+    }
     return;
   }
 }

@@ -710,3 +710,24 @@ describe('terms in the evening paper', () => {
     }
   });
 });
+
+it('keeps paid seats and signed terms across the new office save boundary', () => {
+  const c = newCampaign(4);
+  c.day = 6;
+  c.evening = true;
+  c.bank = 25e6;
+  visitPower(c, 'bay');
+  ring(c, proposals(c).bay[0]);
+  expect(buyTicket(c, 'Mags')).toBe(true);
+  const { atOffice, ...old } = c;
+  const migrated = upgrade({ ...old, version: 9 })!;
+  expect(migrated).toEqual(c);
+  migrated.atOffice = true;
+  const resumed = upgrade(JSON.parse(JSON.stringify(migrated)))!;
+  expect(resumed.atOffice).toBe(true);
+  expect(buyTicket(resumed, 'Oswin')).toBe(true);
+  expect(resumed.bank).toBe(0);
+  expect(nextDay(resumed)).toBe(true);
+  expect(resumed.atOffice).toBe(false);
+  expect(resumed.caller).toBe('bay');
+});

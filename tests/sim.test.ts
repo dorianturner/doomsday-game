@@ -744,7 +744,15 @@ describe('mission payments', () => {
     expect(d.jobs[0].earned).toBe(0);
     apply(d, { type: 'cash', id: 'candle' });
     expect(d.jobs[0].earned).toBe(3);
-    expect(d.hand).toBe(8);
+    expect(d.jobs[0].status).toBe('kept');
+    expect(d.hand).toBe(8 + d.jobs[0].pays);
+  });
+  it('natural exits finish a retreat without a manual bonus', () => {
+    const d = during({ jobs: [job('thrupp')], plans: [{ id: 'lemon', at: 1, s: { prop: 'brush' } }] });
+    bet(d, 'lemon', 1);
+    d.queue = [{ at: 1, kind: 'drill', who: 'thrupp' }];
+    wait(d, 5.5);
+    expect(d.jobs[0]).toMatchObject({ earned: 0, status: 'kept' });
   });
 });
 
@@ -863,7 +871,8 @@ describe('moments', () => {
         for (const e of d.events.splice(0)) {
           if (e.type !== 'moment') continue;
           expect(e.m.targets).toHaveLength(1);
-          expect(e.m.until - e.m.from).toBeCloseTo(6);
+          expect(e.m.until - e.m.from).toBeCloseTo(2.6);
+          expect(d.lit[e.m.targets[0]]).toBe(d.t);
           // He never sends you into something you can see coming.
           const { ask, next } = tell(d, e.m.targets[0]);
           if (ask && next) expect(e.m.dir).toBe(next);
@@ -904,7 +913,13 @@ describe('moments', () => {
         apply(d, { type: 'cash', id: 'lemon' });
       }),
     ).toBe('kept');
-    expect(drill((d) => apply(d, { type: 'cash', id: 'candle' }))).toBe('broken');
+    expect(drill((d) => apply(d, { type: 'cash', id: 'candle' }))).toBe('open');
+    expect(
+      drill((d) => {
+        d.jobs[0].missed = 1;
+        apply(d, { type: 'cash', id: 'candle' });
+      }),
+    ).toBe('broken');
   });
   it('Vane: a chip down before his hat lands, either way round, and he never stops you trading', () => {
     const race = (missed: number, act: (d: Day) => void): Day => {
@@ -1010,11 +1025,11 @@ describe('friends and enemies', () => {
       expect((d.gifts.crumb ?? 0) - was).toBe(want);
     }
   });
-  it('Thrupp covers a disaster at automatic settlement', () => {
+  it('Thrupp covers the disaster and leaves the pending order alone', () => {
     const d = during({ friends: ['thrupp'] }, { kind: 'foe', who: 'crumb', targets: ['candle'], at: 1, until: 1 });
     bet(d, 'candle', 3);
     wait(d, 1.5);
-    expect(d.pos.candle).toBeUndefined();
+    expect(d.pos.candle?.dir).toBe(1);
     expect(d.gifts.thrupp).toBe(3);
     expect(total(d)).toBe(5);
   });
@@ -1068,12 +1083,12 @@ describe('friends and enemies', () => {
     bet(d, 'candle', -3);
     wait(d, 1.4);
     expect(d.stands.candle.phase).toBe('live');
-    expect(d.pos.candle).toBeUndefined();
+    expect(d.pos.candle?.dir).toBe(-1);
     expect(
       d.moves.some((m) => m.key.includes('pip')) ||
         d.events.some((e) => e.type === 'beat' && e.what === 'pip' && e.dir === -1),
     ).toBe(true);
-    expect((d.net.candle ?? 0) + (d.carry.candle ?? 0)).toBeCloseTo(1 - (1 / 9 + 2 * (1 / 9) ** 2));
+    expect((d.net.candle ?? 0) + (d.carry.candle ?? 0)).toBeCloseTo(1 - (1.4 / 9 + 2 * (1.4 / 9) ** 2));
   });
   it('no more than two of them come for you in a day', () => {
     for (let s = 1; s < 40; s++) {
@@ -1368,4 +1383,33 @@ it('reports a negative blessing only as the second chip of the next tide is actu
   wait(d, 1.8);
   expect(d.effects.church).toBe(-1);
   expect(d.net.harbour).toBe(1);
+});
+
+it('Pip waits for the opening cue and credits the instruction even if the player exits early', () => {
+  const d = during({ jobs: [job('pip')], plans: [{ id: 'lemon', at: 3, s: { prop: 'brush' } }] });
+  d.queue = [{ at: 1, kind: 'says', who: 'pip' }];
+  wait(d, 2.9);
+  expect(d.moment).toBeNull();
+  wait(d, 0.1);
+  expect(d.moment).toMatchObject({ kind: 'says', dir: 1, targets: ['lemon'] });
+  bet(d, 'lemon', 1);
+  expect(d.moment).toBeNull();
+  apply(d, { type: 'cash', id: 'lemon' });
+  wait(d, 4);
+  expect(d.jobs[0]).toMatchObject({ have: 1, earned: 3 });
+});
+
+it('a second whistle can rescue a missed first retreat', () => {
+  const d = during({ jobs: [job('thrupp')] });
+  bet(d, 'candle', 1);
+  d.queue = [
+    { at: 1, kind: 'drill', who: 'thrupp' },
+    { at: 8, kind: 'drill', who: 'thrupp' },
+  ];
+  wait(d, 6.1);
+  expect(d.jobs[0]).toMatchObject({ missed: 1, status: 'open' });
+  wait(d, 2);
+  apply(d, { type: 'cash', id: 'candle' });
+  expect(d.jobs[0].status).toBe('kept');
+  expect(d.queue).toEqual([]);
 });

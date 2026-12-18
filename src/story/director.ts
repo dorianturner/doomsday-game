@@ -25,6 +25,7 @@ export interface Beat {
   /** Extra condition, for example on what the player did days ago. */
   only?: (day: Day, campaign: Campaign | null) => boolean;
   lines: Line[];
+  example?: 'gain' | 'loss';
   /** Freeze the pit until this is done. */
   until?: { id: StandId; do: 'buy' | 'short' | 'close' };
 }

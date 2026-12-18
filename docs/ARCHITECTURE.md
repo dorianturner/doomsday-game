@@ -6,7 +6,7 @@ That is what lets robots play thousands of days to test the balance, and lets yo
 
 ```mermaid
 flowchart TD
-  scenes["scenes/<br>menu, opening, night, paper,<br>room, pit, count, evening, ending"]
+  scenes["scenes/<br>menu, opening, night, paper,<br>room, pit, count, evening, office, ending"]
   app["app/<br>which scene, which day, saving"]
   ui["ui/<br>drawing, sound, speech, clock"]
   story["story/<br>ten days, clients, powers, paper,<br>tutorial, money between days"]
@@ -41,7 +41,7 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 - **Commands in, events out.** The player can only change a day through `apply()`. The screen only learns what happened by reading events.
 - **Fixed steps.** The market moves in steps of 0.1 seconds, however fast the screen draws.
 - **One pot.** `step()` snapshots exposure before advancing the clock. The stalls and interventions record signed movements. `post()` in `sim/shared.ts` uses that same multiplier for all of them. Stable move keys break ties, including Blessing. Current gains can cover simultaneous losses. Only the chips actually paid enter the ledger.
-- **One remainder per stall.** A positive or negative fraction carries until a whole chip posts or the day ends. A move keeps its own record of fixed bonuses, deductions and cover across exits. Each stall marks finished moves. After the whole batch posts, the desk closes those positions and any targets of outside shocks. Automatic closures emit `closed` and never masquerade as manual commands. The copier runs last and waits for its source’s native finish.
+- **One remainder per stall.** A positive or negative fraction carries until a whole chip posts or the day ends. A move keeps its own record of fixed bonuses, deductions and cover across exits. Each stall marks finished moves. After the whole batch posts, the desk closes only positions whose own move ended. Outside shocks post to the same pot and leave the target's order alone. Automatic closures emit `closed` and never masquerade as manual commands. The copier runs last and waits for its source’s native finish.
 - **Deal receipts.** A separate signed remainder records ordinary prices for the same orders. `adjusted` and `effects` are the same difference grouped by stall and by faction. The count subtracts the first before adding the second. The examples in `story/preview.ts` run the same settlement rules on an isolated desk.
 - **Mags’s demonstrations.** Each notebook example advances its own seeded day while the story clock waits. The pictures use the trading floor’s own drawing functions.
 - **One clock.** Staged moments use `after(seconds, …)` from `ui/clock.ts`, never `setTimeout`, so tests and filming can step through them.
@@ -94,6 +94,7 @@ Words are cheap to make, so the gate is approval.
 - **Decide, show, then do.** Every stall decides what's next, puts it in the picture, and only then does it. `tell()` reads the same notes the picture does, so they can't disagree, and a test checks that what happened is what was shown.
 - **Missions have their own dice.** `day.side` is separate from `day.rng`, so nobody's mission ever changes a price. A test checks that as well.
 - **One thing in the middle at a time.** Moments wait in a queue, so two people can never ask for opposite things.
+- **After trading.** The moving chips in `ui/chip-table.ts` are for play. Only the count ledger sets the balance. After the evening visit or a pass, `scenes/office.ts` handles conversations and passage. Day ten goes straight there. Version 10 saves `atOffice` so a reload returns to the crew without offering another deal.
 - **Saves have a version.** When the shape of `Campaign` changes, raise `SAVE_VERSION` and convert old saves in `upgrade()` in `story/campaign.ts`.
 
 ## Getting to Steam

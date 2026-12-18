@@ -114,7 +114,9 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
 - All of today's stalls are available immediately, including on a phone. Each held position with a visible move counts once. The multiplier rises from ×1 to ×8. A wrong position counts too.
 - Grimble Rail keeps the save id `land`. Two tracks show the train order. At Barry's, the congregation moves the price first. The curtain opens on wings or horns. The Machine copies one other stall, sometimes upside down.
-- Each finished event automatically pays and closes. The quietest passages keep one trade moving. Mags teaches the rules with working demonstrations.
-- After hours, each front page shows the change in chips before signing. The count separates the effects of each faction. Stacks can be moved on the desk, then a shutter falls for the evening.
+- Each stall pays and closes when its own move finishes. A lawsuit leaves the target’s order in place. The quietest passages keep one trade moving. Mags teaches the rules with working demonstrations.
+- After hours, each front page shows the change in chips before signing. The count separates the effects of each faction. Tap or sweep to scatter falling chips. Only Restack gathers them.
+- Mags demonstrates ×2 in both directions on day one. Pip gives credit as soon as you follow a new tip. Thrupp wants one clean retreat, with a second whistle if you miss.
+- After the faction visit, talk to the crew in the office. Passage goes on sale there on night three. The final night goes straight to the office.
 - Ten scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.
 - See [Design](DESIGN.md) for the payouts, deals and promises. The owner's playtest will decide how the curve, sound and busiest moments feel.

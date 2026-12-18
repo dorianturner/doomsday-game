@@ -244,10 +244,10 @@ export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: nu
   // How long he looks for.
   hoshino: { kind: 'still', need: 1, tries: 2, secs: 3 },
   // How long he points for.
-  pip: { kind: 'says', need: 2, tries: 3, secs: 6 },
+  pip: { kind: 'says', need: 2, tries: 3, secs: TUNING.warn },
   // How long it is until the amen.
   crumb: { kind: 'grace', need: 1, tries: 1, secs: 18 },
-  thrupp: { kind: 'drill', need: 2, tries: 2, secs: 5 },
+  thrupp: { kind: 'drill', need: 1, tries: 2, secs: 5 },
   // How long his hat takes to get there.
   vane: { kind: 'race', need: 3, tries: 5, secs: TUNING.warn },
 };

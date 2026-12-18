@@ -6,7 +6,7 @@ import type { ClientId, Job } from '../sim/types';
 export const TASK: Record<ClientId, string> = {
   pellow: 'Hold a position by the cat',
   hoshino: 'Don’t trade while the eye is open',
-  pip: 'Do what Pip points at',
+  pip: 'Follow Pip’s tip as the stall lights up',
   crumb: 'Win on three different stalls',
   thrupp: 'At the whistle, Out of everything',
   vane: 'Get in before Vane’s hat lands',
@@ -22,7 +22,7 @@ export function detail(who: ClientId, stalls: number): string {
     case 'crumb':
       return `${secs}s. +${extra} per new window`;
     case 'thrupp':
-      return `${need} × ${secs}s. +${extra} per live exit`;
+      return `${secs}s. One retry. +${extra} per live exit`;
     case 'pip':
     case 'vane':
       return `${need} of ${tries}. ${secs}s each. +${extra} for each success`;

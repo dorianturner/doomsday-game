@@ -40,6 +40,7 @@ let cards = 0;
 let calls = 0;
 const moments: Record<string, number> = {};
 let trail = '';
+let didPier = 0;
 await pass(1);
 for (let i = 0; i < 6000 && !errors.length; i++) {
   const now = await scene();
@@ -92,7 +93,12 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#fine',
       '#bell',
       '#pour',
-      '.port:not([disabled])',
+      '#purchase:not(:disabled)',
+      ...(now === 'office' && didPier !== day ? ['#passage:enabled'] : []),
+      '.can .port:enabled',
+      '#back-office',
+      '#sleep',
+      '#leave',
       '#on',
       '#enter',
       turn % 5 === 4 ? '#nothing' : turn % 2 ? '.front:nth-child(2):not([disabled])' : '.front:not([disabled])',
@@ -101,6 +107,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#dawn',
       '#light',
     );
+    if (did === '#passage:enabled') didPier = day;
     if (did === '#fine') calls++;
     if (/take|refuse|front|nothing/.test(did)) turn++;
     await pass(0.5);

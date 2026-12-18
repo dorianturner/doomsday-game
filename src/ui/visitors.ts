@@ -231,11 +231,32 @@ export function visitor(t: number): boolean {
       }
     }
     if (m.kind === 'drill') {
-      el(29, 1, 15, 15, SOON);
-      bx(4, -5, 25, 10, SOON);
-      el(29, 1, 6, 6, K);
-      if (age < 0) write('RETREAT!', 0, 51, 42, BO, R);
-      if (age >= 0) li('M40 38L64 11L21 -28', BO, 10);
+      if (good) {
+        li('M26 39L70 4L26 -32', BO, 11);
+        pa('M-20 12L-7 47H7L20 12Z', R);
+        el(0, 38, 14, 14, SOON);
+        ring(0, 38, 10, K, 2);
+      } else if (age < 0) {
+        el(-13, 0, 8, 7, BO);
+        el(13, 0, 8, 7, BO);
+        el(29, 1, 15, 15, SOON);
+        bx(4, -5, 25, 10, SOON);
+        el(29, 1, 6, 6, K);
+        bx(-101, 16, 202, 38, R);
+        write('RETREAT!', 0, 47, 38, BO, K);
+        const soldiers = view.pit.filter((p) => p.dir);
+        for (const [i] of soldiers.entries()) {
+          const u = (i - (soldiers.length - 1) / 2) * 26;
+          x.save();
+          x.translate(0, 6);
+          el(u, -37, 8, 9, BO);
+          bx(u - 11, -43, 22, 5, SOON);
+          el(u, -46, 9, 6, SOON);
+          bx(u - 7, -29, 14, 8, BO);
+          bx(u + 2, -38, 3, 4, K);
+          x.restore();
+        }
+      } else write('×', 0, 40, 44, LOSS, K);
     }
     if (foe) {
       if (m.who === 'pip') {

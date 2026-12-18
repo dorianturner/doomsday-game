@@ -19,7 +19,7 @@ You are rewarded for the world ending, right up until it costs you someone you l
 | **The Machine** | Copies one move, settling when the original finishes | The lens marks the original. An upright print copies it, an inverted one reverses it. The final arrow is always the trade. |
 
 1. **Whole chips, and nothing else.** There are no pounds, pence or percentages in the pit. You buy in for five chips every morning, and they turn back into money at the count.
-2. **One pot.** Buy or Short sets the position for free. Press the other to reverse or Out to leave. The same button twice changes nothing. A finished move leaves that stall Out. The last tick pays before any positions close. Pick a side again for the next tide, train, boarding or act. A candle stays yours through a draught and closes at extinction. The slide and relight each get a separate trade. An outside shock settles its target too. A whole chip lands or leaves at once. The little dial at the stall keeps the unfinished part, even across exits and reversals.
+2. **One pot.** Buy or Short sets the position for free. Press the other to reverse or Out to leave. The same button twice changes nothing. A finished move leaves that stall Out. The last tick pays before any positions close. Pick a side again for the next tide, train, boarding or act. A candle stays yours through a draught and closes at extinction. The slide and relight each get a separate trade. An outside shock pays or costs chips and leaves the target's own trade or waiting order in place. A whole chip lands or leaves at once. The little dial at the stall keeps the unfinished part, even across exits and reversals.
 3. **One look from the middle.** The stalls stand in a ring round your clock and chips. When one wants a decision its whole window lights up, and it makes a noise of its own from its own side. Quiet ones go dark. So you find out _where_ without looking, and _what_ by looking. The picture is the price. The Machine marks the stall it copies and shows the direction on the print.
 4. **Three waves, two rests.** Every warning lasts at least two and a half seconds. Day one teaches a single tide, then puts a candle beside it. By day ten as many as five different stalls can want attention at once. The score in `story/score.ts` sets the times. `npm run pace` measures what actually happens.
 5. **Choose how much to watch.** Every stall on today's board opens at the bell. A held position marked × counts while a move is signalled or under way, including a lawyer's target and Barry's pause. The same multiplier applies to wins and losses. One to seven such positions pay ×1, ×2, ×3, ×5, ×6, ×7 and ×8. A resting tide earns nothing and adds nothing.
@@ -53,12 +53,14 @@ Each client has one sort of mission, and it's exactly the same every time they c
 | ------------------ | ------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
 | **Mrs Pellow**     | Hold a position by the cat, 20 seconds in all               | The cat sits by whichever stall starts next | Leave the marked position or lose one chip |
 | **Mr Hoshino**     | No trades for three seconds. One retry after a miss   | The eye looks at whatever can't wait        | Opening or reversing costs one while it watches          |
-| **Pip**            | Do what he points at. Two out of three, 6 seconds       | Two extra chips at the bell              | Free lemonade drops the marked stalls                 |
+| **Pip**            | Follow two of three fresh tips, 2.6 seconds each       | Two extra chips at the bell              | Free lemonade drops the marked stalls                 |
 | **Father Crumb**   | Win chips at three different stalls in one 18-second service          | Your first lost chip each day comes back    | Lightning, at two stalls you're told about            |
-| **Colonel Thrupp** | All Out at the whistle. Twice, 5 seconds              | Covers the first disaster loss               | A shell drops the marked stall                         |
+| **Colonel Thrupp** | All Out within 5 seconds. One retry on a miss              | Covers the first disaster loss               | A shell drops the marked stall                         |
 | **Sterling Vane**  | Enter or switch before his hat lands. Three of five | Matches the best move up to five chips            | Copies a position, then moves against it               |
 
-The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip's striped sleeve ends at a summons for a lawsuit and a direction for an order. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Three stained-glass windows light for Crumb. On the third, the hands meet and the organ plays. Thrupp blows two short blasts and a long one, flags every held position and calls RETREAT.
+The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip's striped sleeve ends at a summons for a lawsuit and a direction for an order. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Three stained-glass windows light for Crumb. On the third, the hands meet and the organ plays. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
+
+Thrupp blows two short blasts and a long one, flags every held position and calls RETREAT. The rest of the floor goes quieter for the [recorded whistle](../public/SOUNDS.txt). Automatic exits count towards getting clear. Only manual exits from positions exposed when he blew earn extra chips, once per stall.
 
 | Client | Completion fee at 2 / 3 / 4 / 5 / 6 / 7 stalls | Instalments |
 | --- | --- | --- |
@@ -101,11 +103,17 @@ Sign something, and they ring the next morning before anybody's let in. You can'
 
 Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand. What they'll want is on the front page before you sign.
 
+## The first multiplier
+
+On day one Mags keeps the candle burning while you short Harbour. She shows what two live positions do to a gain and a loss. When the tide pays out, the dial drops back to ×1.
+
 ## The count
 
-The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Tap a chip to flick it, drag a pile or press Restack. The drawing never changes the bank. A skippable shutter falls on the exchange before the four doors open. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
+The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter nearby chips. Only Restack gathers them again. The drawing never changes the bank. A skippable shutter falls on the exchange before the four doors open. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
 
-The ship comes in on night three, and nobody mentions it before then. Three round windows with a face in each: you, Mags and Oswin. Buy somebody a seat and their light goes on.
+## Back at the office
+
+After signing or passing, talk to Mags, Oswin and PENNY before ending the night. From night three, choose the ship, pick a passenger and buy their ticket. Their window lights up. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
 
 ## The money
 

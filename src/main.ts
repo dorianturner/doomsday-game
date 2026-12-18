@@ -23,9 +23,11 @@ import { lesson, mountRules } from './scenes/rules';
 /** The music steps back for tension and goes for the count, so the game's own sounds carry those moments. */
 function musicLevel(): number {
   if (view.stage === 'count') return 0;
+  if (view.stage === 'office') return 0.22;
   if (view.stage === 'evening') return 0.5;
   const m = session.day.moment;
   // The music holds its breath with you.
+  if (m?.kind === 'drill' || (view.reaction?.m.kind === 'drill' && clock.now - view.reaction.at < 1.3)) return 0.08;
   if (view.stage === 'market' && m) return m.kind === 'still' ? 0.12 : 0.28;
   return 1;
 }

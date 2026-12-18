@@ -4,6 +4,9 @@ import { VOICES, type Voice } from './voices';
 
 // Harbour is a 3.6s mono excerpt of Dsw4’s public-domain Lake Ontario field recording.
 // https://commons.wikimedia.org/wiki/File:Waves.ogg
+// Ruan123, Whistle.ogg, CC BY-SA 3.0. Cut, levelled and sequenced. See public/SOUNDS.txt.
+let retreat: AudioBuffer | undefined;
+let priority: AudioNode | null = null;
 let shore: AudioBuffer | undefined;
 const noiseBank = new WeakMap<BaseAudioContext, AudioBuffer>();
 let ac: AudioContext | null = null;
@@ -26,8 +29,15 @@ export function startAudio(): void {
     volume = ac.createGain();
     level();
     squash.connect(volume).connect(ac.destination);
-    out = squash;
+    priority = squash;
+    out = ac.createGain();
+    out.connect(squash);
     const context = ac;
+    void fetch(new URL('../assets/retreat.wav', import.meta.url))
+      .then((r) => r.arrayBuffer())
+      .then((bytes) => context.decodeAudioData(bytes))
+      .then((b) => (retreat = b))
+      .catch(() => undefined);
     void fetch(new URL('../assets/harbour.wav', import.meta.url))
       .then((r) => r.arrayBuffer())
       .then((bytes) => context.decodeAudioData(bytes))
@@ -88,6 +98,14 @@ export function setRoar(loud: number): void {
 export function play(name: string, a = 0, side = 0): void {
   soundLog.push([clock.now, name, a]);
   if (!ac || !out || prefs.muted || clock.manual) return;
+  if (name === 'whistle' && priority) {
+    const mix = (out as GainNode).gain,
+      t = ac.currentTime;
+    mix.cancelScheduledValues(t);
+    mix.setTargetAtTime(0.14, t, 0.014);
+    mix.setTargetAtTime(1, t + 1.28, 0.15);
+    return synth(ac, priority, t, name, a);
+  }
   if (!side) return synth(ac, out, ac.currentTime, name, a);
   // From the same side as the stall it came from.
   const pan = ac.createStereoPanner();
@@ -355,6 +373,13 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     },
     /** Colonel Thrupp's whistle. */
     whistle: () => {
+      if (retreat) {
+        const src = ac.createBufferSource();
+        src.buffer = retreat;
+        src.connect(dst);
+        src.start(t);
+        return;
+      }
       for (const at of [0, 0.19, 0.4]) {
         const len = at === 0.4 ? 0.79 : 0.21;
         o('sine', 1780, 2020, len, 0.26, at);
@@ -362,7 +387,16 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
         noise(3600, len, 0.13, at);
       }
     },
+    ratchet: () => {
+      o('triangle', 330 * 2 ** (a / 12), 440 * 2 ** (a / 12), 0.13, 0.08);
+      noise(1200, 0.045, 0.08);
+    },
+    unwind: () => {
+      o('triangle', 380, 145, 0.15, 0.08);
+    },
     pipHorn: () => {
+      noise(1300, 0.06, 0.23, 0.42);
+      o('triangle', 245, 135, 0.1, 0.28, 0.44);
       for (const at of [0, 0.22]) for (const f of [415, 523]) o('triangle', f, f * 0.78, 0.48, 0.25, at);
     },
     service: () => {

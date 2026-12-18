@@ -167,7 +167,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 
 > **When I point at a stall, do what I say. Employees get three goes.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +1 for each success. Completion fee 3 chips before stacking.
+- Task: **Follow Pip’s tip as the stall lights up.** Info: 2 of 3. 2.6s each. +1 for each success. Completion fee 3 chips before stacking.
 - Accept: Good. You’re an employee now. / Refuse: Everyone says no once.
 - Paper: **Boy, 9, ‘runs whole desk’** / **Boy, 9, lets trader go**
 
@@ -181,7 +181,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’ve had more ideas. I’ll point, and you do them. That’s a job.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +2 for each success. Completion fee 6 chips before stacking.
+- Task: **Follow Pip’s tip as the stall lights up.** Info: 2 of 3. 2.6s each. +2 for each success. Completion fee 6 chips before stacking.
 - Accept: The bears are pleased. / Refuse: I’m not angry. I’m nine.
 - Paper: **Trader takes orders from child** / **Child ‘disappointed’**
 
@@ -195,7 +195,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’m going to point *harder*. It’s called growth.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +2 for each success. Completion fee 10 chips before stacking.
+- Task: **Follow Pip’s tip as the stall lights up.** Info: 2 of 3. 2.6s each. +2 for each success. Completion fee 10 chips before stacking.
 - Accept: There’s a clause. / Refuse: I’ll ask again when I’m ten.
 - Paper: **Boy points, market moves** / **Boy points, nobody moves**
 
@@ -209,7 +209,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’ve got a hat now. It means I’m right. Do what the hat says.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +3 for each success. Completion fee 16 chips before stacking.
+- Task: **Follow Pip’s tip as the stall lights up.** Info: 2 of 3. 2.6s each. +3 for each success. Completion fee 16 chips before stacking.
 - Accept: It’s a test. Everything’s a test. / Refuse: The gull said yes.
 - Paper: **Boy’s hat now legally binding** / **Trader ignores hat**
 
@@ -223,7 +223,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **It’s the last day of business. I’ll point, and you’ll be *brilliant*.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +3 for each success. Completion fee 16 chips before stacking.
+- Task: **Follow Pip’s tip as the stall lights up.** Info: 2 of 3. 2.6s each. +3 for each success. Completion fee 16 chips before stacking.
 - Accept: You can sit near me. Not *next* to me. / Refuse: Oh. …All right.
 - Paper: **Boy, 9, retires undefeated** / **Boy, 9, points at sea. Sea ignores him**
 
@@ -314,7 +314,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 
 > **I want to see a drill. When I blow the whistle, get out of everything.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +1 per live exit. Completion fee 6 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 5s. One retry. +1 per live exit. Completion fee 6 chips before stacking.
 - Accept: Good man. Stand easy. Not that easy. / Refuse: I’ll drill the band.
 - Paper: **Colonel’s retreat ‘best ever seen’** / **Retreat fails to retreat**
 
@@ -328,7 +328,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **Again, and sharper. The hedge may be watching.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per live exit. Completion fee 10 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 5s. One retry. +2 per live exit. Completion fee 10 chips before stacking.
 - Accept: I’ll warm the whistle. / Refuse: I’ll whistle to myself.
 - Paper: **Troops home in record time** / **Trader left behind. Flags lowered**
 
@@ -342,7 +342,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve surrendered to it. It’d like to see the drill.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per live exit. Completion fee 15 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 5s. One retry. +2 per live exit. Completion fee 15 chips before stacking.
 - Accept: The hedge will be told. Slowly. / Refuse: Then I’ll pack Kent.
 - Paper: **Hedge ‘impressed’** / **Hedge unmoved, then moved**
 
@@ -356,7 +356,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **New orders from the hedge. Same drill. It likes the *running*.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per live exit. Completion fee 20 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 5s. One retry. +2 per live exit. Completion fee 20 chips before stacking.
 - Accept: That’s the spirit. Mind the roots. / Refuse: I’ll tell it you’re evergreen.
 - Paper: **Hedge salutes. Colonel weeps** / **Hedge demands recount**
 
@@ -370,7 +370,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve found an enemy at last. It’s a *wedding*. Whistle goes, everybody home.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +3 per live exit. Completion fee 25 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 5s. One retry. +3 per live exit. Completion fee 25 chips before stacking.
 - Accept: I’ll save you some cake. / Refuse: Then I’ll stand at the back.
 - Paper: **Colonel defeats cake** / **Colonel gives away bride**
 
@@ -631,12 +631,17 @@ See what the camera’s looking at. It copies the next move once. Mind which way
 - penny (morning): I am PENNY. I add things up. I have added you up.
 - mags (morning): There are people waiting. They’ll all want something. Promise what you can keep.
 - mags: It’s stopped, and it’s looking up. It’s *about* to stand. Buy, now.
+- mags: One live trade. That’s ×1. Watch the counter.
 - mags: That paid out. You’re Out again. Looking down now. *Short* it.
 - mags: Fancy leaving early? Press Out. We keep what we’ve made.
 - mags: They’re running to Candles. Nothing’s moved *yet*. Buy.
 - mags: Buy or Short switches sides at once.
+- mags: Buy Candles again. Let’s try two at once.
 - mags: Short Harbour. Two moving at once doubles what you win *and* lose.
-- mags: It’s sinking. That’s it going out. Press Out. *Now.*
+- mags: See the ×2? One chip becomes two on *both* trades.
+- mags: A loss of one would cost us two. Works both ways.
+- mags: Harbour’s finished. With one live trade it’s ×1 again.
+- mags: It’s sinking. More trades would multiply the loss. Press *Out.*
 - mags: And that’s why you leave early.
 - mags: It’s only leaning. That’s a draught. It’ll be back.
 - mags: Your turn. I’m having a biscuit.
@@ -730,6 +735,24 @@ See what the camera’s looking at. It copies the next move once. Mind which way
 - mags: That’s the last ship out. It sails on day ten.
 - oswin: I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!
 - mags: One seat each, if you can pay for them. He drew it before he’d seen the prices.
+
+- You boards — Very sensible.
+- Mags boards — Don’t be daft. …I’ll keep it in my shoe.
+- Oswin boards — Does this include luggage? I’ve brought a typewriter.
+- mags — I’ve left the light on. In case tomorrow turns up.
+- oswin — There’s a ship outside. They’re painting over the return fares.
+- penny — We can afford another passenger. I have drawn up a shortlist.
+- penny — We are £… short of our next berth.
+- penny — Three passengers. One machine left behind.
+- mags — I see you’ve made your arrangements.
+- oswin — Do you reckon they count a typewriter as hand luggage?
+- mags — You’ve forgotten somebody. You.
+- mags — Three tickets. I might actually take my coat off.
+- oswin — I’ve packed the office biscuits!
+- mags — I’ve put the contract somewhere safe. Under the kettle.
+- oswin — They’ve stopped selling returns at the station. Apparently it’s insensitive.
+- mags — You made a fortune today. I made the tea.
+- oswin — Shall I wait with you?
 
 ## Who is left in charge
 

@@ -175,6 +175,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
       if (told.do !== 'close') await press(`#${told.do}-${told.id}`);
     }
     await pass(p, 0.17);
+    if (told && lessons === 5) await look('multiplier');
   }
   if (lessons < 2) errors.push(`${name}: the tutorial taught only ${lessons} things`);
   await pass(p, 2);
@@ -229,10 +230,13 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await shot('menu-carry-on');
   await p.click('#carry');
   await pass(p, 1);
-  await expectScene('evening');
+  await expectScene('office');
   if ((await ev<number>('game.session.campaign.bank')) !== bank) errors.push(`${name}: the sample day spent my money`);
   if (await p.$('.door:not(:disabled)')) errors.push(`${name}: reloading gives you a second evening`);
-  await p.click('#light');
+  await p.click('#talk-mags');
+  await pass(p, 0.6);
+  await look('office');
+  await p.click('#sleep');
   await pass(p, 3);
   await expectScene('night');
   await look('overnight');
@@ -340,7 +344,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   const put = (change: string) =>
     p.evaluate(`{
       const c = JSON.parse(localStorage.getItem('thirty-days-left/campaign'));
-      c.evening = true; c.rung = false; c.with = null; ${change}
+      c.evening = true; c.atOffice=false; c.rung = false; c.with = null; ${change}
       localStorage.setItem('thirty-days-left/campaign', JSON.stringify(c));
     }`);
   const carryOn = async () => {
@@ -352,31 +356,48 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await put(`c.day = 6; c.bank = ${TICKETS[1] + 4e6}; c.tickets = ["Oswin"];`);
   await carryOn();
   await look('count-rich');
-  const env = await p.$('.port:not([disabled])');
-  if (!env) errors.push(`${name}: the second ticket is unaffordable with £4m to spare`);
-  else {
-    await env.click();
-    await pass(p, 0.4);
-    await look('ticket-flying');
-    await pass(p, 2);
-    await look('ticket-bought');
-  }
+  if (await p.$('.port')) errors.push(name + ' tickets before the office');
   await p.click('#on');
   await pass(p, 0.5);
   await p.click('#dusk');
   await pass(p, 0.5);
   await expectScene('evening');
   await look('doors-day-six');
+  await p.click('#light');
+  await pass(p, 0.5);
+  await expectScene('office');
+  await look('office-six');
+  await p.click('#passage');
+  await p.click('#seat-Mags');
+  await pass(p, 0.5);
+  await look('choose-passenger');
+  if (!(await p.isEnabled('#purchase'))) errors.push(name + ' cannot afford second seat');
+  await p.click('#purchase');
+  await pass(p, 0.4);
+  await look('ticket-flying');
+  await pass(p, 2);
+  await look('ticket-bought');
+  await carryOn();
+  await expectScene('office');
+  if (!(await ev('game.session.campaign.bank===4000000 && game.session.campaign.tickets.includes("Mags")')))
+    errors.push(name + ' ticket lost after reload');
 
   await put('c.day = 10; c.bank = 3e6; c.tickets = ["You"];');
   await carryOn();
   await expectScene('count');
+  await p.click('#on');
+  await pass(p, 0.5);
+  await expectScene('office');
+  await p.click('#passage');
+  await pass(p, 0.6);
   await look('last-night');
   await p.click('[data-cross]');
   await look('last-night-crossing');
   await p.click('[data-to=Oswin]');
   await pass(p, 0.5);
-  await p.click('#on');
+  if (!(await ev('game.session.campaign.tickets[0]==="Oswin"'))) errors.push(name + ' swap failed');
+  await p.click('#back-office');
+  await p.click('#sleep');
   await pass(p, 2);
   await expectScene('ending');
   await shot('ending');

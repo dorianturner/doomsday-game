@@ -7,24 +7,14 @@ import { PHONE, chipIcon, moodFace, ownerMark, stallIcon } from '../ui/drawings'
 import { hushAll, say } from '../ui/talk';
 import { kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
-import { keep, openDay, session } from '../app/session';
+import { keep, session } from '../app/session';
 import { preview } from '../story/preview';
 import { DEALS, stand, type Power } from '../sim/content';
-import {
-  frontPage,
-  leave,
-  nextDay,
-  ownerOf,
-  proposals,
-  ring,
-  termsFor,
-  visitPower,
-  type Offer,
-} from '../story/campaign';
+import { frontPage, leave, ownerOf, proposals, ring, termsFor, visitPower, type Offer } from '../story/campaign';
 import { shift } from '../story/mood';
 import { EXAMPLES, verdict, ORDER, POWERS, isAllowed } from '../story/powers';
 import { converse, stopTalking } from './converse';
-import { night } from './night';
+import { office } from './office';
 
 /**
  * After hours. Four doors. You can see who's behind each one, how they feel about you, and which two stalls they have their eye
@@ -163,18 +153,8 @@ function pages(p: Power): void {
   });
 }
 
-/** The lamp goes out, then everything does. */
-function sleep(): void {
-  const c = session.campaign;
-  play('out');
-  hushAll();
-  view.lamp = 0;
-  panel('');
-  after(0.5, () => (view.veilT = 1));
-  after(1.6, () => {
-    if (!nextDay(c)) return;
-    keep();
-    openDay(c);
-    go(night);
-  });
+function sleep() {
+  leave(session.campaign);
+  keep();
+  go(office);
 }

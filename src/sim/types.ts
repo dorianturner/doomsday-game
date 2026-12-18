@@ -197,9 +197,7 @@ export interface Day {
   adjusted: Partial<Record<StandId, number>>;
   ordinary: Partial<Record<StandId, number>>;
   effects: Partial<Record<Power, number>>;
-  /** Native finishes and outside shocks, settled together before any automatic exit. */
   finished: StandId[];
-  shocks: StandId[];
   deep: Record<string, number>;
   carry: Partial<Record<StandId, number>>;
   results: Record<string, { gain: number; withheld: number; cover: number; insured: boolean; churchDue?: boolean }>;

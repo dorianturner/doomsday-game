@@ -1049,7 +1049,57 @@ function self(t: number, look: number): void {
   fly();
   x.save();
   token(X + w * 0.17, y, radius, String(chips));
-  write('×' + view.self.mult, X + w * 0.46, y + radius * 0.46, radius * 1.5, view.self.mult > 1 ? SOON : BO, K);
+  const { mult, changed, split } = view.self;
+  const dial = X + w * 0.46;
+  const age = calm ? 2 : t - changed;
+  if (mult > 1 && age < 0.42) {
+    x.save();
+    x.globalAlpha = 0.65 * (1 - age / 0.42);
+    for (const p of view.pit)
+      if (p.exposed) {
+        const b = p.box;
+        li(`M${b.x + b.w / 2} ${b.y + b.h}L${dial} ${y}`, SOON, 2);
+      }
+    x.restore();
+  }
+  x.save();
+  x.translate(dial + (mult >= 7 && !calm ? Math.sin(t * 42) * 1.5 : 0), y);
+  const pulse = 1 + 0.15 * clamp(1 - age / 0.32);
+  x.scale(pulse, pulse);
+  if (mult > 1) {
+    x.strokeStyle = SOON;
+    x.lineWidth = mult >= 5 ? 2.4 : 1.4;
+    for (let i = 0; i < (mult >= 3 ? 2 : 1); i++) {
+      x.beginPath();
+      x.arc(0, 0, radius * (1 - i * 0.14), 0, TAU);
+      x.stroke();
+    }
+    if (mult >= 5)
+      for (let i = 0; i < 12; i++) {
+        const angle = (i * TAU) / 12 + (calm ? 0 : t * mult * 0.27);
+        const len = radius * (mult >= 6 ? 1.19 : 1.07);
+        li(
+          `M${Math.cos(angle) * radius * 0.92} ${Math.sin(angle) * radius * 0.92}L${Math.cos(angle) * len} ${Math.sin(angle) * len}`,
+          mult === 8 ? BO : SOON,
+          2,
+        );
+      }
+  }
+  write('×' + mult, 0, radius * 0.36, radius * 1.15, mult > 1 ? SOON : BO, K);
+  x.restore();
+  if (!calm && t - split < 0.5) {
+    const u = clamp((t - split) * 2);
+    for (const sign of [-1, 1])
+      chip(lerp(dial, X + w * 0.17, u), y + sign * radius * 0.65 * Math.sin(u * Math.PI), radius * 0.34, 3);
+  }
+  const warning = t - view.self.danger;
+  if (warning < 1.8) {
+    x.save();
+    x.globalAlpha = clamp((1.8 - warning) * 3);
+    for (const sign of [-1, 1])
+      chip(dial + sign * radius * 0.65 * (calm ? 1 : clamp(warning * 3)), y - radius * 1.6, radius * 0.53, 5, true);
+    x.restore();
+  }
   digits(X + w * 0.79, y, Math.min(radius, w * 0.128), left);
   x.restore();
 }

@@ -71,7 +71,6 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     effects: {},
     moves: [],
     finished: [],
-    shocks: [],
     deep: {},
     carry: {},
     results: {},
@@ -269,7 +268,6 @@ export function step(d: Day) {
   const count = exposureCount(d);
   d.moves = [];
   d.finished = [];
-  d.shocks = [];
   d.t = Math.round((d.t + TICK) * 10) / 10;
   for (const id of d.board) if (id !== 'machine') advance(d, d.stands[id]);
   if (d.stands.machine) advance(d, d.stands.machine);
@@ -285,9 +283,10 @@ export function step(d: Day) {
   const enemy = d.moment?.kind === 'foe';
   if (enemy) stepMissions(d, exposed);
   post(d, count);
-  for (const id of [...d.finished, ...d.shocks])
+  for (const id of d.finished)
     if (d.pos[id]) {
       delete d.pos[id];
+      if (d.moment?.kind === 'drill') d.moment.targets = d.moment.targets.filter((target) => target !== id);
       d.events.push({ type: 'closed', id });
     }
   if (!enemy) stepMissions(d, exposed);

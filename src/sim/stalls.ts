@@ -47,7 +47,6 @@ export function move(d: Day, s: Stand, base: number, part: string, disaster = fa
   d.moves.push({ id: s.id, key: s.id + ':' + s.rounds + ':' + part, base, disaster });
 }
 export function intervene(d: Day, s: Stand, base: number, what: string) {
-  d.shocks.push(s.id);
   move(d, s, base, what + d.t, true);
   beat(d, s, what, Math.sign(base) as Dir);
 }

@@ -2,7 +2,7 @@
 import type { ClientId, DealId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
-export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'fin';
+export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'office' | 'fin';
 
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
 export interface PitStand {
@@ -77,7 +77,7 @@ export const view = {
   keithIn: false,
   /** Your corner of the pit: the stopwatch, and the chips in your hand. */
   patron: null as Power | null,
-  self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0, mult: 1 },
+  self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0, mult: 1, changed: -10, split: -10, danger: -10 },
   /** Chips on their way between your hand and a stall. */
   flying: [] as { at: number; a: Box; b: Box; dark: boolean; off: number }[],
   /** The centre eye: how far open it is, how angry, and which stall it's glancing at. */
@@ -94,6 +94,7 @@ export const view = {
   /** When Oswin last fell off his chair. */
   fellAt: -9,
   /** The table at the end of the day. Everything is in chips. */
+  passage: null as boolean[] | null,
   count: {
     chips: 0,
     /** The tallest it will get, so it always fits. */
@@ -101,9 +102,9 @@ export const view = {
     line: null as number | null,
     label: '',
     cols: 1,
-    landedAt: -9,
-    pouring: 0,
-    air: [] as { at: number; len: number; way: 'in' | 'lost' | 'ticket'; col: number; off: number }[],
+    /** Includes chips still falling from the top of the desk. */
+    released: 0,
+    air: [] as { at: number; len: number; col: number }[],
     /** Money on the table, in pounds, as it climbs. */
     pounds: '',
   },
@@ -117,6 +118,7 @@ export const resetView = (): void =>
     hurt: 0,
     lamp: 1,
     party: false,
+    passage: null,
     sabotagedAt: -9,
     visitor: null,
     pit: [],
