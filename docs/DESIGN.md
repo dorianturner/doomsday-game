@@ -168,3 +168,5 @@ Writing is dry, short and British.
 A woodcut: ink, bone and one red. Shadows are engraved lines, never soft gradients.
 
 **Colour is for what's happening to you, and each one means one thing.** Green is up, red is down, yellow is about to happen. Each owner has their own: Council blue, Church violet, Machine pink, bay teal, Pip orange. Each owner also has their own mark (a hat, a candle, a screen, a tentacle, a cup), and moods are faces, so nobody has to tell colours apart. The values are in `ui/ink.ts` and `style.css`. Don't add another without the owner. Grenze Gotisch is for titles, names and the few numbers that matter. Everything else is in plain Grenze, and large.
+
+The cover and the Argus share an engraved view of the bay. Faces and props move in distinct poses at twelve frames per second. The live trading cues and controls keep their own timing. Scenery stays behind the action. Anything a player counts, including Barry’s birds, belongs to the live stall.

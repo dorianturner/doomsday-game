@@ -33,7 +33,7 @@ export const menu: Scene = {
 
 function front(): void {
   const saved = load();
-  overlay(`<section id="title"><h1>Shorting<br>Doomsday</h1>
+  overlay(`<section id="title"><h1><span>Shorting</span><br>Doomsday</h1>
     <nav><button class="go" id="new">Story mode</button><button class="go q" id="pick">Day select</button></nav></section>`);
   click('#pick', days);
   click('#new', () => {

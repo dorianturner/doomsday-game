@@ -4,7 +4,7 @@ import type { Moment } from '../sim/types';
 import { clock } from './clock';
 import { calm, clamp, lerp } from './dom';
 import { drawFace } from './faces';
-import { B2, BO, GAIN, K, LOSS, OWN, R, SOON, bx, chip, el, hB, li, pa, write, x } from './ink';
+import { B2, BO, GAIN, K, LOSS, OWN, R, SOON, block, bx, chip, el, hB, li, pa, write, x } from './ink';
 import { view, type Box, type PitStand } from './view';
 
 const mid = (b: Box) => b.x + b.w / 2;
@@ -213,8 +213,11 @@ export function visitor(t: number): boolean {
     x.restore();
     if (m.kind === 'grace') {
       if (good) {
-        prayer(calm ? 1 : clamp(age * 4));
-        write('AMEN', 0, 47, 44, BO, K);
+        if (!calm && age < 0.25) skim(Math.floor(age * 12), m.done);
+        else {
+          prayer(calm ? 1 : clamp((age - 0.25) * 6));
+          write('AMEN', 0, 47, 44, BO, K);
+        }
       } else {
         const now = view.pit[0].now;
         const turn = clamp((now - m.at) / (m.until - m.at));
@@ -415,10 +418,38 @@ export function plate(t: number, turn: number, count: number, age = -1) {
   x.scale(0.53, 0.53);
   drawFace('bishop', { t, swell: 1, look: 110 - 230 * turn, talk: 0, mood: age >= 0 ? -1 : 0.4 - turn });
   x.restore();
-  el(0, 28, 70, 17, K);
-  pa('M-67 25Q0 84 67 25Z', OWN.church);
-  el(0, 24, 66, 10, BO);
-  for (let i = 0; i < count; i++) chip(((i % 3) - 1) * 31, 22 - 8 * Math.floor(i / 3), 17, 6);
+  collection(count);
   write(age >= 0 ? 'CAUGHT' : '+' + count, 0, -13, 42, turn ? SOON : BO, K);
   if (turn) write('!', 70, -24, 44, LOSS, K);
+}
+
+function collection(count: number, offset = 0) {
+  block('M-69 24Q0 4 69 24Q61 48 13 49L24 54H-24L-13 49Q-55 48 -69 24Z', OWN.church, K, 3);
+  el(0, 24, 68, 11, K);
+  el(0, 24, 64, 9, BO);
+  li('M-57 33Q0 54 57 33M-34 39L-29 44M29 44L34 39', K, 2);
+  li('M0 36V47M-4 40H4', BO, 3);
+  for (let i = 0; i < count; i++) chip(offset + ((i % 3) - 1) * 31, 22 - 8 * Math.floor(i / 3), 17, 6);
+}
+
+/** Reach, sweep, disappear up the sleeve. The hands meet in prayer on the next pose. */
+function skim(frame: number, count: number) {
+  const shift = [0, -26, -74][frame];
+  collection(count, shift);
+  x.save();
+  x.translate(shift, [0, -2, 6][frame]);
+  if (frame) pa('M8 -4L126 -14L42 0ZM10 4L99 6L11 10ZM2 13L115 18L6 18Z', BO);
+  block(
+    'M-54 22L-34 -6Q-23 -17 11 -13L44 -7Q54 -3 49 4L44 13Q42 20 36 16L33 4L20 5Q19 19 8 16L4 7L-22 11L-29 33Z',
+    BO,
+    K,
+    3,
+  );
+  li('M42 12L39 0L21 -4M31 4L28 12Q24 16 20 11M-11 -8L-16 -3', K, 2);
+  el(2, -3, 8, 9, K);
+  el(2, -3, 6, 6, R);
+  el(0, -5, 2, 2, BO);
+  block('M-60 -2L-33 9L-39 42L-60 46Z', K, BO, 2);
+  li('M-42 9L-49 37', OWN.church, 5);
+  x.restore();
 }

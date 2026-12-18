@@ -1,6 +1,6 @@
 /** Writes every word a player can read into docs/CONTENT.md, so it can be reviewed like a script. Run `npm run content`. */
 import { writeFileSync } from 'node:fs';
-import { CONTRACTS, BAY_TERMS, DEALS, STANDS, dealsOf, type Owner } from '../src/sim/content';
+import { LEGAL_FUND, CONTRACTS, BAY_TERMS, DEALS, STANDS, dealsOf, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
 import { pays, newCampaign } from '../src/story/campaign';
@@ -83,6 +83,7 @@ for (const s of STANDS) {
   head(`stand:${s.id}`, `${s.name}, sold by ${s.seller}`);
   p(`> Mags — ${INTRO[s.id]}`);
   p(s.how);
+  if (s.id === 'lemon') p('On the box: ' + LEGAL_FUND);
   p();
   for (const g of s.signs) p(`- ${g.see}: ${g.means}`);
 

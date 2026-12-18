@@ -653,6 +653,7 @@ Lean? Buy. Smoke? Short.
 
 > Mags — Watch his hands.
 Brush or lawyer up. FREE down.
+On the box: LEGAL FUND
 
 - A paintbrush: A lick of paint. Up
 - A lawyer: Up, and whoever he’s pointing at goes down

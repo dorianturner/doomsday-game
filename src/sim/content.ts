@@ -29,6 +29,7 @@ export interface StandDef {
   signs: { see: string; means: string; dir: 1 | -1 | 0 }[];
 }
 
+export const LEGAL_FUND = 'LEGAL FUND';
 export const STANDS: StandDef[] = [
   {
     id: 'harbour',

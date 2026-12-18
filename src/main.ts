@@ -7,6 +7,7 @@ import { advance, clock } from './ui/clock';
 import { soundLog, synth, whistleDuration } from './ui/audio';
 import { mountPlayer, showPlayer } from './ui/player';
 import { fadeMusic } from './ui/music';
+import { dressPaper } from './ui/ink';
 import { missionFilms } from './ui/mission-demo';
 import { portraits } from './ui/drawings';
 import { drawNotes } from './ui/money-rain';
@@ -57,6 +58,7 @@ function frame(dt: number): void {
   $('#veil').style.opacity = view.veil.toFixed(3);
 }
 
+dressPaper();
 mountPlayer();
 mountRules();
 

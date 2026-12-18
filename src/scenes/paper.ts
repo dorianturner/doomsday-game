@@ -2,7 +2,7 @@ import { $, esc } from '../ui/dom';
 import { click, overlay, panel, showTopBar } from '../ui/chrome';
 import { play } from '../ui/audio';
 import { dealRow, deskRows } from '../ui/cards';
-import { THING } from '../ui/drawings';
+import { printBay } from '../ui/drawings';
 import { resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { session } from '../app/session';
@@ -17,13 +17,15 @@ export function showPaper(done: () => void, button = 'Go in'): void {
   const p = makePage(session.script.headline, session.day.setup);
   play('thud');
   overlay(`<article class="paper"><div class="mast"><b>The Grimble Argus</b><span>Day ${c.day}</span></div>
-    <h1>${esc(p.headline)}</h1>${ticket(c)}${deskRows(c.contracts, true)}${c.contracts.length + p.deals.length < 3 ? `<div class="pic">${THING}</div>` : ''}
+    <h1>${esc(p.headline)}</h1>${ticket(c)}${deskRows(c.contracts, true)}${c.contracts.length + p.deals.length < 3 ? `<div class="pic"><canvas aria-hidden="true"></canvas></div>` : ''}
     ${
       p.deals.length
         ? `<div class="deals">${p.deals.map((l) => dealRow(l.deal, stand(l.id).short, l.gift)).join('')}</div>`
         : ''
     }
     <button class="go" id="down">${button}</button></article>`);
+  const plate = $<HTMLCanvasElement>('.pic canvas');
+  if (plate) printBay(plate);
   click('#down', done);
 }
 

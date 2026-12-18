@@ -1,9 +1,16 @@
 /** Small pictures used inside the HTML screens. A picture that stands for a word always carries that word for screen readers. */
 import type { Owner, StandId } from '../sim/types';
+import { broadside } from './bay';
 import { drawFace } from './faces';
 import { drawOn, x } from './ink';
 
-export const THING = `<svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="220" height="130" fill="#a89d86"/><circle cx="178" cy="28" r="14" fill="#d8ceb6"/><path d="M48 104C44 40 76 14 108 14s66 26 60 90z" fill="#0a090b"/><path d="M168 100c26-8 30-40 14-58 16 2 34 34 18 62z" fill="#0a090b"/><g fill="#d8ceb6"><circle cx="90" cy="54" r="9"/><circle cx="122" cy="50" r="12"/><circle cx="106" cy="78" r="6"/></g><g fill="#0a090b"><circle cx="91" cy="55" r="4"/><circle cx="123" cy="52" r="5"/></g><path d="M0 98q14-9 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0v32H0z" fill="#5b5548"/></svg>`;
+export function printBay(cv: HTMLCanvasElement) {
+  drawOn(cv, 900, 270, () => {
+    x.translate(450, 216);
+    x.scale(0.86, 0.86);
+    broadside(0, true);
+  });
+}
 
 const svg = (box: string, inside: string, label: string, cls: string): string =>
   `<svg class="${cls}" viewBox="${box}" role="img" aria-label="${label}"><title>${label}</title>${inside}</svg>`;
@@ -12,11 +19,11 @@ const svg = (box: string, inside: string, label: string, cls: string): string =>
 export const chipIcon = (n: number | string): string => {
   const edge = Array.from(
     { length: 8 },
-    (_, i) => `<path d="M23 1h6v7h-6z" fill="#b3141b" transform="rotate(${i * 45} 26 26)"/>`,
+    (_, i) => `<path d="M21.5 2Q26 0 30.5 2L29 8H23Z" fill="#b3141b" transform="rotate(${i * 45} 26 26)"/>`,
   ).join('');
   return svg(
     '0 0 52 52',
-    `<circle cx="26" cy="26" r="25" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/>${edge}<circle cx="26" cy="26" r="18.5" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/><text x="26" y="${String(n).length > 2 ? 33 : 35}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="${Math.min(27, 62 / String(n).length)}" fill="#0a090b">${n}</text>`,
+    `<circle cx="26" cy="26" r="25" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/>${edge}<circle cx="26" cy="26" r="21" fill="none" stroke="#0a090b" stroke-dasharray="1 2.3"/><circle cx="26" cy="26" r="18.5" fill="#d8ceb6" stroke="#0a090b" stroke-width="1.5"/><text x="26" y="${String(n).length > 2 ? 33 : 35}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="${Math.min(27, 62 / String(n).length)}" fill="#0a090b">${n}</text>`,
     `${n} chip${n === 1 ? '' : 's'}`,
     'chip',
   );
@@ -104,7 +111,16 @@ export const stallIcon = (id: StandId): string =>
 /** A telephone, off the hook if it's being talked into. */
 export const PHONE = `<svg class="phone" viewBox="0 0 120 100" role="img" aria-label="A telephone"><path d="M24 92l10-38q4-12 18-12h16q14 0 18 12l10 38z" fill="#17151a" stroke="#d8ceb6" stroke-width="3"/><circle cx="60" cy="68" r="16" fill="#d8ceb6"/><circle cx="60" cy="68" r="6" fill="#17151a"/><path class="handset" d="M10 40Q8 14 30 14h60q22 0 20 26H86q0-12-10-12H44q-10 0-10 12z" fill="#17151a" stroke="#d8ceb6" stroke-width="3"/></svg>`;
 
-export const BELL = `<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M52 4h16v16H52z" fill="#a89d86"/><path d="M60 14C30 14 30 46 28 66 26 84 20 92 10 102h100C100 92 94 84 92 66 90 46 90 14 60 14z" fill="#d8ceb6"/><path d="M66 15c24 4 24 33 26 51 2 18 8 26 18 36H76c8-30 2-60-10-87z" fill="#a89d86"/><path d="M8 102h104v8H8z" fill="#b3141b"/><circle cx="60" cy="117" r="11" fill="#a89d86"/></svg>`;
+export const BELL = `<svg viewBox="0 0 120 130" aria-hidden="true" stroke="#0a090b" stroke-linejoin="round" fill="#d8ceb6" stroke-width="3">
+<circle cx="60" cy="12" r="9"/><circle cx="60" cy="12" r="3" fill="#0a090b"/>
+<circle cx="60" cy="114" r="13" fill="#a89d86"/><path d="M54 116q0 5 6 6" fill="none" stroke="#d8ceb6"/>
+<path d="M60 16C29 16 31 47 26 70Q23 90 9 100L110 101Q96 88 94 66C91 41 89 16 60 16Z"/>
+<path fill="#0a090b" stroke="none" d="M61 18Q81 24 81 64Q80 85 88 96H104Q93 85 90 58Q90 20 61 18ZM35 70Q35 35 51 29Q42 35 35 70Z"/>
+<path fill="none" stroke="#d8ceb6" stroke-width="1.6" d="M76 25Q86 36 87 61T101 98M84 58Q83 87 94 96"/>
+<path fill="none" d="M33 38Q60 32 87 37M26 73Q55 69 94 74M22 84Q60 78 98 84"/>
+<path d="M39 53Q57 34 76 53Q58 73 39 53Z"/><circle cx="57" cy="53" r="9" fill="#b3141b"/><path d="M56 46L60 53L56 60L54 53Z"/>
+<path d="M11 95Q60 88 108 95L114 107Q58 115 5 107Z" fill="#b3141b"/><path d="M15 99L56 95L22 101Z" stroke="none"/>
+</svg>`;
 
 /** Draws somebody's head and shoulders on every canvas marked `data-who`. Call it once a frame while they're on screen. */
 export function portraits(t: number): void {
@@ -115,8 +131,9 @@ export function portraits(t: number): void {
     drawOn(cv, w, h, () => {
       // Head and shoulders if there's room, and only the head if there isn't.
       const near = h < 90;
-      const k = near ? h / 128 : h / (cv.dataset.tall ? 236 : 200);
-      x.translate(w / 2, near ? h * 1.27 : h);
+      const tall = h > 36 && ['mags', 'dray', 'bishop', 'vane', 'thrupp'].includes(cv.dataset.who!);
+      const k = near ? h / (tall ? 200 : 128) : h / (tall ? 236 : 200);
+      x.translate(w / 2, near ? h * (tall ? 1.18 : 1.27) : h);
       x.scale(k, k);
       drawFace(cv.dataset.who!, { t, swell: 1, talk: 0, look: 0, mood: Number(cv.dataset.mood ?? 0) });
     });
