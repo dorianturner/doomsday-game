@@ -4,7 +4,7 @@ import '@fontsource/grenze/latin-600.css';
 import './style.css';
 import { $ } from './ui/dom';
 import { advance, clock } from './ui/clock';
-import { soundLog, synth } from './ui/audio';
+import { soundLog, synth, whistleDuration } from './ui/audio';
 import { mountPlayer, showPlayer } from './ui/player';
 import { fadeMusic } from './ui/music';
 import { portraits } from './ui/drawings';
@@ -27,7 +27,8 @@ function musicLevel(): number {
   if (view.stage === 'evening') return 0.5;
   const m = session.day.moment;
   // The music holds its breath with you.
-  if (m?.kind === 'drill' || (view.reaction?.m.kind === 'drill' && clock.now - view.reaction.at < 1.3)) return 0.08;
+  if (m?.kind === 'drill' || (view.reaction?.m.kind === 'drill' && clock.now - view.reaction.at < whistleDuration))
+    return 0.08;
   if (view.stage === 'market' && m) return m.kind === 'still' ? 0.12 : 0.28;
   return 1;
 }

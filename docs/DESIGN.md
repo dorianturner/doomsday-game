@@ -60,7 +60,7 @@ Each client has one sort of mission, and it's exactly the same every time they c
 
 The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip's striped sleeve ends at a summons for a lawsuit and a direction for an order. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Three stained-glass windows light for Crumb. On the third, the hands meet and the organ plays. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
 
-Thrupp blows two short blasts and a long one, flags every held position and calls RETREAT. The rest of the floor goes quieter for the [recorded whistle](../public/SOUNDS.txt). Automatic exits count towards getting clear. Only manual exits from positions exposed when he blew earn extra chips, once per stall.
+Thrupp blows his trench whistle, flags every held position and calls RETREAT. The rest of the floor goes quieter for the blast. Automatic exits count towards getting clear. Only manual exits from positions exposed when he blew earn extra chips, once per stall.
 
 | Client | Completion fee at 2 / 3 / 4 / 5 / 6 / 7 stalls | Instalments |
 | --- | --- | --- |

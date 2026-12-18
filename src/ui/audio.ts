@@ -2,11 +2,14 @@ import { clock } from './clock';
 import { startMusic } from './music';
 import { VOICES, type Voice } from './voices';
 
-// Harbour is a 3.6s mono excerpt of Dsw4’s public-domain Lake Ontario field recording.
-// https://commons.wikimedia.org/wiki/File:Waves.ogg
-// Ruan123, Whistle.ogg, CC BY-SA 3.0. Cut, levelled and sequenced. See public/SOUNDS.txt.
+// Skip the quiet lead-in and stop after the blast, before the handling noise.
+const whistleOffset = 0.86;
+export const whistleDuration = 1.85;
 let retreat: AudioBuffer | undefined;
 let priority: AudioNode | null = null;
+
+// Harbour is a 3.6s mono excerpt of Dsw4’s public-domain Lake Ontario field recording.
+// https://commons.wikimedia.org/wiki/File:Waves.ogg
 let shore: AudioBuffer | undefined;
 const noiseBank = new WeakMap<BaseAudioContext, AudioBuffer>();
 let ac: AudioContext | null = null;
@@ -33,7 +36,7 @@ export function startAudio(): void {
     out = ac.createGain();
     out.connect(squash);
     const context = ac;
-    void fetch(new URL('../assets/retreat.wav', import.meta.url))
+    void fetch(new URL('../assets/Trench Whistle.m4a', import.meta.url))
       .then((r) => r.arrayBuffer())
       .then((bytes) => context.decodeAudioData(bytes))
       .then((b) => (retreat = b))
@@ -103,7 +106,7 @@ export function play(name: string, a = 0, side = 0): void {
       t = ac.currentTime;
     mix.cancelScheduledValues(t);
     mix.setTargetAtTime(0.14, t, 0.014);
-    mix.setTargetAtTime(1, t + 1.28, 0.15);
+    mix.setTargetAtTime(1, t + whistleDuration, 0.15);
     return synth(ac, priority, t, name, a);
   }
   if (!side) return synth(ac, out, ac.currentTime, name, a);
@@ -377,7 +380,7 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
         const src = ac.createBufferSource();
         src.buffer = retreat;
         src.connect(dst);
-        src.start(t);
+        src.start(t, whistleOffset, whistleDuration);
         return;
       }
       for (const at of [0, 0.19, 0.4]) {
