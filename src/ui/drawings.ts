@@ -84,6 +84,10 @@ const STALLS: Record<StandId, [string, string]> = {
     'Lifeboats',
     '<path d="M4 24h40l-7 14H11z"/><circle cx="15" cy="17" r="5"/><circle cx="26" cy="17" r="5"/><circle cx="36" cy="18" r="4"/>',
   ],
+  auction: [
+    'Auctions',
+    '<path transform="rotate(-36 24 24)" d="M4 19H28V9H43V38H28V26H4Z"/><path d="M21 42H45" stroke="#f5c542" stroke-width="5"/>',
+  ],
   land: [
     'Railway',
     '<path d="M5 13h29v19H5zM29 7h7v10h-7zM34 21l10 7-10 5z"/><circle cx="12" cy="34" r="5"/><circle cx="29" cy="34" r="5"/><path d="M3 43h42" stroke="#d8ceb6" stroke-width="3"/>',

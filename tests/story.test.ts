@@ -1,7 +1,7 @@
 import { preview } from '../src/story/preview';
 import { EXAMPLES } from '../src/story/powers';
 import { describe, expect, it } from 'vitest';
-import { DEALS, MISSIONS, STANDS, TUNING, dealsOf, type DealId, type Owner } from '../src/sim/content';
+import { CONTRACTS, DEALS, MISSIONS, STANDS, TUNING, dealsOf, type DealId, type Owner } from '../src/sim/content';
 import { apply, createDay, openStalls, step, total, type Command, type Day } from '../src/sim/day';
 import { APPROVED } from '../src/story/approved';
 import {
@@ -13,7 +13,6 @@ import {
   dealOn,
   foesOf,
   friendsOf,
-  frontPage,
   hasTicket,
   known,
   leave,
@@ -21,16 +20,13 @@ import {
   nextDay,
   nextTicket,
   onSale,
-  ownerOf,
   pays,
   proposals,
   rename,
   ring,
   script,
   setupFor,
-  termsFor,
   upgrade,
-  visitPower,
   whoRunsGrimble,
   type Campaign,
   type Promise_,
@@ -78,9 +74,7 @@ describe('the ten days', () => {
         expect(c.bank).toBeGreaterThanOrEqual(0);
         const price = nextTicket(c);
         if (price !== null && onSale(c) && price <= c.bank) expect(buyTicket(c, NAMES[c.tickets.length])).toBe(true);
-        const p = ORDER[(s + c.day) % 4];
-        const offer = proposals(c)[p][(s + c.day) % 2];
-        visitPower(c, p);
+        const offer = proposals(c)[(s + c.day) % 4];
         if (offer && c.day % 4) ring(c, offer);
         else leave(c);
         for (const n of c.news) expect(n.title).toMatch(/\w/);
@@ -139,14 +133,14 @@ describe('the ten days', () => {
   it('fits on a phone, with nothing missing that anybody asked for', () => {
     const c = { ...newCampaign(1), day: 9 };
     expect(setupFor(c).board).toEqual(DAYS[8].board);
-    expect(setupFor(c).board).toHaveLength(7);
+    expect(setupFor(c).board).toHaveLength(8);
   });
   it('has any day ready to play from the menu', () => {
     for (let day = 1; day <= 10; day++) {
       const c = sampleDay(day, 3);
       expect(c.day).toBe(day);
       expect(bailedOut(c)).toBe(false);
-      if (day > 1) expect(Object.keys(c.deals).length).toBeGreaterThan(0);
+      if (day > 1) expect(c.contracts.length).toBe(day - 1);
       do {
         const promises = answer(c, () => true);
         bankDay(c, work(c, promises), promises);
@@ -254,19 +248,10 @@ describe('the tutorial', () => {
   });
   it('teaches buying, cashing out and shorting, and never gets stuck', () => {
     const { day, asked, at } = obey();
-    expect(asked).toEqual([
-      'buy harbour',
-      'short harbour',
-      'close harbour',
-      'buy candle',
-      'short harbour',
-      'close candle',
-    ]);
-    expect(day.net.harbour).toBe(7);
-    expect(day.net.candle).toBeGreaterThanOrEqual(4);
-    expect(at.slice(0, 3)).toEqual([0.1, 6.4, 11]);
-    expect(at[4]).toBe(37);
-    expect(at[5] - at[3]).toBeGreaterThan(18);
+    expect(asked).toEqual(['buy harbour', 'short harbour', 'buy candle', 'close harbour', 'short candle']);
+    expect(at).toEqual([0.1, 6.4, 7, 11, 14.6]);
+    expect(day.net.harbour).toBe(4);
+    expect(day.net.candle).toBeGreaterThanOrEqual(7);
     expect(day.phase).toBe('done');
   });
   it('never waits for a redundant button press or asks for the first Buy on a later fall', () => {
@@ -274,12 +259,14 @@ describe('the tutorial', () => {
     const director = new Director(TUTORIAL.beats);
     apply(d, { type: 'ring' });
     apply(d, { id: 'harbour', type: 'buy' });
-    apply(d, { id: 'candle', type: 'buy' });
     while (d.t < 38) {
       if (d.t === 6.3) apply(d, { id: 'harbour', type: 'short' });
-      if (d.t === 7) apply(d, { id: 'harbour', type: 'cash' });
+      if (d.t === 6.9) apply(d, { id: 'harbour', type: 'cash' });
+      if (d.t === 14.5) apply(d, { id: 'candle', type: 'short' });
       if (d.t === 36) apply(d, { id: 'harbour', type: 'short' });
       step(d);
+      if (d.t === 0.1) apply(d, { id: 'harbour', type: 'buy' });
+      if (d.t === 7) apply(d, { id: 'candle', type: 'buy' });
       director.feed(d, d.events.splice(0));
       expect(director.blocked).toBeNull();
     }
@@ -346,25 +333,25 @@ describe('the waiting room', () => {
   it('pays one more for every contract you’ve already taken that morning', () => {
     const c = { ...newCampaign(1), day: 2 };
     const ps = answer(c, () => true);
-    expect(agree(ps).map((j) => j.pays)).toEqual(ps.map((p, i) => pays(p.client, 2, 0) + i));
+    expect(agree(ps).map((j) => j.pays)).toEqual(ps.map((p, i) => pays(p.client, 2, 0) + 2 * i));
     // A no doesn't count, and doesn't cost.
     const some = answer(c, (i) => i !== 1);
-    expect(agree(some).map((j) => j.pays)).toEqual([pays(ps[0].client, 2, 0), pays(ps[2].client, 2, 0) + 1]);
+    expect(agree(some).map((j) => j.pays)).toEqual([pays(ps[0].client, 2, 0), pays(ps[2].client, 2, 0) + 2]);
     expect(agree(answer(c, () => false))).toEqual([]);
   });
-  it('scales the fee with the board and adds three per prior signature on seven stalls', () => {
+  it('scales the fee with the board and adds three per prior signature on eight stalls', () => {
     const c = { ...newCampaign(1), day: 9 };
     expect(agree(answer(c, () => true)).map((j) => [j.client, j.pays])).toEqual([
-      ['crumb', 20],
-      ['hoshino', 38],
-      ['thrupp', 31],
+      ['crumb', 24],
+      ['hoshino', 43],
+      ['thrupp', 35],
     ]);
     expect(agree(answer({ ...c, day: 10 }, () => true)).map((j) => [j.client, j.pays])).toEqual([
-      ['pip', 16],
-      ['pellow', 43],
-      ['vane', 26],
+      ['pip', 19],
+      ['pellow', 49],
+      ['vane', 30],
     ]);
-    expect(agree(answer({ ...c, day: 10 }, (i) => i !== 1)).map((j) => j.pays)).toEqual([16, 23]);
+    expect(agree(answer({ ...c, day: 10 }, (i) => i !== 1)).map((j) => j.pays)).toEqual([19, 27]);
     expect(TICKETS).toEqual([5e6, 20e6, 50e6]);
   });
   it('remembers: keeping helps, breaking hurts, and saying no is free', () => {
@@ -421,68 +408,45 @@ describe('after hours', () => {
     expect(new Set(all).size).toBe(all.length);
     for (const t of all) expect(t.length, t).toBeLessThan(46);
   });
-  it('has each of them want two different stalls you have seen, and no two want the same pair once there are enough', () => {
-    for (let day = 1; day < 10; day++) {
-      const c = tonight(day);
-      const wants = proposals(c);
-      for (const p of ORDER) {
-        expect(wants[p], `day ${day} ${p}`).toHaveLength(2);
-        expect(new Set(wants[p].map((o) => o.id)).size).toBe(2);
-        // Two different deals, and both of them theirs.
-        expect(new Set(wants[p].map((o) => o.deal)).size).toBe(2);
-        for (const o of wants[p]) {
-          expect(known(c)).toContain(o.id);
-          expect(DEALS[o.deal].by).toBe(p);
-        }
+  it('offers exactly one whole-desk contract per faction, without repeats until each rotation ends', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const c = { ...tonight(1), seed };
+      for (let day = 1; day <= 9; day++) {
+        const shown = proposals(c);
+        expect(shown.map((k) => CONTRACTS[k][0])).toEqual(ORDER);
+        if (day < 4) expect(shown).not.toContain('print');
+        expect(proposals(structuredClone(c))).toEqual(shown);
+        expect(ring(c, shown[0])).toBe(true);
+        expect(ring(c, shown[1])).toBe(false);
+        expect(c.news.at(-1)?.title).toContain(CONTRACTS[shown[0]][1]);
+        expect(c.contracts).toHaveLength(day);
+        expect(c.signed.council).toBe(day);
+        expect(proposals(c)).toEqual([]);
+        nextDay(c);
+        expect(setupFor(c).contracts).toEqual(c.contracts);
+        expect(c.caller).toBe('council');
+        bankDay(c, createDay(seed, setupFor(c)), []);
       }
-      if (day > 2)
-        expect(
-          new Set(
-            Object.values(wants).map((w) =>
-              w
-                .map((o) => o.id)
-                .sort()
-                .join(),
-            ),
-          ).size,
-        ).toBe(4);
+      expect(new Set(c.contracts.slice(0, 4)).size).toBe(4);
+      expect(proposals(c)).toEqual([]);
     }
   });
-  it('offers the same two after you’ve gone in as before, and something new the time after', () => {
-    const c = tonight(4);
-    const before = proposals(c).council;
-    visitPower(c, 'council');
-    expect(proposals(c).council).toEqual(before);
-    const later = { ...c, with: null };
-    expect(proposals(later).council.map((o) => o.deal)).not.toEqual(before.map((o) => o.deal));
-  });
-  it('remembers who you went to see, and lets you leave with nothing', () => {
-    const c = tonight(4);
-    visitPower(c, 'bay');
-    expect(JSON.parse(JSON.stringify(c))).toMatchObject({ with: 'bay', rung: false, evenings: { bay: 1, council: 0 } });
-    const before = JSON.stringify([c.deals, c.powers]);
+  it('leaving is free, final and has no effect on favour', () => {
+    const c = tonight();
     leave(c);
     expect(c.rung).toBe(true);
-    expect(JSON.stringify([c.deals, c.powers])).toBe(before);
+    expect(proposals(c)).toEqual([]);
+    expect(c.contracts).toEqual([]);
+    expect(c.powers).toEqual(tonight().powers);
     nextDay(c);
     expect(c.with).toBeNull();
-  });
-  it('prints exactly what will be true tomorrow', () => {
-    for (const p of ORDER) {
-      const c = tonight();
-      const [offer] = proposals(c)[p];
-      const shown = frontPage(offer);
-      expect(ring(c, offer)).toEqual(shown);
-      expect(shown).toMatchObject({ stall: offer.id, face: p });
-      expect(ownerOf(c, offer.id)).toBe(p);
-    }
   });
   it('is in the pit and in the paper the next morning, and not a moment before', () => {
     const c = tonight(3);
     const id = known(c).find((i) => DAYS[3].board.includes(i))!;
     c.powers.council = FOND;
-    visitPower(c, 'council');
-    ring(c, { id, deal: 'expenses' });
+    c.deals[id] = { deal: 'expenses', gift: true, from: 4, until: 5 };
+    c.last = { by: 'council' };
     expect(dealOn(c, id)).toBeNull();
     nextDay(c);
     const setup = setupFor(c);
@@ -493,11 +457,13 @@ describe('after hours', () => {
     const page = makePage(script(c).headline, setup);
     expect(page.deals).toContainEqual({ id, deal: 'expenses', gift: true });
   });
-  it('lasts a day if they’re cross, two if they’re fine, and two with the first one free if they’re fond', () => {
+  it('honours the printed expiry and first-day gift on version ten agreements', () => {
     const days = (mood: 0 | 1 | 2 | 3): string => {
-      const c = tonight(3);
+      const { contracts, ...old } = tonight(3);
+      const c = upgrade(Object.freeze({ ...old, version: 10 }))!;
+      expect(c.contracts).toEqual([]);
       c.powers.church = mood;
-      ring(c, { id: 'candle', deal: 'penance' });
+      c.deals.candle = { deal: 'penance', gift: mood === FOND, from: 4, until: mood >= FINE ? 5 : 4 };
       return [3, 4, 5, 6]
         .map((day) => {
           const on = dealOn(c, 'candle', day);
@@ -509,11 +475,11 @@ describe('after hours', () => {
     expect(days(CROSS)).toBe('- on - -');
     expect(days(FINE)).toBe('- on on -');
     expect(days(FOND)).toBe('- free on -');
-    expect(termsFor(tonight(), 'bay')).toEqual({ days: 2, gift: false });
+    expect(upgrade({ ...tonight(), version: 10 })!.contracts).toEqual([]);
   });
   it('comes down when it’s over', () => {
     const c = tonight(3);
-    ring(c, { id: 'candle', deal: 'deep' });
+    c.deals.candle = { deal: 'deep', gift: false, from: 4, until: 5 };
     c.last = null;
     for (let i = 0; i < 2; i++) {
       nextDay(c);
@@ -522,11 +488,10 @@ describe('after hours', () => {
     }
     expect(c.deals.candle).toBeUndefined();
   });
-  it('upsets whoever had it. It only pleases them once you’ve done what they ring about', () => {
+  it('signatures leave rival favour alone. Phone jobs earn favour without a penalty', () => {
     const c = tonight();
-    expect(ownerOf(c, 'candle')).toBe('church');
-    ring(c, { id: 'candle', deal: 'rounded' });
-    expect(c.powers.church).toBe(CROSS);
+    ring(c, proposals(c)[0]);
+    expect(c.powers.church).toBe(FINE);
     expect(c.powers.council).toBe(FINE);
     nextDay(c);
     expect(c.caller).toBe('council');
@@ -545,32 +510,30 @@ describe('after hours', () => {
   });
   it('nobody rings if you left with nothing', () => {
     const c = tonight(4);
-    visitPower(c, 'bay');
     leave(c);
     nextDay(c);
     expect(c.caller).toBeNull();
     expect(setupFor(c).task).toBeNull();
   });
-  it('somebody usually answers, for one day, at a stall you didn’t touch', () => {
-    let answered = 0;
-    for (let s = 1; s <= 100; s++) {
-      const c = { ...tonight(5), seed: s };
-      ring(c, { id: 'candle', deal: 'rounded' });
+  it('no extra deals appear overnight, including on a pass', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const c = { ...tonight(5), seed };
+      const offer = proposals(c)[0];
+      if (seed % 2) ring(c, offer);
+      else leave(c);
       nextDay(c);
-      expect(c.deals.candle?.deal).toBe('rounded');
-      const theirs = Object.entries(c.deals).filter(([id]) => id !== 'candle');
-      for (const [, x] of theirs) expect(x).toMatchObject({ from: 6, until: 6, gift: false });
-      if (theirs.length) answered++;
+      expect(c.deals).toEqual({});
+      expect(c.contracts).toEqual(seed % 2 ? [offer] : []);
     }
-    expect(answered).toBeGreaterThan(55);
-    expect(answered).toBeLessThan(96);
   });
   it('Grimble goes to whoever you did the most business with', () => {
     const c = tonight();
     expect(whoRunsGrimble(c)).toBe('pip');
-    ring(c, { id: 'candle', deal: 'deep' });
+    ring(c, proposals(c)[3]);
     expect(whoRunsGrimble(c)).toBe('bay');
-    ring(c, { id: 'harbour', deal: 'blessing' });
+    nextDay(c);
+    bankDay(c, createDay(1, setupFor(c)), []);
+    ring(c, proposals(c)[1]);
     expect(whoRunsGrimble(c)).toBeNull();
   });
 });
@@ -716,8 +679,7 @@ it('keeps paid seats and signed terms across the new office save boundary', () =
   c.day = 6;
   c.evening = true;
   c.bank = 25e6;
-  visitPower(c, 'bay');
-  ring(c, proposals(c).bay[0]);
+  ring(c, proposals(c)[3]);
   expect(buyTicket(c, 'Mags')).toBe(true);
   const { atOffice, ...old } = c;
   const migrated = upgrade({ ...old, version: 9 })!;

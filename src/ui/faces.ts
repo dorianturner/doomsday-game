@@ -200,6 +200,20 @@ const SPECS: Record<string, Spec> = {
         }
     },
   },
+  auction: {
+    w: 31,
+    h: 45,
+    coat: K2,
+    over: () => {
+      for (const s of [-1, 1])
+        for (let i = 0; i < 4; i++) {
+          el(s * (25 + i * 2), -132 + i * 12, 10, 11, BO);
+          el(s * (25 + i * 2), -132 + i * 12, 6, 6, B3);
+        }
+      li('M-23 -133Q0 -152 23 -133', BO, 15);
+      bow(-44);
+    },
+  },
   land: {
     w: 33,
     h: 41,

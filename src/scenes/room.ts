@@ -7,16 +7,17 @@ import { hushAll, say } from '../ui/talk';
 import { kick, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { refresh, ringBell, session } from '../app/session';
-import { COSTS, bailedOut, pays } from '../story/campaign';
+import { COSTS, bailedOut, pays, nextTicket, targetChips } from '../story/campaign';
 import { client, visitOn, type ClientId, type Visit } from '../story/clients';
 import { moodOf, shift } from '../story/mood';
 import { buyIn } from '../story/money';
 import { POWERS } from '../story/powers';
 import { TASK, detail } from '../story/terms';
 import { MORNINGS } from '../story/lines';
-import { showContracts } from './contracts';
+import { missionDemo, showContracts } from './contracts';
 import { converse, stopTalking, type Said } from './converse';
 import { pit } from './pit';
+import { offer } from './moment';
 import { showPaper } from './paper';
 
 let seeing: ClientId | null = null;
@@ -31,14 +32,19 @@ export const room: Scene = {
     answered = false;
     overlay('');
     showTopBar(true);
+    const c = session.campaign;
+    const price = nextTicket(c);
+    $('#cash').textContent = price === null ? 'All aboard' : money(c.bank) + ' / ' + money(price);
+    $('#cash').classList.add('towards');
     $('#read').hidden = false;
     click('#read', () => showPaper(() => overlay(''), 'Put it down'));
-    $('#deals').hidden = !session.promises.some((p) => p.taken);
+    $('#deals').hidden = !session.campaign.contracts.length && !session.promises.some((p) => p.taken);
     click('#deals', () => showContracts(() => overlay('')));
     // The three you share an office with get a word in before anybody's let through the door.
     converse(session.promises.length ? [] : MORNINGS[session.campaign.day - 1], () => call(waiting));
   },
   exit() {
+    $('#cash').classList.remove('towards');
     stopTalking();
     view.visitor = seeing = null;
     $('#read').hidden = $('#deals').hidden = true;
@@ -59,15 +65,15 @@ function call(done: () => void): void {
   panel(`<button id="pickup" aria-label="Pick up the phone">${PHONE}</button>`, 'waiting');
   click('#pickup', () => {
     play('clunk');
-    const lines = P.calls[c.day % P.calls.length];
+    const lines = P.calls[c.day - 2];
     converse(
       lines.map((text) => ({ who: 'phone' as const, text })),
       () => {
         panel(
-          `<div id="deal"><div class="terms"><div class="box task"><span>${esc(P.who)} wants</span><b>${esc(P.task)}</b></div>
-          <div class="box"><span>Pays</span><b>2 chips</b></div>
-          <div class="box"><span>Favour</span><b class="feels">${moodFace(c.powers[c.caller!])}<i>→</i>${moodFace(shift(c.powers[c.caller!], 1))}</b></div>
-          <div class="box"><span>Info</span><b>${esc(P.how)}</b></div></div>
+          `<div id="deal"><div class="terms brief">
+          <div class="training ${c.caller}" inert aria-hidden="true">${offer({ who: c.caller!, kind: 'offer', done: 0, pictures: ['harbour', 'candle', 'land', 'lemon'], answer: 1 }, 1)}<i></i></div>
+          <div class="box task"><b>${esc(P.task)}</b><p>${esc(P.how)}</p></div>
+          <div class="fees">${chipIcon('+2')}<span class="feels">${moodFace(c.powers[c.caller!])} → ${moodFace(shift(c.powers[c.caller!], 1))}</span></div></div>
           <div class="stamps"><button class="go" id="fine">Fine</button></div></div>`,
           'meeting',
         );
@@ -109,7 +115,8 @@ function bell(): void {
   const c = session.campaign;
   hushAll();
   panel(
-    `<button id="bell" aria-label="Ring the bell">${BELL}</button>
+    `<strong class="bell-title">RING THE BELL</strong><button id="bell" aria-label="Ring the bell">${BELL}</button>
+    ${targetChips(c) === null ? '' : `<div class="goal">${targetChips(c) ? 'Next ticket · Finish with ' + targetChips(c) + ' chips' : 'Fare covered'}</div>`}
     <div class="buyin"><b>${bailedOut(c) ? 'Mags pays' : money(buyIn(c.day))}</b><i>→</i>${chipIcon(session.day.setup.chips)}</div>`,
     'belfry',
   );
@@ -123,8 +130,6 @@ function bell(): void {
     });
   });
 }
-
-const chips = (n: number): string => `${n} chip${n === 1 ? '' : 's'}`;
 
 /** The first time, they tell you who they are. After that, it's what came of last time, and how they've been. */
 function smallTalk(id: ClientId): Said[] {
@@ -157,11 +162,10 @@ function business(id: ClientId): void {
     view.visitorMood = feeling;
   };
   panel(
-    `<div id="deal"><div class="terms">
-      <div class="box task"><span>Task</span><b>${esc(TASK[id])}</b></div>
-      <div class="box"><span>Pays</span><b>${chips(fee)}</b>${already ? `<small>(${fee - pays(id, v.day, 0)} extra)</small>` : ''}</div>
-      <div class="box fail"><span>Failure</span><b>Lose ${chips(COSTS)}</b></div>
-      <div class="box"><span>Info</span><b>${esc(detail(id, session.day.board.length))}</b></div>
+    `<div id="deal"><div class="terms brief">
+      ${missionDemo(id, session.day.board.length)}
+      <div class="box task"><b>${esc(TASK[id])}</b><p>${esc(detail(id, session.day.board.length))}</p></div>
+      <div class="fees"><span>Kept ${chipIcon('+' + fee)}</span>${already ? '<small>Includes +' + (fee - pays(id, v.day, 0)) + '</small>' : ''}<span>Missed ${chipIcon('−' + COSTS)}</span></div>
     </div><div class="stamps"><button class="go" id="take">Accept</button><button class="go q" id="refuse">Refuse</button></div></div>`,
     'meeting',
   );
@@ -172,13 +176,10 @@ function business(id: ClientId): void {
     refresh();
     play('stamp');
     kick(9);
-    $('.task').insertAdjacentHTML(
-      'beforeend',
-      `<i class="stamp ${taken ? '' : 'no'}">${taken ? 'Signed' : 'Refused'}</i>`,
-    );
     speak(taken ? v.yes : v.no, taken ? 0.8 : -0.2);
-    $('#deals').hidden = !session.promises.some((q) => q.taken);
-    $('.stamps').innerHTML = '<button class="go q" id="next">Next</button>';
+    $('#deals').hidden = !session.campaign.contracts.length && !session.promises.some((q) => q.taken);
+    $('.stamps').innerHTML = `<i class="stamp ${taken ? '' : 'no'}">${taken ? 'Signed' : 'Refused'}</i>
+      <button class="go q" id="next">Next</button>`;
     click('#next', () => {
       hushAll();
       // Straight on to whoever's next, unless there's a choice of who that is.

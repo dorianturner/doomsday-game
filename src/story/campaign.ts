@@ -3,27 +3,28 @@
  * Pure rules, plain JSON, no screens. The pit's rules (sim/) know nothing about this. This knows about them.
  */
 import {
-  DEALS,
+  CONTRACTS,
+  CONTRACT_IDS,
+  type Contract,
   FEES,
   instalment,
   MISSIONS,
   STANDS,
   TUNING,
-  dealsOf,
   type DealId,
   type Owner,
   type Power,
   type StandId,
 } from '../sim/content';
-import { pick, rnd, type HasRng } from '../sim/rng';
+import { shuffle } from '../sim/rng';
 import type { Day, DaySetup } from '../sim/types';
 import { CLIENTS, client, visitOn, type ClientId, type Outcome, type Visit } from './clients';
 import { DAYS, type DayScript } from './days';
 import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
-import { BEST, FINE, FOND, WORST, shift, type Mood } from './mood';
-import { ORDER, POWERS, headline } from './powers';
+import { BEST, FINE, WORST, shift, type Mood } from './mood';
+import { ORDER, POWERS, isAllowed } from './powers';
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -71,6 +72,7 @@ export interface Campaign {
   /** Promises kept, less promises broken, and what you did last time. */
   clients: Record<ClientId, { bond: number; last: Outcome | null }>;
   powers: Record<Power, Mood>;
+  contracts: Contract[];
   deals: Partial<Record<StandId, Signed>>;
   /** How many deals you've made with each of them. */
   signed: Record<Power, number>;
@@ -80,7 +82,7 @@ export interface Campaign {
   seen: StandId[];
   tickets: Name[];
   /** What was done last night, until the paper has been printed. */
-  last: { set: StandId; by: Power; hurt: Power | null } | null;
+  last: { by: Power } | null;
   news: Story[];
   history: DayResult[];
 }
@@ -102,6 +104,7 @@ export const newCampaign = (seed: number): Campaign => ({
   ),
   powers: everyone(ORDER, () => FINE as Mood),
   deals: {},
+  contracts: [],
   signed: everyone(ORDER, () => 0),
   caller: null,
   seen: [],
@@ -115,9 +118,13 @@ export const newCampaign = (seed: number): Campaign => ({
 
 /** Brings an old save up to date. Returns null only if it isn't a save at all. */
 export function upgrade(saved: unknown): Campaign | null {
-  const c = saved as Campaign | null;
+  const oldSave = saved as Campaign | null;
+  const c = oldSave && { ...oldSave };
   if (!c || typeof c.day !== 'number' || typeof c.bank !== 'number') return null;
   if (c.version === SAVE_VERSION) return c;
+  // Old fixed-term agreements run to their printed expiry.
+  c.contracts ??= [];
+  if (c.version === 10) return { ...c, version: SAVE_VERSION };
   if (c.version === 9) return { ...c, version: SAVE_VERSION, atOffice: false };
   const fresh = newCampaign(c.seed ?? 1);
   if (c.version === 8 || c.version === 7) return { ...c, version: SAVE_VERSION, atOffice: false, seen: [] };
@@ -209,6 +216,7 @@ export function setupFor(c: Campaign, promises: Promise_[] = []): DaySetup {
     ...s.setup,
     board,
     chips: TUNING.chips,
+    contracts: c.contracts.slice(),
     deals: Object.fromEntries(on.map((id) => [id, c.deals[id]!.deal])),
     gifts: on.filter((id) => c.deals[id]!.gift && c.deals[id]!.from === c.day),
     jobs: agree(promises),
@@ -304,116 +312,54 @@ export function rename(c: Campaign, from: Name, to: Name): boolean {
 
 /* ---------- after hours ---------- */
 
-const byOf = (s: Signed | null): Power | undefined => (s ? DEALS[s.deal].by : undefined);
-/** Whose it is tomorrow, if nobody does anything about it. */
-export const ownerOf = (c: Campaign, id: StandId): Owner =>
-  byOf(dealOn(c, id, c.day + 1)) ?? STANDS.find((s) => s.id === id)!.home;
 /** The stalls you have already stood in front of. Nobody talks to you about one you haven't. */
 export const known = (c: Campaign): StandId[] =>
   STANDS.map((s) => s.id).filter((id) => DAYS.some((d, i) => i < c.day && d.board.includes(id)));
-export interface Offer {
-  id: StandId;
-  deal: DealId;
+// One independent, repeatable rotation per faction. Signing never consumes
+// market dice. Show every contract before offering a second copy.
+export function proposals(c: Campaign): Contract[] {
+  if (c.rung || isLastDay(c)) return [];
+  return ORDER.filter(isAllowed).map((p, i) => {
+    const cards = CONTRACT_IDS.filter((k) => CONTRACTS[k][0] === p);
+    const dice = { rng: (c.seed + 7919 * (i + 1)) | 0 };
+    const rotation = shuffle(dice, cards);
+    // The Machine opens on day five. Its own contract can first be signed the night before.
+    const print = rotation.indexOf('print');
+    if (print >= 0) rotation.push(...rotation.splice(print, 1));
+    return rotation[(c.day - 1) % rotation.length];
+  });
 }
-/** What each of them would sign tonight: two different deals, at two different stalls. No two of them want the same pair. */
-export function proposals(c: Campaign): Record<Power, Offer[]> {
-  const where = stallsFor(c);
-  return Object.fromEntries(
-    ORDER.map((p) => {
-      // They go round everything they've got, so you see all of it before you see any of it again.
-      const all = dealsOf(p);
-      const from = c.seed + c.evenings[p] * 2 - (c.with === p ? 2 : 0);
-      return [p, where[p].map((id, i) => ({ id, deal: all[(from + i) % all.length] }))];
-    }),
-  ) as Record<Power, Offer[]>;
-}
-function stallsFor(c: Campaign): Record<Power, StandId[]> {
-  // Every offer must be playable tomorrow.
-  const tomorrow = DAYS[Math.min(DAYS.length, c.day + 1) - 1].board;
-  const seen = known(c);
-  const out = everyone(ORDER, () => [] as StandId[]);
-  const taken = new Map<StandId, number>();
-  for (let i = 0; i < ORDER.length; i++) {
-    const p = ORDER[(i + c.day) % ORDER.length];
-    const dice: HasRng = { rng: (c.seed * 13 + c.day * 101 + ORDER.indexOf(p) * 7) | 0 };
-    const rank = (id: StandId) => {
-      return (taken.get(id) ?? 0) * 8 + rnd(dice) * 3;
-    };
-    const best = seen
-      .filter((id) => tomorrow.includes(id) && byOf(dealOn(c, id, c.day + 1)) !== p)
-      .map((id) => [id, rank(id)] as const)
-      .sort((a, b) => a[1] - b[1]);
-    const pairs = Object.values(out).map((x) => x.slice().sort().join());
-    const [first, ...rest] = best.map(([id]) => id);
-    if (!first) continue;
-    const second = rest.find((id) => !pairs.includes([first, id].sort().join())) ?? rest[0];
-    out[p] = second ? [first, second] : [first];
-    for (const id of out[p]) taken.set(id, (taken.get(id) ?? 0) + 1);
-  }
-  return out;
-}
-/** You've chosen who to see. Nobody else will be in. */
-export function visitPower(c: Campaign, p: Power): void {
-  c.with = p;
-  c.evenings[p]++;
-}
-/** You heard them out, and left with nothing. */
-export const leave = (c: Campaign): void => void (c.rung = true);
-/** How many days they'll do it for, and whether the first comes without the catch. It depends on how they feel about you. */
-export const termsFor = (c: Campaign, p: Power): { days: number; gift: boolean } => ({
-  days: c.powers[p] >= FINE ? 2 : 1,
-  gift: c.powers[p] === FOND,
-});
-/** Exactly what will be in tomorrow's paper if you say yes. Always true. */
-export const frontPage = ({ id, deal }: Offer): Story => ({
-  title: headline(deal, id),
-  mine: true,
-  face: DEALS[deal].by,
-  stall: id,
-});
-
-/** You said yes. */
-export function ring(c: Campaign, offer: Offer): Story {
-  const { id, deal } = offer;
-  const p = DEALS[deal].by;
-  const { days, gift } = termsFor(c, p);
-  const had = ownerOf(c, id);
-  const hurt = had === p || had === 'pip' ? null : had;
-  c.deals[id] = { deal, from: c.day + 1, until: c.day + days, gift };
-  c.signed[p]++;
-  // They'll only think better of you once you've done what they ring up about.
-  if (hurt) c.powers[hurt] = shift(c.powers[hurt], -1);
+export const leave = (c: Campaign): void => {
   c.rung = true;
-  c.last = { set: id, by: p, hurt };
-  const story = frontPage(offer);
-  c.news.push(story);
-  return story;
+};
+export function ring(c: Campaign, card: Contract): boolean {
+  if (!c.evening || !proposals(c).includes(card)) return false;
+  const [by, name] = CONTRACTS[card];
+  c.contracts.push(card);
+  c.with = by;
+  c.evenings[by]++;
+  c.signed[by]++;
+  c.rung = true;
+  c.last = { by };
+  c.news.push({ title: name + ' signed for the whole desk', mine: true, face: by });
+  return true;
 }
-
-/** While you sleep, whoever lost out does something about it, for a day. It's a deal like any other, so it isn't all bad. */
-function overnight(c: Campaign): void {
-  if (!c.last) return;
-  const dice: HasRng = { rng: (c.seed * 17 + c.day * 613) | 0 };
-  const tomorrow = DAYS[c.day].board;
-  const { set, by, hurt } = c.last;
-  const rival =
-    hurt ??
-    pick(
-      dice,
-      ORDER.filter((p) => p !== by),
-    );
-  const could = known(c).filter((id) => id !== set && tomorrow.includes(id) && !dealOn(c, id, c.day + 1));
-  const id = pick(dice, could);
-  if (!id || rnd(dice) > 0.8) return;
-  const deal = pick(dice, dealsOf(rival));
-  c.deals[id] = { deal, from: c.day + 1, until: c.day + 1, gift: false };
-  c.news.push({ ...frontPage({ id, deal }), mine: false });
+export function ticketFill(c: Campaign, chips: number) {
+  const price = nextTicket(c);
+  const cash = Math.max(0, c.bank - buyIn(c.day)) + chips * chipWorth(c.day);
+  return price === null ? 1 : Math.min(1, cash / price);
+}
+export function targetChips(c: Campaign) {
+  const price = nextTicket(c);
+  return price === null
+    ? null
+    : Math.max(0, Math.ceil((price - Math.max(0, c.bank - buyIn(c.day))) / chipWorth(c.day)));
 }
 
 /** Moves on to tomorrow. Returns false if there isn't one. */
 export function nextDay(c: Campaign): boolean {
   if (isLastDay(c)) return false;
-  overnight(c);
+
   c.caller = c.last?.by ?? null;
   c.day++;
   c.evening = false;

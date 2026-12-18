@@ -8,9 +8,6 @@ export const whistleDuration = 1.85;
 let retreat: AudioBuffer | undefined;
 let priority: AudioNode | null = null;
 
-// Harbour is a 3.6s mono excerpt of Dsw4’s public-domain Lake Ontario field recording.
-// https://commons.wikimedia.org/wiki/File:Waves.ogg
-let shore: AudioBuffer | undefined;
 const noiseBank = new WeakMap<BaseAudioContext, AudioBuffer>();
 let ac: AudioContext | null = null;
 let out: AudioNode | null = null;
@@ -40,11 +37,6 @@ export function startAudio(): void {
       .then((r) => r.arrayBuffer())
       .then((bytes) => context.decodeAudioData(bytes))
       .then((b) => (retreat = b))
-      .catch(() => undefined);
-    void fetch(new URL('../assets/harbour.wav', import.meta.url))
-      .then((r) => r.arrayBuffer())
-      .then((bytes) => context.decodeAudioData(bytes))
-      .then((b) => (shore = b))
       .catch(() => undefined);
   } catch {
     ac = null;
@@ -196,6 +188,23 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     s.connect(fl).connect(g).connect(dst);
     s.start(t + at, Math.random() * Math.max(0, 3 - len), len);
   };
+  if (n.startsWith('award-')) {
+    const root = 330 * 2 ** ([0, 0, 4, 7, 12, 16, 19][Math.min(6, a)] / 12);
+    if (n === 'award-council') noise(900, 0.08, 0.13);
+    const intervals =
+      n === 'award-church' ? [1, 1.5, 2] : n === 'award-machine' ? [2, 3] : n === 'award-bay' ? [0.5, 1] : [1, 2];
+    intervals.forEach((ratio, i) =>
+      o(
+        n === 'award-machine' ? 'triangle' : 'sine',
+        root * ratio * (n === 'award-bay' ? 0.67 : 1),
+        root * ratio,
+        0.36,
+        0.07,
+        i * 0.05,
+      ),
+    );
+    return;
+  }
   const k: Record<string, () => void> = {
     /** Vane's hat, setting off. */
     whoosh: () => {
@@ -320,15 +329,9 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
         noise(f * 2, 0.05, 0.16, at, 3);
       }
     },
-    /** The water going out, or coming in. */
-    water: () => {
-      if (!shore) return noise(240, 2.9, 0.4, 0, 0.6, 0.75);
-      const surf = ac.createBufferSource(),
-        level = ac.createGain();
-      surf.buffer = shore;
-      level.gain.value = 0.65;
-      surf.connect(level).connect(dst);
-      surf.start(t);
+    'ask-auction': () => {
+      o('triangle', 659, 652, 0.22, 0.11);
+      o('triangle', 494, 490, 0.29, 0.1, 0.14);
     },
     train: () => {
       o('sine', 330, 294, 0.55, 0.08);

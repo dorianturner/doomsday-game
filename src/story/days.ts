@@ -22,6 +22,7 @@ export interface DayScript {
 
 const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
   seconds: 110,
+  fresh: true,
   plans: scores[n - 1],
   lulls:
     n === 2
@@ -38,21 +39,22 @@ const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
 });
 
 type Draft = Omit<DayScript, 'clients' | 'setup'> & { setup?: Partial<Rules> };
+const ring: StandId[] = ['harbour', 'candle', 'lemon', 'land', 'miracle', 'lifeboat', 'machine', 'auction'];
 const REST: Draft[] = [
   {
     headline: 'It sat up',
-    board: ['harbour', 'candle', 'lemon'],
+    board: ring.slice(0, 5),
     setup: { seconds: 90 },
     beats: [],
   },
   {
     headline: 'Bell rung. No one admits it',
-    board: ['miracle', 'candle', 'harbour', 'lemon'],
+    board: ring.slice(0, 6),
     beats: [],
   },
   {
     headline: 'Lifeboats ‘mostly for show’',
-    board: ['harbour', 'miracle', 'lifeboat', 'candle', 'lemon'],
+    board: ring.slice(0, 6),
     beats: [
       {
         when: { event: 'keith' },
@@ -62,32 +64,32 @@ const REST: Draft[] = [
   },
   {
     headline: 'Trains ‘mostly leaving’',
-    board: ['miracle', 'land', 'candle', 'lemon', 'harbour'],
+    board: ring.slice(0, 7),
     beats: [],
   },
   {
     headline: 'Machine copies itself. Both deny it',
-    board: ['lifeboat', 'machine', 'land', 'harbour', 'candle', 'miracle'],
+    board: ring.slice(0, 8),
     beats: [],
   },
   {
     headline: 'Two gods seen holding hands',
-    board: ['candle', 'miracle', 'machine', 'lemon', 'land', 'harbour'],
+    board: ring.slice(0, 8),
     beats: [],
   },
   {
     headline: 'It has learned to knock',
-    board: ['lemon', 'land', 'machine', 'harbour', 'candle', 'lifeboat', 'miracle'],
+    board: ring.slice(0, 8),
     beats: [],
   },
   {
     headline: 'Wedding today. Bring a boat',
-    board: ['candle', 'miracle', 'lifeboat', 'machine', 'harbour', 'lemon', 'land'],
+    board: ring.slice(0, 8),
     beats: [],
   },
   {
     headline: 'This is the last one',
-    board: ['lifeboat', 'land', 'harbour', 'lemon', 'candle', 'miracle', 'machine'],
+    board: ring.slice(0, 8),
     beats: [],
   },
 ];

@@ -117,14 +117,16 @@ export function drawCount(t: number, vw: number, bar: number): void {
     li(`M${-wide - 26} ${Y}H${wide + 26}`, done ? R : BO, 4);
     x.setLineDash([]);
     const size = innerWidth < 600 ? 23 : 29;
+    x.font = `700 ${size}px "Grenze Gotisch", serif`;
+    const above = innerWidth < 600 || wide + 48 + x.measureText(c.label).width > vw / 2;
     write(
       c.label,
-      innerWidth < 600 ? 0 : wide + 36,
-      Y + (innerWidth < 600 ? -12 : 9),
+      above ? 0 : wide + 36,
+      Y + (above ? -12 : 9),
       size,
       done ? '#f2483f' : BO,
       K,
-      innerWidth < 600 ? 'center' : 'left',
+      above ? 'center' : 'left',
     );
   }
 

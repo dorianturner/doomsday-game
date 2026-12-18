@@ -66,7 +66,9 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
       if (d.moment?.kind === 'offer') b('[data-n="' + d.moment.answer + '"]');
       if (d.moment?.kind === 'says') b((d.moment.dir > 0 ? '#buy-' : '#short-') + d.moment.targets[0]);
-      if (d.moment?.kind === 'race') b('#buy-' + d.moment.targets[0]);
+      if(d.moment?.kind==='grace'&&d.moment.done>=5)b('#moment [data-n]');
+      if(d.moment?.kind==='race') b((d.moment.dir?'#short-':'#buy-') + d.moment.targets[0]);
+      if(d.desk.bonus>0)document.querySelector('#takeBay')?.click();
       if (d.moment?.kind === 'still') return 'still';
       for (const id of d.board) {
         const s = d.stands[id], age = d.t - s.since;
@@ -100,10 +102,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#sleep',
       '#leave',
       '#on',
-      '#enter',
-      turn % 5 === 4 ? '#nothing' : turn % 2 ? '.front:nth-child(2):not([disabled])' : '.front:not([disabled])',
-      '#light.go:not(.q)',
-      `#door-${['council', 'church', 'machine', 'bay'][day % 4]}:not(:disabled)`,
+      `#pick-${['council', 'church', 'machine', 'bay'][day % 4]}:enabled`,
       '#dawn',
       '#light',
     );
@@ -121,7 +120,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
     );
 }
 if (calls < 5) errors.push(`only ${calls} phone calls`);
-if (cards !== 7) errors.push(`${cards} cards for seven stalls`);
+if (cards !== 8) errors.push(`${cards} cards for eight stalls`);
 console.log(`Moments: ${Object.keys(moments).sort().join(', ')}`);
 if (!seen.has('ending')) errors.push('never reached the ending');
 else console.log(await p.evaluate(`document.body.innerText`));

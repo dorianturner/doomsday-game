@@ -1,6 +1,8 @@
 /** Every shape the rules use. All of it is plain JSON, so a day can be saved, replayed or handed to a robot. */
 
-export type StandId = 'harbour' | 'candle' | 'lemon' | 'miracle' | 'lifeboat' | 'land' | 'machine';
+import type { Contract } from './content';
+import type { Desk } from './desk';
+export type StandId = 'harbour' | 'candle' | 'lemon' | 'miracle' | 'lifeboat' | 'land' | 'machine' | 'auction';
 /** The four you can spend an evening with, and Pip, who only ever owns his own stall. */
 export type Power = 'council' | 'church' | 'machine' | 'bay';
 export type Owner = Power | 'pip';
@@ -47,11 +49,11 @@ export type JobKind =
   | 'still'
   /** Pip. Do what he points at. */
   | 'says'
-  /** Crumb. Leave a position alone until he says amen. */
+  /** Crumb. Skim the collection before the Bishop turns. */
   | 'grace'
   /** Thrupp. Get everything home when he whistles. */
   | 'drill'
-  /** Vane. Get in before his hat does. */
+  /** Vane. Let him copy a bad position. */
   | 'race';
 export interface Job {
   client: ClientId;
@@ -119,6 +121,9 @@ export interface DaySetup {
   /** Who you signed with last night. They've a job for you, and it isn't a question. */
   task: Power | null;
   keith: boolean;
+  /** Resting positions expire when a fresh performance opens. */
+  fresh?: boolean;
+  contracts?: Contract[];
 }
 
 /** What a stall with a deal on it remembers about you, until the bell. */
@@ -145,8 +150,11 @@ export type DayEvent =
   | { type: 'closed'; id: StandId }
   | { type: 'took'; id: StandId; dir: Dir }
   | { type: 'effect'; id: StandId; by: Power; delta: number }
+  | { type: 'combo'; id: StandId; card: Contract; gain: number; held: boolean; chain: number }
+  | { type: 'bank'; n: number; outcome: 'stake' | 'won' | 'lost' | 'taken' }
   | { type: 'trade'; id: StandId; gain: number; multiplier: number }
   | { type: 'keith'; id: StandId; dir: Dir }
+  | { type: 'copied'; id: StandId; dir: Dir }
   | { type: 'moment'; m: Moment }
   /** It's over. `good` is whether that suited you. */
   | { type: 'over'; m: Moment; good: boolean }
@@ -166,6 +174,7 @@ export interface Movement {
 
 export interface Day {
   setup: DaySetup;
+  desk: Desk;
   rng: number;
   /** Separate dice for everything that isn't the market, so a mission never changes the prices. */
   side: { rng: number };
@@ -200,7 +209,10 @@ export interface Day {
   finished: StandId[];
   deep: Record<string, number>;
   carry: Partial<Record<StandId, number>>;
-  results: Record<string, { gain: number; withheld: number; cover: number; insured: boolean; churchDue?: boolean }>;
+  results: Record<
+    string,
+    { gain: number; withheld: number; cover: number; insured: boolean; combined?: boolean; churchDue?: boolean }
+  >;
   ledger: Partial<Record<StandId, Ledger>>;
   /** What the Church has added to your next win, wherever it is. */
   blessed: number;
@@ -220,6 +232,7 @@ export interface Day {
 /** Everything a player can do. One press, one command. */
 export type Command =
   | { type: 'ring' }
+  | { type: 'take' | 'double' }
   /** Set direction immediately. */
   | { type: 'buy' | 'short'; id: StandId }
   /** Out. Always allowed, always at once. */

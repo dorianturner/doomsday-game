@@ -109,40 +109,77 @@ export const GRIMBLE: Record<Owner | 'nobody', { title: string; text: string }> 
   nobody: { title: 'Nobody runs Grimble', text: 'All four have claimed victory. So has Pip.' },
 };
 
-/** Back at the office after the visitors have gone. */
+/** The pillow, the tie and the spare key travel through ten nights. */
+const NIGHTS = [
+  [
+    'He’s brought six pencils. Shall I tell him we use ink?',
+    'They’re painting over the return fares!',
+    'I have reserved three spaces in the ledger.',
+  ],
+  [
+    'I’ve put the good biscuits up high.',
+    'I’ve found the ship! It’s got a little ship on it!',
+    'The sea is now level with petty cash.',
+  ],
+  [
+    'He’s drawn me in a hat. I haven’t worn one in years.',
+    'Do you reckon there’s a dress code?',
+    'I have checked the small ship. It also costs extra.',
+  ],
+  [
+    'I’ve lent him Harold’s tie. Don’t make a fuss.',
+    'It’s got anchors on! Tiny little anchors!',
+    'Oswin has practised his knot eleven times.',
+  ],
+  [
+    'That pillow’s from home. He thinks it came with the desk.',
+    'The chair folds flat if you take the wheels off!',
+    'I have turned the heating on under his desk.',
+  ],
+  [
+    'I was going to chuck that chair out.',
+    'Mum says anchors are bad luck. I’ve turned them upside down!',
+    'My brother offered to copy the key. I said two, please.',
+  ],
+  [
+    'Found my hat. Still smells of the races.',
+    'Mags is teaching me to dance! I’ve only trodden on her once!',
+    'The spare key fits neither door. It fits me.',
+  ],
+  [
+    'He asked me for a reference. I wrote him a good one.',
+    'She put “indispensable”! I looked it up!',
+    'I have kept a copy of his reference.',
+  ],
+  [
+    'I’ve put a stitch in his tie. It’ll last the crossing.',
+    'I’ve wrapped the biscuits separately. For customs!',
+    'I have put my spare key in his pocket.',
+  ],
+  ['Leave the cups. Just this once.', 'I’ve left the little light on for PENNY!', 'I shall lock up. I have a key.'],
+];
 export function afterWork(c: import('./campaign').Campaign, price: number | null, money: (n: number) => string) {
-  const seats = c.tickets,
-    short = price === null ? 0 : price - c.bank;
-  const left = seats.length === 2 && !seats.includes('You');
-  const day = c.history.at(-1);
+  const [mags, oswin, penny] = NIGHTS[c.day - 1];
+  const has = (who: import('./campaign').Name) => c.tickets.includes(who);
+  const fare =
+    price === null
+      ? 'All three aboard.'
+      : price > c.bank
+        ? money(price - c.bank) + ' short.'
+        : 'We can book another berth.';
   return {
     mags:
-      seats.length === 3
-        ? 'Three tickets. I might actually take my coat off.'
-        : left
-          ? 'You’ve forgotten somebody. You.'
-          : seats.length === 1 && seats[0] === 'You'
-            ? 'I see you’ve made your arrangements.'
-            : c.last
-              ? 'I’ve put the contract somewhere safe. Under the kettle.'
-              : day && day.chips > 100
-                ? 'You made a fortune today. I made the tea.'
-                : 'I’ve left the light on. In case tomorrow turns up.',
+      c.day === 10 && !has('You') && c.tickets.length === 2
+        ? 'You’ve forgotten somebody. You.'
+        : c.day === 4 && has('You') && !has('Mags')
+          ? 'I see you’ve made your arrangements.'
+          : mags,
     oswin:
-      seats.length === 3
-        ? 'I’ve packed the office biscuits!'
-        : c.day === 10
-          ? 'Shall I wait with you?'
-          : seats.includes('Oswin')
-            ? 'Do you reckon they count a typewriter as hand luggage?'
-            : c.day < 3
-              ? 'There’s a ship outside. They’re painting over the return fares.'
-              : 'They’ve stopped selling returns at the station. Apparently it’s insensitive.',
-    penny:
-      price === null
-        ? 'Three passengers. One machine left behind.'
-        : short > 0
-          ? 'We are ' + money(short) + ' short of our next berth.'
-          : 'We can afford another passenger. I have drawn up a shortlist.',
+      c.day === 10 && !has('Oswin')
+        ? 'I’ve found a very good spot to wave from!'
+        : has('Oswin') && c.day === 4
+          ? 'I’ve checked it six times! It’s still got my name on!'
+          : oswin,
+    penny: penny + ' ' + fare,
   };
 }

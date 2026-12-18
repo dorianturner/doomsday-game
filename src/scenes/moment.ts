@@ -11,9 +11,10 @@ import { progress } from '../story/terms';
 /** The middle window: whoever wants something from you this second, and how you're doing with everything you promised. */
 
 /** The window itself becomes the control. Keep the stock drawings identical to their cards. */
-function offer(m: Moment, d: Day): string {
+export function offer(m: Pick<Moment, 'kind' | 'who' | 'done' | 'pictures' | 'answer'>, hand: number): string {
   const button = (n: number, name: string, inside: string, disabled = false) =>
     `<button type="button" data-n="${n}" aria-label="${esc(name)}" ${disabled ? 'disabled' : ''}>${inside}</button>`;
+  if (m.kind === 'grace') return button(0, 'Skim ' + m.done + ' chips', '');
   if (m.who === 'machine') {
     return (
       `<div class="print">${stallIcon(m.pictures[m.answer])}</div>` +
@@ -48,7 +49,7 @@ function offer(m: Moment, d: Day): string {
     0,
     m.who === 'church' ? 'Put one chip in the plate' : 'Feed the eye one chip',
     svg((m.who === 'church' ? plate : slot) + coin),
-    d.hand < 1,
+    hand < 1,
   );
 }
 
@@ -60,11 +61,11 @@ function words(m: Moment, d: Day): string {
     case 'says':
       return `${m.dir > 0 ? 'Buy' : 'Short'} ${names}!`;
     case 'grace':
-      return `Win at three stalls. ${m.pictures.length} lit`;
+      return `Skim ${m.done} before the Bishop turns`;
     case 'drill':
       return 'All positions *Out*!';
     case 'race':
-      return d.pos[m.targets[0]] ? `Switch or re-enter *${names}*!` : `Beat him to *${names}*!`;
+      return m.dir ? `Vane copied ${m.dir > 0 ? 'Buy' : 'Short'} at ${names}` : `Vane will copy ${names}`;
     default:
       return m.who === 'hoshino' && d.t >= m.at
         ? 'Buy or Short costs 1'
@@ -85,7 +86,7 @@ export function drawMoment(): void {
       ? 'Pick ' + stand(m.pictures[m.answer]).short
       : POWERS[m.who as 'bay'].how
     : words(m, d).replaceAll('*', '');
-  const html = (asking ? offer(m, d) : '') + '<i class="run"></i>';
+  const html = (asking || m.kind === 'grace' ? offer(m, d.hand) : '') + '<i class="run"></i>';
   if (box.ariaLabel !== label) box.ariaLabel = label;
   if (box.dataset.h !== html) {
     const focus = box.contains(document.activeElement);
@@ -103,7 +104,7 @@ export function drawMoment(): void {
 export function wireMoment(after: (ok: boolean) => void): void {
   const respond = (e: MouseEvent) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-n]');
-    if (!b || b.disabled || session.day.moment?.kind !== 'offer') return;
+    if (!b || b.disabled) return;
     e.preventDefault();
     after(apply(session.day, { type: 'answer', n: Number(b.dataset.n) }));
   };

@@ -7,40 +7,40 @@ import { DAYS } from '../src/story/days';
 // between requests to exercise the drill and Vane's fallback.
 function oblige(d: Day) {
   const m = d.moment;
-  if (m?.kind === 'grace') for (const id of d.board) apply(d, { id, type: tell(d, id).next < 0 ? 'short' : 'buy' });
+  if (m?.kind === 'grace') apply(d, { type: 'answer', n: 0 });
   if (!m) for (const id of d.board) apply(d, { id, type: 'buy' });
   if (!m || d.t < m.from + 1) return;
   const id = m.targets[0];
-  if (m.kind === 'race') apply(d, { id, type: d.pos[id]?.dir === 1 ? 'short' : 'buy' });
+  if (m.kind === 'race') apply(d, { id, type: tell(d, id).next === 1 ? 'short' : 'buy' });
   if (m.kind === 'says') apply(d, { id, type: m.dir === 1 ? 'buy' : 'short' });
   if (m.kind === 'drill') for (const id of d.board) apply(d, { id, type: 'cash' });
   if (m.kind === 'offer') apply(d, { type: 'answer', n: m.answer });
 }
 
 describe('the score as played', () => {
-  it('introduces the seven performers in order, with room to see their first cue alone', () => {
+  it('introduces eight stalls, keeping seats stable and giving each new stall a separate first cue', () => {
     const seen = new Set<StandId>();
-    for (const day of DAYS) {
+    for (const [i, day] of DAYS.entries()) {
+      expect(day.board).toEqual(
+        ['harbour', 'candle', 'lemon', 'land', 'miracle', 'lifeboat', 'machine', 'auction'].slice(
+          0,
+          [4, 5, 6, 6, 7, 8, 8, 8, 8, 8][i],
+        ),
+      );
       const starts = day.setup.plans.slice().sort((a, b) => a.at - b.at);
       for (const p of starts) {
         if (seen.has(p.id)) continue;
-        if (p.id === 'machine') {
-          expect(
-            starts
-              .slice(0, 2)
-              .map((s) => s.id)
-              .sort(),
-          ).toEqual(['harbour', 'machine']);
-          expect(p.at).toBe(starts[0].at);
-          expect(starts[2].at - p.at).toBeGreaterThanOrEqual(6.2);
-        } else if (p.id !== 'candle') {
-          expect(p).toBe(starts[0]);
-          expect(starts[1].at * 10 - p.at * 10).toBeGreaterThanOrEqual(40);
-        }
+        expect(
+          starts
+            .filter((q) => q.at === p.at)
+            .map((q) => q.id)
+            .sort(),
+        ).toEqual(p.id === 'machine' ? ['land', 'machine'] : [p.id]);
         seen.add(p.id);
       }
+      expect([...seen].sort()).toEqual([...day.board].sort());
     }
-    expect([...seen]).toEqual(['harbour', 'candle', 'lemon', 'miracle', 'lifeboat', 'land', 'machine']);
+    expect(seen.size).toBe(8);
   });
   it.each(DAYS.map((_, i) => i + 1))('day %i plays every round through, with two quiet intervals', (day) => {
     const variants = new Set<string>();
@@ -60,6 +60,8 @@ describe('the score as played', () => {
       const quiet = [0, 0],
         waves = [0, 0, 0];
       const times: Record<string, number> = {};
+      let forecast = 0;
+      let shown = 0;
       const directions: Record<string, number> = {};
       const asksMade: Record<string, number> = {};
       let shortest = Infinity;
@@ -71,6 +73,10 @@ describe('the score as played', () => {
             directions[id] = dir;
             times[id] = d.t;
           }
+        }
+        if (d.stands.harbour.n.forecast !== forecast) {
+          forecast = d.stands.harbour.n.forecast;
+          shown = d.t;
         }
         const foe = d.moment?.kind === 'foe' ? d.moment : null;
         const lawyer = d.stands.lemon;
@@ -98,8 +104,11 @@ describe('the score as played', () => {
             continue;
           }
           if (Math.sign(m.base) !== directions[m.id]) throw Error(m.key + ' wrong at ' + d.t);
-          shortest = Math.min(shortest, d.t - times[m.id]);
-          if (m.key.endsWith(':tide') && !d.stands.harbour.n.len) ends.push('harbour');
+          if (m.key.endsWith(':breath')) {
+            expect(forecast).toBe(Math.sign(m.base));
+            shortest = Math.min(shortest, d.t - shown);
+          } else shortest = Math.min(shortest, d.t - times[m.id]);
+          if ((m.key.endsWith(':breath') || m.key.endsWith(':tide')) && !d.stands.harbour.n.len) ends.push('harbour');
         }
         for (const e of d.events.splice(0)) {
           if (e.type === 'start' || (e.type === 'beat' && e.what === 'stops')) starts.push(e.id + ' ' + d.t);
@@ -113,7 +122,7 @@ describe('the score as played', () => {
       expect(starts.sort()).toEqual(setup.plans.map((p) => p.id + ' ' + p.at).sort());
       expect(ends.sort()).toEqual(setup.plans.map((p) => p.id).sort());
       expect(d.board.every((id) => !tell(d, id).next)).toBe(true);
-      expect(quiet).toEqual(setup.lulls.map(([a, b]) => (b - a) * 10));
+      expect(quiet).toEqual(setup.lulls.map(([a, b]) => Math.round((b - a) * 10)));
       expect(Math.min(...quiet)).toBeGreaterThanOrEqual(50);
       expect(Math.min(...waves)).toBeGreaterThan(0);
       if (day >= 8) expect(waves[2]).toBeGreaterThanOrEqual(4);
@@ -135,7 +144,7 @@ describe('the score as played', () => {
         { id: 'machine', at: 16, s: { copy: 'harbour' } },
         { id: 'land', at: 7 },
         { id: 'harbour', at: 16 },
-        { id: 'miracle', at: 12 },
+        { id: 'miracle', at: 17.5 },
         { id: 'lemon', at: 18.1 },
         { id: 'lifeboat', at: 12 },
         { id: 'candle', at: 2, n: { leanAt: 4 } },

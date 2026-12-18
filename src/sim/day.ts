@@ -11,6 +11,7 @@
  *
  * How a stall behaves is in stalls.ts, and what people want from you is in missions.ts.
  */
+import { newDesk, bankBonus, settleDesk } from './desk';
 import { DEALS, RAIL_GAP, MIRACLE_BUILD, TUNING, type StandId } from './content';
 import { answer, arrange, friend, gift, noticed, settleJobs, stepMissions } from './missions';
 import { rnd } from './rng';
@@ -26,7 +27,7 @@ export type * from './types';
 export const STANDARD_DAY: DaySetup = {
   seconds: 110,
   chips: TUNING.chips,
-  board: ['harbour', 'candle', 'lemon', 'miracle', 'lifeboat', 'land', 'machine'],
+  board: ['harbour', 'candle', 'lemon', 'miracle', 'lifeboat', 'land', 'machine', 'auction'],
   deals: {},
   gifts: [],
   plans: [1, 40, 78].flatMap(
@@ -41,6 +42,7 @@ export const STANDARD_DAY: DaySetup = {
         { at: at + 7, id: 'lifeboat' },
         { at: at + 9, id: 'miracle' },
         { at: at + 13, id: 'lemon' },
+        { at: at + 12, id: 'auction' },
       ] as Plan[],
   ),
   lulls: [
@@ -60,6 +62,7 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
   const playable = setup.plans.filter((p) => setup.board.includes(p.id) && p.at + duration(p) <= setup.seconds + 1e-8);
   const d: Day = {
     setup,
+    desk: newDesk(),
     rng: seed | 0,
     side: { rng: (seed * 31 + 7) | 0 },
     phase: 'morning',
@@ -141,7 +144,9 @@ export function apply(d: Day, c: Command): boolean {
     if (friend(d, 'pip')) gift(d, 'pip', 2);
     return true;
   }
+  if (c.type === 'take' || c.type === 'double') return bankBonus(d, c.type);
   if (c.type === 'answer') return answer(d, c);
+  if (!('id' in c)) return false;
   const { id } = c;
   if (!open(d, id)) return false;
   const old = d.pos[id]?.dir;
@@ -171,6 +176,7 @@ function closingBell(d: Day): void {
     d.net[id] = (d.net[id] ?? 0) + real;
     d.events.push({ type: 'gift', who: DEALS[is!].by, n: real, id });
   }
+  settleDesk(d);
   d.phase = 'done';
   d.wealth.push(d.hand);
   d.events.push({ type: 'bell' });
@@ -184,8 +190,9 @@ export function duration(p: Plan) {
   switch (p.id) {
     case 'harbour':
       return TUNING.warn + 3.6;
+    case 'auction':
     case 'miracle':
-      return TUNING.gather + MIRACLE_BUILD + TUNING.warn;
+      return MIRACLE_BUILD + TUNING.warn;
     case 'lemon':
       return TUNING.gather + 1.4;
     case 'lifeboat':
@@ -203,7 +210,7 @@ export function duration(p: Plan) {
         case 'harbour':
           return TUNING.warn + 3.6;
         case 'miracle':
-          return TUNING.gather + MIRACLE_BUILD;
+          return MIRACLE_BUILD + TUNING.warn;
         case 'lemon':
           return TUNING.gather + 1.4;
         default:
@@ -218,8 +225,14 @@ const hands: Hands = {
   },
 };
 function start(d: Day, s: Stand, plan: Plan) {
+  // A quiet order can hedge a lawsuit, but cannot buy the next show in advance.
+  if (d.setup.fresh && d.pos[s.id] && !d.finished.includes(s.id) && !exposed(d, s.id)) {
+    delete d.pos[s.id];
+    d.events.push({ type: 'closed', id: s.id });
+  }
   if (s.id === 'harbour') {
-    stopAndLook(d, s, (plan.n?.dir ?? -s.n.dir) as Dir);
+    s.n.surge = plan.n?.surge ?? (plan.n?.breath ? (rnd(d) < 0.5 ? 1 : -1) : 0);
+    stopAndLook(d, s, (plan.n?.dir ?? (s.n.surge ? (rnd(d) < 0.5 ? 1 : -1) : -s.n.dir)) as Dir);
     return;
   }
   s.n = { ...plan.n };
