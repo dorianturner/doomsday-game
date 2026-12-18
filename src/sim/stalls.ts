@@ -52,7 +52,6 @@ export function intervene(d: Day, s: Stand, base: number, what: string) {
 }
 
 export function stopAndLook(d: Day, s: Stand, next: Dir) {
-  s.n.forecast = 0;
   s.n.still = afterTicks(d, WARN);
   s.n.next = next;
   s.rounds++;
@@ -69,19 +68,8 @@ export function stepHarbour(d: Day, s: Stand) {
     beat(d, s, 'tide', s.n.dir as Dir);
   } else if (s.n.len) {
     const elapsed = d.t - s.n.at;
-    const flow = s.n.surge ? 2.6 : s.n.len;
-    if (elapsed <= flow + 1e-8)
-      move(d, s, 2 * s.n.dir * (smooth(elapsed / flow) - smooth((elapsed - TICK) / flow)), 'tide');
-    if (s.n.surge && !s.n.forecast && elapsed >= 1 - 1e-8) {
-      s.n.forecast = s.n.surge;
-      beat(d, s, 'cheeks');
-    }
+    move(d, s, 2 * s.n.dir * (smooth(elapsed / s.n.len) - smooth((elapsed - TICK) / s.n.len)), 'tide');
     if (elapsed >= s.n.len - 1e-8) {
-      if (s.n.forecast) {
-        move(d, s, 2 * s.n.forecast, 'breath');
-        beat(d, s, s.n.forecast > 0 ? 'gulp' : 'sneeze', s.n.forecast as Dir);
-        s.n.forecast = 0;
-      }
       s.n.len = 0;
       d.finished.push(s.id);
     }
@@ -386,15 +374,6 @@ export function tell(d: Day, id: StandId): Told {
   if (id !== 'harbour') return STALLS[id].tell(d, s);
   const still = s.n.still > 0;
   const moving = !!s.n.len;
-  if (s.n.forecast) {
-    const last = d.t - s.n.at >= 2.6 - 1e-8;
-    return {
-      clue: (last ? 'Now: ' : 'Coming: ') + (s.n.forecast > 0 ? 'gulp' : 'sneeze'),
-      next: (last ? s.n.forecast : s.n.dir) as Dir,
-      ask: true,
-      strain: height(d, s),
-    };
-  }
   return {
     clue: still
       ? 'Stopped, and looking ' + (s.n.next > 0 ? 'up' : 'down')

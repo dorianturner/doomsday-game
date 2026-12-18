@@ -1,3 +1,4 @@
+import { DEMO_SPEED } from '../ui/clock';
 import { drawOn, x, li, BO, K } from '../ui/ink';
 import { magsPortrait } from '../ui/scene';
 import { illustrate } from '../ui/pit-scene';
@@ -63,15 +64,7 @@ const demo = (name: string, plan: Partial<Plan>, end: number, start = 0, source?
 });
 const candle = { n: { wax: 4, leanAt: 3 } };
 const rehearsals: Record<StandId, Lesson[]> = {
-  harbour: [
-    demo('Rise', { n: { dir: 1 } }, 6.8),
-    demo('Fall', { n: { dir: -1 } }, 6.8),
-    ...[1, -1].flatMap((dir) =>
-      [1, -1].map((surge) =>
-        demo((dir > 0 ? 'Rise' : 'Fall') + (surge > 0 ? ' · gulp' : ' · sneeze'), { n: { dir, surge } }, 7),
-      ),
-    ),
-  ],
+  harbour: [demo('Rise', { n: { dir: 1 } }, 6.8), demo('Fall', { n: { dir: -1 } }, 6.8)],
   candle: [
     demo('Burning', { n: { wax: 4 } }, 6.6),
     demo('Draught', candle, 7.5, 3),
@@ -161,7 +154,7 @@ export function lesson(dt: number) {
   const portrait = $<HTMLCanvasElement>('#book .teacher canvas');
   if (!portrait) return;
   time += dt;
-  owed += dt;
+  owed += dt * DEMO_SPEED;
   if (dt && owed < 0.05) return;
   const ticks = Math.floor(owed * 10);
   owed -= ticks / 10;

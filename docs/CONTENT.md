@@ -20,7 +20,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 
 > **Would you mind Gerald for me? He’s a cat. Trade wherever he sits.**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +2 per 5s. Completion fee 10 chips before stacking.
+- Task: **Trade where the cat sits.** Info: 20s total · +1 per 5s. Completion fee 6 chips before stacking.
 - Accept: Lovely. He likes the company. / Refuse: Never mind. I’ll put him in the oven. It’s off.
 - Paper: **Cat ‘had a nice time’** / **Cat came home cold**
 
@@ -94,7 +94,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 
 > **When the eye says *PAUSE*, leave your trades alone.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Completion fee 13 chips before stacking.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Completion fee 8 chips before stacking.
 - Accept: I’ll put it in the minutes. I *am* the minutes. / Refuse: Then I’ll stand in front of it.
 - Paper: **Thing in bay sees nothing wrong** / **Thing in bay ‘saw that’**
 
@@ -633,12 +633,10 @@ Older fixed terms
 `stand:harbour`
 
 > Mags — Watch the eyes.
-Eyes first. Switch at the full ring.
+Eyes up? Buy. Eyes down? Short.
 
 - Eyes up: Water drains. Buy
 - Eyes down: Houses flood. Short
-- Up arrow: Buy for the last gulp
-- Down arrow: Short for the sneeze
 
 ### [Draft] Candle & Robe, sold by Brother Wick
 `stand:candle`
@@ -725,7 +723,7 @@ Hammer up? Follow the final paddle.
 - mags: Smoke! Switch straight to *Short* at Candles.
 - mags: Your turn. I’m having a biscuit.
 - Clients: hoshino, pellow
-- Stalls: harbour, candle, lemon, land
+- Stalls: harbour, candle, lemon
 
 ### [Draft] It sat up
 `day:2`

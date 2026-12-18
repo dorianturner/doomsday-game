@@ -6,11 +6,11 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 ## The pit
 
-**Eight stalls.** The picture is always true. Four open on day one and the ring is full on day six.
+**Eight stalls.** The picture is always true. Three open on day one and the ring is full on day six.
 
 | Stall           | What it does                                                                                                                                                                  | What you watch                                                                                                                            |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Harbour** | The tide pays gradually. A final gulp or sneeze can reverse it. | Read the eyes for the tide, then the arrow. Switch as its ring closes. |
+| **Harbour** | The tide rises and falls in turn. | When the gulls land, look at the eyes. Buy for up, Short for down. |
 | **Candles**     | Climbs, fastest at the end, until it burns down. Then it slides until somebody finds a match                                                                                  | Leaning is only a draught. Sinking, red and smoking, means it's going out                                                                 |
 | **Lemonade**    | Pip holds something up, and then does it. One thing, one jump, two chips each way                                                                                   | A paintbrush is up. A lawyer is up, and whoever he's pointing at goes down. A FREE sign is down                                           |
 | **Miracles** | One performance, paid once | Compare the doves with the number Barry promised. More is good, fewer is bad. |
@@ -38,7 +38,7 @@ These are base chips for a Buy. A Short reverses the sign. For a gradual move yo
 
 | Stall | Movement |
 | --- | --- |
-| Harbour | ±2 over 2.6 seconds followed by a ±2 jump. The two teaching tides pay ±2 over 3.6 seconds without a jump. |
+| Harbour | ±2 over 3.6 seconds after a 2.6 second look. |
 | Candles | Burn +3, draught clears +1, extinction −4, slide −1, match +2 |
 | Lemonade | Brush +2, lawyer +2 and target −2, FREE −2 |
 | Miracles | Two seconds for the promise, 2.6 to compare, then ±3 |

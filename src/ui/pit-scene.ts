@@ -131,23 +131,7 @@ const PROPS: Record<StandId, Draw> = {
     wave(-128, sea, 252, t * 1.4 * still, '#a9ece0', 5);
     x.restore();
     // Still, and about to say which way it's going. You can always see that, however deep it is.
-    if (stopped || p.n.forecast) eyes();
-    if (p.n.forecast) {
-      const u = clamp((p.now - p.n.at - 1) / 2.6);
-      for (const side of [-1, 1]) el(cx + side * 28, top + 64, 9 + 11 * u, 9 + 10 * u, SEA);
-      const dir = p.n.forecast;
-      x.save();
-      x.translate(80, -136);
-      el(0, 0, 34, 34, K);
-      x.beginPath();
-      x.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + TAU * clamp((u * 2.6) / 1.6));
-      x.strokeStyle = u >= 1.6 / 2.6 ? BO : SOON;
-      x.lineWidth = 5;
-      x.stroke();
-      x.scale(1, dir);
-      pa('M-19 0L0 -20L19 0H8V18H-8V0Z', dir > 0 ? GAIN : LOSS);
-      x.restore();
-    }
+    if (stopped) eyes();
   },
 
   candle(p, t, face) {

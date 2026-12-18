@@ -24,7 +24,7 @@ describe('the score as played', () => {
       expect(day.board).toEqual(
         ['harbour', 'candle', 'lemon', 'land', 'miracle', 'lifeboat', 'machine', 'auction'].slice(
           0,
-          [4, 5, 6, 6, 7, 8, 8, 8, 8, 8][i],
+          [3, 5, 6, 6, 7, 8, 8, 8, 8, 8][i],
         ),
       );
       const starts = day.setup.plans.slice().sort((a, b) => a.at - b.at);
@@ -60,8 +60,7 @@ describe('the score as played', () => {
       const quiet = [0, 0],
         waves = [0, 0, 0];
       const times: Record<string, number> = {};
-      let forecast = 0;
-      let shown = 0;
+      let tide = -1;
       const directions: Record<string, number> = {};
       const asksMade: Record<string, number> = {};
       let shortest = Infinity;
@@ -73,10 +72,6 @@ describe('the score as played', () => {
             directions[id] = dir;
             times[id] = d.t;
           }
-        }
-        if (d.stands.harbour.n.forecast !== forecast) {
-          forecast = d.stands.harbour.n.forecast;
-          shown = d.t;
         }
         const foe = d.moment?.kind === 'foe' ? d.moment : null;
         const lawyer = d.stands.lemon;
@@ -104,16 +99,20 @@ describe('the score as played', () => {
             continue;
           }
           if (Math.sign(m.base) !== directions[m.id]) throw Error(m.key + ' wrong at ' + d.t);
-          if (m.key.endsWith(':breath')) {
-            expect(forecast).toBe(Math.sign(m.base));
-            shortest = Math.min(shortest, d.t - shown);
-          } else shortest = Math.min(shortest, d.t - times[m.id]);
-          if ((m.key.endsWith(':breath') || m.key.endsWith(':tide')) && !d.stands.harbour.n.len) ends.push('harbour');
+          shortest = Math.min(shortest, d.t - times[m.id]);
+          if (m.id === 'harbour') {
+            expect(m.key.endsWith(':tide')).toBe(true);
+            if (!d.stands.harbour.n.len) ends.push('harbour');
+          }
         }
         for (const e of d.events.splice(0)) {
           if (e.type === 'start' || (e.type === 'beat' && e.what === 'stops')) starts.push(e.id + ' ' + d.t);
           if (e.type === 'settle' && (e.id !== 'candle' || e.why === 'good')) ends.push(e.id);
           if (e.type === 'moment') asksMade[e.m.kind] = (asksMade[e.m.kind] ?? 0) + 1;
+          if (e.type === 'beat' && e.id === 'harbour' && e.what === 'tide') {
+            tide = -tide;
+            expect(e.dir).toBe(tide);
+          }
           if (e.type === 'beat') contents.push(e.what + e.dir);
         }
       }

@@ -6,7 +6,7 @@ const wave =
   (id: StandId) =>
   (...times: number[]): Plan[] =>
     times.map((at) => ({ id, at }));
-const tide = (...times: number[]): Plan[] => times.map((at) => ({ id: 'harbour', at, n: { breath: 1 } })),
+const tide = wave('harbour'),
   lot = wave('auction'),
   pip = wave('lemon'),
   boat = wave('lifeboat'),
@@ -19,10 +19,10 @@ export const scores: Plan[][] = [
     { at: 0.1, id: 'harbour', n: { dir: 1 } },
     { at: 6.3, id: 'harbour', n: { dir: -1 } },
     wick(7, 0, 5),
-    ...pip(16, 38, 77),
-    ...rail(21, 51),
-    ...tide(42.4, 48.6, 54.8, 61, 67.2, 83.8),
+    ...pip(16, 38, 56, 77),
+    ...tide(21, 42.4, 48.6, 54.8, 61, 67.2, 83.8),
     wick(26, 0, 6),
+    wick(50.2, 0, 5),
     wick(73.4, 0, 5),
   ],
   [
@@ -31,7 +31,7 @@ export const scores: Plan[][] = [
     act(60),
     ...pip(61),
     wick(5),
-    wick(30, 4),
+    wick(32, 4),
     wick(64),
     ...rail(4.1, 72),
     ...tide(17, 23.2, 29.4, 43, 49.2, 55.4, 68, 83.8),
@@ -210,7 +210,7 @@ export const scores: Plan[][] = [
     ...tide(7, 20, 28, 34.2, 66, 72.2),
     wick(3, 4),
     ...pip(12, 23),
-    act(15),
+    act(16.1),
     act(39),
     ...rail(42),
     ...tide(45, 57.2),

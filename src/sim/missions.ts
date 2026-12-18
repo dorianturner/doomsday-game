@@ -116,7 +116,7 @@ function copyWindow(d: Day, id: StandId) {
     case 'lemon':
       return s.phase === 'gather' ? s.since + TUNING.gather + s.n.wait - d.t : 0;
     case 'harbour':
-      return s.n.still ? s.n.still + (s.n.surge ? 2.6 : 3.6) - d.t : 0;
+      return s.n.still ? s.n.still + 3.6 - d.t : 0;
     default:
       return 0;
   }
