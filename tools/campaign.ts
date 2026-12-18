@@ -14,13 +14,12 @@ import {
   proposals,
   ring,
   setupFor,
-  visitPower,
   visitsToday,
   whoRunsGrimble,
   type Promise_,
 } from '../src/story/campaign';
 import { TICKETS, buyIn } from '../src/story/money';
-import { ORDER } from '../src/story/powers';
+
 import { PLAYERS, play, quantiles, type Player } from './bots';
 
 const runs = Number(process.argv[2] ?? 120);
@@ -98,9 +97,7 @@ for (const [name, way] of Object.entries(WAYS)) {
         else nights[c.tickets.length - 1].push(c.day);
       b.push(c.bank + TICKETS.slice(0, c.tickets.length).reduce((s, t) => s + t, 0));
       if (!way.plain && !isLastDay(c)) {
-        const who = ORDER[(i + c.day) % 4];
-        visitPower(c, who);
-        const offer = proposals(c)[who][(i >> 2) % 2];
+        const offer = proposals(c)[(i + c.day) % 4];
         if (offer) ring(c, offer);
       }
     } while (nextDay(c));

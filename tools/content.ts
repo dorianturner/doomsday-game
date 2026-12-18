@@ -1,6 +1,6 @@
 /** Writes every word a player can read into docs/CONTENT.md, so it can be reviewed like a script. Run `npm run content`. */
 import { writeFileSync } from 'node:fs';
-import { DEALS, STANDS, dealsOf, type Owner } from '../src/sim/content';
+import { CONTRACTS, BAY_TERMS, DEALS, STANDS, dealsOf, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
 import { pays, newCampaign } from '../src/story/campaign';
@@ -58,7 +58,7 @@ for (const id of ORDER) {
   head(`power:${id}`, `${P.name}: ${P.who}`);
   for (const broken of [0, 1]) p('> ' + verdict(id, { chips: 80, kept: 2, broken }));
   p(
-    'Examples — ' +
+    'Older saves only — ' +
       dealsOf(id)
         .flatMap((k) => EXAMPLES[k].map((example) => example.label))
         .join(', '),
@@ -70,6 +70,9 @@ for (const id of ORDER) {
   p(`- Yes: ${P.yes} / No: ${P.no}`);
   for (const t of P.calls) p(`- On the phone: ${t.join(' / ')}`);
   p(`- Front page: ${P.tomorrow}. Task: **${P.task}.** ${P.how}. News: **${P.done}**`);
+  for (const [by, name, good, cost] of Object.values(CONTRACTS)) if (by === id) p(`- **${name}** ${good} ${cost}`);
+  if (id === 'bay') p(BAY_TERMS);
+  p('Older fixed terms');
   for (const k of dealsOf(id))
     p(`- Deal: **${DEALS[k].name}.** ${DEALS[k].good} ${DEALS[k].catch} Page: **${headline(k, 'harbour')}**`);
   p();
@@ -102,10 +105,10 @@ p();
 for (const [name, l] of Object.entries(TICKETED)) p(`- ${name} boards — ${l.text}`);
 const c = newCampaign(1);
 const evening = new Set<string>();
-for (const day of [1, 6, 10])
+for (const day of Array.from({ length: 10 }, (_, i) => i + 1))
   for (const tickets of [[], ['You'], ['Oswin'], ['Mags', 'Oswin'], ['You', 'Mags', 'Oswin']] as (typeof c.tickets)[])
     for (const price of [0, 1e6, null]) {
-      const offer = day === 6 ? { set: 'harbour' as const, by: 'bay' as const, hurt: null } : null;
+      const offer = day === 6 ? { by: 'bay' as const } : null;
       for (const [who, line] of Object.entries(
         afterWork(
           { ...c, day, tickets, last: offer, history: [{ day, chips: day === 10 ? 110 : 30, kept: 1, broken: 0 }] },

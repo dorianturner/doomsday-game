@@ -1,7 +1,6 @@
 /** Business at the eye. All coordinates here are derived from the measured
  * windows, including when the eye sits above the market on a phone. */
 import type { Moment } from '../sim/types';
-import { emblem } from './drawings';
 import { clock } from './clock';
 import { calm, clamp, lerp } from './dom';
 import { drawFace } from './faces';
@@ -85,14 +84,14 @@ export function watch(W: number, H: number) {
   }
   x.restore();
 }
-function pupil(m: Moment, age: number, good: boolean) {
+export function pupil(m: Pick<Moment, 'kind' | 'from' | 'at' | 'until'>, age: number, good: boolean, now = time()) {
   const toll = m.kind === 'foe',
     c = toll ? LOSS : SOON;
-  const opening = clamp((time() - m.from) / (m.at - m.from));
-  const active = time() >= m.at;
+  const opening = clamp((now - m.from) / (m.at - m.from));
+  const active = now >= m.at;
   const shut = age >= 0 ? clamp(age * (good ? 3 : 11)) : 0;
   const height =
-    (active ? 0.27 + 0.73 * clamp((m.until - time()) / (m.until - m.at)) : 0.24 + 0.76 * opening) * (1 - shut);
+    (active ? 0.27 + 0.73 * clamp((m.until - now) / (m.until - m.at)) : 0.24 + 0.76 * opening) * (1 - shut);
   x.save();
   x.scale(1, height);
   almond(118, 49, c);
@@ -109,7 +108,7 @@ function pupil(m: Moment, age: number, good: boolean) {
   } else if (active) write('PAUSE', 0, 14, 46, BO, K);
 }
 
-function flag(X: number, Y: number, angle: number) {
+export function flag(X: number, Y: number, angle: number) {
   x.save();
   x.translate(X, Y);
   x.rotate(angle);
@@ -134,7 +133,7 @@ function prayer(meet: number) {
     x.restore();
   }
 }
-function sign(label: string, X: number, Y: number, c: string) {
+export function sign(label: string, X: number, Y: number, c: string) {
   x.save();
   x.translate(X, Y);
   x.rotate(-0.06);
@@ -217,18 +216,15 @@ export function visitor(t: number): boolean {
         prayer(calm ? 1 : clamp(age * 4));
         write('AMEN', 0, 47, 44, BO, K);
       } else {
-        for (let i = 0; i < 3; i++) {
-          const id = m.pictures[i];
-          x.save();
-          x.translate(-32 + 67 * i, 6);
-          const pane = 'M-27 31V-8Q-27 -30 0 -46Q27 -30 27 -8V31Z';
-          pa(pane, K);
-          li(pane, id ? SOON : OWN.church, 5);
-          if (id) emblem(id, 0, 0, 50);
-          else li('M0 -32V30M-24 -3H24', OWN.church, 4);
-          x.restore();
-        }
+        const now = view.pit[0].now;
+        const turn = clamp((now - m.at) / (m.until - m.at));
+        plate(t, turn, m.done, age);
       }
+    }
+    if (m.kind === 'race' && age < 0) {
+      const dir = m.dir;
+      sign(dir ? (dir > 0 ? 'BUY' : 'SHORT') : '?', 84, 0, dir ? (dir > 0 ? GAIN : LOSS) : SOON);
+      write('3', -80, 15, 44, SOON, K);
     }
     if (m.kind === 'drill') {
       if (good) {
@@ -358,13 +354,6 @@ export function business(p: PitStand, half: number, up: number, t: number) {
   if (view.visit?.kind === 'drill' && p.dir) flag(-half + 24, up + 70, 0.1 * Math.sin(t * 12));
   const reaction = result();
   const end = reaction?.m.targets.includes(p.id) ? reaction : null;
-  if (view.visit?.kind === 'grace' && view.visit.pictures.includes(p.id)) {
-    el(0, up + 16, 38, 9, SOON);
-    el(0, up + 16, 30, 5, K);
-  }
-  if (p.mark?.kind === 'race')
-    for (let i = 0; i < 8; i++)
-      for (let j = 0; j < 2; j++) bx(-half + 6 + i * 9, -26 + j * 9, 9, 9, (i + j) % 2 ? K : BO);
   if (p.mark?.kind === 'foe' || end?.m.kind === 'foe') {
     const who = p.mark?.who ?? end?.m.who;
     if (who === 'pellow' && end && !end.good) {
@@ -418,4 +407,18 @@ export function shell() {
   x.strokeStyle = LOSS;
   x.stroke();
   x.restore();
+}
+
+export function plate(t: number, turn: number, count: number, age = -1) {
+  x.save();
+  x.translate(103, 39);
+  x.scale(0.53, 0.53);
+  drawFace('bishop', { t, swell: 1, look: 110 - 230 * turn, talk: 0, mood: age >= 0 ? -1 : 0.4 - turn });
+  x.restore();
+  el(0, 28, 70, 17, K);
+  pa('M-67 25Q0 84 67 25Z', OWN.church);
+  el(0, 24, 66, 10, BO);
+  for (let i = 0; i < count; i++) chip(((i % 3) - 1) * 31, 22 - 8 * Math.floor(i / 3), 17, 6);
+  write(age >= 0 ? 'CAUGHT' : '+' + count, 0, -13, 42, turn ? SOON : BO, K);
+  if (turn) write('!', 70, -24, 44, LOSS, K);
 }

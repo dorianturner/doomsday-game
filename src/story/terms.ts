@@ -4,28 +4,29 @@ import type { ClientId, Job } from '../sim/types';
 
 /** What to do, in one line. */
 export const TASK: Record<ClientId, string> = {
-  pellow: 'Hold a position by the cat',
-  hoshino: 'Don’t trade while the eye is open',
-  pip: 'Follow Pip’s tip as the stall lights up',
-  crumb: 'Win on three different stalls',
-  thrupp: 'At the whistle, Out of everything',
-  vane: 'Get in before Vane’s hat lands',
+  pellow: 'Trade where the cat sits',
+  hoshino: 'PAUSE means hands off for 3s',
+  pip: 'Copy Pip’s sign',
+  crumb: 'Tap the plate before he turns',
+  thrupp: 'Whistle? Press Out everywhere',
+  vane: 'Let him copy a loser. Switch.',
 };
 export function detail(who: ClientId, stalls: number): string {
   const { need, tries, secs } = MISSIONS[who];
   const extra = instalment(stalls);
   switch (who) {
     case 'pellow':
-      return `${need}s in all. +${extra} every 5s with him`;
+      return `${need}s total · +${extra} per 5s`;
     case 'hoshino':
-      return `${secs}s. Double wins. One retry`;
+      return `No Buy, Short or Out · Wins ×2 · 1 retry`;
     case 'crumb':
-      return `${secs}s. +${extra} per new window`;
+      return `${need} of ${tries} · 1 → 13 in ${secs}s`;
     case 'thrupp':
-      return `${secs}s. One retry. +${extra} per live exit`;
-    case 'pip':
+      return `${secs}s · +${extra} per live exit · 1 retry`;
     case 'vane':
-      return `${need} of ${tries}. ${secs}s each. +${extra} for each success`;
+      return '3 of 5 · He loses +3 · He wins −3';
+    case 'pip':
+      return `${need} of ${tries} · ${secs}s · +${extra} each`;
   }
 }
 /** How far through it you are. */

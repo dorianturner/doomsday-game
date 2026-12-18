@@ -11,7 +11,7 @@ import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, session } from '../app/session';
 import { stand, type ClientId, type Power } from '../sim/content';
-import { bankDay, isLastDay, nextTicket, onSale } from '../story/campaign';
+import { bankDay, isLastDay, nextTicket } from '../story/campaign';
 import { office } from './office';
 import { client } from '../story/clients';
 import { POWERS } from '../story/powers';
@@ -234,10 +234,9 @@ function frame(now: number, most: number): void {
   Object.assign(view.count, {
     chips: now,
     most: Math.max(most, now, 1),
-    // Nobody's heard of the ship until it's in.
-    line: onSale(c) ? line : null,
+    line,
     label: price ? `${which} ${money(price)}` : '',
-    cols: clamp(Math.ceil(Math.max(onSale(c) ? (line ?? 0) : 0, most) / (narrow ? 30 : 26)), 1, narrow ? 4 : 7),
+    cols: clamp(Math.ceil(Math.max(line ?? 0, most) / (narrow ? 30 : 26)), 1, narrow ? 4 : 7),
     released: now,
     air: [],
   });

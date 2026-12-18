@@ -242,6 +242,18 @@ export const VOICES: Record<string, Voice> = {
     loud: 0.42,
     breath: 2,
   },
+  auction: {
+    wave: 'triangle',
+    pitch: 215,
+    wander: 4,
+    bend: 1.3,
+    long: 0.055,
+    gap: 0.08,
+    mouth: 990,
+    tight: 2,
+    loud: 0.44,
+    breath: 4,
+  },
   land: {
     wave: 'triangle',
     pitch: 270,

@@ -100,6 +100,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     if (!midway && (await p.$('#take'))) errors.push(`${name}: ${id} had a contract out before saying hello`);
     for (let i = 0; i < 8 && !(await p.$('#take')); i++) await p.click('#more');
     await pass(p, 1);
+    if (!(await p.$(`canvas[data-film="${id}"]`))) errors.push(name + ' missing mission demo for ' + id);
     if (picture) await look(`client-${id}`);
     const choices = await ev<number>("document.querySelectorAll('.stamps button').length");
     if (choices !== 2) errors.push(`${name}: ${id} gives you ${choices} choices`);
@@ -151,6 +152,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 0.5);
   if (!(await p.$('.paper'))) errors.push(`${name}: the paper did not reopen`);
   await p.click('#down');
+  if ((await p.textContent('.bell-title')) !== 'RING THE BELL') errors.push(name + ' missing bell prompt');
   await look('bell');
   await p.click('#bell');
   await pass(p, 1);
@@ -158,6 +160,15 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   const read = await ev<number>(`${D}.t`);
   await pass(p, 2);
   if (read !== (await ev<number>(`${D}.t`))) errors.push(`${name}: the pit didn't wait for you to read`);
+  const demo = p.locator('.book.one .demo');
+  await p.click('.replay button:first-child');
+  if ((await p.textContent('.folio')) !== '6 / 6') errors.push(name + ' Harbour examples did not wrap');
+  await p.click('.replay button:last-child');
+  if ((await p.textContent('.folio')) !== '1 / 6' || (await demo.getAttribute('data-action')) !== 'buy')
+    errors.push(name + ' missing first Buy cue');
+  await p.click('.replay button:nth-of-type(2)');
+  await pass(p, 2);
+  if (read !== (await ev<number>(`${D}.t`))) errors.push(name + ' replay moved the market');
   await readCard();
   await until(`!!game.session.director.blocked`);
   await look('tutorial');
@@ -199,26 +210,16 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await look('after-hours');
   await pass(p, 1);
   await expectScene('evening');
-  await look('doors');
-  await p.click('#door-bay');
-  await look('doors-sure');
-  await p.click('#back');
-  await p.click('#door-council');
-  await p.click('#enter');
+  await look('offers');
+  if ((await ev<number>("document.querySelectorAll('.indenture').length")) !== 4) errors.push(name + ' missing offers');
+  await p.click('#pick-council');
+  await pass(p, 0.3);
+  await look('signed');
   await pass(p, 1);
   await look('council-talk');
-  // Once you're in, you're in, even if you leave the game.
-  await reload();
-  await p.click('#new');
-  await p.click('#carry');
-  await pass(p, 1);
-  if ((await ev<number>("document.querySelectorAll('.front').length")) !== 2)
-    errors.push(`${name}: you can get back out`);
-  await look('council-fronts');
-  await p.click('.front:nth-child(2)');
-  await pass(p, 1);
-  await look('council-done');
-
+  if ((await ev<number>('game.session.campaign.contracts.length')) !== 1) errors.push(name + ' failed to sign');
+  await p.click('#hurry');
+  await expectScene('office');
   // Your story waits for you, and a day picked from the menu never touches it.
   await reload();
   await p.click('#pick');
@@ -232,7 +233,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 1);
   await expectScene('office');
   if ((await ev<number>('game.session.campaign.bank')) !== bank) errors.push(`${name}: the sample day spent my money`);
-  if (await p.$('.door:not(:disabled)')) errors.push(`${name}: reloading gives you a second evening`);
+  if (await p.$('.indenture:not(:disabled)')) errors.push(`${name}: reloading gives you a second evening`);
   await p.click('#talk-mags');
   await pass(p, 0.6);
   await look('office');
@@ -328,7 +329,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
         await look(`pit-${k}`);
       }
   }
-  if (await ev<boolean>(`document.querySelectorAll('.acts button').length!==21`))
+  if (await ev<boolean>(`document.querySelectorAll('.acts button').length!==24`))
     errors.push(`${name}: missing controls`);
   await noMoney();
   await pass(p, 2.2);
@@ -362,7 +363,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#dusk');
   await pass(p, 0.5);
   await expectScene('evening');
-  await look('doors-day-six');
+  await look('offers-day-six');
   await p.click('#light');
   await pass(p, 0.5);
   await expectScene('office');

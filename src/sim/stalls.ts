@@ -1,10 +1,10 @@
 /**
- * How each of the seven stalls behaves. One promise runs through all of them:
+ * How each of the eight stalls behaves. One promise runs through all of them:
  *
  *   Nothing changes without being seen coming, for at least TUNING.warn seconds, and what you see is always true.
  *
  * So whatever is going to happen is decided first, then shown, and only then done. What makes the pit hard is that there are
- * seven of them. day.ts decides when a round starts.
+ * eight of them. day.ts decides when a round starts.
  */
 import { MIRACLE_BUILD, PROPS, SUED, RAIL_GAP, RAIL_RUNS, TUNING, type StandId } from './content';
 import { pick, rnd } from './rng';
@@ -52,6 +52,7 @@ export function intervene(d: Day, s: Stand, base: number, what: string) {
 }
 
 export function stopAndLook(d: Day, s: Stand, next: Dir) {
+  s.n.forecast = 0;
   s.n.still = afterTicks(d, WARN);
   s.n.next = next;
   s.rounds++;
@@ -68,15 +69,26 @@ export function stepHarbour(d: Day, s: Stand) {
     beat(d, s, 'tide', s.n.dir as Dir);
   } else if (s.n.len) {
     const elapsed = d.t - s.n.at;
-    move(d, s, 2 * s.n.dir * (smooth(elapsed / s.n.len) - smooth((elapsed - TICK) / s.n.len)), 'tide');
+    const flow = s.n.surge ? 2.6 : s.n.len;
+    if (elapsed <= flow + 1e-8)
+      move(d, s, 2 * s.n.dir * (smooth(elapsed / flow) - smooth((elapsed - TICK) / flow)), 'tide');
+    if (s.n.surge && !s.n.forecast && elapsed >= 1 - 1e-8) {
+      s.n.forecast = s.n.surge;
+      beat(d, s, 'cheeks');
+    }
     if (elapsed >= s.n.len - 1e-8) {
+      if (s.n.forecast) {
+        move(d, s, 2 * s.n.forecast, 'breath');
+        beat(d, s, s.n.forecast > 0 ? 'gulp' : 'sneeze', s.n.forecast as Dir);
+        s.n.forecast = 0;
+      }
       s.n.len = 0;
       d.finished.push(s.id);
     }
   }
 }
 
-/* ---------- The other six ---------- */
+/* ---------- The other seven ---------- */
 
 const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
   candle: {
@@ -180,52 +192,52 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
   miracle: {
     begin(d, s) {
-      s.n.heaven ??= rnd(d) < 0.5 ? 1 : 0;
-      s.n.crowd ??= rnd(d) < 0.5 ? 1 : -1;
-      s.n.act = 0;
+      const better = s.n.heaven ?? (rnd(d) < 0.5 ? 1 : 0);
+      s.n.promise ??= rnd(d) < 0.5 ? 2 : better ? 1 : 3;
+      s.n.doves ??= s.n.promise + (better ? 1 : -1);
+      s.n.heaven = Number(s.n.doves > s.n.promise);
+      s.n.act = 1;
+      s.n.reveal = afterTicks(d, MIRACLE_BUILD + WARN);
     },
     live(d, s, h) {
-      if (!s.n.act) {
-        s.n.act = 1;
-        beat(d, s, 'expectation', s.n.crowd as Dir);
-        return;
-      }
       if (s.n.act === 1) {
-        const elapsed = d.t - s.since;
-        move(
-          d,
-          s,
-          2 * s.n.crowd * (smooth(elapsed / MIRACLE_BUILD) - smooth((elapsed - TICK) / MIRACLE_BUILD)),
-          'crowd',
-        );
-        if (elapsed < MIRACLE_BUILD - 1e-8) return;
-        d.finished.push(s.id);
         s.n.act = 2;
-        s.n.reveal = afterTicks(d, WARN);
         beat(d, s, 'curtain');
-        return;
       }
       if (d.t < s.n.reveal) return;
+      const dir = s.n.heaven ? 1 : -1;
+      move(d, s, dir * 3, 'reveal', dir < 0);
       d.finished.push(s.id);
-      move(d, s, s.n.heaven ? 3 : -3, 'reveal', !s.n.heaven);
-      beat(d, s, s.n.heaven ? 'miracle' : 'flop', s.n.heaven ? 1 : -1);
-      h.settle(d, s, s.n.heaven ? 'good' : 'burst');
+      beat(d, s, dir > 0 ? 'miracle' : 'flop', dir);
+      h.settle(d, s, dir > 0 ? 'good' : 'burst');
+    },
+    tell(_d, s) {
+      if (s.phase === 'gather') return { clue: 'Promised ' + s.n.promise + ' doves', next: 0, ask: false, strain: 0 };
+      if (s.phase !== 'live') return { clue: 'Having a sit down', next: 0, ask: false, strain: 0 };
+      return { clue: s.n.doves + ' doves, promised ' + s.n.promise, next: s.n.heaven ? 1 : -1, ask: true, strain: 1 };
+    },
+  },
+  auction: {
+    begin(d, s) {
+      s.n.first ??= rnd(d) < 0.5 ? 1 : -1;
+      s.n.last ??= rnd(d) < 0.5 ? 1 : -1;
+      s.n.hammer = afterTicks(d, MIRACLE_BUILD + WARN);
+    },
+    live(d, s, h) {
+      if (d.t < s.n.hammer) return;
+      const dir = s.n.last as Dir;
+      move(d, s, dir * 3, 'lot');
+      beat(d, s, 'sold', dir);
+      d.finished.push(s.id);
+      h.settle(d, s, 'end');
     },
     tell(d, s) {
-      const on = s.phase === 'gather' || s.phase === 'live';
-      if (!on) return { clue: 'Having a sit down', next: 0, ask: false, strain: 0 };
-      const reveal = s.n.act === 2;
+      const live = s.phase === 'live';
       return {
-        clue: reveal
-          ? s.n.heaven
-            ? 'Wings and a halo'
-            : 'Horns and hellfire'
-          : s.n.crowd > 0
-            ? 'Hands raised'
-            : 'Arms folded',
-        next: (reveal ? (s.n.heaven ? 1 : -1) : s.n.crowd) as Dir,
-        ask: s.phase === 'gather' || reveal,
-        strain: reveal ? 1 : s.phase === 'live' ? clamp((d.t - s.since) / MIRACLE_BUILD) : 0,
+        clue: live ? (s.n.last > 0 ? 'Up paddle' : 'Down paddle') : s.phase === 'gather' ? 'Taking bids' : 'Next lot',
+        next: live ? (s.n.last as Dir) : 0,
+        ask: live,
+        strain: live ? clamp(1 - (s.n.hammer - d.t) / WARN) : 0,
       };
     },
   },
@@ -319,6 +331,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       s.n.dir = tell(d, source).next * (s.n.flip ? -1 : 1);
     },
     live(d, s, h) {
+      if (!s.n.dir) s.n.dir = tell(d, s.s.copy as StandId).next * (s.n.flip ? -1 : 1);
       if (!d.finished.includes(s.s.copy as StandId)) return;
       move(d, s, 2 * s.n.dir, 'print');
       d.finished.push(s.id);
@@ -326,7 +339,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       h.settle(d, s, 'end');
     },
     tell(_d, s) {
-      const on = s.phase === 'gather' || s.phase === 'live';
+      const on = (s.phase === 'gather' || s.phase === 'live') && !!s.n.dir;
       return {
         clue: on ? `${s.n.flip ? 'Inverting' : 'Copying'} ${s.s.copy}` : 'Out of paper',
         next: on ? (s.n.dir as Dir) : 0,
@@ -337,7 +350,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
   },
 };
 
-/* ---------- helpers for the six ---------- */
+/* ---------- helpers ---------- */
 
 function queueUp(_d: Day, s: Stand) {
   const group = Number(s.s.queue[s.n.queueAt++] ?? 4);
@@ -353,7 +366,10 @@ function sink(d: Day, s: Stand, h: Hands, why: string): void {
 }
 /* ---------- what day.ts calls ---------- */
 
-export const gatherFor = (s: Stand): number => TUNING.gather + (s.n.wait || 0);
+export const gatherFor = (s: Stand): number =>
+  s.id === 'miracle' || s.id === 'auction' || (s.id === 'machine' && s.s.copy === 'miracle')
+    ? MIRACLE_BUILD
+    : TUNING.gather + (s.n.wait || 0);
 
 export function begin(d: Day, s: Stand): void {
   if (s.id !== 'harbour') STALLS[s.id].begin(d, s);
@@ -370,6 +386,15 @@ export function tell(d: Day, id: StandId): Told {
   if (id !== 'harbour') return STALLS[id].tell(d, s);
   const still = s.n.still > 0;
   const moving = !!s.n.len;
+  if (s.n.forecast) {
+    const last = d.t - s.n.at >= 2.6 - 1e-8;
+    return {
+      clue: (last ? 'Now: ' : 'Coming: ') + (s.n.forecast > 0 ? 'gulp' : 'sneeze'),
+      next: (last ? s.n.forecast : s.n.dir) as Dir,
+      ask: true,
+      strain: height(d, s),
+    };
+  }
   return {
     clue: still
       ? 'Stopped, and looking ' + (s.n.next > 0 ? 'up' : 'down')

@@ -6,8 +6,8 @@ import { INTRO } from '../story/tutorial';
 import { $, calm } from '../ui/dom';
 import { bookOpen, closeBook, openBook } from '../ui/book';
 import { chipIcon } from '../ui/drawings';
-import { dealRow, standCard } from '../ui/cards';
-import { DEALS, STANDS, TUNING, type DealId, type StandId } from '../sim/content';
+import { deskRows, standCard } from '../ui/cards';
+import { STANDS, TUNING, type StandId } from '../sim/content';
 import { sceneName } from '../app/flow';
 import { load } from '../app/save';
 import { session } from '../app/session';
@@ -20,16 +20,16 @@ export function showRules(): void {
   const met = c && (Object.values(c.evenings).some(Boolean) || Object.keys(c.deals).length > 0);
   openBook(`<section class="book"><header><h1>Mags’s notebook</h1><button class="go" id="shutbook">Back</button></header>
     ${teacher}<article class="card basics">${chipIcon(TUNING.chips)}<h2>Chips</h2>
-      <ul><li><b class="up">▲</b><span><b>Buy</b> if you think it’s going up.</span></li>
-      <li><b class="down">▼</b><span><b>Short</b> if you think it’s going down.</span></li>
-      <li><b>●</b><span>We share a pot. The desk cashes you out when the move ends. Pick a side again for the next one.</span></li>
-      <li><b>✓</b><span>Switch sides in one press. <b>Out</b> ends your position. Getting in is free. Press the same side twice and nothing changes.</span></li>
-      <li><b>×</b><span>Watch the × on your buttons. Hold through a warning or a move to multiply <b>wins and losses</b>. Quiet stalls don’t count.</span></li>
-      <li><b>7</b><span>From one to seven moving at once, the pot pays ${MULTIPLIERS.slice(1)
+      <ul><li><b class="up">▲</b><span>Rise · Buy</span></li>
+      <li><b class="down">▼</b><span>Fall · Short</span></li>
+      <li><b>●</b><span>Out · Leave now. Switch in one press.</span></li>
+      <li><b>↻</b><span>Trade after the cue. Quiet orders expire.</span></li>
+      <li><b>×</b><span>Live trades multiply wins and losses.</span></li>
+      <li><b>8</b><span>${MULTIPLIERS.slice(1)
         .map((n) => '×' + n)
-        .join(', ')}.</span></li></ul></article>
+        .join(' · ')}</span></li></ul></article>
     ${seen.map((s) => standCard(s.id)).join('') || '<p class="none">Each stall gets a card in here, once you’ve seen it.</p>'}
-    ${met ? `<article class="card deals"><h2>Deals</h2><p>A tide, a train or one part of an act counts once, on its first whole chip. Fractions stay with the stall, even when you’re Out. A deduction always leaves one winning chip.</p>${(Object.keys(DEALS) as DealId[]).map((k) => dealRow(k)).join('')}</article>` : ''}
+    ${met ? `<article class="card deals"><h2>Deals</h2>${deskRows(c.contracts)}</article>` : ''}
     </section>`);
   teach();
 }
@@ -51,25 +51,90 @@ export function mountRules(): void {
   });
 }
 
-const teacher = `<div class="teacher"><canvas aria-hidden="true"></canvas><div><strong>Mags</strong><p>Watch my example. Tap it to see the next one.</p></div></div>`;
+const teacher = `<div class="teacher"><canvas aria-hidden="true"></canvas><div><strong>Mags</strong><p>Pick a sign. Watch the buttons.</p></div></div>`;
 // The notebook runs its own miniature market. No ticks or random draws from the player's day.
-const rehearsals: Record<StandId, Partial<Plan>[]> = {
-  harbour: [1, -1].map((dir) => ({ n: { dir } })),
-  candle: [{ n: { leanAt: 3, wax: 4 } }],
-  lemon: ['brush', 'sign', 'suit'].map((prop) => ({ s: { prop, target: 'harbour' } })),
-  miracle: [{ n: { crowd: 1, heaven: 0 } }, { n: { crowd: -1, heaven: 1 } }],
-  lifeboat: ['324', '323', '320'].map((queue) => ({ s: { queue } })),
-  land: [{ s: { trains: '+-++' } }],
-  machine: [0, 1].map((flip) => ({ s: { copy: 'harbour' }, n: { flip } })),
+type Lesson = { name: string; plan: Partial<Plan>; start: number; end: number; source?: number };
+const demo = (name: string, plan: Partial<Plan>, end: number, start = 0, source?: number): Lesson => ({
+  name,
+  plan,
+  start,
+  end,
+  source,
+});
+const candle = { n: { wax: 4, leanAt: 3 } };
+const rehearsals: Record<StandId, Lesson[]> = {
+  harbour: [
+    demo('Rise', { n: { dir: 1 } }, 6.8),
+    demo('Fall', { n: { dir: -1 } }, 6.8),
+    ...[1, -1].flatMap((dir) =>
+      [1, -1].map((surge) =>
+        demo((dir > 0 ? 'Rise' : 'Fall') + (surge > 0 ? ' · gulp' : ' · sneeze'), { n: { dir, surge } }, 7),
+      ),
+    ),
+  ],
+  candle: [
+    demo('Burning', { n: { wax: 4 } }, 6.6),
+    demo('Draught', candle, 7.5, 3),
+    demo('Smoke', candle, 12.1, 8.5),
+    demo('Slide', candle, 14.6, 11.9),
+    demo('Match', candle, 18, 14.5),
+  ],
+  lemon: ['brush', 'sign', 'suit'].map((prop, i) =>
+    demo(['Brush', 'Free', 'Lawyer · Short Harbour'][i], { s: { prop, target: 'harbour' } }, 5),
+  ),
+  miracle: [
+    [1, 2],
+    [3, 2],
+    [2, 3],
+    [2, 1],
+  ].map(([promise, doves]) =>
+    demo(promise + ' → ' + doves + (doves === 1 ? ' dove' : ' doves'), { n: { promise, doves } }, 5.5),
+  ),
+  lifeboat: ['324', '323', '320', '233'].map((queue, i) =>
+    demo(['Too many', 'Full', 'Standing', 'Room left'][i], { s: { queue } }, i === 3 ? 4.6 : 11.6, i === 3 ? 0 : 7.3),
+  ),
+  land: ['++--', '--++', '+--+', '-++-'].map((trains) =>
+    demo(
+      trains
+        .slice(0, 2)
+        .split('')
+        .map((d) => (d === '+' ? 'In' : 'Out'))
+        .join(' · '),
+      { s: { trains } },
+      8.2,
+    ),
+  ),
+  machine: [1, -1].flatMap((source) =>
+    [0, 1].map((flip) =>
+      demo(
+        (flip ? 'Invert' : 'Copy') + (source > 0 ? ' rise' : ' fall'),
+        { s: { copy: 'harbour' }, n: { flip } },
+        7,
+        0,
+        source,
+      ),
+    ),
+  ),
+  auction: [1, -1].flatMap((first) =>
+    [1, -1].map((last) =>
+      demo((first === last ? 'Held' : 'Late bid') + (last > 0 ? ' ▲' : ' ▼'), { n: { first, last } }, 5.4),
+    ),
+  ),
 };
 function practice(id: StandId, i: number) {
+  const l = rehearsals[id][i];
   const d = createDay(53, {
     ...STANDARD_DAY,
     keith: false,
-    plans: [{ at: 0.1, id, ...rehearsals[id][i] }, ...(id === 'machine' ? [{ id: 'harbour' as const, at: 0.1 }] : [])],
+    plans: [
+      { at: 0.1, id, ...l.plan },
+      ...(l.source ? [{ id: 'harbour' as const, at: 0.1, n: { dir: l.source } }] : []),
+    ],
   });
   apply(d, { type: 'ring' });
-  step(d);
+  do step(d);
+  while (d.t < l.start);
+  d.events = [];
   return d;
 }
 let demos: { b: HTMLButtonElement; id: StandId; i: number; d: Day }[] = [];
@@ -79,14 +144,17 @@ function teach() {
   demos = Array.from(document.querySelectorAll<HTMLButtonElement>('#book .demo'), (b) => {
     const id = b.dataset.example as StandId;
     const example = { b, id, i: 0, d: practice(id, 0) };
-    b.onclick = () => {
-      example.i = (example.i + 1) % rehearsals[id].length;
+    const select = (change: number) => {
+      example.i = (example.i + change + rehearsals[id].length) % rehearsals[id].length;
       example.d = practice(id, example.i);
+      lesson(0);
     };
+    b.onclick = () => select(1);
+    b.nextElementSibling!.querySelectorAll('button').forEach((button, i) => (button.onclick = () => select(i - 1)));
     return example;
   });
   const msg = $('.teacher p');
-  if (!demos.length) msg.textContent = 'I’ll show you the stalls when we get downstairs. Here’s how we trade.';
+  if (!demos.length) msg.textContent = 'Follow the signs.';
   lesson(0);
 }
 export function lesson(dt: number) {
@@ -110,18 +178,24 @@ export function lesson(dt: number) {
   for (const ex of demos) {
     const { id, b } = ex;
     for (let j = 0; j < ticks; j++) {
+      const dir = tell(ex.d, id).next;
+      if (dir) apply(ex.d, { type: dir > 0 ? 'buy' : 'short', id });
       step(ex.d);
       ex.d.events.length = 0;
-      if (!tell(ex.d, id).next && ex.d.t - ex.d.stands[id].since >= 1) b.click();
+      if (ex.d.t >= rehearsals[id][ex.i].end) ex.d = practice(id, ex.i);
     }
     const d = ex.d,
       s = d.stands[id],
       cue = tell(d, id);
     const label = b.querySelector('span')!;
-    const text =
-      (cue.next ? (cue.next > 0 ? '▲ Buy' : '▼ Short') : '● Out') +
-      (rehearsals[id].length > 1 ? '\nNext ›' : '\nReplay');
+    const action = cue.next > 0 ? 'buy' : cue.next < 0 ? 'short' : d.stands[id].phase === 'gather' ? 'wait' : 'out';
+    b.dataset.action = action;
+    b.dataset.count = String(rehearsals[id].length);
+    b.closest('article')!.querySelector('.folio')!.textContent = ex.i + 1 + ' / ' + rehearsals[id].length;
+    const credit = d.net[id] ?? 0;
+    const text = rehearsals[id][ex.i].name + (action === 'wait' ? ' · Wait' : credit ? ' · +' + credit : '');
     if (label.textContent !== text) label.textContent = text;
+    b.ariaLabel = text + '. ' + action + '. Next example';
     drawOn(b.querySelector('canvas')!, 260, 180, () =>
       illustrate(
         {

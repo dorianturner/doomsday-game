@@ -6,8 +6,8 @@ import { resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { load, save } from '../app/save';
 import { openDay, session } from '../app/session';
-import { DEALS, STANDS } from '../sim/content';
-import { dealOn, newCampaign, type Campaign } from '../story/campaign';
+import { CONTRACTS } from '../sim/content';
+import { newCampaign, type Campaign } from '../story/campaign';
 import { DAYS } from '../story/days';
 import { sampleDay } from '../story/sample';
 import { opening } from './opening';
@@ -65,9 +65,7 @@ function days(): void {
     if (saved?.day === n)
       return `<button class="tile mine" data-day="${n}"><b>${n}</b><span>Your story</span><i>${money(saved.bank)}</i></button>`;
     const c = sampleDay(n, 7);
-    const marks = STANDS.filter((s) => dealOn(c, s.id))
-      .map((s) => ownerMark(DEALS[c.deals[s.id]!.deal].by))
-      .join('');
+    const marks = [...new Set(c.contracts.map((k) => CONTRACTS[k][0]))].map((p) => ownerMark(p)).join('');
     const boats = c.tickets.length ? `${c.tickets.length} ticket${c.tickets.length > 1 ? 's' : ''}` : '';
     return `<button class="tile" data-day="${n}"><b>${n}</b><span>${esc(boats)}</span><i>${money(c.bank)}</i><em>${marks}</em></button>`;
   }).join('');

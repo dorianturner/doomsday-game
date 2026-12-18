@@ -27,7 +27,8 @@ import {
   type DayEvent,
   type Moment,
 } from '../sim/day';
-import { DEALS, stand, type Power, type StandId } from '../sim/content';
+import { ticketFill, targetChips } from '../story/campaign';
+import { CONTRACTS, DEALS, stand, type Power, type StandId } from '../sim/content';
 import { POWERS } from '../story/powers';
 import { VOICES } from '../ui/voices';
 import { count } from './count';
@@ -59,6 +60,27 @@ export const pit: Scene = {
     showTopBar(true, false);
     play('bell');
     view.pit = d.board.map(blank);
+    const goal = targetChips(session.campaign);
+    const hasBay = d.setup.contracts?.some((k) => CONTRACTS[k][0] === 'bay');
+    $('#hud').insertAdjacentHTML(
+      'beforeend',
+      `<div id="desk">
+      <div id="passStub"><i></i><span></span></div>
+      <div id="receipt" aria-live="polite"></div>
+      ${hasBay ? '<div id="bank"><button id="takeBay"></button><button id="doubleBay">Double</button></div>' : ''}
+    </div>`,
+    );
+    if (hasBay)
+      for (const action of ['take', 'double'] as const) {
+        $('#' + action + 'Bay').onclick = () => {
+          if (!reading && !bookOpen() && !session.director.blocked && apply(d, { type: action })) {
+            dirty = true;
+            drain();
+            refresh();
+          }
+        };
+      }
+    if (goal === null) $('#passStub span').textContent = 'All aboard';
     const current = Object.values(d.setup.deals);
     view.patron = d.setup.task ?? (current.length ? DEALS[current[0]!].by : null);
     view.flying = [];
@@ -74,9 +96,14 @@ export const pit: Scene = {
       play(ok ? 'stamp' : 'bad');
       dirty = true;
     });
-    const any = [d.jobs, d.task ? [1] : [], d.setup.friends, d.setup.foes, Object.keys(d.setup.deals)].some(
-      (l) => l.length > 0,
-    );
+    const any = [
+      d.jobs,
+      d.setup.contracts ?? [],
+      d.task ? [1] : [],
+      d.setup.friends,
+      d.setup.foes,
+      Object.keys(d.setup.deals),
+    ].some((l) => l.length > 0);
     $('#deals').hidden = !any;
     $('#deals').onclick = () => read(!reading);
     pick(0);
@@ -120,6 +147,7 @@ export const pit: Scene = {
     footObserver.disconnect();
     removeEventListener('keydown', onKey);
     removeEventListener('resize', measure);
+    $('#desk')?.remove();
     $('#hud').classList.remove('in-pit');
     setRoar(0);
     if (reading) overlay('');
@@ -279,9 +307,20 @@ function refresh(): void {
   }
   const status = `${d.hand} chips. Times ${view.self.mult}. ${Math.ceil(view.self.left)} seconds left.`;
   if ($('#self').ariaLabel !== status) $('#self').ariaLabel = status;
+  const goal = targetChips(session.campaign);
+  if (goal !== null) {
+    $('#passStub i').style.transform = 'scaleX(' + ticketFill(session.campaign, d.hand) + ')';
+    $('#passStub span').textContent = d.hand >= goal ? 'On target' : 'Ticket · ' + (goal - d.hand) + ' to go';
+  }
+  if ($('#bank')) {
+    const { stake, bonus } = d.desk;
+    $('#takeBay').textContent = stake ? 'Staked ' + stake : 'Take ' + bonus;
+    $<HTMLButtonElement>('#takeBay').disabled = !!stake || !bonus;
+    $<HTMLButtonElement>('#doubleBay').disabled = !!stake || !bonus || bonus > 128;
+  }
   eye(m, d.t);
   if (m?.kind === 'race')
-    view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.until - m.from)), since: 0 };
+    view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.at - m.from)), since: 0 };
   else if (view.hat && clock.now - view.hat.since > (view.hat.how === 'sat' ? 3 : 0.7)) view.hat = null;
   pills();
   drawMoment();
@@ -371,7 +410,7 @@ function onKey(e: KeyboardEvent): void {
   if (d.phase !== 'market' || e.ctrlKey || e.metaKey || bookOpen()) return;
   const key = e.key.toLowerCase();
   if (key === 'c' || (reading && key === 'escape')) return e.repeat ? undefined : read(!reading);
-  if (reading || (key === ' ' && document.activeElement?.closest('#moment'))) return;
+  if (reading || (key === ' ' && document.activeElement?.closest('#moment, #bank'))) return;
   const id = d.board[picked];
   const n = Number(e.code.replace('Digit', ''));
   if (n >= 1 && n <= d.board.length) pick(n - 1);
@@ -408,7 +447,26 @@ function drain(): void {
     show(e);
   }
   if (receipt) float(receipt);
+  const wins = events.filter((e) => e.type === 'combo' && e.gain > 0);
+  if (wins.length > 1) {
+    const total = wins.reduce((sum, e) => sum + (e.type === 'combo' ? e.gain : 0), 0);
+    const marks = wins.map((e) => (e.type === 'combo' ? ownerMark(CONTRACTS[e.card][0]) : '')).join('');
+    stamp('cascade', marks + '<b>+' + total + '</b>');
+    if (!calm && clock.now > hushed) kick(Math.min(8, wins.length * 2));
+  }
   direct(events);
+}
+
+// Pin every simultaneous seal to one receipt in the margin, clear of the controls.
+function stamp(kind: string, html: string, by?: Power) {
+  const box = $('#receipt');
+  const line = document.createElement('span');
+  line.className = 'activation ' + kind;
+  if (by) line.style.setProperty('--own', 'var(--' + by + ')');
+  line.innerHTML = html;
+  box.append(line);
+  while (box.childElementCount > 2) box.firstChild?.remove();
+  after(1.45, () => line.remove());
 }
 
 function direct(events: DayEvent[]): void {
@@ -441,13 +499,13 @@ const NOISE: Record<string, string> = {
   stands: 'bad',
   relit: 'tell',
   caught: 'tell',
-  tide: 'water',
+  sold: 'stamp',
   aboard: 'chip',
   line: 'chip',
 };
 
 function send(a: Box, b: Box, n: number, dark: boolean): void {
-  for (let i = 0; i < Math.min(calm ? 1 : 5, n); i++)
+  for (let i = 0; i < Math.min(calm ? 1 : 12, n); i++)
     view.flying.push({ at: clock.now + i * 0.035, a, b, dark, off: ((i * 7) % 5) / 2 - 1 });
 }
 
@@ -492,6 +550,29 @@ function show(e: DayEvent): void {
       p.effect = { at: clock.now, by: e.by, delta: e.delta + extra };
       break;
     }
+    case 'bank':
+      if (e.outcome === 'lost') {
+        stamp('forfeit', 'Bay −' + e.n);
+        hushed = clock.now + 0.55;
+        break;
+      }
+      if (e.outcome === 'won') stamp('cascade', ownerMark('bay') + ' Doubled · ' + e.n, 'bay');
+      play(e.outcome === 'stake' ? 'ratchet' : 'cash', 6);
+      if (e.outcome === 'taken') send({ x: innerWidth * 0.7, y: 0, w: 20, h: 20 }, view.self.box, e.n, false);
+      break;
+    case 'combo': {
+      const [by, name] = CONTRACTS[e.card];
+      if (e.gain < 1) {
+        stamp('forfeit', ownerMark(by) + esc(name) + ' −' + Math.abs(e.gain));
+        break;
+      }
+      stamp(by, ownerMark(by) + esc(name) + ' +' + e.gain + (e.held ? ' ↗' : ''), by);
+      after((e.chain - 1) * 0.08, () => {
+        if (clock.now > hushed) play('award-' + by, e.chain);
+        if (!e.held) send(at(e.id).box, view.self.box, e.gain, false);
+      });
+      break;
+    }
     case 'trade':
       trade(e.id, e.gain);
       break;
@@ -500,6 +581,9 @@ function show(e: DayEvent): void {
       flash(0.3);
       send({ x: innerWidth / 2, y: -80, w: 0, h: 0 }, view.self.box, d.setup.chips, false);
       say('mags', 'Five more. Don’t ask where from.', 3.4);
+      break;
+    case 'copied':
+      play('stamp');
       break;
     case 'moment':
       moment(e.m);
@@ -568,6 +652,10 @@ function trade(id: StandId, gain: number) {
     feedback.set(id, now);
   }
   if (gain >= 2 && view.self.mult === 2) view.self.split = clock.now;
+  if (gain >= 10 && !calm) {
+    jolt(id);
+    kick(Math.min(6, gain / 3));
+  }
   if (gain < 0) hushed = now + 0.55;
   else if (now - lastNote > 0.18 && now > hushed) {
     play('whole', Math.min(10, p.gain), side(p));

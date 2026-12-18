@@ -1,16 +1,26 @@
 import { $, esc } from '../ui/dom';
 import { click, overlay } from '../ui/chrome';
 import { play } from '../ui/audio';
-import { dealRow } from '../ui/cards';
+import { dealRow, deskRows } from '../ui/cards';
+import { clock } from '../ui/clock';
 import { chipIcon } from '../ui/drawings';
 import { session } from '../app/session';
-import { stand } from '../sim/content';
+import { stand, type ClientId } from '../sim/content';
 import { client } from '../story/clients';
 import { POWERS } from '../story/powers';
 import { TASK, detail, progress } from '../story/terms';
 
 /** What you signed and how it's going, who's on your side, and the deals at today's stalls. Nothing moves while you read. */
-export function showContracts(done: () => void): void {
+export function showContracts(done: () => void, deskOnly = false): void {
+  if (deskOnly) {
+    play('flip');
+    overlay(
+      `<section class="papers"><h1>Your deals</h1>${deskRows(session.campaign.contracts)}<button class="go" id="shut">Back</button></section>`,
+    );
+    click('#shut', done);
+    $('#shut').focus({ preventScroll: true });
+    return;
+  }
   const d = session.day;
   const sheets = d.jobs
     .map((j) => {
@@ -19,7 +29,7 @@ export function showContracts(done: () => void): void {
           ? `<b class="so">${progress(j)}</b>${chipIcon(`+${j.pays}`)}`
           : `<i class="stamp ${j.status === 'kept' ? '' : 'no'}">${j.status === 'kept' ? 'Done' : 'Broken'}</i>`;
       return `<div class="sheet ${j.status}"><canvas data-who="${j.client}" data-mood="${j.status === 'broken' ? -1 : j.status === 'kept' ? 0.8 : 0.1}"></canvas>
-        <div><b>${esc(TASK[j.client])}</b><p>${esc(detail(j.client, d.board.length))}</p></div>${end}</div>`;
+        <div><b>${esc(TASK[j.client])}</b><p>${esc(detail(j.client, d.board.length))}</p></div>${end}</div>${j.status === 'open' ? `<details class="watch-job"><summary>Watch</summary>${missionDemo(j.client, d.board.length)}</details>` : ''}`;
     })
     .join('');
   const P = d.task && POWERS[d.task.who];
@@ -39,9 +49,13 @@ export function showContracts(done: () => void): void {
     .map((id) => dealRow(d.setup.deals[id]!, stand(id).short, d.setup.gifts.includes(id)))
     .join('');
   play('flip');
-  overlay(`<section class="papers"><h1>Contracts</h1>${job}${sheets || (job ? '' : `<p>You haven’t signed any.</p>`)}
+  overlay(`<section class="papers"><h1>Contracts</h1>${deskRows(d.setup.contracts ?? [], false, d)}${job}${sheets || (job || d.setup.contracts?.length ? '' : `<p>You haven’t signed any.</p>`)}
     ${side(d.setup.friends, true)}${side(d.setup.foes, false)}${deals ? `<div class="deals">${deals}</div>` : ''}
     <button class="go" id="shut">Back</button></section>`);
   click('#shut', done);
   $('#shut').focus({ preventScroll: true });
+}
+
+export function missionDemo(id: ClientId, stalls: number) {
+  return `<canvas class="film" data-film="${id}" data-start="${clock.now}" width="460" height="144" role="img" aria-label="${esc(TASK[id] + ' · ' + detail(id, stalls))}"></canvas>`;
 }

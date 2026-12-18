@@ -1,4 +1,4 @@
-/** The seven stalls, the eleven deals, and the numbers that make the Pit feel the way it does. */
+/** The stalls, the deals, and the numbers that make the Pit feel the way it does. */
 import type { ClientId, DealId, JobKind, Owner, Power, StandId } from './types';
 
 export type { ClientId, DealId, Dir, JobKind, Owner, Power, StandId } from './types';
@@ -36,10 +36,12 @@ export const STANDS: StandDef[] = [
     short: 'Harbour',
     seller: 'Desmond',
     home: 'council',
-    how: 'A whole tide pays two chips. When it stands up the water drops, and houses are worth more. Before every move it stops, the gulls land, and it looks where it’s going next.',
+    how: 'Eyes first. Switch at the full ring.',
     signs: [
-      { see: 'It stops and looks up', means: 'It’s about to stand', dir: 1 },
-      { see: 'It stops and looks down', means: 'It’s about to sit', dir: -1 },
+      { see: 'Eyes up', means: 'Water drains. Buy', dir: 1 },
+      { see: 'Eyes down', means: 'Houses flood. Short', dir: -1 },
+      { see: 'Up arrow', means: 'Buy for the last gulp', dir: 1 },
+      { see: 'Down arrow', means: 'Short for the sneeze', dir: -1 },
     ],
   },
   {
@@ -48,7 +50,7 @@ export const STANDS: StandDef[] = [
     short: 'Candles',
     seller: 'Brother Wick',
     home: 'church',
-    how: 'A lit candle climbs, and climbs faster near the end. Get in early, and get out before it dies. Once it’s out, the price slides until somebody finds a match.',
+    how: 'Lean? Buy. Smoke? Short.',
     signs: [
       { see: 'The flame leans', means: 'Only a draught. It’ll come back stronger', dir: 1 },
       { see: 'The flame sinks and smokes', means: 'It’s going out', dir: -1 },
@@ -61,7 +63,7 @@ export const STANDS: StandDef[] = [
     short: 'Lemonade',
     seller: 'Arthur Pip',
     home: 'pip',
-    how: 'Pip holds something up, and a few seconds later he does it. Two chips either way.',
+    how: 'Brush or lawyer up. FREE down.',
     signs: [
       { see: 'A paintbrush', means: 'A lick of paint. Up', dir: 1 },
       { see: 'A lawyer', means: 'Up, and whoever he’s pointing at goes down', dir: 1 },
@@ -74,12 +76,12 @@ export const STANDS: StandDef[] = [
     short: 'Miracles',
     seller: 'Barry, provisional saint',
     home: 'church',
-    how: 'Bet on the audience first. We cash you out at the curtain. Then look at Barry and bet again.',
+    how: 'More doves than promised? Buy.',
     signs: [
-      { see: 'Hands raised', means: 'Buy the crowd', dir: 1 },
-      { see: 'Arms folded', means: 'Short the crowd', dir: -1 },
-      { see: 'Wings and a halo', means: 'Buy Barry', dir: 1 },
-      { see: 'Horns and hellfire', means: 'Short Barry', dir: -1 },
+      { see: 'Promised one, produced two', means: 'A miracle', dir: 1 },
+      { see: 'Promised three, produced two', means: 'A refund', dir: -1 },
+      { see: 'Promised two, produced three', means: 'He’s done it again', dir: 1 },
+      { see: 'Promised two, produced one', means: 'Check his sleeves', dir: -1 },
     ],
   },
   {
@@ -88,7 +90,7 @@ export const STANDS: StandDef[] = [
     short: 'Lifeboats',
     seller: 'Cap’n Sue',
     home: 'council',
-    how: 'The number above the boat counts empty seats. Check the tag on the steps for the next lot. Every group that fits pays. Buy again for the next one.',
+    how: 'They fit? Buy. Standing or overloaded? Short.',
     signs: [
       { see: 'The tag is the same as the empty seats', means: 'Full. She sails', dir: 1 },
       { see: 'The tag is more than the empty seats', means: 'She’ll sink', dir: -1 },
@@ -102,7 +104,7 @@ export const STANDS: StandDef[] = [
     short: 'Railway',
     seller: 'Edna, stationmaster',
     home: 'bay',
-    how: 'Incoming trains put the price up. Outgoing trains put it down. Nearest its signal goes first. We cash you out after each train.',
+    how: 'Arriving? Buy. Leaving? Short.',
     signs: [
       { see: 'Train approaching on the arrival track', means: 'Up', dir: 1 },
       { see: 'Train approaching on the departure track', means: 'Down', dir: -1 },
@@ -114,17 +116,29 @@ export const STANDS: StandDef[] = [
     short: 'Machine',
     seller: 'Unit 4',
     home: 'machine',
-    how: 'See what the camera’s looking at. It copies the next move once. Mind which way up the print comes out. Follow the arrow on the print.',
+    how: 'Follow the arrow on the print.',
     signs: [
       { see: 'Upright print', means: 'Go the same way', dir: 0 },
       { see: 'Upside down', means: 'Go the other way', dir: 0 },
+    ],
+  },
+  {
+    id: 'auction',
+    name: 'Grimble Auctions',
+    short: 'Auctions',
+    seller: 'The auctioneer',
+    home: 'council',
+    how: 'Hammer up? Follow the final paddle.',
+    signs: [
+      { see: 'Up paddle', means: 'Buy before the hammer falls', dir: 1 },
+      { see: 'Down paddle', means: 'Short before the hammer falls', dir: -1 },
     ],
   },
 ];
 export const stand = (id: StandId): StandDef => STANDS.find((t) => t.id === id)!;
 
 /**
- * What you can sign. A deal is a trade: something good, and something smaller it costs you. It only ever changes what your chips
+ * Fixed terms from older saves. A deal is a trade: something good, and something smaller it costs you. It only ever changes what your chips
  * do. How a stall behaves, and how it warns you, is never for sale, and neither is getting in or out. How each works is in
  * `post()` in shared.ts.
  */
@@ -210,8 +224,8 @@ export const HIGH_TIDE = 40;
 export const RAIL_GAP = 3.8;
 export const RAIL_RUNS = ['++--', '+-++', '--++', '-+--', '+--+', '-++-'];
 
-/** Barry's performance has a gradual build-up and a still, fully warned reveal. */
-export const MIRACLE_BUILD = 5;
+/** Barry raises the curtain before the single settlement. */
+export const MIRACLE_BUILD = 2;
 
 /** What Pip picks up, and what it does to the price. One thing, one jump, the same every time, and worth two chips. */
 export const PROPS: { id: string; clue: string; by: number; often: number }[] = [
@@ -223,21 +237,23 @@ export const PROPS: { id: string; clue: string; by: number; often: number }[] = 
 /** What the lawyer does to whoever he's pointing at. */
 export const SUED = -2;
 
-/** Two to seven stalls. Each extra promise signed that morning adds the same
+/** Two to eight stalls. Each extra promise signed that morning adds the same
  * premium as one instalment. The eye matches profitable chips during its watch. */
 export const instalment = (stalls: number) => Math.ceil(stalls / 3);
 export const FEES: Record<ClientId, number[]> = {
-  pellow: [4, 6, 10, 15, 24, 40],
-  hoshino: [5, 8, 13, 19, 26, 35],
-  pip: [2, 3, 4, 6, 10, 16],
-  crumb: [3, 5, 8, 12, 16, 20],
-  thrupp: [4, 6, 10, 15, 20, 25],
-  vane: [3, 4, 6, 9, 13, 20],
+  pellow: [4, 6, 10, 15, 24, 40, 46],
+  hoshino: [5, 8, 13, 19, 26, 35, 40],
+  pip: [2, 3, 4, 6, 10, 16, 19],
+  crumb: [3, 5, 8, 12, 16, 20, 24],
+  thrupp: [4, 6, 10, 15, 20, 25, 29],
+  vane: [3, 4, 6, 9, 13, 20, 24],
 };
 /**
  * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day ten is the one you
  * learned on day two. `need` is how many times, or how many seconds for the cat. `tries` is how many chances you get.
  */
+const DONATIONS = [1, 2, 3, 5, 8, 13];
+export const plateValue = (seconds: number) => DONATIONS[Math.min(DONATIONS.length - 1, Math.floor(seconds + 1e-8))];
 export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: number; secs: number }> = {
   // How long the cat sits still for.
   pellow: { kind: 'cat', need: 20, tries: 0, secs: 22 },
@@ -245,9 +261,57 @@ export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: nu
   hoshino: { kind: 'still', need: 1, tries: 2, secs: 3 },
   // How long he points for.
   pip: { kind: 'says', need: 2, tries: 3, secs: TUNING.warn },
-  // How long it is until the amen.
-  crumb: { kind: 'grace', need: 1, tries: 1, secs: 18 },
+  // Time before the Bishop turns round.
+  crumb: { kind: 'grace', need: 2, tries: 3, secs: 6 },
   thrupp: { kind: 'drill', need: 1, tries: 2, secs: 5 },
   // How long his hat takes to get there.
-  vane: { kind: 'race', need: 3, tries: 5, secs: TUNING.warn },
+  vane: { kind: 'race', need: 3, tries: 5, secs: 1.2 },
+};
+
+/** These apply to the whole desk. A move counts once, when the first whole chip posts. */
+export const CONTRACTS = {
+  grant: ['council', 'Matched funding', 'Every third win pays twice.', 'First win −1.'],
+  claim: ['council', 'Travel expenses', 'Win at 5 different stalls. +18. Repeat.', 'Bell −2.'],
+  carbon: [
+    'council',
+    'Duplicate application',
+    'Back-to-back wins at different stalls in 2s? Copy the smaller.',
+    'Copy costs 1.',
+  ],
+  holiday: ['council', 'Public holiday', 'Double each stall’s first win.', 'Bell −3.'],
+  revival: ['church', 'Resurrection', 'Next win refunds twice your last loss. Max 12.', 'End on a loss? −1.'],
+  tithe: ['church', 'The tithe', 'Every fifth donation pays 15.', 'Wins of 2+ donate 1.'],
+  bread: ['church', 'Bread & fishes', 'Win 1, get 5 extra.', 'Bigger win? −1.'],
+  prayer: ['church', 'Answer to a prayer', 'Smallest win ×10 at the bell.', 'Bell −3.'],
+  line: ['machine', 'Assembly line', 'Switch stalls between wins. +1, +2 … +5.', 'Repeat or lose to reset.'],
+  print: ['machine', 'Carbon copy', 'Machine wins copy the last result.', 'Even a loss.'],
+  clock: ['machine', 'Overclock', '3 wins in 3s? Repeat all 3. Reset.', 'Bell −3.'],
+  battery: ['machine', 'Recycling', 'Lose 6 chips. Next win +14. Reset.', 'Bell −1.'],
+  appetite: ['bay', 'Hungry', 'Win streak +1, +2 … +5.', 'Lose? Reset and pay 1.'],
+  abyss: ['bay', 'The deep', 'Win both ways in one show. +12.', 'Bell −3.'],
+  flood: ['bay', 'High water', 'Last 40s. +4 per win.', 'Earlier losses cost 1 extra.'],
+  again: ['bay', 'One more', 'Winning Short +4.', 'Losing Short −1 extra.'],
+} as const satisfies Record<string, readonly [Power, string, string, string]>;
+export type Contract = keyof typeof CONTRACTS;
+export const CONTRACT_IDS = Object.keys(CONTRACTS) as Contract[];
+export const BAY_TERMS = 'Take or Double. Risk only the bonus on the next move. Take above 128. Bell banks the rest.';
+
+/** Small worked examples, ending with the additional payout for one copy. */
+export const EXAMPLE: Record<Contract, (string | number)[]> = {
+  grant: [2, 1, 3, 3],
+  claim: ['5 stalls', 18],
+  carbon: [4, 3, 2],
+  holiday: ['1st', 3, 3],
+  revival: [-3, 1, 6],
+  tithe: ['5th', 15],
+  bread: [1, 5],
+  prayer: ['Min', 2, 20],
+  line: ['A', 'B', 'C', 2],
+  print: [4, 'machine', 4],
+  clock: [2, 1, 3, 6],
+  battery: [-6, 2, 14],
+  appetite: [1, 2, 3, 3],
+  abyss: ['Buy', 'Short', 12],
+  flood: ['40s', 1, 4],
+  again: ['Short', 4],
 };

@@ -4,9 +4,9 @@
  *
  * Moments come one at a time, so nobody's can get in the way of anybody else's. And nothing here ever stops you cashing out.
  */
-import { instalment, MISSIONS, TUNING, type StandId } from './content';
+import { plateValue, instalment, MISSIONS, TUNING, type StandId } from './content';
 import { pick, rnd, shuffle } from './rng';
-import { TICK, intervene, tell } from './stalls';
+import { TICK, intervene, tell, afterTicks } from './stalls';
 import type { ClientId, Command, Day, DayEvent, Dir, Job, Moment } from './types';
 
 const { warn: WARN } = TUNING;
@@ -37,10 +37,8 @@ export function arrange(d: Day): void {
     d.task = { who: setup.task, status: 'open', goes: 2 };
     mixed.splice(Math.floor((rnd(d.side) * (mixed.length + 1)) / 2), 0, { kind: 'offer', who: setup.task, at: 0 });
   }
-  // The first busy passage has three different stalls even on his first visit.
-  mixed.sort((a, b) => Number(b.kind === 'grace') - Number(a.kind === 'grace'));
   const gap = (setup.seconds - 14 - from) / Math.max(1, mixed.length);
-  d.queue = mixed.map((q, i) => ({ ...q, at: q.kind === 'grace' ? from : from + gap * (i + rnd(d.side) * 0.5) }));
+  d.queue = mixed.map((q, i) => ({ ...q, at: from + gap * (i + rnd(d.side) * 0.5) }));
 }
 
 /* ---------- jobs ---------- */
@@ -74,13 +72,9 @@ function pay(d: Day, j: Job, n: number) {
 }
 
 /** The press that breaks a hold forfeits only this window's match. */
-export function matchWin(d: Day, id: StandId, n: number) {
+export function matchWin(d: Day, n: number) {
   const m = d.moment;
   if (!m || n <= 0 || d.t <= m.at) return;
-  if (m.kind === 'grace' && !m.pictures.includes(id) && m.pictures.length < 3) {
-    m.pictures = [...m.pictures, id];
-    pay(d, jobOf(d, m.who)!, instalment(d.board.length));
-  }
   if (m.kind === 'still') m.pending = (m.pending ?? 0) + n;
 }
 
@@ -88,7 +82,7 @@ export function matchWin(d: Day, id: StandId, n: number) {
 function tick(d: Day, who: Moment['who']): void {
   const j = jobOf(d, who);
   if (!j) return;
-  pay(d, j, j.kind === 'says' || j.kind === 'race' ? instalment(d.board.length) : (d.moment?.pending ?? 0));
+  pay(d, j, j.kind === 'says' ? instalment(d.board.length) : (d.moment?.pending ?? 0));
   if (++j.have < j.need) return;
   keep(d, j);
   // He's happy. He won't ask again.
@@ -111,6 +105,22 @@ const gift = (d: Day, who: ClientId | Moment['who'] | 'mags', n: number, id?: St
 export { gift };
 
 /* ---------- moments ---------- */
+
+function copyWindow(d: Day, id: StandId) {
+  const s = d.stands[id];
+  if (!tell(d, id).next) return 0;
+  switch (id) {
+    case 'land':
+    case 'lifeboat':
+      return s.n.next - d.t;
+    case 'lemon':
+      return s.phase === 'gather' ? s.since + TUNING.gather + s.n.wait - d.t : 0;
+    case 'harbour':
+      return s.n.still ? s.n.still + (s.n.surge ? 2.6 : 3.6) - d.t : 0;
+    default:
+      return 0;
+  }
+}
 
 /** Opens the next moment, if there's somewhere for it to happen. Returns null to wait a little. */
 function open(d: Day, q: Day['queue'][number]): Moment | null {
@@ -149,16 +159,21 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
       return m;
     }
     case 'race': {
-      const fresh = up(d).filter((i) => d.lit[i] !== undefined && d.t - d.lit[i] < 0.5);
-      const free = fresh.filter((i) => !d.pos[i]);
-      const id = pick(d.side, held(d).length === d.board.length ? fresh : free);
+      // Copy one posted order. The copied bet resolves independently of a
+      // subsequent switch, cash-out, lawyer or last-gasp Harbour reversal.
+      const choices = up(d).filter((id) => copyWindow(d, id) >= secs('vane') + WARN - 1e-8);
+      const id = pick(d.side, choices);
       if (!id) return null;
       m.targets = [id];
-      m.until = d.t + secs('vane');
+      m.at = afterTicks(d, secs('vane'));
+      m.until = afterTicks(d, copyWindow(d, id));
+      m.answer = tell(d, id).next;
       return m;
     }
     case 'grace': {
-      m.until = d.t + secs('crumb');
+      m.until = afterTicks(d, secs('crumb'));
+      m.at = afterTicks(d, secs('crumb') - WARN);
+      m.done = 1;
       return m;
     }
     case 'drill':
@@ -245,7 +260,7 @@ export function noticed(d: Day, e: DayEvent) {
       over(d, true);
     }
   } else if (m.targets.includes(e.id)) {
-    if (e.type === 'put' && (m.kind === 'race' || (m.kind === 'says' && e.dir === m.dir))) {
+    if (e.type === 'put' && m.kind === 'says' && e.dir === m.dir) {
       tick(d, m.who);
       over(d, true);
     }
@@ -255,7 +270,14 @@ export function noticed(d: Day, e: DayEvent) {
 /** Presses something in the middle window. Returns false if there's nothing there to press. */
 export function answer(d: Day, c: Extract<Command, { type: 'answer' }>): boolean {
   const m = d.moment;
-  if (d.phase !== 'market' || m?.kind !== 'offer') return false;
+  if (d.phase !== 'market') return false;
+  if (m?.kind === 'grace' && c.n === 0) {
+    m.pending = m.done;
+    tick(d, m.who);
+    over(d, true);
+    return true;
+  }
+  if (m?.kind !== 'offer') return false;
   const { who } = m;
   if (who === 'church' || who === 'bay') {
     // You have to have a chip to give.
@@ -293,7 +315,17 @@ export function stepMissions(d: Day, active: (day: Day, id: StandId) => boolean)
   cats(d);
   const m = d.moment;
   if (m) {
-    if ((m.kind === 'grace' && m.pictures.length === 3) || (m.kind === 'drill' && !held(d).length)) {
+    if (m.kind === 'grace') m.done = plateValue(d.t - m.from);
+    if (m.kind === 'race' && !m.dir && d.t >= m.at) {
+      const id = m.targets[0];
+      m.dir = d.pos[id]?.dir ?? 0;
+      if (!m.dir) {
+        miss(d, m.who);
+        return over(d, false);
+      }
+      d.events.push({ type: 'copied', id, dir: m.dir });
+    }
+    if (m.kind === 'drill' && !held(d).length) {
       tick(d, m.who);
       over(d, true);
     } else if (m.kind === 'says' && d.pos[m.targets[0]]?.dir === m.dir) {
@@ -322,12 +354,22 @@ export function stepMissions(d: Day, active: (day: Day, id: StandId) => boolean)
 
 function finish(d: Day, m: Moment): void {
   switch (m.kind) {
+    case 'race': {
+      const good = !!m.dir && m.dir !== m.answer;
+      if (good) {
+        m.pending = 3;
+        tick(d, m.who);
+      } else {
+        if (m.dir) gift(d, 'vane', -3, m.targets[0]);
+        miss(d, m.who);
+      }
+      return over(d, good);
+    }
     case 'still':
       tick(d, m.who);
       return over(d, true);
     case 'grace':
     case 'says':
-    case 'race':
     case 'drill':
       miss(d, m.who);
       return over(d, false);

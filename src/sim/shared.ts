@@ -1,10 +1,11 @@
 /** Move accounting. Neither changing position nor settling a stall touches the pot. */
 import { DEALS, type Power, HIGH_TIDE, type StandId } from './content';
+import { combine } from './desk';
 import { friend, gift, matchWin } from './missions';
 import { tell } from './stalls';
 import type { Day, Ledger, Movement } from './types';
 
-export const MULTIPLIERS = [1, 1, 2, 3, 5, 6, 7, 8];
+export const MULTIPLIERS = [1, 1, 2, 3, 5, 6, 7, 8, 10];
 export function threat(d: Day, id: StandId) {
   const m = d.moment;
   if (m?.kind === 'foe' && m.who !== 'pellow' && m.targets.includes(id)) return m.dir;
@@ -142,10 +143,14 @@ export function post(d: Day, count: number) {
     const delta = n - ordinary;
     if (owner) effect(d, id, DEALS[owner].by, delta - passed);
     if (!n) continue;
-    matchWin(d, id, n);
+    matchWin(d, n);
     d.net[id] = (d.net[id] ?? 0) + n;
     d.events.push({ type: 'trade', id, gain: n, multiplier: MULTIPLIERS[count] });
     const r = d.results[key];
+    if (!r.combined && d.setup.contracts?.length) {
+      r.combined = true;
+      combine(d, id, key, n);
+    }
     if (!r.gain) d.calls.n++;
     if (r.gain > 0) d.calls.won--;
     r.gain += n;

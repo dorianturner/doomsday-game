@@ -131,7 +131,23 @@ const PROPS: Record<StandId, Draw> = {
     wave(-128, sea, 252, t * 1.4 * still, '#a9ece0', 5);
     x.restore();
     // Still, and about to say which way it's going. You can always see that, however deep it is.
-    if (stopped) eyes();
+    if (stopped || p.n.forecast) eyes();
+    if (p.n.forecast) {
+      const u = clamp((p.now - p.n.at - 1) / 2.6);
+      for (const side of [-1, 1]) el(cx + side * 28, top + 64, 9 + 11 * u, 9 + 10 * u, SEA);
+      const dir = p.n.forecast;
+      x.save();
+      x.translate(80, -136);
+      el(0, 0, 34, 34, K);
+      x.beginPath();
+      x.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + TAU * clamp((u * 2.6) / 1.6));
+      x.strokeStyle = u >= 1.6 / 2.6 ? BO : SOON;
+      x.lineWidth = 5;
+      x.stroke();
+      x.scale(1, dir);
+      pa('M-19 0L0 -20L19 0H8V18H-8V0Z', dir > 0 ? GAIN : LOSS);
+      x.restore();
+    }
   },
 
   candle(p, t, face) {
@@ -232,77 +248,76 @@ const PROPS: Record<StandId, Draw> = {
   },
 
   miracle(p, t, face) {
-    const on = p.phase === 'gather' || p.phase === 'live';
-    const reveal = on && p.n.act === 2;
-
-    x.save();
-    const heavenly = !!p.n.heaven;
-    const done = p.phase === 'dazed';
-    const u = done ? clamp(p.age * 1.9) : 0;
-    if (reveal || done) {
-      // The entire silhouette changes at the curtain, before either act pays.
-      pa('M-19 -180H19L118 0H-118Z', heavenly ? SOON : R);
-      x.translate(0, heavenly ? -15 - 55 * u - 4 * Math.sin(t * 4) : u * u * 160);
-      for (const side of [-1, 1]) {
-        x.save();
-        x.scale(side, 1);
-        if (heavenly) {
-          x.translate(18, -48);
-          x.rotate(-0.09 * Math.sin(7 * t));
-          const wing = 'M0 0Q12 -66 106 -100Q101 -62 80 -55L99 -60Q87 -24 62 -22L78 -22Q57 14 0 0Z';
-          pa(wing, BO);
-          li(wing, K, 4);
-          for (let i = 0; i < 4; i++) li(`M10 -9Q24 ${-40 + i * 7} ${94 - i * 10} ${-83 + i * 17}`, B3, 2);
-        } else {
-          const horn = 'M12 -101Q59 -102 76 -166Q93 -87 33 -67Z';
-          pa(horn, R);
-          li(horn, K, 5);
-          li('M42 -94Q68 -108 73 -137', BO, 4);
-        }
-        x.restore();
-      }
-      face('miracle', 0, 0.92, { mood: heavenly ? 1 : -1 });
-      if (heavenly) {
-        el(0, -146, 46, 12, K);
-        el(0, -146, 40, 9, BO);
-        el(0, -146, 31, 5, SOON);
-      }
-    } else face('miracle', 0, 0.8, { mood: 0.1 });
-    x.restore();
+    const reveal = p.phase === 'live' || p.phase === 'dazed';
+    const u = reveal ? 1 : 0;
     for (const side of [-1, 1]) {
       x.save();
       x.scale(side, 1);
-      const edge = reveal || done ? 112 : 87;
-      pa(`M${edge} -177H130V0H${edge}Q113 -90 ${edge} -177Z`, R);
-      li('M118 -175Q127 -85 115 0', K, 3);
-      if ((reveal || done) && !heavenly) {
-        for (let i = 0; i < 5; i++)
-          pa(`M${20 * i} 0q-6 -27 12 ${-55 - 27 * Math.sin(10 * t + i)}q-4 34 18 28L${20 * i + 27} 0Z`, R);
-        li('M103 0Q102 -76 49 -47L69 -23M54 -65Q87 -75 100 -40', K, 9);
-        li('M104 0Q102 -76 49 -47L69 -23', SOON, 4);
-      }
+      pa('M84 -180H130V0H111Q124 -91 84 -180Z', R);
+      li('M103 -180Q125 -95 117 -9', K, 4);
       x.restore();
     }
-    if (!on || reveal) return;
-    for (let i = 0; i < 4; i++) {
-      const X = -87 + i * 58;
-      const Y = -24 - Math.sin(t * 5 + i) * 4;
-      el(X, Y - 19, 12, 13, K);
-      el(X, Y - 19, 9, 10, BO);
-      pa(`M${X - 13} ${Y + 12}Q${X - 12} ${Y - 7} ${X} ${Y - 7}T${X + 13} ${Y + 12}z`, K);
+    face('miracle', -50, 0.74, { mood: reveal ? (p.n.heaven ? 1 : -1) : 0.1 });
+    if (!p.n.promise) return;
+    // The bill and the birds stay side by side, even on small screens.
+    x.save();
+    x.translate(-57, -144);
+    x.rotate(-0.075);
+    bx(-46, -30, 92, 60, K);
+    bx(-42, -26, 84, 52, BO);
+    write(String(p.n.promise), -19, 16, 46, K, BO);
+    const dove = (X: number, Y: number, wing: number, colour: string) => {
       x.save();
       x.translate(X, Y);
-      x.scale(1.3, 1.3);
-      x.translate(-X, -Y);
-      if (p.n.crowd > 0) {
-        li(`M${X - 7} ${Y}L${X - 16} ${Y - 47}M${X + 7} ${Y}L${X + 16} ${Y - 47}`, BO, 8);
-        el(X - 16, Y - 48, 6, 9, BO);
-        el(X + 16, Y - 48, 6, 9, BO);
-      } else {
-        li(`M${X - 15} ${Y - 5}L${X + 12} ${Y + 10}M${X + 15} ${Y - 5}L${X - 12} ${Y + 10}`, BO, 8);
-      }
+      x.rotate(-0.12);
+      pa('M-19 4L-13 -4L-6 0Q8 1 9 -6Q16 -13 19 -5L24 -3L17 0Q15 14 -7 7Z', colour);
+      pa(`M-7 3L-16 ${-wing}Q-1 ${-wing + 2} 8 4Z`, colour);
+      el(14, -5, 1.6, 1.6, colour === K ? BO : K);
+      x.restore();
+    };
+    dove(17, 2, 13, K);
+    x.restore();
+    x.save();
+    x.translate(52, -12);
+    bx(-33, -32, 66, 42, K);
+    bx(-33, -24, 66, 9, R);
+    el(0, -36, 49, 10, BO);
+    el(0, -36, 43, 7, K);
+    if (u)
+      for (let i = 0; i < p.n.doves; i++)
+        dove((i % 2 ? 1 : -1) * 12, -66 - i * 35 + Math.sin(5 * t + i) * 4, 14 + 9 * Math.sin(t * 12 + i), BO);
+    x.restore();
+  },
+
+  auction(p, t, face) {
+    const sold = p.phase === 'dazed',
+      final = p.phase === 'live' || sold;
+    const leading = final ? p.n.last : p.phase === 'gather' ? p.n.first : 0;
+    face('auction', 0, 0.84, { mood: sold ? 1 : 0.2, talk: leading && !final ? Math.abs(Math.sin(t * 14)) : 0 });
+    for (const side of [-1, 1]) {
+      const high = leading === side;
+      x.save();
+      x.translate(side * 86, high ? -110 : -29);
+      bx(-6, 0, 12, 110, BO);
+      el(0, 0, 34, 34, K);
+      el(0, 0, 30, 30, high && final ? SOON : B3);
+      el(0, 0, 25, 25, K);
+      x.scale(1, side);
+      pa('M-17 1L0 -18L17 1H7V16H-7V1Z', side === 1 ? GAIN : LOSS);
       x.restore();
     }
+    // Lot one. Upholstery slightly damp.
+    li('M-49 -6V-62H-17V-6M-49 -26H-17M-46 -49H-20', K, 11);
+    li('M-49 -6V-62H-17V-6M-49 -26H-17M-46 -49H-20', BO, 5);
+    x.save();
+    x.translate(5, -18);
+    x.rotate(final && !sold ? -1.4 + p.strain ** 4 * 1.4 : 0);
+    bx(-5, -5, 58, 10, BO);
+    bx(38, -17, 24, 34, K);
+    bx(41, -14, 18, 28, SOON);
+    bx(40, -8, 20, 4, K);
+    bx(40, 4, 20, 4, K);
+    x.restore();
   },
 
   lifeboat(p, t, face) {
@@ -481,6 +496,10 @@ const PROPS: Record<StandId, Draw> = {
     x.restore();
     x.save();
     x.translate(49, -88);
+    if (!p.n.dir) {
+      x.restore();
+      return;
+    }
     if (p.n.flip) x.rotate(Math.PI);
     bx(-67, -78, 134, 156, K);
     bx(-63, -74, 126, 148, BO);
@@ -744,7 +763,7 @@ function leap(t: number) {
   cat(0, 0, t, false);
   x.restore();
 }
-function cat(X: number, Y: number, t: number, cross: boolean, progress = 0, asleep = false): void {
+export function cat(X: number, Y: number, t: number, cross: boolean, progress = 0, asleep = false): void {
   x.save();
   x.translate(X, Y);
   const c = cross ? R : SOON;
@@ -776,7 +795,7 @@ function cat(X: number, Y: number, t: number, cross: boolean, progress = 0, asle
 }
 
 /** Vane's. Very tall, very expensive, and coming towards you. */
-function topper(X: number, Y: number, k: number, tilt: number): void {
+export function topper(X: number, Y: number, k: number, tilt: number): void {
   x.save();
   x.translate(X, Y);
   x.scale(k, k);
@@ -843,7 +862,8 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
     // What he wants you to do here.
     write(m.dir > 0 ? '▲' : '▼', 0, 20 + j, 52, m.dir > 0 ? BO : LOSS);
   } else if (m.kind === 'race') {
-    topper(0, 22, 0.52, 0);
+    if (m.dir) write(m.dir > 0 ? '▲' : '▼', 0, 17, 44, m.dir > 0 ? GAIN : LOSS, K);
+    else topper(0, 22, 0.52, 0);
   } else if (m.who === 'thrupp') {
     pa(`M-8 ${14 + j}V${-6 + j}Q0 ${-26 + j} 8 ${-6 + j}V${14 + j}L14 ${22 + j}H-14z`, BO);
     bx(-8, 2 + j, 16, 5, R);
@@ -993,7 +1013,7 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   li(`M${-w} -2H${w}`, p.dir ? (p.dir > 0 ? BO : R) : B2, p.dir ? 6 : 3);
   if (p.by) trim(p.by, w, t);
 
-  if (p.id !== 'miracle' && p.id !== 'land') crowd(p, t, dt, half);
+  if (p.id !== 'miracle' && p.id !== 'land' && p.id !== 'auction') crowd(p, t, dt, half);
   umbrella(p, t, dt, half);
   const gerald = view.gerald;
   const home = gerald?.id === p.id;

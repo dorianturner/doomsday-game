@@ -7,6 +7,7 @@ import { advance, clock } from './ui/clock';
 import { soundLog, synth, whistleDuration } from './ui/audio';
 import { mountPlayer, showPlayer } from './ui/player';
 import { fadeMusic } from './ui/music';
+import { missionFilms } from './ui/mission-demo';
 import { portraits } from './ui/drawings';
 import { drawNotes } from './ui/money-rain';
 import { H, W, fx, measure, place, scene, size } from './ui/scene';
@@ -51,6 +52,7 @@ function frame(dt: number): void {
   measure();
   place();
   portraits(clock.now);
+  missionFilms();
   showPlayer();
   $('#veil').style.opacity = view.veil.toFixed(3);
 }
