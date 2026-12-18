@@ -63,7 +63,10 @@ export function play(seed: number, w: Player | 'random', setup: DaySetup = STAND
   if (w !== 'random' && (w.blind || w.reckless))
     for (const id of d.board) if (!w.only || id === w.only) set(id, w.blind ?? (roll() < 0.5 ? 1 : -1));
   function think(w: Player) {
-    if (w.blind) return;
+    if (w.blind) {
+      for (const id of d.board) if (!w.only || w.only === id) set(id, w.blind);
+      return;
+    }
     if (w.bust && !(d.bailed && d.wealth.includes(0))) {
       for (const id of d.board) {
         const cue = threat(d, id) || tell(d, id).next;
@@ -104,7 +107,7 @@ export function play(seed: number, w: Player | 'random', setup: DaySetup = STAND
       }
       const a = mind[id];
       if (id === cat && !a.want) a.want = old || 1;
-      if (m?.kind === 'grace' && oblige && m.targets.includes(id)) continue;
+
       if (d.t < a.at || old === a.want) continue;
       if (!old && held >= w.eyes && id !== cat) continue;
       choices.push(id);
@@ -124,6 +127,7 @@ export function play(seed: number, w: Player | 'random', setup: DaySetup = STAND
       }
     }
     step(d);
+    for (const e of d.events) if (e.type === 'closed') delete mind[e.id];
     d.events.length = 0;
   }
   return d;

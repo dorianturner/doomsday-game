@@ -1,16 +1,20 @@
 /** Business at the eye. All coordinates here are derived from the measured
  * windows, including when the eye sits above the market on a phone. */
 import type { Moment } from '../sim/types';
+import { emblem } from './drawings';
 import { clock } from './clock';
 import { calm, clamp, lerp } from './dom';
 import { drawFace } from './faces';
-import { B2, BO, GAIN, K, LOSS, OWN, R, SOON, bx, chip, el, flame, hB, li, pa, write, x } from './ink';
+import { B2, BO, GAIN, K, LOSS, OWN, R, SOON, bx, chip, el, hB, li, pa, write, x } from './ink';
 import { view, type Box, type PitStand } from './view';
 
 const mid = (b: Box) => b.x + b.w / 2;
 const time = () => view.pit[0]?.now ?? 0;
 const left = (m: Moment) => clamp((m.until - time()) / (m.until - m.from));
-const result = () => (view.reaction && clock.now - view.reaction.at < 0.75 ? view.reaction : null);
+const result = () =>
+  view.reaction && clock.now - view.reaction.at < (view.reaction.m.kind === 'grace' ? 1.2 : 0.75)
+    ? view.reaction
+    : null;
 const direction = (a: Box, b: Box) => (mid(a) < mid(b) ? 1 : -1);
 const windowHeight = ({ w, h }: Box) => h - Math.min(h * 0.44, w * 0.25);
 
@@ -31,6 +35,35 @@ function almond(w: number, h: number, c: string) {
  * visitor window. The wash never masks a price, a direction or a button. */
 export function watch(W: number, H: number) {
   const m = view.visit;
+  const end = view.reaction;
+  if (end?.m.kind === 'grace' && end.good && clock.now - end.at < 1.25) {
+    const age = clock.now - end.at;
+    const meet = calm ? 1 : clamp(age * 4);
+    x.save();
+    x.translate(W / 2, H / 2);
+    x.globalAlpha = 0.18 * clamp(4 - 3.2 * age);
+    for (let i = 0; i < 24; i++) {
+      x.rotate(Math.PI / 12);
+      pa(`M0 0L${W + H} 0l0 ${(W + H) * 0.12}Z`, i % 2 ? OWN.church : SOON);
+    }
+    x.globalAlpha = 0.21 * meet * clamp(4 - 3.2 * age);
+    const size = Math.min(W / 190, H / 148);
+    x.scale(size, size);
+    prayer(meet);
+    x.restore();
+  }
+  if (m?.kind === 'drill') {
+    const b = view.self.box;
+    const a = clamp(1 - (time() - m.from) / 1.35);
+    x.save();
+    x.globalAlpha = 0.14 * a;
+    x.translate(mid(b), b.y + windowHeight(b) / 2);
+    const size = Math.min(W, H) / 180;
+    x.scale(size, size);
+    x.translate(0, 72);
+    drawFace('thrupp', { t: clock.now, swell: 1, talk: 1, look: 0, mood: -1 });
+    x.restore();
+  }
   if (m?.who !== 'hoshino') return;
   const open = clamp((time() - m.from) / (m.at - m.from));
   const active = time() >= m.at;
@@ -87,15 +120,19 @@ function flag(X: number, Y: number, angle: number) {
   li('M2 -60H45V-31H2Z', K, 3);
   x.restore();
 }
-function book(t: number, remaining: number) {
-  pa('M-74 6Q-42 -2 0 15Q42 -2 74 6L65 46Q31 36 0 49Q-31 36 -65 46Z', BO);
-  li('M-74 6Q-42 -2 0 15Q42 -2 74 6L65 46Q31 36 0 49Q-31 36 -65 46ZM0 15V48', K, 4);
-  for (const side of [-1, 1])
-    for (let i = 0; i < 3; i++) li(`M${side * 9} ${22 + i * 7}q${side * 21} -9 ${side * 47} -7`, B2, 2);
-  const h = 52 * remaining + 6;
-  bx(91, 42 - h, 17, h, BO);
-  flame(99, 42 - h, 1.35, t, SOON);
-  pa('M-91 20L-112 -4L-118 -21L-109 -18L-101 -9L-108 -41L-100 -43L-94 -24L-95 -45L-88 -44L-80 -8Z', BO);
+function prayer(meet: number) {
+  for (const side of [-1, 1]) {
+    x.save();
+    x.scale(side, 1);
+    x.translate((1 - meet) * 80, 0);
+    const hand = 'M0 -58Q7 -66 11 -49L27 -9Q32 1 46 16L24 39L5 21Q1 17 0 -1Z';
+    pa(hand, BO);
+    li(hand, K, 3);
+    li('M5 -46L14 -9M12 -39L20 -10M1 -11Q14 -4 16 12', K, 2);
+    pa('M19 37L46 11L87 37V56H33Z', OWN.church);
+    li('M28 40L51 17', BO, 6);
+    x.restore();
+  }
 }
 function sign(label: string, X: number, Y: number, c: string) {
   x.save();
@@ -164,7 +201,7 @@ export function visitor(t: number): boolean {
       sign(m.dir > 0 ? 'BUY' : 'SHORT', -side * 82, -13 - tap * 0.6, OWN.pip);
     }
     x.save();
-    x.translate(0, (m.kind === 'says' ? 27 : 46) + nod);
+    x.translate(m.kind === 'grace' && !good ? -101 : 0, (m.kind === 'says' ? 27 : 46) + nod);
     const scale = m.kind === 'says' ? 0.41 : m.who === 'thrupp' ? 0.5 : 0.54;
     x.scale(scale, scale);
     drawFace(m.who, {
@@ -175,11 +212,29 @@ export function visitor(t: number): boolean {
       mood: foe || (age >= 0 && !good) ? -1 : good ? 0.9 : 0.3,
     });
     x.restore();
-    if (m.kind === 'grace') book(t, left(m));
+    if (m.kind === 'grace') {
+      if (good) {
+        prayer(calm ? 1 : clamp(age * 4));
+        write('AMEN', 0, 47, 44, BO, K);
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const id = m.pictures[i];
+          x.save();
+          x.translate(-32 + 67 * i, 6);
+          const pane = 'M-27 31V-8Q-27 -30 0 -46Q27 -30 27 -8V31Z';
+          pa(pane, K);
+          li(pane, id ? SOON : OWN.church, 5);
+          if (id) emblem(id, 0, 0, 50);
+          else li('M0 -32V30M-24 -3H24', OWN.church, 4);
+          x.restore();
+        }
+      }
+    }
     if (m.kind === 'drill') {
       el(29, 1, 15, 15, SOON);
       bx(4, -5, 25, 10, SOON);
       el(29, 1, 6, 6, K);
+      if (age < 0) write('RETREAT!', 0, 51, 42, BO, R);
       if (age >= 0) li('M40 38L64 11L21 -28', BO, 10);
     }
     if (foe) {
@@ -282,18 +337,9 @@ export function business(p: PitStand, half: number, up: number, t: number) {
   if (view.visit?.kind === 'drill' && p.dir) flag(-half + 24, up + 70, 0.1 * Math.sin(t * 12));
   const reaction = result();
   const end = reaction?.m.targets.includes(p.id) ? reaction : null;
-  if (p.mark?.kind === 'grace' || end?.m.kind === 'grace') {
-    const y = up + 17 + (end ? 5 : 0);
-    if (end && !end.good) li(`M-53 ${y}q14 -11 45 -5l-6 10M53 ${y}q-14 11 -45 5l6 -10`, LOSS, 6);
-    else {
-      el(0, y, 52, 8, 'transparent');
-      x.lineWidth = 10;
-      x.strokeStyle = K;
-      x.stroke();
-      x.lineWidth = 5;
-      x.strokeStyle = end ? GAIN : SOON;
-      x.stroke();
-    }
+  if (view.visit?.kind === 'grace' && view.visit.pictures.includes(p.id)) {
+    el(0, up + 16, 38, 9, SOON);
+    el(0, up + 16, 30, 5, K);
   }
   if (p.mark?.kind === 'race')
     for (let i = 0; i < 8; i++)

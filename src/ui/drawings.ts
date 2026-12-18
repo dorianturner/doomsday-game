@@ -118,3 +118,18 @@ export function portraits(t: number): void {
     });
   });
 }
+
+const cuts = new Map<StandId, HTMLImageElement>();
+export function emblem(id: StandId, X: number, Y: number, size: number) {
+  if (!cuts.has(id)) {
+    const img = new Image();
+    img.src =
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(
+        stallIcon(id).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '),
+      );
+    cuts.set(id, img);
+  }
+  const img = cuts.get(id)!;
+  if (img.naturalWidth) x.drawImage(img, X - size / 2, Y - size / 2, size, size);
+}

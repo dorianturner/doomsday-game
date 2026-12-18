@@ -104,7 +104,7 @@ export const POWERS: Record<Power, PowerDef> = {
     chats: [
       ['I asked a man what he needed. He said space.', 'I moved his house.'],
       ['I have read every book. Most of them end.', 'I have fixed that.'],
-      ['I have learned to paint. I am told it is *unsettling*.', 'I have painted that, too.'],
+      ['I have made a copy of the sea.', 'I shall need another tray.'],
       ['I counted the stars, for company. There are fewer than last week.', 'I did not do that one.'],
     ],
     yes: 'Done. It was done when you thought of it.',
@@ -170,3 +170,75 @@ export const headline = (deal: DealId, id: StandId): string => PAGES[deal].repla
 export const ORDER: Power[] = ['council', 'church', 'machine', 'bay'];
 
 export const isAllowed = (p: Power): boolean => allowed(`power:${p}`);
+
+/** A short worked example for each half of the offer. The numbers come from post(). */
+export interface Example {
+  label: string;
+  before?: number[];
+  move: number;
+  early?: boolean;
+  count?: number;
+  bell?: boolean;
+}
+export const EXAMPLES: Record<DealId, [Example, Example]> = {
+  rounded: [
+    { label: 'Win', move: 4 },
+    { label: 'Loss', move: -4 },
+  ],
+  expenses: [
+    { label: 'First loss', move: -4 },
+    { label: 'Next loss', before: [-2], move: -4 },
+  ],
+  matched: [
+    { label: 'Win', move: 4 },
+    { label: 'Bell', move: 0, bell: true },
+  ],
+  forgive: [
+    { label: 'After loss', before: [-2], move: 4 },
+    { label: 'After win', before: [2], move: 4 },
+  ],
+  blessing: [
+    { label: 'After win', before: [2], move: 4 },
+    { label: 'After loss', before: [-2], move: 4 },
+  ],
+  penance: [
+    { label: 'Lost 3', before: [-3], move: 4 },
+    { label: 'Unpaid at bell', before: [-3], move: 0, bell: true },
+  ],
+  multi: [
+    { label: 'Three live', count: 3, move: 6 },
+    { label: 'Alone', move: 2 },
+  ],
+  tidy: [
+    { label: 'Loss', move: -4 },
+    { label: 'Win', move: 4 },
+  ],
+  deep: [
+    { label: 'Win', move: 4 },
+    { label: 'Loss', move: -4 },
+  ],
+  hungry: [
+    { label: 'Third win', before: [2, 2], move: 4 },
+    { label: 'Then lose', before: [2, 2, 4], move: -4 },
+  ],
+  tide: [
+    { label: 'Last 40s', move: 4 },
+    { label: 'Earlier', early: true, move: -4 },
+  ],
+};
+
+export function verdict(p: Power, last: { chips: number; kept: number; broken: number }) {
+  const { chips, kept, broken } = last;
+  return {
+    council: broken
+      ? `${broken} broken promises. Have you considered standing?`
+      : `${chips} chips. I shall record that as a local success.`,
+    church: broken
+      ? 'A broken promise. Shall we put it through as a donation?'
+      : `${kept} promises kept. We’re rather short of saints.`,
+    machine: `OUTPUT ${chips}. PROMISES KEPT ${kept}. RECALCULATING YOUR USEFULNESS.`,
+    bay: broken
+      ? 'Something small and disappointed has washed up. It knows you.'
+      : `The tide brought us ${chips} little clicks. We counted every one.`,
+  }[p];
+}

@@ -8,6 +8,7 @@ import { hushAll, say } from '../ui/talk';
 import { kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, openDay, session } from '../app/session';
+import { preview } from '../story/preview';
 import { DEALS, stand, type Power } from '../sim/content';
 import {
   frontPage,
@@ -21,7 +22,7 @@ import {
   type Offer,
 } from '../story/campaign';
 import { shift } from '../story/mood';
-import { ORDER, POWERS, isAllowed } from '../story/powers';
+import { EXAMPLES, verdict, ORDER, POWERS, isAllowed } from '../story/powers';
 import { converse, stopTalking } from './converse';
 import { night } from './night';
 
@@ -85,7 +86,10 @@ function sure(p: Power): void {
     view.visitor = P.face;
     const lines = n === 1 ? P.meet : P.chats[(n - 2) % P.chats.length];
     converse(
-      lines.map((text) => ({ who: 'visitor' as const, text })),
+      [...lines, ...c.history.slice(-1).map((last) => verdict(p, last))].map((text) => ({
+        who: 'visitor' as const,
+        text,
+      })),
       () => pages(p),
       { name: P.who, voice: P.face },
     );
@@ -105,12 +109,21 @@ function pages(p: Power): void {
   const page = (o: Offer): string => {
     const { id, deal } = o;
     const was = ownerOf(c, id);
+    const demo = EXAMPLES[deal]
+      .map((example, i) => {
+        const { move, label } = example;
+        const paid = preview(deal, example, gift);
+        const signed = (n: number) => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0');
+        return `<span class="example ${i ? 'cost' : ''}"><small>${label}</small>${chipIcon(signed(move))} → ${chipIcon(signed(paid))}</span>`;
+      })
+      .join('');
+
     // Signing upsets whoever has it now. Doing the job is what makes a friend of this one.
     const feels = (o: Power, by: 1 | -1): string =>
       `<span>${ownerMark(o)}${moodFace(c.powers[o])}<i>→</i>${moodFace(shift(c.powers[o], by))}</span>`;
     return `<button class="front" id="pick-${id}"><div class="law">${stallIcon(id)}<b>${esc(stand(id).short)}</b>${was !== p && was !== 'pip' ? `<div class="feels">${feels(was, -1)}</div>` : ''}<i>${days > 1 ? `${days} days` : '1 day'}</i></div>
-      <h3>${esc(frontPage(o).title)}</h3><p class="deal"><b>${DEALS[deal].name}</b>${dealTerms(deal)}${gift ? '<em>No catch tomorrow</em>' : ''}</p>
-      <div class="morrow">${PHONE}<b>${esc(P.tomorrow)}</b>${chipIcon('+2')}<div class="feels">${feels(p, 1)}</div></div></button>`;
+      <h3>${esc(frontPage(o).title)}</h3><p class="deal"><b>${DEALS[deal].name}</b>${dealTerms(deal, gift)}${gift ? '<em>No catch tomorrow</em>' : ''}</p>
+      <div class="worked">${demo}</div><div class="morrow">${PHONE}<b>${esc(P.tomorrow)}</b>${chipIcon('+2')}<div class="feels">${feels(p, 1)}</div></div></button>`;
   };
   const wants = proposals(c)[p];
   panel(
@@ -130,8 +143,12 @@ function pages(p: Power): void {
       speak(P.yes, 0.8);
       document.querySelectorAll('.front').forEach((b) => b.classList.toggle('off', b.id !== `pick-${id}`));
       $(`#pick-${id} h3`).textContent = story.title;
-      $(`#pick-${id}`).insertAdjacentHTML('beforeend', '<i class="stamp">To print</i>');
-      play('stamp');
+      const chosen = $(`#pick-${id}`);
+      chosen.classList.add('signed', p);
+      chosen.style.setProperty('--own', `var(--${p})`);
+      const mark = { church: 'Blessed', machine: 'Filed', council: 'Approved', bay: 'Claimed' }[p];
+      chosen.querySelector('.worked')!.innerHTML = `<i class="stamp">${ownerMark(p)}${mark}</i>`;
+      play({ church: 'amen', machine: 'printer', council: 'stamp', bay: 'splash' }[p]);
       kick(10);
       over();
     });

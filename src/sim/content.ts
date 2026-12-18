@@ -74,12 +74,12 @@ export const STANDS: StandDef[] = [
     short: 'Miracles',
     seller: 'Barry, provisional saint',
     home: 'church',
-    how: 'The crowd sets the price first. When Barry raises his arms, look backstage. From wine to parting the sea, the bigger the miracle, the bigger the jump.',
+    how: 'Bet on the audience first. We cash you out at the curtain. Then look at Barry and bet again.',
     signs: [
-      { see: 'Hands raised', means: 'The build-up goes up', dir: 1 },
-      { see: 'Arms folded', means: 'The build-up goes down', dir: -1 },
-      { see: 'A wire and a trapdoor', means: 'The reveal goes up', dir: 1 },
-      { see: 'The instructions', means: 'The reveal goes down', dir: -1 },
+      { see: 'Hands raised', means: 'Buy the crowd', dir: 1 },
+      { see: 'Arms folded', means: 'Short the crowd', dir: -1 },
+      { see: 'Wings and a halo', means: 'Buy Barry', dir: 1 },
+      { see: 'Horns and hellfire', means: 'Short Barry', dir: -1 },
     ],
   },
   {
@@ -88,7 +88,7 @@ export const STANDS: StandDef[] = [
     short: 'Lifeboats',
     seller: 'Cap’n Sue',
     home: 'council',
-    how: 'The price climbs as the boat fills. The tag on the steps says how many are getting on next. Count the empty seats.',
+    how: 'The number above the boat counts empty seats. Check the tag on the steps for the next lot. Every group that fits pays. Buy again for the next one.',
     signs: [
       { see: 'The tag is the same as the empty seats', means: 'Full. She sails', dir: 1 },
       { see: 'The tag is more than the empty seats', means: 'She’ll sink', dir: -1 },
@@ -102,7 +102,7 @@ export const STANDS: StandDef[] = [
     short: 'Railway',
     seller: 'Edna, stationmaster',
     home: 'bay',
-    how: 'Incoming trains put the price up. Outgoing trains put it down. Both tracks show the trains already on their way: the one nearest its signal goes first.',
+    how: 'Incoming trains put the price up. Outgoing trains put it down. Nearest its signal goes first. We cash you out after each train.',
     signs: [
       { see: 'Train approaching on the arrival track', means: 'Up', dir: 1 },
       { see: 'Train approaching on the departure track', means: 'Down', dir: -1 },
@@ -114,11 +114,10 @@ export const STANDS: StandDef[] = [
     short: 'Machine',
     seller: 'Unit 4',
     home: 'machine',
-    how: 'It draws a picture, and the line is its own price. The pencil waits where the line is going next. Guess the picture, and you’ll know the line after that.',
+    how: 'See what the camera’s looking at. It copies the next move once. Mind which way up the print comes out. Follow the arrow on the print.',
     signs: [
-      { see: 'The pencil waits higher up', means: 'Up next', dir: 1 },
-      { see: 'The pencil waits lower down', means: 'Down next', dir: -1 },
-      { see: 'Its hand shakes', means: 'It’s going to scribble the lot out', dir: 0 },
+      { see: 'Upright print', means: 'Go the same way', dir: 0 },
+      { see: 'Upside down', means: 'Go the other way', dir: 0 },
     ],
   },
 ];
@@ -207,15 +206,6 @@ export const dealsOf = (p: Power): DealId[] => (Object.keys(DEALS) as DealId[]).
 /** Seconds before the bell that the tide comes in. */
 export const HIGH_TIDE = 40;
 
-/** Barry's repertoire, easiest first: how far the price goes if he manages it, and how far it drops if he doesn't. */
-export const MIRACLES = [
-  { name: 'Water into wine', chips: 1 },
-  { name: 'Walking on the sea', chips: 2 },
-  { name: 'Feeding five thousand', chips: 3 },
-  { name: 'Waking the dead', chips: 4 },
-  { name: 'Parting the sea', chips: 5 },
-];
-
 /** Trains pass the station signal at this interval. Their entire order is visible from the start. */
 export const RAIL_GAP = 3.8;
 export const RAIL_RUNS = ['++--', '+-++', '--++', '-+--', '+--+', '-++-'];
@@ -233,37 +223,16 @@ export const PROPS: { id: string; clue: string; by: number; often: number }[] = 
 /** What the lawyer does to whoever he's pointing at. */
 export const SUED = -2;
 
-/** The Machine's pictures, one step up or down for each line it draws. Several start alike, on purpose. */
-export interface Picture {
-  id: string;
-  name: string;
-  lines: number[];
-}
-export const PICTURES: Picture[] = [
-  { id: 'cat', name: 'A cat', lines: [2, -1, 1, -3, 0, 0, 3] },
-  { id: 'castle', name: 'A castle', lines: [2, -2, 2, -2, 2, -2] },
-  { id: 'rocket', name: 'A rocket', lines: [2, 2, 1, 1, -3, -3] },
-  { id: 'stairs', name: 'Some stairs', lines: [1, 0, 2, 0, 2, -4] },
-  { id: 'cliff', name: 'A cliff', lines: [1, 0, 1, 0, -4, -1] },
-  { id: 'whale', name: 'A whale', lines: [1, 2, 1, -1, -2, 2] },
-  { id: 'mountain', name: 'A mountain', lines: [1, 2, 2, -2, -2, -2] },
-  { id: 'bath', name: 'A bath', lines: [-2, -2, 0, 0, 2, 2] },
-  { id: 'kettle', name: 'Mags’s kettle', lines: [-2, 2, 0, 2, -2, 1] },
-  { id: 'fish', name: 'A fish', lines: [-1, 2, 2, -2, -2, 2] },
-  { id: 'hat', name: 'A councillor', lines: [0, 3, 0, -3, 0, 1] },
-  { id: 'arm', name: 'A tentacle', lines: [1, -2, 3, -3, 2, -1] },
-];
-
 /** Two to seven stalls. Each extra promise signed that morning adds the same
- * premium as one instalment. The two holds match actual wins instead. */
+ * premium as one instalment. The eye matches profitable chips during its watch. */
 export const instalment = (stalls: number) => Math.ceil(stalls / 3);
 export const FEES: Record<ClientId, number[]> = {
-  pellow: [4, 6, 10, 15, 20, 25],
+  pellow: [4, 6, 10, 15, 24, 40],
   hoshino: [5, 8, 13, 19, 26, 35],
-  pip: [2, 3, 4, 6, 8, 10],
+  pip: [2, 3, 4, 6, 10, 16],
   crumb: [3, 5, 8, 12, 16, 20],
   thrupp: [4, 6, 10, 15, 20, 25],
-  vane: [3, 4, 6, 9, 12, 15],
+  vane: [3, 4, 6, 9, 13, 20],
 };
 /**
  * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day ten is the one you
@@ -273,11 +242,11 @@ export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: nu
   // How long the cat sits still for.
   pellow: { kind: 'cat', need: 20, tries: 0, secs: 22 },
   // How long he looks for.
-  hoshino: { kind: 'still', need: 2, tries: 2, secs: 3 },
+  hoshino: { kind: 'still', need: 1, tries: 2, secs: 3 },
   // How long he points for.
   pip: { kind: 'says', need: 2, tries: 3, secs: 6 },
   // How long it is until the amen.
-  crumb: { kind: 'grace', need: 2, tries: 2, secs: 6 },
+  crumb: { kind: 'grace', need: 1, tries: 1, secs: 18 },
   thrupp: { kind: 'drill', need: 2, tries: 2, secs: 5 },
   // How long his hat takes to get there.
   vane: { kind: 'race', need: 3, tries: 5, secs: TUNING.warn },

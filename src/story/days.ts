@@ -26,7 +26,7 @@ const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
   lulls:
     n === 2
       ? [
-          [24, 30],
+          [24, 29],
           [55, 60],
         ]
       : [
@@ -66,7 +66,7 @@ const REST: Draft[] = [
     beats: [],
   },
   {
-    headline: 'Machine takes up painting',
+    headline: 'Machine copies itself. Both deny it',
     board: ['lifeboat', 'machine', 'land', 'harbour', 'candle', 'miracle'],
     beats: [],
   },

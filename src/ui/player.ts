@@ -61,7 +61,10 @@ export function showPlayer(): void {
   put('#vol-sound button', s.muted ? ICON.sound.replace('</svg>', `${OFF}</svg>`) : ICON.sound);
   const at = (sel: string, v: number): void => {
     const e = $<HTMLInputElement>(sel);
-    if (document.activeElement !== e || !e.matches(':active')) e.value = String(v);
+    if (document.activeElement === e && e.matches(':active')) return;
+    const val = String(v);
+    if (e.dataset.value === val) return;
+    e.value = e.dataset.value = val;
     e.style.setProperty('--at', `${v * 100}%`);
   };
   at('#vol-sound input', s.muted ? 0 : s.volume);

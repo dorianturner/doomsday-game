@@ -41,7 +41,9 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 - **Commands in, events out.** The player can only change a day through `apply()`. The screen only learns what happened by reading events.
 - **Fixed steps.** The market moves in steps of 0.1 seconds, however fast the screen draws.
 - **One pot.** `step()` snapshots exposure before advancing the clock. The stalls and interventions record signed movements. `post()` in `sim/shared.ts` uses that same multiplier for all of them. Stable move keys break ties, including Blessing. Current gains can cover simultaneous losses. Only the chips actually paid enter the ledger.
-- **One remainder per stall.** A positive or negative fraction carries until a whole chip posts or the day ends. A move keeps its own record of fixed bonuses, deductions and cover across exits. Settlement leaves positions alone.
+- **One remainder per stall.** A positive or negative fraction carries until a whole chip posts or the day ends. A move keeps its own record of fixed bonuses, deductions and cover across exits. Each stall marks finished moves. After the whole batch posts, the desk closes those positions and any targets of outside shocks. Automatic closures emit `closed` and never masquerade as manual commands. The copier runs last and waits for its source’s native finish.
+- **Deal receipts.** A separate signed remainder records ordinary prices for the same orders. `adjusted` and `effects` are the same difference grouped by stall and by faction. The count subtracts the first before adding the second. The examples in `story/preview.ts` run the same settlement rules on an isolated desk.
+- **Mags’s demonstrations.** Each notebook example advances its own seeded day while the story clock waits. The pictures use the trading floor’s own drawing functions.
 - **One clock.** Staged moments use `after(seconds, …)` from `ui/clock.ts`, never `setTimeout`, so tests and filming can step through them.
 
 ## Where does it go?

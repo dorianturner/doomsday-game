@@ -66,7 +66,7 @@ export function place() {
   if (!sc) return;
   const p: Record<string, number> = pos(),
     top: Record<string, number> = { mags: 190, oswin: 268, penny: 236, hoshino: 330 };
-  const bar = $('#hud').hidden ? 10 : $('#hud').offsetHeight + 6;
+  const bar = view.stage === 'market' || $('#hud').hidden ? 10 : $('#hud').offsetHeight + 6;
   for (const k of Object.keys(bubs) as Who[]) {
     const e = bubs[k]!.e;
     if (view.stage === 'market') {
@@ -104,7 +104,7 @@ const arch = (X: number, w: number, top: number, bot: number) => {
 /** How much of the window the desk leaves clear. The bell hangs in front of the window, so it doesn't count. */
 export const measure = () => {
   const p = $('#panel');
-  sh = p.hidden || p.className === 'belfry' ? H : Math.max(1, H - p.offsetHeight);
+  sh = view.stage === 'market' || p.hidden || p.className === 'belfry' ? H : Math.max(1, H - p.offsetHeight);
 };
 export function scene() {
   const t = clock.now;
@@ -429,6 +429,44 @@ export function scene() {
     fx.fillRect(0, 0, W, H);
   }
 }
+export function magsPortrait(glance: number, talk: number, party = false) {
+  const gown = 'M-78 520C-80 436-52 400 0 400s80 36 78 120z';
+  pa(gown, K);
+  x.save();
+  x.clip(new Path2D(gown));
+  pa('M-78 520C-80 436-52 400-14 400C-40 430-46 470-44 520z', hB);
+  x.restore();
+  li('M-77 516C-79 436-50 401-16 400', B2, 2.4);
+  for (let i = 0; i < 4; i++) el(0, 440 + i * 19, 3.4, 3.4, B2);
+  pa('M-34 404L-40 366L-24 380L-14 364L0 382L14 364L24 380L40 366L34 404Q0 420-34 404z', BO);
+  pa('M8 412L14 364L24 380L40 366L34 404z', hK);
+  el(0, 412, 8, 9, R);
+  el(-2, 409, 2.4, 2.6, '#f3a79c');
+  /* hair */ pa('M-50 322C-66 262-40 196 2 190C46 196 66 262 50 322C30 296-30 296-50 322z', BO);
+  x.save();
+  x.clip(new Path2D('M-50 322C-66 262-40 196 2 190C46 196 66 262 50 322C30 296-30 296-50 322z'));
+  for (let i = 0; i < 9; i++)
+    li(`M${-54 + i * 13} 326C${-62 + i * 15} 268 ${-30 + i * 8} 214 ${-4 + i * 1.5} 188`, K, i == 6 ? 7 : 1.5);
+  pa('M18 190C60 200 70 270 52 326H30C44 270 40 220 18 190z', hK);
+  x.restore();
+  /* face */ const f = 'M-40 318C-42 296 42 296 40 318C42 350 22 386 0 390C-22 386-42 350-40 318z';
+  pa(f, '#e9e0c8');
+  x.save();
+  x.clip(new Path2D(f));
+  pa('M14 296C22 330 20 360 4 392H50V296z', hK);
+  li('M-30 352q8 8 10 20M-24 350q8 6 10 16M30 350q-8 8-10 20', K, 1.6);
+  x.restore();
+  for (const s of [-1, 1]) {
+    pa(`M${s * 3} 324L${s * 44} 308Q${s * 38} 348 ${s * 20} 348T${s * 3} 324z`, R);
+    pa(`M${s * 8} 328Q${s * 19} 319 ${s * 31} 325Q${s * 28} 341 ${s * 19} 341T${s * 8} 328z`, '#e9e0c8');
+    el(s * 19 + glance, 332, 3.6, 5, K);
+  }
+  li('M0 336l-5 18h9', K, 2);
+  const m = talk;
+  if (party) el(0, 370, 13, 11, K);
+  else if (m > 2) el(0, 370, 10, 2 + m, R2);
+  else li('M-13 372q13-9 26 0', R2, 4.5);
+}
 function people(t: number) {
   const p = pos(),
     party = view.party,
@@ -446,42 +484,7 @@ function people(t: number) {
         el(s * 97, 322, 11, 15, BO);
         for (let i = -1; i < 2; i++) li(`M${s * 97 + i * 6} 314l${i * 5} -18`, BO, 4.5);
       }
-    const gown = 'M-78 520C-80 436-52 400 0 400s80 36 78 120z';
-    pa(gown, K);
-    x.save();
-    x.clip(new Path2D(gown));
-    pa('M-78 520C-80 436-52 400-14 400C-40 430-46 470-44 520z', hB);
-    x.restore();
-    li('M-77 516C-79 436-50 401-16 400', B2, 2.4);
-    for (let i = 0; i < 4; i++) el(0, 440 + i * 19, 3.4, 3.4, B2);
-    pa('M-34 404L-40 366L-24 380L-14 364L0 382L14 364L24 380L40 366L34 404Q0 420-34 404z', BO);
-    pa('M8 412L14 364L24 380L40 366L34 404z', hK);
-    el(0, 412, 8, 9, R);
-    el(-2, 409, 2.4, 2.6, '#f3a79c');
-    /* hair */ pa('M-50 322C-66 262-40 196 2 190C46 196 66 262 50 322C30 296-30 296-50 322z', BO);
-    x.save();
-    x.clip(new Path2D('M-50 322C-66 262-40 196 2 190C46 196 66 262 50 322C30 296-30 296-50 322z'));
-    for (let i = 0; i < 9; i++)
-      li(`M${-54 + i * 13} 326C${-62 + i * 15} 268 ${-30 + i * 8} 214 ${-4 + i * 1.5} 188`, K, i == 6 ? 7 : 1.5);
-    pa('M18 190C60 200 70 270 52 326H30C44 270 40 220 18 190z', hK);
-    x.restore();
-    /* face */ const f = 'M-40 318C-42 296 42 296 40 318C42 350 22 386 0 390C-22 386-42 350-40 318z';
-    pa(f, '#e9e0c8');
-    x.save();
-    x.clip(new Path2D(f));
-    pa('M14 296C22 330 20 360 4 392H50V296z', hK);
-    li('M-30 352q8 8 10 20M-24 350q8 6 10 16M30 350q-8 8-10 20', K, 1.6);
-    x.restore();
-    for (const s of [-1, 1]) {
-      pa(`M${s * 3} 324L${s * 44} 308Q${s * 38} 348 ${s * 20} 348T${s * 3} 324z`, R);
-      pa(`M${s * 8} 328Q${s * 19} 319 ${s * 31} 325Q${s * 28} 341 ${s * 19} 341T${s * 8} 328z`, '#e9e0c8');
-      el(s * 19 + look(X, 60), 332, 3.6, 5, K);
-    }
-    li('M0 336l-5 18h9', K, 2);
-    const m = tk('mags');
-    if (party) el(0, 370, 13, 11, K);
-    else if (m > 2) el(0, 370, 10, 2 + m, R2);
-    else li('M-13 372q13-9 26 0', R2, 4.5);
+    magsPortrait(look(X, 60), tk('mags'), party);
     x.restore();
   }
   /* Oswin */ {

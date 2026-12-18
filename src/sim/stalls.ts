@@ -6,13 +6,13 @@
  * So whatever is going to happen is decided first, then shown, and only then done. What makes the pit hard is that there are
  * seven of them. day.ts decides when a round starts.
  */
-import { MIRACLES, MIRACLE_BUILD, PICTURES, PROPS, SUED, RAIL_GAP, RAIL_RUNS, TUNING, type StandId } from './content';
+import { MIRACLE_BUILD, PROPS, SUED, RAIL_GAP, RAIL_RUNS, TUNING, type StandId } from './content';
 import { pick, rnd } from './rng';
 import type { Day, Dir, Stand, Why } from './types';
 
 export const TICK = 0.1;
 export interface Hands {
-  /** Ends the round. Positions stay open. */
+  /** Ends the round after its last payable move. */
   settle(d: Day, s: Stand, why: Why): void;
 }
 /** What a careful player can see, in words. For robots, tests and screen readers. The picture must show all of it. */
@@ -33,7 +33,6 @@ interface Stall {
 }
 
 const { warn: WARN } = TUNING;
-const between = (d: Day, a: number, b: number): number => a + rnd(d) * (b - a);
 const clamp = (v: number, a = 0, b = 1): number => Math.max(a, Math.min(b, v));
 const smooth = (u: number): number => (1 - Math.cos(Math.PI * clamp(u))) / 2;
 // All deadlines are on the simulation clock, including at floating-point boundaries.
@@ -48,6 +47,7 @@ export function move(d: Day, s: Stand, base: number, part: string, disaster = fa
   d.moves.push({ id: s.id, key: s.id + ':' + s.rounds + ':' + part, base, disaster });
 }
 export function intervene(d: Day, s: Stand, base: number, what: string) {
+  d.shocks.push(s.id);
   move(d, s, base, what + d.t, true);
   beat(d, s, what, Math.sign(base) as Dir);
 }
@@ -70,7 +70,10 @@ export function stepHarbour(d: Day, s: Stand) {
   } else if (s.n.len) {
     const elapsed = d.t - s.n.at;
     move(d, s, 2 * s.n.dir * (smooth(elapsed / s.n.len) - smooth((elapsed - TICK) / s.n.len)), 'tide');
-    if (elapsed >= s.n.len - 1e-8) s.n.len = 0;
+    if (elapsed >= s.n.len - 1e-8) {
+      s.n.len = 0;
+      d.finished.push(s.id);
+    }
   }
 }
 
@@ -86,6 +89,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
         if (d.t < s.n.duck) return;
         if (s.n.dying) {
           move(d, s, -4, 'out', true);
+          d.finished.push(s.id);
           beat(d, s, 'out', -1);
           h.settle(d, s, 'burst');
           s.phase = 'dark';
@@ -111,8 +115,10 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
     },
     dark(d, s, h) {
       if (d.t <= s.n.relight - WARN + 1e-8) move(d, s, -TICK / 2.6, 'slide');
+      if (Math.abs(d.t - (s.n.relight - WARN)) < 1e-8) d.finished.push(s.id);
       if (d.t < s.n.relight) return;
       move(d, s, 2, 'relit');
+      d.finished.push(s.id);
       beat(d, s, 'relit', 1);
       h.settle(d, s, 'good');
     },
@@ -157,6 +163,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
     live(d, s, h) {
       move(d, s, s.n.by, 'pip', s.n.by < 0);
       if (s.s.target) intervene(d, d.stands[s.s.target as StandId], SUED, 'sued');
+      d.finished.push(s.id);
       beat(d, s, s.s.prop, s.n.by > 0 ? 1 : -1);
       h.settle(d, s, s.n.by < 0 ? 'burst' : 'good');
     },
@@ -174,8 +181,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
   miracle: {
     begin(d, s) {
-      s.n.hard ??= Math.floor(between(d, 0, MIRACLES.length));
-      s.n.wire ??= rnd(d) < 0.5 ? 1 : 0;
+      s.n.heaven ??= rnd(d) < 0.5 ? 1 : 0;
       s.n.crowd ??= rnd(d) < 0.5 ? 1 : -1;
       s.n.act = 0;
     },
@@ -194,25 +200,31 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
           'crowd',
         );
         if (elapsed < MIRACLE_BUILD - 1e-8) return;
+        d.finished.push(s.id);
         s.n.act = 2;
         s.n.reveal = afterTicks(d, WARN);
         beat(d, s, 'curtain');
         return;
       }
       if (d.t < s.n.reveal) return;
-      move(d, s, (s.n.wire ? 1 : -1) * MIRACLES[s.n.hard].chips, 'reveal', !s.n.wire);
-      beat(d, s, s.n.wire ? 'miracle' : 'flop', s.n.wire ? 1 : -1);
-      h.settle(d, s, s.n.wire ? 'good' : 'burst');
+      d.finished.push(s.id);
+      move(d, s, s.n.heaven ? 3 : -3, 'reveal', !s.n.heaven);
+      beat(d, s, s.n.heaven ? 'miracle' : 'flop', s.n.heaven ? 1 : -1);
+      h.settle(d, s, s.n.heaven ? 'good' : 'burst');
     },
     tell(d, s) {
       const on = s.phase === 'gather' || s.phase === 'live';
       if (!on) return { clue: 'Having a sit down', next: 0, ask: false, strain: 0 };
       const reveal = s.n.act === 2;
-      const crowd = reveal ? 'Barry raises his arms' : s.n.crowd > 0 ? 'Hands raised' : 'Arms folded';
-      const backstage = s.n.wire ? 'a wire and a trapdoor' : 'the instructions';
       return {
-        clue: `${MIRACLES[s.n.hard].name}. ${crowd}. Backstage, ${backstage}`,
-        next: (reveal ? (s.n.wire ? 1 : -1) : s.n.crowd) as Dir,
+        clue: reveal
+          ? s.n.heaven
+            ? 'Wings and a halo'
+            : 'Horns and hellfire'
+          : s.n.crowd > 0
+            ? 'Hands raised'
+            : 'Arms folded',
+        next: (reveal ? (s.n.heaven ? 1 : -1) : s.n.crowd) as Dir,
         ask: s.phase === 'gather' || reveal,
         strain: reveal ? 1 : s.phase === 'live' ? clamp((d.t - s.since) / MIRACLE_BUILD) : 0,
       };
@@ -234,8 +246,11 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       if (s.n.stands) return sink(d, s, h, 'stood');
       const room = s.n.cap - s.n.aboard;
       if (s.n.weight > room) return sink(d, s, h, 'heavy');
+      s.n.boarded = s.n.weight;
+      s.n.boardedAt = d.t;
       s.n.aboard += s.n.weight;
       move(d, s, s.n.aboard === s.n.cap ? 2 : 1, 'group' + s.n.queueAt);
+      d.finished.push(s.id);
       beat(d, s, 'aboard', 1);
       if (s.n.aboard === s.n.cap) {
         beat(d, s, 'sails', 1);
@@ -274,6 +289,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       const dir: Dir = s.s.trains[s.n.train] === '+' ? 1 : -1;
       move(d, s, dir * 2, 'train' + s.n.train);
       beat(d, s, dir > 0 ? 'arrives' : 'departs', dir);
+      d.finished.push(s.id);
       s.n.train++;
       if (s.n.train === s.s.trains.length) return h.settle(d, s, 'end');
       s.n.next = afterTicks(d, RAIL_GAP);
@@ -299,49 +315,24 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
   machine: {
     begin(d, s) {
-      s.s.pic = (PICTURES.find((p) => p.id === s.s.pic) ?? pick(d, PICTURES)).id;
-      s.n.line = 0;
-      s.n.high = 0;
-      s.n.shaky = 0;
-      s.n.next = afterTicks(d, 3);
-      // Some it gives up on. You see its hand go first.
-      s.n.quits ??= rnd(d) < 0.4 ? 4 : 99;
+      const source = s.s.copy as StandId;
+      s.n.flip ??= rnd(d) < 0.5 ? 1 : 0;
+      s.n.dir = tell(d, source).next * (s.n.flip ? -1 : 1);
     },
     live(d, s, h) {
-      if (d.t < s.n.next) return;
-      const p = PICTURES.find((q) => q.id === s.s.pic)!;
-      if (s.n.shaky) {
-        // Wherever the line had got to, it goes back to where it started.
-        const by = -s.n.high;
-        s.s.went = 'scribble';
-        move(d, s, by, 'erase', by < 0);
-        beat(d, s, 'scribble', by < 0 ? -1 : 1);
-        return h.settle(d, s, by < 0 ? 'burst' : 'end');
-      }
-      const by = p.lines[s.n.line];
-      s.n.line++;
-      s.n.high += by;
-      beat(d, s, 'line', (Math.sign(by) || 0) as Dir | 0);
-      move(d, s, by, 'line' + s.n.line);
-      if (s.n.line === p.lines.length) {
-        beat(d, s, 'signed');
-        return h.settle(d, s, 'end');
-      }
-      s.n.next = afterTicks(d, 3);
-      if (s.n.line >= s.n.quits && Math.abs(s.n.high) > 1) {
-        s.n.shaky = 1;
-        beat(d, s, 'shakes');
-      }
+      if (!d.finished.includes(s.s.copy as StandId)) return;
+      move(d, s, 2 * s.n.dir, 'print');
+      d.finished.push(s.id);
+      beat(d, s, 'print', s.n.dir as Dir);
+      h.settle(d, s, 'end');
     },
-    tell(d, s) {
+    tell(_d, s) {
       const on = s.phase === 'gather' || s.phase === 'live';
-      const p = PICTURES.find((q) => q.id === s.s.pic);
-      const by = on && p ? (s.n.shaky ? -Math.sign(s.n.high) : Math.sign(p.lines[s.n.line] ?? 0)) : 0;
       return {
-        clue: !on ? 'Cleaning its brushes' : s.n.shaky ? 'Its hand’s shaking' : `Line ${s.n.line}`,
-        next: by as Dir | 0,
-        ask: on && !!by && d.t >= s.n.next - WARN - 1e-8,
-        strain: on ? clamp(s.n.line / 6) : 0,
+        clue: on ? `${s.n.flip ? 'Inverting' : 'Copying'} ${s.s.copy}` : 'Out of paper',
+        next: on ? (s.n.dir as Dir) : 0,
+        ask: on,
+        strain: on ? 0.5 : 0,
       };
     },
   },
@@ -355,6 +346,8 @@ function queueUp(_d: Day, s: Stand) {
   s.n.weight = group;
 }
 function sink(d: Day, s: Stand, h: Hands, why: string): void {
+  s.s.went = why;
+  d.finished.push(s.id);
   beat(d, s, why, -1);
   move(d, s, -4, 'sink', true);
   h.settle(d, s, 'burst');

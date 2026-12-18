@@ -142,7 +142,9 @@ export type DayEvent =
   | { type: 'beat'; id: StandId; what: string; dir: Dir | 0 }
   | { type: 'settle'; id: StandId; why: Why; change: number }
   | { type: 'put'; id: StandId; dir: Dir }
+  | { type: 'closed'; id: StandId }
   | { type: 'took'; id: StandId; dir: Dir }
+  | { type: 'effect'; id: StandId; by: Power; delta: number }
   | { type: 'trade'; id: StandId; gain: number; multiplier: number }
   | { type: 'keith'; id: StandId; dir: Dir }
   | { type: 'moment'; m: Moment }
@@ -191,9 +193,16 @@ export interface Day {
   /** What last night's company wants done. You get two goes at it, and it only ever pays. */
   task: { who: Power; status: 'open' | 'kept' | 'missed'; goes: number } | null;
   moves: Movement[];
+  /** What the same orders paid at the unmodified rate, before gifts. */
+  adjusted: Partial<Record<StandId, number>>;
+  ordinary: Partial<Record<StandId, number>>;
+  effects: Partial<Record<Power, number>>;
+  /** Native finishes and outside shocks, settled together before any automatic exit. */
+  finished: StandId[];
+  shocks: StandId[];
   deep: Record<string, number>;
   carry: Partial<Record<StandId, number>>;
-  results: Record<string, { gain: number; withheld: number; cover: number; insured: boolean }>;
+  results: Record<string, { gain: number; withheld: number; cover: number; insured: boolean; churchDue?: boolean }>;
   ledger: Partial<Record<StandId, Ledger>>;
   /** What the Church has added to your next win, wherever it is. */
   blessed: number;

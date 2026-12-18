@@ -60,7 +60,7 @@ function words(m: Moment, d: Day): string {
     case 'says':
       return `${m.dir > 0 ? 'Buy' : 'Short'} ${names}!`;
     case 'grace':
-      return `Leave ${names} alone`;
+      return `Win at three stalls. ${m.pictures.length} lit`;
     case 'drill':
       return 'All positions *Out*!';
     case 'race':
@@ -102,8 +102,8 @@ export function drawMoment(): void {
 /** Presses reach the rules through here, and come back as an answer. */
 export function wireMoment(after: (ok: boolean) => void): void {
   const respond = (e: MouseEvent) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-n]');
-    if (!b || b.disabled) return;
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-n]');
+    if (!b || b.disabled || session.day.moment?.kind !== 'offer') return;
     e.preventDefault();
     after(apply(session.day, { type: 'answer', n: Number(b.dataset.n) }));
   };

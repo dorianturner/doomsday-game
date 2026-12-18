@@ -23,7 +23,7 @@ import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { BEST, FINE, FOND, WORST, shift, type Mood } from './mood';
 import { ORDER, POWERS, headline } from './powers';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -117,7 +117,7 @@ export function upgrade(saved: unknown): Campaign | null {
   if (!c || typeof c.day !== 'number' || typeof c.bank !== 'number') return null;
   if (c.version === SAVE_VERSION) return c;
   const fresh = newCampaign(c.seed ?? 1);
-  if (c.version === 7) return { ...c, version: SAVE_VERSION, seen: [] };
+  if (c.version === 8 || c.version === 7) return { ...c, version: SAVE_VERSION, seen: [] };
   if (c.version === 6) {
     // There was one deal for each of them then. The Machine's has gone, so it gets another of its own.
     const was: Record<Power, DealId> = { council: 'rounded', church: 'forgive', machine: 'multi', bay: 'deep' };

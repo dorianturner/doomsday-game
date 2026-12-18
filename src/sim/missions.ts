@@ -37,8 +37,10 @@ export function arrange(d: Day): void {
     d.task = { who: setup.task, status: 'open', goes: 2 };
     mixed.splice(Math.floor((rnd(d.side) * (mixed.length + 1)) / 2), 0, { kind: 'offer', who: setup.task, at: 0 });
   }
+  // The first busy passage has three different stalls even on his first visit.
+  mixed.sort((a, b) => Number(b.kind === 'grace') - Number(a.kind === 'grace'));
   const gap = (setup.seconds - 14 - from) / Math.max(1, mixed.length);
-  d.queue = mixed.map((q, i) => ({ ...q, at: from + gap * (i + rnd(d.side) * 0.5) }));
+  d.queue = mixed.map((q, i) => ({ ...q, at: q.kind === 'grace' ? from : from + gap * (i + rnd(d.side) * 0.5) }));
 }
 
 /* ---------- jobs ---------- */
@@ -75,7 +77,11 @@ function pay(d: Day, j: Job, n: number) {
 export function matchWin(d: Day, id: StandId, n: number) {
   const m = d.moment;
   if (!m || n <= 0 || d.t <= m.at) return;
-  if (m.kind === 'still' || (m.kind === 'grace' && m.targets.includes(id))) m.pending = (m.pending ?? 0) + n;
+  if (m.kind === 'grace' && !m.pictures.includes(id) && m.pictures.length < 3) {
+    m.pictures = [...m.pictures, id];
+    pay(d, jobOf(d, m.who)!, instalment(d.board.length));
+  }
+  if (m.kind === 'still') m.pending = (m.pending ?? 0) + n;
 }
 
 /** Once more done. */
@@ -144,9 +150,6 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
       return m;
     }
     case 'grace': {
-      const positions = held(d).slice(0, 1);
-      if (!positions.length) return null;
-      m.targets = positions;
       m.until = d.t + secs('crumb');
       return m;
     }
@@ -220,17 +223,21 @@ export function noticed(d: Day, e: DayEvent) {
   if (!m || (e.type !== 'put' && e.type !== 'took')) return;
   const j = jobOf(d, m.who);
   if (m.kind === 'still' && d.t >= m.at && j) {
-    fail(d, j);
+    miss(d, j.client);
     over(d, false);
   } else if (m.kind === 'foe' && m.who === 'hoshino' && e.type === 'put' && d.t >= m.at) gift(d, 'hoshino', -1);
-  else if (m.kind === 'drill' && !held(d).length) {
-    tick(d, m.who);
-    over(d, true);
+  else if (m.kind === 'drill' && e.type === 'took') {
+    if (m.targets.includes(e.id) && !m.pictures.includes(e.id)) {
+      m.pictures = [...m.pictures, e.id];
+      m.pending = (m.pending ?? 0) + instalment(d.board.length);
+    }
+    m.done++;
+    if (!held(d).length) {
+      tick(d, m.who);
+      over(d, true);
+    }
   } else if (m.targets.includes(e.id)) {
-    if (m.kind === 'grace' && j) {
-      fail(d, j);
-      over(d, false);
-    } else if (e.type === 'put' && (m.kind === 'race' || (m.kind === 'says' && e.dir === m.dir))) {
+    if (e.type === 'put' && (m.kind === 'race' || (m.kind === 'says' && e.dir === m.dir))) {
       tick(d, m.who);
       over(d, true);
     }
@@ -274,11 +281,11 @@ function again(d: Day): void {
 
 /* ---------- every tenth of a second ---------- */
 
-export function stepMissions(d: Day, count: (day: Day) => number): void {
+export function stepMissions(d: Day, active: (day: Day, id: StandId) => boolean): void {
   cats(d);
   const m = d.moment;
   if (m) {
-    if (m.kind === 'drill' && !held(d).length) {
+    if ((m.kind === 'grace' && m.pictures.length === 3) || (m.kind === 'drill' && m.done && !held(d).length)) {
       tick(d, m.who);
       over(d, true);
     } else if (m.kind === 'says' && d.pos[m.targets[0]]?.dir === m.dir) {
@@ -294,7 +301,7 @@ export function stepMissions(d: Day, count: (day: Day) => number): void {
     const next = open(d, q);
     if (!next || next.until > d.setup.seconds) continue;
     d.queue.splice(d.queue.indexOf(q), 1);
-    if (next.kind === 'drill') next.pending = count(d) * instalment(d.board.length);
+    if (next.kind === 'drill') next.targets = held(d).filter((id) => active(d, id));
     d.moment = next;
     d.events.push({ type: 'moment', m: { ...next } });
     return;
@@ -304,9 +311,9 @@ export function stepMissions(d: Day, count: (day: Day) => number): void {
 function finish(d: Day, m: Moment): void {
   switch (m.kind) {
     case 'still':
-    case 'grace':
       tick(d, m.who);
       return over(d, true);
+    case 'grace':
     case 'says':
     case 'race':
     case 'drill':

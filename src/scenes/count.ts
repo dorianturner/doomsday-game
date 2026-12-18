@@ -2,14 +2,14 @@ import { $, calm, clamp, esc, money } from '../ui/dom';
 import { click, overlay, panel, showTopBar } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
 import { play, setRoar } from '../ui/audio';
-import { chipIcon, stallIcon } from '../ui/drawings';
+import { ownerMark, chipIcon, stallIcon } from '../ui/drawings';
 import { hushAll, say } from '../ui/talk';
 import { rain } from '../ui/money-rain';
-import { FALL } from '../ui/count-scene';
+import { FALL, playWithChips, restack } from '../ui/count-scene';
 import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, session } from '../app/session';
-import { stand, type ClientId, type Power, type StandId } from '../sim/content';
+import { stand, type ClientId, type Power } from '../sim/content';
 import {
   NAMES,
   bankDay,
@@ -61,6 +61,7 @@ export const count: Scene = {
     const d = session.day;
     resetView();
     view.stage = 'count';
+    playWithChips(true);
     view.god = view.godT = 0.42;
     view.dark = view.darkT = 0.72;
     setRoar(0);
@@ -112,6 +113,7 @@ export const count: Scene = {
     while (state === 'pouring' && clock.now >= next) step();
   },
   exit() {
+    playWithChips(false);
     stopTalking();
     overlay('');
   },
@@ -120,9 +122,19 @@ export const count: Scene = {
 /** Where every chip came from. Worst first, so it ends on the good one, with the people you promised in between. */
 function tally(): Row[] {
   const d = session.day;
-  const out: Row[] = Object.entries(d.net)
-    .filter(([, n]) => n)
-    .map(([id, n]) => ({ pic: stallIcon(id as StandId), name: stand(id as StandId).short, n: n! }));
+  // Separate what each order earned from what the signed terms added.
+  const out: Row[] = d.board
+    .map((id) => ({
+      pic: stallIcon(id),
+      name: stand(id).short,
+      n: (d.net[id] ?? 0) - (d.adjusted[id] ?? 0),
+    }))
+    .filter((row) => row.n);
+  for (const [power, n] of Object.entries(d.effects))
+    if (n) {
+      const by = power as Power;
+      out.push({ pic: ownerMark(by), name: POWERS[by].name, n });
+    }
   out.sort((a, b) => a.n - b.n);
   const people = d.jobs.map((j) => ({
     pic: `<canvas data-who="${j.client}" data-mood="${j.status === 'kept' ? 0.8 : -0.8}"></canvas>`,
@@ -228,6 +240,7 @@ function cash(): void {
 /** Sets the table out so that the pile, and the line above it, always fit. */
 function frame(now: number, most: number): void {
   const c = session.campaign;
+  restack();
   const price = nextTicket(c);
   const line = price ? price / worth() : null;
   const narrow = innerWidth < 600;
@@ -282,8 +295,14 @@ function settle(ledger = ''): void {
       <div id="ship"></div><button class="go" id="on">${isLastDay(c) ? 'To the ship' : 'After hours'}</button></div>`,
       'counting',
     );
-    click('#on', () => (hushAll(), go(isLastDay(c) ? ending : evening)));
+    click('#on', () => (hushAll(), go(isLastDay(c) ? ending : dusk)));
     ship();
+    const reset = document.createElement('button');
+    reset.id = 'restack';
+    reset.textContent = 'Restack';
+    reset.title = 'Tap a chip or drag a pile';
+    reset.onclick = restack;
+    $('#on').before(reset);
   };
   // The night it comes in, they tell you what it is.
   if (ledger && c.day === ON_SALE) after(1.2, () => converse(SHIP, show));
@@ -348,3 +367,27 @@ function buy(name: Name): void {
     say(TICKETED[name].who, TICKETED[name].text, 4);
   });
 }
+
+/** The exchange shuts for the night. A press skips straight to the doors. */
+const dusk: Scene = {
+  name: 'dusk',
+  enter() {
+    panel('');
+    showTopBar(false);
+    view.stage = 'evening';
+    view.darkT = 1;
+    const lights = (['council', 'church', 'machine', 'bay'] as const).map((p) => `<i>${ownerMark(p)}</i>`).join('');
+    overlay(
+      `<button id="dusk"><span>Grimble Exchange</span><strong>After hours</strong><div>${lights}</div></button>`,
+      'shutter',
+    );
+    play('out');
+    const next = () => go(evening);
+    click('#dusk', next);
+    $('#dusk').focus();
+    after(calm ? 0.25 : 1.65, next);
+  },
+  exit() {
+    overlay('');
+  },
+};

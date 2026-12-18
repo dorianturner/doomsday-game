@@ -35,7 +35,7 @@ export const MORNINGS: Line[][] = [
     { who: 'penny', text: 'The map is smaller today. I have deleted your dentist.' },
   ],
   [
-    { who: 'penny', text: 'My brother has taken up painting. He has painted me. I look *ready*.' },
+    { who: 'penny', text: 'My brother copied me yesterday. I spoke to her. I liked her.' },
     { who: 'oswin', text: 'I live here now! I’ve named the chair!' },
     { who: 'mags', text: 'Thirty years I’ve paid into that pension. There’s a tentacle in the building.' },
   ],

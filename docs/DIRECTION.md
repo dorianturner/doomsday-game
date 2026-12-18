@@ -33,9 +33,9 @@ Two on the first day, three on every day after. None of them ever gets in the wa
 | Who                                | Wants                                     | So you have to                       |
 | ---------------------------------- | ----------------------------------------- | ------------------------------------ |
 | **Mrs Pellow**, guesthouse         | Her cats minded                           | Hold a position wherever they sit        |
-| **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | No trades while the eye's open   |
+| **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | Stay still once, with one retry   |
 | **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he points at                 |
-| **Father Crumb**                   | Both gods mentioned                       | Hold your position till amen |
+| **Father Crumb**                   | Three stained-glass windows | Win on three different stalls |
 | **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get Out everywhere at the whistle |
 | **Sterling Vane**, your rival      | To be first, and then to be met           | Get in before his hat lands |
 
@@ -113,6 +113,8 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 ## The shared pot (Built)
 
 - All of today's stalls are available immediately, including on a phone. Each held position with a visible move counts once. The multiplier rises from ×1 to ×8. A wrong position counts too.
-- Grimble Rail keeps the save id `land`. Two tracks show the train order. At Barry's, the congregation moves the price first. The curtain shows what will happen after he raises his arms.
+- Grimble Rail keeps the save id `land`. Two tracks show the train order. At Barry's, the congregation moves the price first. The curtain opens on wings or horns. The Machine copies one other stall, sometimes upside down.
+- Each finished event automatically pays and closes. The quietest passages keep one trade moving. Mags teaches the rules with working demonstrations.
+- After hours, each front page shows the change in chips before signing. The count separates the effects of each faction. Stacks can be moved on the desk, then a shutter falls for the evening.
 - Ten scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.
 - See [Design](DESIGN.md) for the payouts, deals and promises. The owner's playtest will decide how the curve, sound and busiest moments feel.

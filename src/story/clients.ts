@@ -138,7 +138,7 @@ export const CLIENTS: Client[] = [
     visits: [
       {
         day: 1,
-        says: 'He’ll look in twice today. When the eye opens, please don’t trade.',
+        says: 'Keep still when he looks in. Fidget and he’ll look again.',
         yes: 'I’ll put it in the minutes. I *am* the minutes.',
         no: 'Then I’ll stand in front of it.',
         kept: 'Thing in bay sees nothing wrong',
@@ -295,7 +295,7 @@ export const CLIENTS: Client[] = [
     visits: [
       {
         day: 3,
-        says: 'I’d like to bless your chips. Stay as you are till I say amen.',
+        says: 'Three windows need glazing. A win at each of three stalls should do it.',
         yes: 'Bless you. *Somebody* will.',
         no: 'I’ll bless the stapler.',
         kept: 'Chips blessed, vicar ‘overcome’',
@@ -304,8 +304,8 @@ export const CLIENTS: Client[] = [
       {
         day: 4,
         after: {
-          kept: 'You left it alone till the amen. I cried on the bus.',
-          broken: 'You took it mid-prayer. I’d got to the good bit.',
+          kept: 'The light came through all three. I cried on the bus.',
+          broken: 'There’s a draught in the nave.',
           refused: 'I blessed the stapler. It hasn’t jammed since.',
         },
         life: 'I’ve been to the bottom of the garden to shout. It helps.',
@@ -318,12 +318,12 @@ export const CLIENTS: Client[] = [
       {
         day: 6,
         after: {
-          kept: 'Both amens! One of the gods clapped. We’ve no windows now.',
-          broken: 'You moved it. I lost my place and had to bless everything.',
+          kept: 'Three windows! One of the gods clapped. We’ve no windows now.',
+          broken: 'I’ve put a tea towel over the gap.',
           refused: 'I did the goose again. It’s started giving sermons.',
         },
         life: 'One of the gods is staying with me. He’s under the stairs. And over them.',
-        says: 'They’ve both asked to be mentioned. Don’t change sides. They *look*.',
+        says: 'They’ve both asked to be mentioned. Three windows again, please.',
         yes: 'I’ll mention you as well.',
         no: 'I’ll do it in the shower.',
         kept: 'Prayer reaches end',
@@ -347,14 +347,14 @@ export const CLIENTS: Client[] = [
         day: 9,
         after: {
           kept: 'It went well. The moon’s moved, slightly.',
-          broken: 'You moved, and they stopped eating. We don’t have a Thursday now.',
+          broken: 'It rained in the soup. We don’t have a Thursday now.',
           refused: 'I hummed for three hours. They’ve asked me to do it again.',
         },
         life: 'They’ve asked me to marry them. To *each other*. I was relieved.',
-        says: 'I’m doing the service. Not a *peep* out of those chips till amen.',
+        says: 'I’m doing the service. Could you see to the windows?',
         yes: 'I’ll cry now, and get it over with.',
         no: 'I’ll draw faces on the hymn books.',
-        kept: 'Two gods married. Chips unmoved',
+        kept: 'Two gods married. Glass intact',
         broken: 'Service halted by clinking',
       },
     ],

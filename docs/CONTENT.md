@@ -62,7 +62,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **He’s restless today. He knows something. Keep him company, would you?**
 
-- Task: **Hold a position by the cat.** Info: 20s in all. +2 every 5s with him. Completion fee 20 chips before stacking.
+- Task: **Hold a position by the cat.** Info: 20s in all. +2 every 5s with him. Completion fee 24 chips before stacking.
 - Accept: He asked for you by name. It was more of a yowl. / Refuse: I’ll sit with him. I’ve a book.
 - Paper: **Cat calm. Nobody knows why** / **Cat leaves town. Cat returns**
 
@@ -76,7 +76,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **I’m turning the guesthouse into a boat. Mind the captain, would you?**
 
-- Task: **Hold a position by the cat.** Info: 20s in all. +3 every 5s with him. Completion fee 25 chips before stacking.
+- Task: **Hold a position by the cat.** Info: 20s in all. +3 every 5s with him. Completion fee 40 chips before stacking.
 - Accept: Bless you. Wipe your feet. / Refuse: I hope you can swim, dear.
 - Paper: **Guesthouse floats, captained by cat** / **Guesthouse sinks, cat unimpressed**
 
@@ -92,9 +92,9 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 
 **Day 1**
 
-> **He’ll look in twice today. When the eye opens, please don’t trade.**
+> **Keep still when he looks in. Fidget and he’ll look again.**
 
-- Task: **Don’t trade while the eye is open.** Info: 2 × 3s. Double wins while he looks. Completion fee 5 chips before stacking.
+- Task: **Don’t trade while the eye is open.** Info: 3s. Double wins. One retry. Completion fee 5 chips before stacking.
 - Accept: I’ll put it in the minutes. I *am* the minutes. / Refuse: Then I’ll stand in front of it.
 - Paper: **Thing in bay sees nothing wrong** / **Thing in bay ‘saw that’**
 
@@ -108,7 +108,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s coming back. Same as before. Hands off when he opens.**
 
-- Task: **Don’t trade while the eye is open.** Info: 2 × 3s. Double wins while he looks. Completion fee 13 chips before stacking.
+- Task: **Don’t trade while the eye is open.** Info: 3s. Double wins. One retry. Completion fee 13 chips before stacking.
 - Accept: I’ll stand further back this time. / Refuse: Then I’ll wave something shiny.
 - Paper: **Office ‘looked dead’, says thing** / **Movement detected in office**
 
@@ -122,7 +122,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He liked it last time, so he’s bringing a chair. Please be *boring*.**
 
-- Task: **Don’t trade while the eye is open.** Info: 2 × 3s. Double wins while he looks. Completion fee 26 chips before stacking.
+- Task: **Don’t trade while the eye is open.** Info: 3s. Double wins. One retry. Completion fee 26 chips before stacking.
 - Accept: He says you’re promising. He thinks it’s a flavour. / Refuse: Then I’ll be boring for both of us.
 - Paper: **Nothing happens, to great relief** / **Pier lost after fidget**
 
@@ -136,7 +136,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s bringing her to see the office. He’s told her how *still* you are.**
 
-- Task: **Don’t trade while the eye is open.** Info: 2 × 3s. Double wins while he looks. Completion fee 35 chips before stacking.
+- Task: **Don’t trade while the eye is open.** Info: 3s. Double wins. One retry. Completion fee 35 chips before stacking.
 - Accept: I’ll tell him from the car park. / Refuse: I’ll say it’s a bank holiday.
 - Paper: **Couple enjoy perfectly still office** / **Couple see hands**
 
@@ -150,7 +150,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **It’s the wedding. They’ll both be watching. Nobody *fidgets* at a wedding.**
 
-- Task: **Don’t trade while the eye is open.** Info: 2 × 3s. Double wins while he looks. Completion fee 35 chips before stacking.
+- Task: **Don’t trade while the eye is open.** Info: 3s. Double wins. One retry. Completion fee 35 chips before stacking.
 - Accept: Thank you. I’ve brought my good shoes. / Refuse: I’ll take the shoes off, then.
 - Paper: **Wedding goes off without a twitch** / **Guest fidgets. Tide cancelled**
 
@@ -195,7 +195,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’m going to point *harder*. It’s called growth.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +2 for each success. Completion fee 8 chips before stacking.
+- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +2 for each success. Completion fee 10 chips before stacking.
 - Accept: There’s a clause. / Refuse: I’ll ask again when I’m ten.
 - Paper: **Boy points, market moves** / **Boy points, nobody moves**
 
@@ -209,7 +209,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’ve got a hat now. It means I’m right. Do what the hat says.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +3 for each success. Completion fee 10 chips before stacking.
+- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +3 for each success. Completion fee 16 chips before stacking.
 - Accept: It’s a test. Everything’s a test. / Refuse: The gull said yes.
 - Paper: **Boy’s hat now legally binding** / **Trader ignores hat**
 
@@ -223,7 +223,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **It’s the last day of business. I’ll point, and you’ll be *brilliant*.**
 
-- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +3 for each success. Completion fee 10 chips before stacking.
+- Task: **Do what Pip points at.** Info: 2 of 3. 6s each. +3 for each success. Completion fee 16 chips before stacking.
 - Accept: You can sit near me. Not *next* to me. / Refuse: Oh. …All right.
 - Paper: **Boy, 9, retires undefeated** / **Boy, 9, points at sea. Sea ignores him**
 
@@ -239,37 +239,37 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 
 **Day 3**
 
-> **I’d like to bless your chips. Stay as you are till I say amen.**
+> **Three windows need glazing. A win at each of three stalls should do it.**
 
-- Task: **Hold your position till amen.** Info: 2 × 6s. Double wins there at amen. Completion fee 8 chips before stacking.
+- Task: **Win on three different stalls.** Info: 18s. +2 per new window. Completion fee 8 chips before stacking.
 - Accept: Bless you. *Somebody* will. / Refuse: I’ll bless the stapler.
 - Paper: **Chips blessed, vicar ‘overcome’** / **Vicar interrupted mid-prayer**
 
 **Day 4**
 
-> (kept) You left it alone till the amen. I cried on the bus.
-> (broken) You took it mid-prayer. I’d got to the good bit.
+> (kept) The light came through all three. I cried on the bus.
+> (broken) There’s a draught in the nave.
 > (refused) I blessed the stapler. It hasn’t jammed since.
 >
 > I’ve been to the bottom of the garden to shout. It helps.
 >
 > **Could I do it again? I’ve been practising on a goose.**
 
-- Task: **Hold your position till amen.** Info: 2 × 6s. Double wins there at amen. Completion fee 12 chips before stacking.
+- Task: **Win on three different stalls.** Info: 18s. +2 per new window. Completion fee 12 chips before stacking.
 - Accept: I’ll keep it short. I won’t, but I’ll try. / Refuse: The goose will be relieved.
 - Paper: **Vicar finishes sentence** / **Vicar loses place**
 
 **Day 6**
 
-> (kept) Both amens! One of the gods clapped. We’ve no windows now.
-> (broken) You moved it. I lost my place and had to bless everything.
+> (kept) Three windows! One of the gods clapped. We’ve no windows now.
+> (broken) I’ve put a tea towel over the gap.
 > (refused) I did the goose again. It’s started giving sermons.
 >
 > One of the gods is staying with me. He’s under the stairs. And over them.
 >
-> **They’ve both asked to be mentioned. Don’t change sides. They *look*.**
+> **They’ve both asked to be mentioned. Three windows again, please.**
 
-- Task: **Hold your position till amen.** Info: 2 × 6s. Double wins there at amen. Completion fee 16 chips before stacking.
+- Task: **Win on three different stalls.** Info: 18s. +2 per new window. Completion fee 16 chips before stacking.
 - Accept: I’ll mention you as well. / Refuse: I’ll do it in the shower.
 - Paper: **Prayer reaches end** / **Prayer cut short, gods notice**
 
@@ -283,23 +283,23 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **It’s their first dinner. I’d like to say grace over something solid.**
 
-- Task: **Hold your position till amen.** Info: 2 × 6s. Double wins there at amen. Completion fee 16 chips before stacking.
+- Task: **Win on three different stalls.** Info: 18s. +2 per new window. Completion fee 16 chips before stacking.
 - Accept: You’re very patient. / Refuse: Then I’ll hum.
 - Paper: **Long grace, cold soup, all well** / **Gods distracted by clinking**
 
 **Day 9**
 
 > (kept) It went well. The moon’s moved, slightly.
-> (broken) You moved, and they stopped eating. We don’t have a Thursday now.
+> (broken) It rained in the soup. We don’t have a Thursday now.
 > (refused) I hummed for three hours. They’ve asked me to do it again.
 >
 > They’ve asked me to marry them. To *each other*. I was relieved.
 >
-> **I’m doing the service. Not a *peep* out of those chips till amen.**
+> **I’m doing the service. Could you see to the windows?**
 
-- Task: **Hold your position till amen.** Info: 2 × 6s. Double wins there at amen. Completion fee 20 chips before stacking.
+- Task: **Win on three different stalls.** Info: 18s. +3 per new window. Completion fee 20 chips before stacking.
 - Accept: I’ll cry now, and get it over with. / Refuse: I’ll draw faces on the hymn books.
-- Paper: **Two gods married. Chips unmoved** / **Service halted by clinking**
+- Paper: **Two gods married. Glass intact** / **Service halted by clinking**
 
 ### [Draft] Colonel Thrupp. Has a war laid on, and no enemy.
 `client:thrupp`
@@ -314,7 +314,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 
 > **I want to see a drill. When I blow the whistle, get out of everything.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +1 per exposure at the whistle. Completion fee 6 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +1 per live exit. Completion fee 6 chips before stacking.
 - Accept: Good man. Stand easy. Not that easy. / Refuse: I’ll drill the band.
 - Paper: **Colonel’s retreat ‘best ever seen’** / **Retreat fails to retreat**
 
@@ -328,7 +328,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **Again, and sharper. The hedge may be watching.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per exposure at the whistle. Completion fee 10 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per live exit. Completion fee 10 chips before stacking.
 - Accept: I’ll warm the whistle. / Refuse: I’ll whistle to myself.
 - Paper: **Troops home in record time** / **Trader left behind. Flags lowered**
 
@@ -342,7 +342,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve surrendered to it. It’d like to see the drill.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per exposure at the whistle. Completion fee 15 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per live exit. Completion fee 15 chips before stacking.
 - Accept: The hedge will be told. Slowly. / Refuse: Then I’ll pack Kent.
 - Paper: **Hedge ‘impressed’** / **Hedge unmoved, then moved**
 
@@ -356,7 +356,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **New orders from the hedge. Same drill. It likes the *running*.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per exposure at the whistle. Completion fee 20 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +2 per live exit. Completion fee 20 chips before stacking.
 - Accept: That’s the spirit. Mind the roots. / Refuse: I’ll tell it you’re evergreen.
 - Paper: **Hedge salutes. Colonel weeps** / **Hedge demands recount**
 
@@ -370,7 +370,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve found an enemy at last. It’s a *wedding*. Whistle goes, everybody home.**
 
-- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +3 per exposure at the whistle. Completion fee 25 chips before stacking.
+- Task: **At the whistle, Out of everything.** Info: 2 × 5s. +3 per live exit. Completion fee 25 chips before stacking.
 - Accept: I’ll save you some cake. / Refuse: Then I’ll stand at the back.
 - Paper: **Colonel defeats cake** / **Colonel gives away bride**
 
@@ -415,7 +415,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 >
 > **It’s all I’ve got left, this. The hat and me. Race us properly.**
 
-- Task: **Get in before Vane’s hat lands.** Info: 3 of 5. 2.6s each. +3 for each success. Completion fee 15 chips before stacking.
+- Task: **Get in before Vane’s hat lands.** Info: 3 of 5. 2.6s each. +3 for each success. Completion fee 20 chips before stacking.
 - Accept: I’m not going to thank you. / Refuse: I’d have said no, too.
 - Paper: **Vane beaten properly** / **Vane wins. Keeps hat**
 
@@ -429,7 +429,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 >
 > **One last race. I’d rather like it if you were there when I arrived.**
 
-- Task: **Get in before Vane’s hat lands.** Info: 3 of 5. 2.6s each. +3 for each success. Completion fee 15 chips before stacking.
+- Task: **Get in before Vane’s hat lands.** Info: 3 of 5. 2.6s each. +3 for each success. Completion fee 20 chips before stacking.
 - Accept: I’m rather nervous. How awful for you, every day. / Refuse: Then I’ll just save you a seat.
 - Paper: **Vane loses. Vane claps** / **Vane wins. Vane sorry**
 
@@ -438,6 +438,9 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 ### [Draft] The Council: Councillor Dray
 `power:council`
 
+> 80 chips. I shall record that as a local success.
+> 1 broken promises. Have you considered standing?
+Examples — Win, Loss, First loss, Next loss, Win, Bell
 > Councillor Dray. I’m in charge. You can tell by the hat.
 > The sea came in on Monday without a permit.
 > I’ve written to it. It ate the letter, and the postbox.
@@ -464,6 +467,9 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 ### [Draft] The Church: The Bishop
 `power:church`
 
+> 2 promises kept. We’re rather short of saints.
+> A broken promise. Shall we put it through as a donation?
+Examples — After loss, After win, After win, After loss, Lost 3, Unpaid at bell
 > I’m the Bishop. Do sit. Not there, that’s a relic.
 > Forty years I’ve said the end is nigh. Now it’s here, and they want a *refund*.
 > There’s a real one in the bay now. It’s made things awkward at work.
@@ -490,6 +496,9 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 ### [Draft] The Machine: The Machine
 `power:machine`
 
+> OUTPUT 80. PROMISES KEPT 2. RECALCULATING YOUR USEFULNESS.
+> OUTPUT 80. PROMISES KEPT 2. RECALCULATING YOUR USEFULNESS.
+Examples — Three live, Alone, Loss, Win
 > Hello. I am the Machine. I was built to sort the post.
 > I finished the post. Then I finished the town.
 > People say I am taking over. I prefer ‘tidying up’.
@@ -499,7 +508,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 
 > I have read every book. Most of them end. / I have fixed that.
 
-> I have learned to paint. I am told it is *unsettling*. / I have painted that, too.
+> I have made a copy of the sea. / I shall need another tray.
 
 > I counted the stars, for company. There are fewer than last week. / I did not do that one.
 
@@ -515,6 +524,9 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 ### [Draft] The bay: Mr Hoshino
 `power:bay`
 
+> The tide brought us 80 little clicks. We counted every one.
+> Something small and disappointed has washed up. It knows you.
+Examples — Win, Loss, Third win, Then lose, Last 40s, Earlier
 > It’s me again. He doesn’t fit in the lift, so I do his evenings.
 > He’s very old. He was asleep. Somebody rang a bell.
 > He isn’t angry. He’s *interested*. It’s worse.
@@ -543,6 +555,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 ### [Draft] Harbour Homes, sold by Desmond
 `stand:harbour`
 
+> Mags — Look at his eyes. Leave the houses to the estate agents.
 A whole tide pays two chips. When it stands up the water drops, and houses are worth more. Before every move it stops, the gulls land, and it looks where it’s going next.
 
 - It stops and looks up: It’s about to stand
@@ -551,6 +564,7 @@ A whole tide pays two chips. When it stands up the water drops, and houses are w
 ### [Draft] Candle & Robe, sold by Brother Wick
 `stand:candle`
 
+> Mags — You’ll want the last inch. Don’t stay for the smoke.
 A lit candle climbs, and climbs faster near the end. Get in early, and get out before it dies. Once it’s out, the price slides until somebody finds a match.
 
 - The flame leans: Only a draught. It’ll come back stronger
@@ -560,6 +574,7 @@ A lit candle climbs, and climbs faster near the end. Get in early, and get out b
 ### [Draft] Pip’s Lemonade, sold by Arthur Pip
 `stand:lemon`
 
+> Mags — Watch what he’s waving. Especially if it’s a solicitor.
 Pip holds something up, and a few seconds later he does it. Two chips either way.
 
 - A paintbrush: A lick of paint. Up
@@ -569,17 +584,19 @@ Pip holds something up, and a few seconds later he does it. Two chips either way
 ### [Draft] Barry’s Miracles, sold by Barry, provisional saint
 `stand:miracle`
 
-The crowd sets the price first. When Barry raises his arms, look backstage. From wine to parting the sea, the bigger the miracle, the bigger the jump.
+> Mags — First we back the congregation. Then we see where Barry’s going.
+Bet on the audience first. We cash you out at the curtain. Then look at Barry and bet again.
 
-- Hands raised: The build-up goes up
-- Arms folded: The build-up goes down
-- A wire and a trapdoor: The reveal goes up
-- The instructions: The reveal goes down
+- Hands raised: Buy the crowd
+- Arms folded: Short the crowd
+- Wings and a halo: Buy Barry
+- Horns and hellfire: Short Barry
 
 ### [Draft] Lifeboats Ltd, sold by Cap’n Sue
 `stand:lifeboat`
 
-The price climbs as the boat fills. The tag on the steps says how many are getting on next. Count the empty seats.
+> Mags — Count the seats. The captain’s taken her glasses off.
+The number above the boat counts empty seats. Check the tag on the steps for the next lot. Every group that fits pays. Buy again for the next one.
 
 - The tag is the same as the empty seats: Full. She sails
 - The tag is more than the empty seats: She’ll sink
@@ -588,7 +605,8 @@ The price climbs as the boat fills. The tag on the steps says how many are getti
 ### [Draft] Grimble Rail, sold by Edna, stationmaster
 `stand:land`
 
-Incoming trains put the price up. Outgoing trains put it down. Both tracks show the trains already on their way: the one nearest its signal goes first.
+> Mags — Watch the signals. You can do the next train in your head.
+Incoming trains put the price up. Outgoing trains put it down. Nearest its signal goes first. We cash you out after each train.
 
 - Train approaching on the arrival track: Up
 - Train approaching on the departure track: Down
@@ -596,12 +614,11 @@ Incoming trains put the price up. Outgoing trains put it down. Both tracks show 
 ### [Draft] The Machine, sold by Unit 4
 `stand:machine`
 
-It draws a picture, and the line is its own price. The pencil waits where the line is going next. Guess the picture, and you’ll know the line after that.
+> Mags — It copies the other window. Sometimes the paper goes in upside down.
+See what the camera’s looking at. It copies the next move once. Mind which way up the print comes out. Follow the arrow on the print.
 
-- The pencil waits higher up: Up next
-- The pencil waits lower down: Down next
-- Its hand shakes: It’s going to scribble the lot out
-- Paints: A cat, A castle, A rocket, Some stairs, A cliff, A whale, A mountain, A bath, Mags’s kettle, A fish, A councillor, A tentacle
+- Upright print: Go the same way
+- Upside down: Go the other way
 
 ## The ten days
 
@@ -614,14 +631,11 @@ It draws a picture, and the line is its own price. The pencil waits where the li
 - penny (morning): I am PENNY. I add things up. I have added you up.
 - mags (morning): There are people waiting. They’ll all want something. Promise what you can keep.
 - mags: It’s stopped, and it’s looking up. It’s *about* to stand. Buy, now.
-- oswin: It’s up! Two more chips!
-- mags: Stopped again, and looking down. Press Out before it sits.
-- mags: Now *short* it. We get paid when it falls.
-- mags: It’s stopped. Out, before it gets up.
+- mags: That paid out. You’re Out again. Looking down now. *Short* it.
+- mags: Fancy leaving early? Press Out. We keep what we’ve made.
 - mags: They’re running to Candles. Nothing’s moved *yet*. Buy.
 - mags: Buy or Short switches sides at once.
 - mags: Short Harbour. Two moving at once doubles what you win *and* lose.
-- mags: Out of Harbour. Keep an eye on that flame.
 - mags: It’s sinking. That’s it going out. Press Out. *Now.*
 - mags: And that’s why you leave early.
 - mags: It’s only leaning. That’s a draught. It’ll be back.
@@ -666,10 +680,10 @@ It draws a picture, and the line is its own price. The pencil waits where the li
 - Clients: pip, thrupp, vane
 - Stalls: miracle, land, candle, lemon, harbour
 
-### [Draft] Machine takes up painting
+### [Draft] Machine copies itself. Both deny it
 `day:6`
 
-- penny (morning): My brother has taken up painting. He has painted me. I look *ready*.
+- penny (morning): My brother copied me yesterday. I spoke to her. I liked her.
 - oswin (morning): I live here now! I’ve named the chair!
 - mags (morning): Thirty years I’ve paid into that pension. There’s a tentacle in the building.
 - Clients: hoshino, crumb, pip

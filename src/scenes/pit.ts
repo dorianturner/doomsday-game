@@ -41,12 +41,14 @@ let hushed = 0;
 /** You're reading your contracts, so nothing moves. */
 let reading = false;
 let picked = 0;
+let dirty = false;
 
 export const pit: Scene = {
   name: 'pit',
   enter() {
     const d = session.day;
     view.stage = 'market';
+    dirty = false;
     unspent = lastBeat = hushed = 0;
     reading = false;
     overlay('');
@@ -54,6 +56,8 @@ export const pit: Scene = {
     showTopBar(true, false);
     play('bell');
     view.pit = d.board.map(blank);
+    const current = Object.values(d.setup.deals);
+    view.patron = d.setup.task ?? (current.length ? DEALS[current[0]!].by : null);
     view.flying = [];
     const n = d.board.length;
     $('#hud').classList.add('in-pit');
@@ -65,8 +69,7 @@ export const pit: Scene = {
     d.board.forEach(wire);
     wireMoment((ok) => {
       play(ok ? 'stamp' : 'bad');
-      drain();
-      refresh();
+      dirty = true;
     });
     const any = [d.jobs, d.task ? [1] : [], d.setup.friends, d.setup.foes, Object.keys(d.setup.deals)].some(
       (l) => l.length > 0,
@@ -76,6 +79,7 @@ export const pit: Scene = {
     pick(0);
     addEventListener('keydown', onKey);
     addEventListener('resize', measure);
+    footObserver.observe($('#pills-self'));
     feedback.clear();
     lastNote = -1;
     measure();
@@ -86,6 +90,8 @@ export const pit: Scene = {
     const d = session.day;
     if (d.phase !== 'market') return;
     if (bookOpen() || meet()) return;
+    if (dirty) drain();
+    const before = d.t;
     const frozen = reading || Boolean(session.director.blocked);
     unspent += frozen ? 0 : dt;
     while (unspent >= TICK && d.phase === 'market' && !session.director.blocked && !reading) {
@@ -96,7 +102,8 @@ export const pit: Scene = {
     }
     if (d.phase !== 'market') return;
     const left = d.setup.seconds - d.t;
-    refresh();
+    if (dirty || d.t !== before) refresh();
+    dirty = false;
     const hot = Math.max(0, ...view.pit.map((p) => (p.phase === 'live' ? p.strain : 0)));
     const busy = view.pit.filter((p) => p.mobs > 0).length / Math.max(1, d.board.length);
     const quiet = frozen || (d.moment?.kind === 'still' && d.t > d.moment.at) || clock.now < hushed;
@@ -107,6 +114,7 @@ export const pit: Scene = {
     }
   },
   exit() {
+    footObserver.disconnect();
     removeEventListener('keydown', onKey);
     removeEventListener('resize', measure);
     $('#hud').classList.remove('in-pit');
@@ -193,6 +201,9 @@ const side = (p: PitStand): number => clamp(((p.box.x + p.box.w / 2) / innerWidt
 const at = (id: StandId): PitStand => view.pit.find((p) => p.id === id)!;
 
 /** The pictures are drawn on the canvas behind, so it needs to know where the windows are. They only move if the screen does. */
+const footObserver = new ResizeObserver(() => {
+  if (view.pit.length) measure();
+});
 function measure(): void {
   const box = (sel: string): Box => {
     const r = $(sel).getBoundingClientRect();
@@ -249,7 +260,7 @@ function refresh(): void {
 
       dir: q?.dir ?? 0,
       cat: sits.filter((id) => id === p.id).length,
-      mark: m?.targets.includes(p.id) ? marked(m, d.t) : null,
+      mark: m?.kind !== 'drill' && m?.targets.includes(p.id) ? marked(m, d.t) : null,
       eyed: suing === p.id ? lemon.s.prop : null,
     });
     buttons(p);
@@ -310,8 +321,9 @@ function buttons(p: PitStand): void {
     if (b.ariaPressed !== String(active)) b.ariaPressed = String(active);
     b.classList.toggle('exposed', active && p.exposed);
     b.classList.toggle('wanted', p.mark?.kind === 'says' && p.mark.dir === dir);
+    b.classList.toggle('settled', !dir && !p.dir && clock.now - (p.closed ?? -2) < 0.6);
     b.classList.toggle('evacuate', d.moment?.kind === 'drill' && !!p.dir && !dir);
-    b.classList.toggle('prayer', p.mark?.kind === 'grace' && active);
+
     const label =
       (dir === 1 ? 'Buy' : dir === 0 ? 'Out' : 'Short') +
       ' ' +
@@ -330,7 +342,7 @@ function pills(): void {
     if (is) html(`#pills-${id}`, ownerMark(DEALS[is].by) + due(d, id));
   }
   // They take up room, so the picture has to move over.
-  if (html('#pills-self', promises().join(''))) measure();
+  html('#pills-self', promises().join(''));
 }
 
 /* ---------- controls ---------- */
@@ -367,14 +379,13 @@ function onKey(e: KeyboardEvent): void {
 function press(c: Command): void {
   const d = session.day;
   if (!session.director.allows(c) || !apply(d, c)) return;
-  drain();
-  refresh();
+  dirty = true;
+  if (session.director.blocked) drain();
 }
 function jolt(id: StandId): void {
   const e = $(`#col-${id}`);
   e?.classList.remove('jolt');
-  void e?.offsetWidth;
-  e?.classList.add('jolt');
+  after(0, () => e?.classList.add('jolt'));
 }
 
 /* ---------- what happened ---------- */
@@ -398,6 +409,7 @@ function direct(events: DayEvent[]): void {
   const now = session.director.blocked;
   if (was && !now) was.lines.forEach((l) => hush(l.who));
   for (const b of beats) for (const l of b.lines) say(l.who, l.text, l.seconds ?? 4);
+  if (was === now) return;
   document.querySelectorAll('.teach').forEach((e) => e.classList.remove('teach'));
   if (now?.until) {
     $(`#${now.until.do === 'close' ? 'cash' : now.until.do}-${now.until.id}`)?.classList.add('teach');
@@ -410,10 +422,10 @@ const NOISE: Record<string, string> = {
   miracle: 'jack',
   arrives: 'train',
   departs: 'train',
-  curtain: 'tell',
-  scribble: 'flip',
-  heavy: 'clunk',
-  stood: 'clunk',
+  curtain: 'curtain',
+  print: 'printer',
+  heavy: 'splash',
+  stood: 'splash',
   stands: 'bad',
   relit: 'tell',
   caught: 'tell',
@@ -443,6 +455,7 @@ function show(e: DayEvent): void {
       break;
     case 'beat':
       if (e.what === 'sued') view.summons = { id: e.id, at: clock.now };
+      if (e.what === 'curtain') play(session.day.stands.miracle.n.heaven ? 'heaven' : 'hell', 0, side(at(e.id)));
       if (NOISE[e.what]) play(NOISE[e.what], e.dir * 3, side(at(e.id)));
       break;
     case 'settle':
@@ -455,6 +468,16 @@ function show(e: DayEvent): void {
     case 'took':
       play('flip');
       break;
+    case 'closed':
+      at(e.id).closed = clock.now;
+      break;
+    case 'effect': {
+      const p = at(e.id);
+      const was = p.effect;
+      const extra = was && was.by === e.by && clock.now - was.at < 0.45 ? was.delta : 0;
+      p.effect = { at: clock.now, by: e.by, delta: e.delta + extra };
+      break;
+    }
     case 'trade':
       trade(e.id, e.gain);
       break;
@@ -492,7 +515,10 @@ function show(e: DayEvent): void {
       break;
     case 'tip':
       payFrom(e.who, e.n);
-      play('cash', 4);
+      play(
+        e.who === 'crumb' ? 'whole' : 'cash',
+        e.who === 'crumb' ? (session.day.moment?.pictures.length ?? 3) * 3 : 4,
+      );
       break;
     case 'job': {
       const { status, pays, client: who } = e.job;
@@ -545,12 +571,15 @@ const CALLS: Partial<Record<Moment['who'], string>> = {
   crumb: 'shell',
 };
 function moment(m: Moment): void {
+  hushed = clock.now + 1.1;
   if (m.kind === 'foe') play(CALLS[m.who] ?? 'knock');
   else if (m.kind === 'still') play('lid');
   else if (m.kind === 'drill') play('whistle');
-  else if (m.kind === 'race') play('whoosh');
-  else if (m.kind === 'says') play('ding');
-  else if (m.kind === 'offer') play('ding');
+  else if (m.kind === 'grace') play('service');
+  else if (m.kind === 'race') play('hooves');
+  else if (m.kind === 'says') play('pipHorn');
+  else if (m.kind === 'offer')
+    play({ church: 'service', machine: 'printer', bay: 'splash', council: 'stamp' }[m.who as Power]);
   if (m.kind === 'offer') mumble(POWERS[m.who as Power].face, 'If you would, please.');
   else if (m.kind !== 'still') mumble(m.who, m.kind === 'says' ? 'Do it now!' : 'Now then, listen here.');
 }

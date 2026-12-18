@@ -10,7 +10,7 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     plans: scores[0],
     lulls: [
       [45, 54],
-      [69, 75],
+      [67, 72],
     ],
     keith: false,
     visitorsAt: 58,
@@ -27,27 +27,15 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
     },
     {
       when: { time: 6.4 },
-      only: (d) => d.t < 7 && d.net.harbour === 2,
-      lines: [{ who: 'oswin', text: 'It’s up! Two more chips!', seconds: 3 }],
-    },
-    {
-      when: { hot: 'harbour' },
-      // Not the stop you bought in. The next one, at the top.
-      only: (d) => d.t < 15.5 && d.pos.harbour?.dir === 1 && d.stands.harbour.n.next < 0,
-      until: { id: 'harbour', do: 'close' },
-      lines: [{ who: 'mags', text: 'Stopped again, and looking down. Press Out before it sits.', seconds: 60 }],
-    },
-    {
-      when: { event: 'took', id: 'harbour', dir: 1 },
-      only: (d) => d.t < 15.5 && !!d.stands.harbour.n.still && d.stands.harbour.n.next < 0,
+      only: (d) => d.t < 8.9 && d.stands.harbour.n.next < 0,
       until: { id: 'harbour', do: 'short' },
-      lines: [{ who: 'mags', text: 'Now *short* it. We get paid when it falls.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'That paid out. You’re Out again. Looking down now. *Short* it.', seconds: 60 }],
     },
     {
-      when: { hot: 'harbour' },
-      only: (d) => d.t < 28.5 && d.pos.harbour?.dir === -1 && d.stands.harbour.n.next > 0,
+      when: { time: 11 },
+      only: (d) => d.t < 12 && d.pos.harbour?.dir === -1,
       until: { id: 'harbour', do: 'close' },
-      lines: [{ who: 'mags', text: 'It’s stopped. Out, before it gets up.', seconds: 60 }],
+      lines: [{ who: 'mags', text: 'Fancy leaving early? Press Out. We keep what we’ve made.', seconds: 60 }],
     },
     {
       when: { event: 'start', id: 'candle' },
@@ -63,12 +51,6 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
       only: (d) => d.t < 37.1 && d.pos.candle?.dir === 1,
       until: { id: 'harbour', do: 'short' },
       lines: [{ who: 'mags', text: 'Short Harbour. Two moving at once doubles what you win *and* lose.', seconds: 60 }],
-    },
-    {
-      when: { time: 44 },
-      only: (d) => d.t < 44.1 && d.pos.harbour?.dir === -1,
-      until: { id: 'harbour', do: 'close' },
-      lines: [{ who: 'mags', text: 'Out of Harbour. Keep an eye on that flame.', seconds: 60 }],
     },
     {
       when: { event: 'beat', id: 'candle', what: 'sinks' },
@@ -94,4 +76,14 @@ export const TUTORIAL: Omit<DayScript, 'clients'> = {
       ],
     },
   ],
+};
+
+export const INTRO: Record<import('../sim/content').StandId, string> = {
+  harbour: 'Look at his eyes. Leave the houses to the estate agents.',
+  candle: 'You’ll want the last inch. Don’t stay for the smoke.',
+  lemon: 'Watch what he’s waving. Especially if it’s a solicitor.',
+  miracle: 'First we back the congregation. Then we see where Barry’s going.',
+  lifeboat: 'Count the seats. The captain’s taken her glasses off.',
+  land: 'Watch the signals. You can do the next train in your head.',
+  machine: 'It copies the other window. Sometimes the paper goes in upside down.',
 };

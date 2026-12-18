@@ -1,5 +1,5 @@
 /** Move accounting. Neither changing position nor settling a stall touches the pot. */
-import { HIGH_TIDE, type StandId } from './content';
+import { DEALS, type Power, HIGH_TIDE, type StandId } from './content';
 import { friend, gift, matchWin } from './missions';
 import { tell } from './stalls';
 import type { Day, Ledger, Movement } from './types';
@@ -44,7 +44,8 @@ function reckon(d: Day, { id, base, key }: Movement, count: number) {
   const l = (d.ledger[id] ??= ledger(d, id));
   if (first) {
     if (n > 0) {
-      let bonus = d.blessed;
+      const passed = d.blessed;
+      let bonus = passed;
       d.blessed = 0;
       if (is === 'forgive') bonus += l.last === 'lost' ? 3 : l.last === 'won' && !free ? -1 : 0;
       if (is === 'blessing') d.blessed = 1;
@@ -62,6 +63,9 @@ function reckon(d: Day, { id, base, key }: Movement, count: number) {
       if (is === 'tide' && highTide(d)) bonus += 2;
       n += Math.max(0, bonus);
       r.withheld = Math.max(0, -bonus);
+      // A one-chip win can defer a negative blessing to a later tick.
+      if (passed < 0 && r.withheld) r.churchDue = true;
+      else if (passed) effect(d, id, 'church', passed);
       l.last = 'won';
     } else {
       if (is === 'expenses') {
@@ -81,6 +85,10 @@ function reckon(d: Day, { id, base, key }: Movement, count: number) {
     const take = Math.min(r.withheld, n - (first ? 1 : 0));
     n -= take;
     r.withheld -= take;
+    if (take && r.churchDue && !r.withheld) {
+      effect(d, id, 'church', -1);
+      r.churchDue = false;
+    }
   }
   if (n < 0 && r.insured) return 0;
   if (n < 0 && is === 'tidy') {
@@ -91,13 +99,38 @@ function reckon(d: Day, { id, base, key }: Movement, count: number) {
   return n;
 }
 
+export function effect(d: Day, id: StandId, by: Power, delta: number) {
+  if (!delta) return;
+  d.adjusted[id] = (d.adjusted[id] ?? 0) + delta;
+  d.effects[by] = (d.effects[by] ?? 0) + delta;
+  d.events.push({ type: 'effect', id, by, delta });
+}
+
 /** Use the last displayed exposure for the entire tick. Sort ties once, including
  * Blessing and attribution of losses when there isn't enough left to pay all. */
 export function post(d: Day, count: number) {
   if (!d.moves.length) return;
   const awards = d.moves
     .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-    .map((m) => ({ ...m, n: reckon(d, m, count) }));
+    .map((m) => {
+      // Compare the same signed order with its ordinary price. Carry fractions
+      // independently so a bonus on a tide is counted once across all its ticks.
+      const id = m.id;
+      const raw = (d.ordinary[id] ?? 0) + m.base * (d.pos[id]?.dir ?? 0) * MULTIPLIERS[count];
+      const ordinary = Math.trunc(raw + Math.sign(raw) * 1e-9);
+      d.ordinary[id] = Math.abs(raw - ordinary) < 1e-9 ? 0 : raw - ordinary;
+      const prior = d.adjusted[id] ?? 0;
+      const n = reckon(d, m, count);
+      const owner = d.setup.deals[id];
+      return { ...m, n, ordinary, passed: (d.adjusted[id] ?? 0) - prior, owner };
+    });
+  let available = d.hand + awards.reduce((sum, a) => sum + Math.max(0, a.ordinary), 0);
+  for (const a of awards) {
+    if (a.ordinary < 0) {
+      a.ordinary = -Math.min(-a.ordinary, available);
+      available += a.ordinary;
+    }
+  }
   let funds = d.hand + awards.reduce((sum, a) => sum + Math.max(0, a.n), 0);
   for (const a of awards)
     if (a.n < 0) {
@@ -105,7 +138,9 @@ export function post(d: Day, count: number) {
       funds += a.n;
     }
   d.hand = funds;
-  for (const { id, key, n, disaster } of awards) {
+  for (const { id, key, n, disaster, owner, ordinary, passed } of awards) {
+    const delta = n - ordinary;
+    if (owner) effect(d, id, DEALS[owner].by, delta - passed);
     if (!n) continue;
     matchWin(d, id, n);
     d.net[id] = (d.net[id] ?? 0) + n;

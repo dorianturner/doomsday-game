@@ -193,7 +193,10 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   if (!adds) errors.push(`${name}: the count doesn't add up`);
   const bank = await ev<number>('game.session.campaign.bank');
   await p.click('#on');
-  await pass(p, 2);
+  await pass(p, 1);
+  await expectScene('dusk');
+  await look('after-hours');
+  await pass(p, 1);
   await expectScene('evening');
   await look('doors');
   await p.click('#door-bay');
@@ -359,7 +362,9 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     await look('ticket-bought');
   }
   await p.click('#on');
-  await pass(p, 1);
+  await pass(p, 0.5);
+  await p.click('#dusk');
+  await pass(p, 0.5);
   await expectScene('evening');
   await look('doors-day-six');
 

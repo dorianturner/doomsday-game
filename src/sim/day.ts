@@ -15,7 +15,7 @@ import { DEALS, RAIL_GAP, MIRACLE_BUILD, TUNING, type StandId } from './content'
 import { answer, arrange, friend, gift, noticed, settleJobs, stepMissions } from './missions';
 import { rnd } from './rng';
 import { TICK, asks, begin, dark, gatherFor, live, stepHarbour, stopAndLook, tell, type Hands } from './stalls';
-import { bestMove, deal, ledger, exposureCount, post } from './shared';
+import { bestMove, deal, ledger, effect, exposed, exposureCount, post } from './shared';
 import type { Command, Day, DayEvent, DaySetup, Dir, Plan, Stand } from './types';
 export * from './shared';
 export { TICK, asks, height, tell } from './stalls';
@@ -35,7 +35,7 @@ export const STANDARD_DAY: DaySetup = {
         { at, id: 'harbour' },
         { at: at + 8, id: 'harbour' },
         { at: at + 18, id: 'harbour' },
-        { at, id: 'machine' },
+        { at, id: 'machine', s: { copy: 'harbour' } },
         { at: at + 3, id: 'candle', n: { leanAt: 4 } },
         { at: at + 5, id: 'land' },
         { at: at + 7, id: 'lifeboat' },
@@ -57,6 +57,7 @@ export const STANDARD_DAY: DaySetup = {
 /* ---------- setting up ---------- */
 
 export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
+  const playable = setup.plans.filter((p) => setup.board.includes(p.id) && p.at + duration(p) <= setup.seconds + 1e-8);
   const d: Day = {
     setup,
     rng: seed | 0,
@@ -65,15 +66,20 @@ export function createDay(seed: number, setup: DaySetup = STANDARD_DAY): Day {
     t: 0,
     hand: setup.chips,
     board: setup.board.slice(),
+    adjusted: {},
+    ordinary: {},
+    effects: {},
     moves: [],
+    finished: [],
+    shocks: [],
     deep: {},
     carry: {},
     results: {},
     stands: {} as Day['stands'],
     pos: {},
-    plans: setup.plans
-      .filter((p) => setup.board.includes(p.id) && p.at + duration(p) <= setup.seconds + 1e-8)
-      .sort((a, b) => a.at - b.at),
+    plans: playable
+      .filter((p) => p.id !== 'machine' || playable.some((src) => src.at === p.at && src.id === p.s?.copy))
+      .sort((a, b) => a.at - b.at || Number(a.id === 'machine') - Number(b.id === 'machine')),
 
     lit: {},
     coming: null,
@@ -161,6 +167,7 @@ function closingBell(d: Day): void {
     // The last of the paperwork. It goes down against the stall it's about.
     const real = Math.max(bill, -d.hand);
     if (!real) continue;
+    effect(d, id, DEALS[is!].by, real);
     d.hand += real;
     d.net[id] = (d.net[id] ?? 0) + real;
     d.events.push({ type: 'gift', who: DEALS[is!].by, n: real, id });
@@ -189,7 +196,20 @@ export function duration(p: Plan) {
     case 'land':
       return 4 * RAIL_GAP;
     case 'machine':
-      return 7 * 3;
+      switch (p.s?.copy) {
+        case 'land':
+          return RAIL_GAP;
+        case 'lifeboat':
+          return 3.8;
+        case 'harbour':
+          return TUNING.warn + 3.6;
+        case 'miracle':
+          return TUNING.gather + MIRACLE_BUILD;
+        case 'lemon':
+          return TUNING.gather + 1.4;
+        default:
+          return Infinity;
+      }
   }
 }
 const hands: Hands = {
@@ -248,19 +268,29 @@ export function step(d: Day) {
   if (d.phase !== 'market') return;
   const count = exposureCount(d);
   d.moves = [];
+  d.finished = [];
+  d.shocks = [];
   d.t = Math.round((d.t + TICK) * 10) / 10;
+  for (const id of d.board) if (id !== 'machine') advance(d, d.stands[id]);
+  if (d.stands.machine) advance(d, d.stands.machine);
+  // A new look can begin on the very tick the previous tide pays.
   direct(d);
   for (const id of d.board) {
-    advance(d, d.stands[id]);
+    if (d.finished.includes(id)) delete d.lit[id];
     if (!asks(d, id)) delete d.lit[id];
     else d.lit[id] ??= d.t;
   }
   // Enemy interventions join the simultaneous market moves. Settle holds
   // afterwards so the last tick counts and the opening tick doesn't.
   const enemy = d.moment?.kind === 'foe';
-  if (enemy) stepMissions(d, exposureCount);
+  if (enemy) stepMissions(d, exposed);
   post(d, count);
-  if (!enemy) stepMissions(d, exposureCount);
+  for (const id of [...d.finished, ...d.shocks])
+    if (d.pos[id]) {
+      delete d.pos[id];
+      d.events.push({ type: 'closed', id });
+    }
+  if (!enemy) stepMissions(d, exposed);
   if (!d.bailed && !d.hand && d.t < d.setup.seconds) {
     d.bailed = true;
     d.hand = d.gifts.mags = d.setup.chips;

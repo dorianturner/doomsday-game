@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEALS,
-  MIRACLES,
   MISSIONS,
-  PICTURES,
   PROPS,
   STANDS,
   TUNING,
@@ -306,7 +304,8 @@ describe('the shared pot', () => {
           expect(exposed(d, 'harbour')).toBe(true);
           wait(d, 7);
           expect(exposed(d, 'harbour')).toBe(false);
-          expect(d.pos.harbour?.dir).toBe(side);
+          expect(d.pos.harbour).toBeUndefined();
+          expect(d.events.filter((e) => e.type === 'closed')).toHaveLength(1);
           const want = 5 + (late ? 1 : 2) * dir * side;
           expect(d.hand).toBe(want);
           wait(d, 40);
@@ -334,7 +333,8 @@ describe('the shared pot', () => {
       expect(exposureCount(d)).toBe(2);
       wait(d, 6);
       expect(d.stands.miracle.n.act).toBe(2);
-      expect(exposed(d, 'miracle')).toBe(true);
+      expect(d.pos.miracle).toBeUndefined();
+      expect(exposed(d, 'miracle')).toBe(false);
       wait(d, 7);
       expect(exposureCount(d)).toBe(0);
     }
@@ -349,8 +349,10 @@ describe('the shared pot', () => {
     wait(d, 5);
     expect(d.hand).toBe(5);
     expect(d.gifts.mags).toBe(5);
+    bet(d, 'lemon', 1);
     wait(d, 7);
     expect(d.hand).toBe(2);
+    bet(d, 'lemon', 1);
     wait(d, 7);
     expect(d.hand).toBe(0);
     bet(d, 'lemon', -1);
@@ -395,7 +397,13 @@ describe('the picture is always true', () => {
     for (const id of IDS)
       for (let s = 1; s < 60; s++)
         watch(
-          { board: [id, ...(id === 'lemon' ? (['candle', 'miracle'] as StandId[]) : [])] },
+          {
+            board: [
+              id,
+              ...(id === 'machine' ? ['harbour' as const] : []),
+              ...(id === 'lemon' ? (['candle', 'miracle'] as StandId[]) : []),
+            ],
+          },
           s,
           ({ d, e, said, sued }) => {
             const where = `${e.id} ${e.what} at ${d.t}, said ${JSON.stringify(said)}`;
@@ -455,7 +463,7 @@ describe('the picture is always true', () => {
   it('it always has something to read, and it changes with the stall', () => {
     for (const id of IDS) {
       const clues = new Set<string>();
-      run({ board: [id] }, (d) => {
+      run({ board: id === 'machine' ? ['harbour', id] : [id] }, (d) => {
         const t = tell(d, id);
         expect(t.clue).toBeTruthy();
         expect(t.clue).not.toMatch(/undefined|NaN/);
@@ -500,16 +508,24 @@ describe('harbour', () => {
     expect(high).toBeLessThan(150);
     expect(high - low).toBeGreaterThan(40);
   });
-  it('settlement never closes a position or starts a price reset', () => {
+  it('closes every resolved position exactly once, never resets prices and permits immediate re-entry', () => {
     for (const id of IDS) {
-      const d = during({ plans: STANDARD_DAY.plans, board: [id] });
+      const d = during({ plans: STANDARD_DAY.plans, board: id === 'machine' ? ['harbour', id] : [id] });
       bet(d, id, 1);
+      let closed = 0;
       while (d.phase === 'market') {
-        expect(d.pos[id]).toEqual({ dir: 1 });
         const before = d.stands[id].price;
         step(d);
-        if (!d.moves.length) expect(d.stands[id].price).toBe(before);
+        if (!d.moves.some((m) => m.id === id)) expect(d.stands[id].price).toBe(before);
+        const events = d.events.splice(0).filter((e) => e.type === 'closed' && e.id === id);
+        if (d.finished.includes(id)) {
+          expect(events).toHaveLength(1);
+          expect(d.pos[id]).toBeUndefined();
+          closed++;
+          if (d.phase === 'market') expect(apply(d, { id, type: 'buy' })).toBe(true);
+        } else if (d.phase === 'market') expect(d.pos[id]).toEqual({ dir: 1 });
       }
+      expect(closed, id).toBeGreaterThanOrEqual(3);
     }
   });
 });
@@ -663,26 +679,35 @@ describe('mission payments', () => {
     expect(d.hand).toBe(13);
     expect(d.moment?.pending).toBe(6);
     wait(d, 1.9);
-    expect(d.jobs[0]).toMatchObject({ earned: 6, have: 1, status: 'open' });
-    expect(d.hand).toBe(19);
-    d.moment = { ...during({}, { until: 5 }).moment! };
-    move(d, 'candle', 4);
-    bet(d, 'lemon', 1);
-    expect(d.jobs[0]).toMatchObject({ earned: 6, status: 'broken' });
-    expect(d.hand).toBe(21);
+    expect(d.jobs[0]).toMatchObject({ earned: 6, have: 1, status: 'kept' });
+    expect(d.hand).toBe(22);
+    const retry = during({ jobs: [job('hoshino')] }, { at: 1, until: 3 });
+    retry.queue = [{ at: 4, who: 'hoshino', kind: 'still' }];
+    bet(retry, 'candle', 1);
+    wait(retry, 1.1);
+    move(retry, 'candle', 4);
+    bet(retry, 'candle', -1);
+    expect(retry.jobs[0]).toMatchObject({ status: 'open', missed: 1, earned: 0 });
+    wait(retry, 10);
+    expect(retry.jobs[0]).toMatchObject({ status: 'kept', earned: 0 });
+    expect(retry.hand).toBe(12);
   });
-  it('Crumb matches only the marked position through the final tick, even on a simultaneous win', () => {
-    const d = during({ jobs: [job('crumb')], plans: [{ id: 'lemon', at: 1, s: { prop: 'brush' } }] });
-    bet(d, 'candle', 1);
-    bet(d, 'lemon', 1);
-    const deadline = 5; // Lemonade raises the brush for four seconds.
-    d.moment = { ...during({}, { kind: 'grace', who: 'crumb', targets: ['lemon'], until: deadline }).moment! };
+  it('lights each window once and includes a third win on the last tick of the service', () => {
+    const d = during(
+      { jobs: [job('crumb')], plans: [{ id: 'lemon', at: 1, s: { prop: 'brush' } }] },
+      { kind: 'grace', who: 'crumb', until: 5 },
+    );
+    for (const id of ['lemon', 'harbour', 'candle'] as const) bet(d, id, 1);
     wait(d, 1);
-    move(d, 'candle', 5);
-    wait(d, deadline - 1);
-    expect(d.net.lemon).toBe(2);
-    expect(d.jobs[0].earned).toBe(d.net.lemon);
-    expect(d.hand).toBe(10 + 2 * d.net.lemon!);
+    move(d, 'candle', 1);
+    move(d, 'candle', 2);
+    move(d, 'harbour', -1);
+    expect(d.moment?.pictures).toEqual(['candle']);
+    bet(d, 'harbour', -1);
+    move(d, 'harbour', -1);
+    wait(d, 4);
+    expect(d.jobs[0]).toMatchObject({ earned: 9, status: 'kept' });
+    expect(d.hand).toBe(5 + 3 - 1 + 1 + 2 + 9 + 3);
   });
   it('one payment per order or race, including when a later miss breaks the job', () => {
     for (const who of ['pip', 'vane'] as const) {
@@ -711,8 +736,9 @@ describe('mission payments', () => {
     d.queue = [{ at: 1, kind: 'drill', who: 'thrupp' }];
     wait(d, 1);
     expect(exposureCount(d)).toBe(1);
-    expect(d.moment?.pending).toBe(3);
+    expect(d.moment?.targets).toEqual(['lemon']);
     apply(d, { type: 'cash', id: 'lemon' });
+    expect(d.moment?.pending).toBe(3);
     bet(d, 'lemon', 1);
     apply(d, { type: 'cash', id: 'lemon' });
     expect(d.jobs[0].earned).toBe(0);
@@ -754,7 +780,9 @@ describe('moments', () => {
           const m = d.moment;
           if (m?.kind === 'drill') for (const id of d.board) apply(d, { type: 'cash', id });
           else if (m?.kind === 'offer') apply(d, { type: 'answer', n: 0 });
-          else if (!m) for (const id of openStalls(d).slice(0, 2)) if (!d.pos[id]) bet(d, id, 1);
+          else if (m?.kind === 'grace') {
+            for (const id of d.board) bet(d, id, tell(d, id).next || 1);
+          } else if (!m) for (const id of openStalls(d).slice(0, 2)) if (!d.pos[id]) bet(d, id, 1);
         },
         s,
       );
@@ -791,15 +819,19 @@ describe('moments', () => {
   it('the eye: press nothing at all while it’s open, and whatever you like before', () => {
     const m: Partial<Moment> = { kind: 'still', who: 'hoshino', at: 2.6, until: 5.1 };
     const good = during({ jobs: [job('hoshino')] }, m);
-    good.jobs[0].need = 1;
+    good.queue = [{ at: 6, who: 'hoshino', kind: 'still' }];
     bet(good, 'candle', 2);
     wait(good, 5.5);
     expect(good.jobs[0].status).toBe('kept');
+    expect(good.queue).toHaveLength(0);
     const bad = during({ jobs: [job('hoshino')] }, m);
     bet(bad, 'candle', 2);
     wait(bad, 3);
     // It still gives you your chips. He just saw.
     expect(apply(bad, { type: 'cash', id: 'candle' })).toBe(true);
+    expect(bad.jobs[0].status).toBe('open');
+    bad.moment = during({}, m).moment;
+    bet(bad, 'candle', 1);
     expect(bad.jobs[0].status).toBe('broken');
     expect(bad.hand).toBe(5 - 2);
     // A move that ends by itself isn't your fault.
@@ -808,7 +840,7 @@ describe('moments', () => {
     wait(luck, 3);
     Object.assign(luck.stands.candle, { phase: 'live', n: { wax: 5, full: 5, burn: 1, grow: 0, duck: 1, dying: 1 } });
     wait(luck, 1);
-    expect(luck.pos.candle?.dir).toBe(1);
+    expect(luck.pos.candle).toBeUndefined();
     expect(luck.jobs[0].status).toBe('open');
   });
   it('Pip: do what he points at, and you can miss one', () => {
@@ -839,26 +871,21 @@ describe('moments', () => {
       }
     }
   });
-  it('grace: a change of direction or an exit breaks the promise', () => {
-    const grace = (act: (d: Day) => void): Day => {
-      const d = during({ jobs: [job('crumb')] });
-      bet(d, 'candle', 2);
-      d.jobs[0].need = 1;
-      d.moment = { ...during({}, { kind: 'grace', who: 'crumb', targets: ['candle'] }).moment! };
-      act(d);
-      wait(d, 6);
-      return d;
-    };
-    expect(grace((d) => bet(d, 'candle', -1)).jobs[0].status).toBe('broken');
-    expect(grace((d) => bet(d, 'candle', 1)).jobs[0].status).toBe('kept');
-    expect(grace(() => {}).jobs[0].status).toBe('kept');
-    expect(grace((d) => bet(d, 'lemon', 1)).jobs[0].status).toBe('kept');
-    expect(grace((d) => apply(d, { type: 'cash', id: 'candle' })).jobs[0].status).toBe('broken');
-    expect(
-      grace((d) =>
-        Object.assign(d.stands.candle, { phase: 'live', n: { wax: 5, full: 5, burn: 1, grow: 0, duck: 1, dying: 1 } }),
-      ).jobs[0].status,
-    ).toBe('kept');
+  it('grace allows trading and exits but two winners or idle positions cannot finish it', () => {
+    for (const n of [0, 1, 2]) {
+      const d = during({ jobs: [job('crumb')] }, { kind: 'grace', who: 'crumb', until: 18 });
+      wait(d, 0.1);
+      for (const id of d.board.slice(0, n)) {
+        bet(d, id, 1);
+        move(d, id, 1);
+        bet(d, id, -1);
+        move(d, id, -1);
+        apply(d, { type: 'cash', id });
+      }
+      expect(d.jobs[0]).toMatchObject({ status: 'open', earned: n * 3 });
+      wait(d, 18);
+      expect(d.jobs[0].status).toBe('broken');
+    }
   });
   it('the drill: everything home before he runs out of breath', () => {
     const drill = (act: (d: Day) => void): string => {
@@ -912,6 +939,7 @@ describe('moments', () => {
   it('cost you what they said when you fail, and never more than you have', () => {
     const d = during({ jobs: [job('hoshino')] }, { kind: 'still', who: 'hoshino', until: 5 });
     d.hand = 1;
+    d.jobs[0].missed = 1;
     bet(d, 'candle', 1);
     expect(d.hand).toBe(0);
     expect(d.jobs[0]).toMatchObject({ status: 'broken', costs: 1 });
@@ -982,11 +1010,12 @@ describe('friends and enemies', () => {
       expect((d.gifts.crumb ?? 0) - was).toBe(want);
     }
   });
-  it('Thrupp covers a disaster without closing the position', () => {
+  it('Thrupp covers a disaster at automatic settlement', () => {
     const d = during({ friends: ['thrupp'] }, { kind: 'foe', who: 'crumb', targets: ['candle'], at: 1, until: 1 });
     bet(d, 'candle', 3);
     wait(d, 1.5);
-    expect(d.pos.candle?.dir).toBe(1);
+    expect(d.pos.candle).toBeUndefined();
+    expect(d.gifts.thrupp).toBe(3);
     expect(total(d)).toBe(5);
   });
   it('Vane matches your best win of the day', () => {
@@ -1039,12 +1068,12 @@ describe('friends and enemies', () => {
     bet(d, 'candle', -3);
     wait(d, 1.4);
     expect(d.stands.candle.phase).toBe('live');
-    expect(d.pos.candle?.dir).toBe(-1);
+    expect(d.pos.candle).toBeUndefined();
     expect(
       d.moves.some((m) => m.key.includes('pip')) ||
         d.events.some((e) => e.type === 'beat' && e.what === 'pip' && e.dir === -1),
     ).toBe(true);
-    expect((d.net.candle ?? 0) + (d.carry.candle ?? 0)).toBeCloseTo(1 - (1.4 / 9 + 2 * (1.4 / 9) ** 2));
+    expect((d.net.candle ?? 0) + (d.carry.candle ?? 0)).toBeCloseTo(1 - (1 / 9 + 2 * (1 / 9) ** 2));
   });
   it('no more than two of them come for you in a day', () => {
     for (let s = 1; s < 40; s++) {
@@ -1071,7 +1100,8 @@ describe('how much it asks of you', () => {
   it('day one never asks more than two and has two real rests', () => {
     const p = pace(1);
     expect(p.peak).toBe(2);
-    expect(p.quiet).toBe(15);
+    expect(p.quiet).toBe(14);
+    expect(p.empty).toBe(0);
   });
   it('a window stays lit for as long as the warning does', () => {
     const d = createDay(9, STANDARD_DAY);
@@ -1120,14 +1150,13 @@ describe('balance: nobody gets paid for not looking', () => {
 describe('content', () => {
   it('repeats nothing, and has enough of everything', () => {
     const all = [
-      ...PICTURES.map((p) => p.name),
       ...PROPS.map((p) => p.id),
       ...STANDS.flatMap((s) => [s.name, s.seller, s.how]),
       ...Object.values(DEALS).flatMap((d) => [d.name, d.good, d.catch]),
     ];
     expect(new Set(all).size).toBe(all.length);
-    expect(PICTURES.length).toBeGreaterThanOrEqual(8);
-    expect(MIRACLES.length).toBeGreaterThanOrEqual(3);
+    expect(STANDS.find((s) => s.id === 'machine')!.signs).toHaveLength(2);
+    expect(STANDS.find((s) => s.id === 'miracle')!.signs.map((s) => s.dir)).toEqual([1, -1, 1, -1]);
   });
   it('has a card for every stall, short enough to read with the pit stopped', () => {
     for (const s of STANDS) {
@@ -1142,7 +1171,7 @@ describe('two-stage miracles and railway', () => {
   it('shows both phases of each miracle and gives a full warning before the reveal', () => {
     for (const crowd of [-1, 1])
       for (const wire of [0, 1]) {
-        const d = createDay(1, { ...STANDARD_DAY, ...only('miracle', { n: { hard: 2, crowd, wire } }) });
+        const d = createDay(1, { ...STANDARD_DAY, ...only('miracle', { n: { crowd, heaven: wire } }) });
         apply(d, { type: 'ring' });
         bet(d, 'miracle', crowd);
         let curtain = -1;
@@ -1159,7 +1188,8 @@ describe('two-stage miracles and railway', () => {
             if (e.what === 'curtain') {
               curtain = d.t;
               expect(d.hand).toBe(7);
-              expect(exposed(d, 'miracle')).toBe(true);
+              expect(d.pos.miracle).toBeUndefined();
+              expect(exposed(d, 'miracle')).toBe(false);
               bet(d, 'miracle', wire ? 1 : -1);
             }
             if (e.what === 'expectation' || e.what === 'miracle' || e.what === 'flop') {
@@ -1187,7 +1217,11 @@ describe('two-stage miracles and railway', () => {
         expect(before.next).toBe(e.dir);
         expect(d.t - last).toBeCloseTo(3.8);
         expect(d.moves[0].base).toBe(2 * e.dir);
-        expect(exposed(d, 'land')).toBe(moves.length < 3);
+        expect(d.pos.land).toBeUndefined();
+        if (moves.length < 3) {
+          bet(d, 'land', before.next || 1);
+          expect(exposed(d, 'land')).toBe(true);
+        }
         last = d.t;
         moves.push(e.dir);
       }
@@ -1213,25 +1247,35 @@ describe('overlapping cues and switches', () => {
     expect(d.hand).toBe(8);
     expect(d.net.harbour).toBe(3);
   });
-  it('leaves a flat line out, then counts the whole warned erasure in its actual direction', () => {
-    for (const [pic, high] of [
-      ['bath', -4],
-      ['rocket', 6],
-    ] as const) {
-      const d = during(only('machine', { s: { pic }, n: { quits: 4 } }, { chips: 20 }));
-      bet(d, 'machine', 1);
-      wait(d, 7);
-      expect(exposed(d, 'machine')).toBe(pic === 'rocket');
-      wait(d, 6);
-      expect(d.hand).toBe(20 + high);
-      expect(tell(d, 'machine').next).toBe(-Math.sign(high));
-      expect(exposed(d, 'machine')).toBe(true);
-      wait(d, 2.9);
-      expect(d.hand).toBe(20 + high);
-      wait(d, 0.1);
-      expect(d.hand).toBe(20);
-      expect(exposed(d, 'machine')).toBe(false);
-    }
+  it('copies exactly one native move even with a lawyer interrupting and the board reversed', () => {
+    for (const flip of [0, 1])
+      for (const source of ['land', 'harbour', 'lemon', 'lifeboat', 'miracle'] as const) {
+        const d = during({
+          board: IDS.slice().reverse(),
+          chips: 20,
+          plans: [
+            { id: 'machine', at: 1, s: { copy: source }, n: { flip } },
+            { id: source, at: 1, s: { prop: 'brush' } },
+            ...(source === 'harbour' ? [{ id: 'lemon' as const, at: 1, s: { prop: 'suit', target: source } }] : []),
+          ],
+        });
+        wait(d, 1);
+        const dir = tell(d, source).next * (flip ? -1 : 1);
+        expect(Math.abs(dir)).toBe(1);
+        bet(d, 'machine', dir);
+        while (!d.finished.includes(source) && d.t < 10) {
+          expect(exposed(d, 'machine')).toBe(true);
+          expect(tell(d, 'machine').next).toBe(dir);
+          expect(d.hand).toBe(20);
+          step(d);
+        }
+        expect(d.t).toBeGreaterThanOrEqual(3.6);
+        expect(d.finished).toContain('machine');
+        expect(d.pos.machine).toBeUndefined();
+        expect(d.hand).toBe(22);
+        wait(d, 20);
+        expect(d.hand).toBe(22);
+      }
   });
   it('resolves all seven under one rate and settles gifts, bills and simultaneous losses in a stable order', () => {
     const settle = (flip: boolean) => {
@@ -1274,11 +1318,54 @@ describe('overlapping cues and switches', () => {
     expect(apply(d, { type: 'cash', id: 'land' })).toBe(false);
     expect(d.jobs[0].status).toBe('open');
     bet(d, 'harbour', -1);
-    expect(d.jobs[0].status).toBe('broken');
+    expect(d.jobs[0]).toMatchObject({ missed: 1, status: 'open' });
     expect(d.pos.harbour?.dir).toBe(-1);
     d.moment = { ...moment, kind: 'says', who: 'pip', dir: -1, targets: ['harbour'] };
     step(d);
     expect(d.jobs[1].have).toBe(1);
     expect(d.moment).toBe(null);
   });
+});
+
+describe('deal receipts', () => {
+  it('separates base chips, a fractional bonus, a blessing paid across stalls and a bill', () => {
+    const d = during({
+      deals: { harbour: 'matched', lemon: 'blessing' },
+      seconds: 12,
+      plans: [{ id: 'harbour', at: 1 }],
+    });
+    bet(d, 'lemon', 1);
+    move(d, 'lemon', 2);
+    bet(d, 'harbour', 1);
+    wait(d, 8);
+    expect(d.effects).toEqual({ council: 1, church: 1 });
+    expect(d.adjusted.harbour).toBe(2);
+    wait(d, 5);
+    expect(d.effects).toEqual({ council: -1, church: 1 });
+    expect(d.hand).toBe(9);
+  });
+  it('credits a covered loss without a phantom trade and reconciles a negative payout', () => {
+    const d = during({ deals: { lemon: 'expenses' } });
+    bet(d, 'lemon', -1);
+    move(d, 'lemon', 2);
+    expect(d.hand).toBe(5);
+    expect(d.adjusted.lemon).toBe(2);
+    move(d, 'lemon', 2);
+    expect(d.hand).toBe(2);
+    expect(d.effects.council).toBe(1);
+    expect(d.net.lemon).toBe(-3);
+  });
+});
+
+it('reports a negative blessing only as the second chip of the next tide is actually withheld', () => {
+  const d = during({ deals: { lemon: 'blessing' }, plans: [{ id: 'harbour', at: 1 }] });
+  bet(d, 'lemon', -1);
+  move(d, 'lemon', 2);
+  bet(d, 'harbour', 1);
+  wait(d, 5.4);
+  expect(d.effects.church).toBeUndefined();
+  expect(d.net.harbour).toBe(1);
+  wait(d, 1.8);
+  expect(d.effects.church).toBe(-1);
+  expect(d.net.harbour).toBe(1);
 });

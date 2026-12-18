@@ -1,3 +1,5 @@
+import { preview } from '../src/story/preview';
+import { EXAMPLES } from '../src/story/powers';
 import { describe, expect, it } from 'vitest';
 import { DEALS, MISSIONS, STANDS, TUNING, dealsOf, type DealId, type Owner } from '../src/sim/content';
 import { apply, createDay, openStalls, step, total, type Command, type Day } from '../src/sim/day';
@@ -243,7 +245,7 @@ describe('the tutorial', () => {
     const told = harbour.price;
     apply(day, { type: 'buy', id: 'harbour' });
     let low = told;
-    while (day.t < 12.5) {
+    while (day.t < 6.3) {
       step(day);
       low = Math.min(low, harbour.price);
     }
@@ -252,13 +254,19 @@ describe('the tutorial', () => {
   });
   it('teaches buying, cashing out and shorting, and never gets stuck', () => {
     const { day, asked, at } = obey();
-    expect(asked.slice(0, 5)).toEqual(['buy harbour', 'close harbour', 'short harbour', 'close harbour', 'buy candle']);
-    expect(asked.slice(5)).toEqual(['short harbour', 'close harbour', 'close candle']);
-    expect(day.net.harbour).toBe(8);
+    expect(asked).toEqual([
+      'buy harbour',
+      'short harbour',
+      'close harbour',
+      'buy candle',
+      'short harbour',
+      'close candle',
+    ]);
+    expect(day.net.harbour).toBe(7);
     expect(day.net.candle).toBeGreaterThanOrEqual(4);
-    // You get to ride each move before you're told to get out.
-    expect(at[1] - at[0]).toBeGreaterThan(8);
-    expect(at[3] - at[2]).toBeGreaterThan(8);
+    expect(at.slice(0, 3)).toEqual([0.1, 6.4, 11]);
+    expect(at[4]).toBe(37);
+    expect(at[5] - at[3]).toBeGreaterThan(18);
     expect(day.phase).toBe('done');
   });
   it('never waits for a redundant button press or asks for the first Buy on a later fall', () => {
@@ -268,6 +276,7 @@ describe('the tutorial', () => {
     apply(d, { id: 'harbour', type: 'buy' });
     apply(d, { id: 'candle', type: 'buy' });
     while (d.t < 38) {
+      if (d.t === 6.3) apply(d, { id: 'harbour', type: 'short' });
       if (d.t === 7) apply(d, { id: 'harbour', type: 'cash' });
       if (d.t === 36) apply(d, { id: 'harbour', type: 'short' });
       step(d);
@@ -351,12 +360,12 @@ describe('the waiting room', () => {
       ['thrupp', 31],
     ]);
     expect(agree(answer({ ...c, day: 10 }, () => true)).map((j) => [j.client, j.pays])).toEqual([
-      ['pip', 10],
-      ['pellow', 28],
-      ['vane', 21],
+      ['pip', 16],
+      ['pellow', 43],
+      ['vane', 26],
     ]);
-    expect(agree(answer({ ...c, day: 10 }, (i) => i !== 1)).map((j) => j.pays)).toEqual([10, 18]);
-    expect(TICKETS).toEqual([5e6, 20e6, 61e6]);
+    expect(agree(answer({ ...c, day: 10 }, (i) => i !== 1)).map((j) => j.pays)).toEqual([16, 23]);
+    expect(TICKETS).toEqual([5e6, 20e6, 50e6]);
   });
   it('remembers: keeping helps, breaking hurts, and saying no is free', () => {
     const c = { ...newCampaign(1), day: 2 };
@@ -668,5 +677,36 @@ describe('words', () => {
     for (const a of APPROVED) expect(ids).toContain(a);
     expect(client('pip').name).toBeTruthy();
     expect(OPENING.length).toBeGreaterThan(2);
+  });
+});
+
+describe('terms in the evening paper', () => {
+  it('retains the bank, tickets, bonds and deals from version eight and replays the lessons once', () => {
+    const old = { ...sampleDay(9, 34), version: 8 };
+    const current = upgrade(JSON.parse(JSON.stringify(old)))!;
+    expect(current).toEqual({ ...old, version: newCampaign(1).version, seen: [] });
+    current.seen.push('lemon');
+    expect(upgrade(JSON.parse(JSON.stringify(current)))).toEqual(current);
+  });
+  it('shows the actual upside and catch of all eleven deals, including the gift day', () => {
+    const expected = {
+      rounded: [6, -5, -4],
+      expenses: [0, -5, -4],
+      matched: [6, -2, 0],
+      forgive: [7, 3, 4],
+      blessing: [5, 3, 4],
+      penance: [7, 0, 3],
+      multi: [8, 1, 2],
+      tidy: [-2, 3, 4],
+      deep: [8, -6, -4],
+      hungry: [6, -8, -4],
+      tide: [6, -5, -4],
+    };
+    for (const key of Object.keys(EXAMPLES) as Array<keyof typeof EXAMPLES>) {
+      const [plus, minus] = EXAMPLES[key];
+      expect([preview(key, plus, false), preview(key, minus, false), preview(key, minus, true)], key).toEqual(
+        expected[key],
+      );
+    }
   });
 });

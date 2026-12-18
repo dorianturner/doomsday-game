@@ -18,7 +18,7 @@ import { apply } from './sim/day';
 import { rules } from './story/approved';
 import { bookOpen } from './ui/book';
 import { menu } from './scenes/menu';
-import { mountRules } from './scenes/rules';
+import { lesson, mountRules } from './scenes/rules';
 
 /** The music steps back for tension and goes for the count, so the game's own sounds carry those moments. */
 function musicLevel(): number {
@@ -26,14 +26,17 @@ function musicLevel(): number {
   if (view.stage === 'evening') return 0.5;
   const m = session.day.moment;
   // The music holds its breath with you.
-  if (view.stage === 'market' && m && (m.kind === 'still' || m.kind === 'foe')) return 0.15;
+  if (view.stage === 'market' && m) return m.kind === 'still' ? 0.12 : 0.28;
   return 1;
 }
 
 /** One frame. The order matters: staged moments, then the scene, then the picture. */
 function frame(dt: number): void {
   // You're reading, so everything waits.
-  if (bookOpen()) dt = 0;
+  if (bookOpen()) {
+    lesson(dt);
+    dt = 0;
+  }
   advance(dt);
   expire();
   updateScene(dt);

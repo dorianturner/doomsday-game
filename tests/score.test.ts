@@ -7,6 +7,7 @@ import { DAYS } from '../src/story/days';
 // between requests to exercise the drill and Vane's fallback.
 function oblige(d: Day) {
   const m = d.moment;
+  if (m?.kind === 'grace') for (const id of d.board) apply(d, { id, type: tell(d, id).next < 0 ? 'short' : 'buy' });
   if (!m) for (const id of d.board) apply(d, { id, type: 'buy' });
   if (!m || d.t < m.from + 1) return;
   const id = m.targets[0];
@@ -23,9 +24,18 @@ describe('the score as played', () => {
       const starts = day.setup.plans.slice().sort((a, b) => a.at - b.at);
       for (const p of starts) {
         if (seen.has(p.id)) continue;
-        if (p.id !== 'candle') {
+        if (p.id === 'machine') {
+          expect(
+            starts
+              .slice(0, 2)
+              .map((s) => s.id)
+              .sort(),
+          ).toEqual(['harbour', 'machine']);
+          expect(p.at).toBe(starts[0].at);
+          expect(starts[2].at - p.at).toBeGreaterThanOrEqual(6.2);
+        } else if (p.id !== 'candle') {
           expect(p).toBe(starts[0]);
-          expect(starts[1].at - p.at).toBeGreaterThanOrEqual(4);
+          expect(starts[1].at * 10 - p.at * 10).toBeGreaterThanOrEqual(40);
         }
         seen.add(p.id);
       }
@@ -69,7 +79,9 @@ describe('the score as played', () => {
         step(d);
         const n = d.board.filter((id) => asks(d, id)).length;
         const lull = setup.lulls.findIndex(([a, b]) => d.t >= a && d.t < b);
-        if (lull >= 0 && d.resting && !n) quiet[lull]++;
+        const active = d.board.filter((id) => tell(d, id).next).length;
+        if (!active && d.phase === 'market') throw Error('empty at ' + d.t);
+        if (lull >= 0 && d.resting && active === 1) quiet[lull]++;
         const wave = setup.lulls.filter(([, b]) => b <= d.t).length;
         waves[wave] = Math.max(waves[wave], n);
         for (const m of d.moves) {
@@ -113,12 +125,14 @@ describe('the score as played', () => {
     }
     if (day > 1) expect(variants.size).toBeGreaterThan(1);
   });
-  it('finishes even the longest drawing and omits rounds that would be cut off', () => {
+  it('finishes the copy alongside its source and omits rounds that would be cut off', () => {
     const d = createDay(1, {
       ...setupFor({ ...newCampaign(1), day: 10 }),
       seconds: 22,
       plans: [
-        { id: 'machine', at: 1, n: { quits: 99 }, s: { pic: 'cat' } },
+        { id: 'machine', at: 1, s: { copy: 'harbour' } },
+        { id: 'harbour', at: 1 },
+        { id: 'machine', at: 16, s: { copy: 'harbour' } },
         { id: 'land', at: 7 },
         { id: 'harbour', at: 16 },
         { id: 'miracle', at: 12 },
@@ -130,7 +144,7 @@ describe('the score as played', () => {
     apply(d, { type: 'ring' });
     while (d.phase === 'market') step(d);
     expect(d.events.filter((e) => e.type === 'start')).toHaveLength(1);
-    expect(d.events.filter((e) => e.type === 'beat').map((e) => e.what)).toEqual([...Array(7).fill('line'), 'signed']);
+    expect(d.events.filter((e) => e.type === 'beat').map((e) => e.what)).toEqual(['stops', 'tide', 'print']);
     expect(d.board.every((id) => !tell(d, id).next)).toBe(true);
   });
 });

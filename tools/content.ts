@@ -1,6 +1,6 @@
 /** Writes every word a player can read into docs/CONTENT.md, so it can be reviewed like a script. Run `npm run content`. */
 import { writeFileSync } from 'node:fs';
-import { DEALS, PICTURES, STANDS, dealsOf, type Owner } from '../src/sim/content';
+import { DEALS, STANDS, dealsOf, type Owner } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
 import { CLIENTS } from '../src/story/clients';
 import { pays } from '../src/story/campaign';
@@ -8,6 +8,8 @@ import { DAYS } from '../src/story/days';
 import { GRIMBLE, MORNINGS, SHIP } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
 import { ORDER, POWERS, headline } from '../src/story/powers';
+import { INTRO } from '../src/story/tutorial';
+import { verdict, EXAMPLES } from '../src/story/powers';
 import { TASK, detail } from '../src/story/terms';
 
 const out: string[] = [];
@@ -54,6 +56,13 @@ p();
 for (const id of ORDER) {
   const P = POWERS[id];
   head(`power:${id}`, `${P.name}: ${P.who}`);
+  for (const broken of [0, 1]) p('> ' + verdict(id, { chips: 80, kept: 2, broken }));
+  p(
+    'Examples — ' +
+      dealsOf(id)
+        .flatMap((k) => EXAMPLES[k].map((example) => example.label))
+        .join(', '),
+  );
   for (const t of P.meet) p(`> ${t}`);
   p();
   for (const t of P.chats) p(`> ${t.join(' / ')}\n`);
@@ -69,10 +78,11 @@ p('## Stalls in the pit');
 p();
 for (const s of STANDS) {
   head(`stand:${s.id}`, `${s.name}, sold by ${s.seller}`);
+  p(`> Mags — ${INTRO[s.id]}`);
   p(s.how);
   p();
   for (const g of s.signs) p(`- ${g.see}: ${g.means}`);
-  if (s.id === 'machine') p(`- Paints: ${PICTURES.map((x) => x.name).join(', ')}`);
+
   p();
 }
 p('## The ten days');
