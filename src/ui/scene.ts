@@ -1,5 +1,5 @@
 /** Draws the office, the window and everyone in it. Reads `view` and nothing else: it knows no rules. */
-import { broadside, gull } from './bay';
+import { cover, gull } from './bay';
 import { $, calm, clamp, lerp } from './dom';
 import { clock } from './clock';
 import { view } from './view';
@@ -117,11 +117,12 @@ export function scene() {
   const s = view.shake;
   if (view.stage === 'title') {
     const portrait = W <= H * 1.11;
-    const z = portrait ? Math.min(W / 565, H / 645) : Math.min(W / 1000, H / 536);
+    const z = Math.min(W / (portrait ? 460 : 1140), H / 640);
+    bx(0, 0, W, H, BO);
     x.save();
-    x.translate(W * (portrait ? 0.5 : 0.721), H * (portrait ? 0.5 : 0.72));
+    x.translate(W * (portrait ? 0.48 : 0.737), H * (portrait ? 0.36 : 0.71));
     x.scale(z, z);
-    broadside(t);
+    cover(t);
     x.restore();
     return;
   }
@@ -444,7 +445,7 @@ export function scene() {
     x.save();
     x.translate(W / 2 + (Math.random() - 0.5) * s, view.oy + (Math.random() - 0.5) * s);
     x.scale(sc, sc);
-    drawCount(t, vw, ($('#hud').offsetHeight - view.oy) / sc);
+    drawCount(t, vw, ($('#hud').offsetHeight - view.oy) / sc, pos().oswin);
     x.restore();
   }
   if (view.flash > 0.01) {
@@ -504,14 +505,20 @@ export function magsPortrait(glance: number, talk: number, party = false) {
   }
   li('M-1 331L-11 356L4 355', K, 2);
   x.save();
-  x.translate(0, 4 - lift * 5);
-  x.rotate(-0.052 + 0.05 * lift);
+  // Only the rims slide. Eye sockets and brows stay fixed to her face.
+  const slip = calm || party ? 0 : Math.min(1, ((pin + 13) % 81) / 61);
+  x.translate(0, 2);
   for (const side of [-1, 1]) {
     x.save();
     x.scale(side, 1);
     if (view.stage !== 'office') {
-      block('M-3 324L51 305L41 332Q39 350 19 348Q6 348 1 332Z', R, R2, 1.5);
-      cut(7, 324, 22, 320, 42, 311, 1.5, BO);
+      x.save();
+      x.translate(0, slip * 7 * (1 - lift));
+      x.rotate(-0.045 * side);
+      li('M-1 325L47 308L39 333Q36 347 18 345Q7 345 2 331Z', R2, 7);
+      li('M-1 325L47 308L39 333Q36 347 18 345Q7 345 2 331Z', R, 5);
+      cut(7, 322, 22, 318, 43, 310, 1.4, BO);
+      x.restore();
     }
     pa('M7 328Q14 323 34 322Q32 344 18 342Q11 342 7 328', BO);
     el(19 + side * glance, 332, 3.8, 5, K);

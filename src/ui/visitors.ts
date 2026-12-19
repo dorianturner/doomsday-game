@@ -293,54 +293,18 @@ export function visitor(t: number): boolean {
   return true;
 }
 
-/** Pip threads his sleeve up the edge of a column. The summons always
- * occupies the right corner. The order has its own mark on the left. */
-function point(source: Box, p: PitStand, order: boolean, t: number) {
-  const dst = p.box;
-  const z = order ? Math.min(windowHeight(source) / 112, source.w / 276) : Math.min(source.w / 258, source.h / 234);
-  const k = Math.min(dst.w / 258, dst.h / 234);
-  const side = order ? direction(source, dst) : -1;
-  const startX = mid(source) + side * z * (order ? 22 : 29);
-  const startY = order ? source.y + windowHeight(source) / 2 + z * 8 : source.y + source.h - z * 139;
-  const endX = mid(dst) + (order ? -1 : 1) * (dst.w / 2 - 68 * k);
-  const endY = dst.y + 29 * k;
-  const edge = source.x + (side === 1 ? source.w : 0) - side * 4;
-  const lane = dst.x + (order ? 0 : dst.w) + (order ? 4 : -4);
-  const y = order ? dst.y + 1 : source.y + 1;
-  const finger = order ? 1 : -1;
-  const hand = endX - finger * (42 * k + 3 + (calm ? 0 : Math.sin(t * 14) * 2));
-  const bend = Math.abs(edge - lane) < 6 ? '' : `V${y}H${lane}`;
-  const d = `M${startX} ${startY}Q${edge} ${startY + 24 * z} ${edge} ${startY}${bend}V${endY}H${hand}`;
-  x.save();
-  x.lineJoin = 'round';
-  const width = clamp(k * 14, 4, 9);
-  li(d, K, width + 3);
-  li(d, order ? OWN.pip : R, width);
-  x.setLineDash([width * 0.7, width * 1.25]);
-  li(d, BO, width);
-  x.setLineDash([]);
-  x.translate(hand, endY);
-  const size = width / 7;
-  x.scale(size * finger, size);
-  const glove = 'M-6 -5Q-5 -11 1 -9L5 -6H15Q21 -5 16 -1H8Q10 6 3 8H-6Z';
-  pa(glove, BO);
-  li(glove, K, 1.8);
-  li('M-4 -5V6M3 0H8M3 4H7', K, 1.2);
-  x.restore();
-}
-export function arms(t: number) {
-  const pip = view.pit.find((p) => p.id === 'lemon');
-  const victim = view.pit.find((p) => p.eyed);
-  if (pip && victim) point(pip.box, victim, false, t);
-  const task = view.pit.find((p) => p.mark?.kind === 'says');
-  if (task) point(view.self.box, task, true, t);
-}
-
+/** Pip serves the summons directly on the stall being sued. */
 export function business(p: PitStand, half: number, up: number, t: number) {
   const stamped = view.summons?.id === p.id ? clock.now - view.summons.at : 99;
   if (p.eyed || stamped < 0.75) {
     x.save();
-    x.translate(half - 68, up + 34);
+    x.translate(half - 40, up + 42);
+    if (p.eyed) {
+      const remaining = view.pit.find((q) => q.id === 'lemon')?.strain ?? 0;
+      bx(-28, 32, 56, 6, K);
+      bx(-28, 32, 56 * (1 - clamp(remaining)), 6, SOON);
+    }
+    x.scale(1.2, 1.2);
     x.rotate(0.12);
     bx(-23, -28, 46, 56, BO);
     li('M-23 -28H23V28H-23ZM-14 -16H15M-14 -9H15M-14 -2H8', K, 4);

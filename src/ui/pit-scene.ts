@@ -5,11 +5,11 @@
  * The test for every stall: cover the name, and you should still know which one it is and how close it is to going.
  */
 import { gull } from './bay';
-import { margin, backdrop, counter, terrace, curtains, fund, gutter } from './scenery';
+import { terrace, fund } from './scenery';
 import { RAIL_GAP, STANDS, LEGAL_FUND } from '../sim/content';
 import type { Power, StandId } from '../sim/types';
 import { calm, clamp, lerp } from './dom';
-import { arms, business, shell, visitor, watch } from './visitors';
+import { business, shell, visitor, watch } from './visitors';
 import { emblem } from './drawings';
 import { clock } from './clock';
 import { drawFace, type Mood } from './faces';
@@ -34,7 +34,7 @@ export function illustrate(p: Illustration, t: number) {
   x.save();
   x.translate(130, 179);
   bx(-130, -179, 260, 181, p.ask ? '#c9951a' : K2);
-  backdrop(p.id, p.ask);
+
   PROPS[p.id](p, t, (who, X, z, m) => {
     x.save();
     x.translate(X, 0);
@@ -105,7 +105,7 @@ const PROPS: Record<StandId, Draw> = {
         gull(X, Y, i === 1 ? 0.73 : 0.59, i === 2 ? -0.12 : 0.08);
       }
 
-    terrace(calm ? 0 : Math.floor(t * 12) / 12);
+    terrace();
     face('harbour', -98, 0.46, { mood: 0.5 - p.water * 1.5 });
 
     x.save();
@@ -130,7 +130,7 @@ const PROPS: Record<StandId, Draw> = {
     face('candle', -66, 0.8, { mood: dark || dying ? -0.8 : p.phase === 'live' ? 0.8 : 0.1 });
     const wax = p.phase === 'calm' || p.phase === 'dazed' ? 0 : Math.max(0, p.n.wax ?? 0);
     const hgt = 8 + Math.min(16, wax) * 3.4;
-    gutter(p.now, Math.max(0, (p.n.full ?? 0) - wax));
+
     bx(8, -8, 92, 8, K3);
     li('M8 -8h92', B2, 2.4);
     if (dark) {
@@ -226,6 +226,12 @@ const PROPS: Record<StandId, Draw> = {
     li(`M30 -90Q52 -48 81 ${y + 36}`, K, 17);
     li(`M30 -90Q52 -48 81 ${y + 36}`, BO, 8);
     held(p.s.prop, 82, y, t);
+    if (p.s.prop === 'suit') {
+      li('M-19 -98L-59 -115', K, 14);
+      li('M-19 -98L-59 -115', BO, 8);
+      block('M-57 -120L-80 -124Q-91 -123 -83 -117L-74 -114Q-77 -99 -56 -109Z', BO);
+      write('▲', -86, -134, 36, GAIN, K);
+    }
     el(79, y + 41, 12, 9, BO);
     li(`M72 ${y + 40}h14m-13 5h11`, K, 2);
   },
@@ -233,7 +239,7 @@ const PROPS: Record<StandId, Draw> = {
   miracle(p, t, face) {
     const reveal = p.phase === 'live' || p.phase === 'dazed';
     const u = reveal ? 1 : 0;
-    curtains();
+
     // A feather caught in his sleeve never adds a bird to the performance.
     li('M-22 -19L-7 -46', K, 2);
     pa('M-18 -32Q-19 -49 -6 -56Q-3 -36 -18 -32', BO);
@@ -892,61 +898,18 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   const dt = Math.min(0.1, Math.max(0, clock.now - last));
   last = clock.now;
   bx(0, 0, o.W, o.H, K);
-  if (view.pit.length) margin(o.W, o.H, Math.min(...view.pit.map((p) => p.box.x)));
+
   for (const p of view.pit) if (p.box.w) stall(p, t, dt, o.look);
   watch(o.W, o.H);
   if (view.self.box.w) {
     self(t, o.look);
-    arms(t);
+
     shell();
     race(t);
     leap(t);
   }
 }
 
-// A signed front page changes the fabric of the whole hall. The actual
-// contract still hangs only at its own counter.
-function hall(by: Power, w: number, up: number, t: number) {
-  const colour = OWN[by];
-  x.save();
-  x.globalAlpha = 0.4;
-  bx(-w, up, w * 2, -up, '#17151a');
-  if (by === 'bay') {
-    for (let y = up; y < 0; y += 24) wave(-w, y, 2 * w, t, colour, 3);
-    for (const a of [-1, 1]) {
-      x.save();
-      x.scale(a, 1);
-      li(`M${w - 30} 0q-70 -88 15 -130q30 -15 0 -34`, colour, 16);
-      for (let i = 0; i < 5; i++) el(w - 13 - i * 8, -135 + i * 6, 4, 3, K);
-      x.restore();
-    }
-  } else if (by === 'church') {
-    for (let i = 0; i < 16; i++) {
-      x.save();
-      x.translate(0, up * 0.63);
-      x.rotate((i * Math.PI) / 8);
-      pa(`M0 0L-15 ${up}H15Z`, colour);
-      x.restore();
-    }
-    for (const a of [-1, 1]) li(`M${a * (w - 18)} 0V${up * 0.65}Q${a * w} ${up * 0.86} 0 ${up}`, colour, 9);
-  } else if (by === 'machine') {
-    for (let i = 0; i < 5; i++) {
-      const q = w - i * 15;
-      li(`M${-q} 0V${up + 18 * i}H${q}V0`, colour, 3);
-      el(-q, up + 18 * i + 20, 6, 6, colour);
-      el(q, up + 18 * i + 20, 6, 6, colour);
-    }
-  } else {
-    for (let i = -2; i <= 2; i++) {
-      const q = w * i * 0.43;
-      bx(q - 9, up + 22, 18, -up - 22, colour);
-      bx(q - 15, up + 17, 30, 9, colour);
-      li(`M${q} ${up + 26}V0`, K, 3);
-    }
-    pa(`M${-w} ${up + 17}L0 ${up}L${w} ${up + 17}Z`, colour);
-  }
-  x.restore();
-}
 function stall(p: PitStand, t: number, dt: number, look: number): void {
   const { box } = p;
   const z = Math.min(box.w / 258, box.h / TALL);
@@ -961,28 +924,25 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   const up = -(box.h / z - UNDER);
 
   bx(-half, up, half * 2, box.h / z, K2);
-  x.globalAlpha = 0.4;
-  bx(-half, up, half * 2, box.h / z, hB2);
-  x.globalAlpha = 1;
-  const arch = `M${-half * 0.82} 0V${up * 0.45}Q${-half * 0.78} ${up * 0.8} 0 ${up * 0.95}Q${half * 0.78} ${up * 0.8} ${half * 0.82} ${up * 0.45}V0z`;
-  if (view.patron) hall(view.patron, half, up, t);
+  const arch = `M${-half} 0V${up}H${half}V0z`;
   // The light goes on when it wants you. It's the one thing you can see without looking at it.
   pa(arch, p.ask ? '#c9951a' : K);
-  li(arch, p.ask ? BO : B3, p.ask ? 6 : 2);
+  li(arch, p.ask ? SOON : B3, 2);
 
   burst(p, t);
   const busy = p.phase === 'gather' || p.phase === 'live';
-  backdrop(p.id, p.ask);
-  PROPS[p.id](p, t, (who, X, size, m) => {
+
+  const pose = busy || p.mark || p.eyed ? t : 0;
+  PROPS[p.id](p, pose, (who, X, size, m) => {
     x.save();
     x.translate(X, 0);
     x.scale(size, size);
     drawFace(who, {
-      t,
+      t: pose,
       swell: 1,
       mood: p.phase === 'dazed' ? -0.8 : 0.2,
       look: (look - cx) / z - X,
-      talk: Math.max(0, Math.sin(t * (busy ? 15 : 3) + cx)) * (busy ? 0.8 : 0.25),
+      talk: Math.max(0, Math.sin(pose * (busy ? 15 : 3) + cx)) * (busy ? 0.8 : 0.25),
       ...(p.phase === 'dazed' ? {} : m),
     });
     const hat = view.hat;
@@ -1008,7 +968,7 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   pa(`M${-w} -2H${w}V70H${-w}z`, K);
   pa(`M${-w} -2H${-w * 0.45}L${-w * 0.5} 70H${-w}z`, hB);
   li(`M${-w} -2H${w}`, p.dir ? (p.dir > 0 ? BO : R) : B2, p.dir ? 6 : 3);
-  counter(w);
+
   if (p.by) trim(p.by, w, t);
 
   if (p.id !== 'miracle' && p.id !== 'land' && p.id !== 'auction') crowd(p, t, dt, half);
@@ -1066,7 +1026,24 @@ function self(t: number, look: number): void {
   x.restore();
   fly();
   x.save();
-  token(X + w * 0.17, y, radius, String(chips));
+  // Punch the pot, inside its own panel. The timer and every stall stay clear.
+  const u = calm ? 1 : clamp((t - view.winBurst) / 0.52);
+  if (u < 1) {
+    x.save();
+    x.beginPath();
+    x.rect(X, Y, w, h);
+    x.clip();
+    x.translate(X + w * 0.17, y);
+    x.globalAlpha = 1 - u;
+    for (let i = 0; i < 15; i++) {
+      x.rotate(TAU / 15);
+      const a = radius * (0.9 + u * 0.6),
+        b = a + radius * (i % 2 ? 0.28 : 0.6);
+      li(`M${a} 0H${b}`, i % 2 ? BO : SOON, 2);
+    }
+    x.restore();
+  }
+  token(X + w * 0.17, y, radius * (1 + 0.14 * Math.sin(u * Math.PI)), String(chips));
   const { mult, changed, split } = view.self;
   const dial = X + w * 0.46;
   const age = calm ? 2 : t - changed;

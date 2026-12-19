@@ -20,7 +20,6 @@ import {
   nextDay,
   nextTicket,
   onSale,
-  pays,
   proposals,
   rename,
   ring,
@@ -110,7 +109,14 @@ describe('the ten days', () => {
     for (const { id, visits } of CLIENTS)
       for (const v of visits) {
         const promise = [{ client: id, visit: v, taken: true }];
-        expect(agree(promise)).toEqual([{ client: id, kind: MISSIONS[id].kind, pays: pays(id, v.day, 0), costs: 2 }]);
+        expect(agree(promise)).toEqual([
+          {
+            client: id,
+            kind: MISSIONS[id].kind,
+            pays: [12, 20, 30, 30, 40, 40, 40, 50, 50, 50][v.day - 1],
+            costs: [5, 10, 20, 20, 25, 25, 25, 35, 35, 35][v.day - 1],
+          },
+        ]);
       }
   });
   it('never ends the story early: if you can’t buy in, you still get your five chips, and owe nobody', () => {
@@ -330,28 +336,29 @@ describe('the waiting room', () => {
     expect(onTheClock(110)).toBe('1:50');
     expect(onTheClock(9.2)).toBe('0:10');
   });
-  it('pays one more for every contract you’ve already taken that morning', () => {
-    const c = { ...newCampaign(1), day: 2 };
-    const ps = answer(c, () => true);
-    expect(agree(ps).map((j) => j.pays)).toEqual(ps.map((p, i) => pays(p.client, 2, 0) + 2 * i));
-    // A no doesn't count, and doesn't cost.
-    const some = answer(c, (i) => i !== 1);
-    expect(agree(some).map((j) => j.pays)).toEqual([pays(ps[0].client, 2, 0), pays(ps[2].client, 2, 0) + 2]);
-    expect(agree(answer(c, () => false))).toEqual([]);
-  });
-  it('scales the fee with the board and adds three per prior signature on eight stalls', () => {
-    const c = { ...newCampaign(1), day: 9 };
-    expect(agree(answer(c, () => true)).map((j) => [j.client, j.pays])).toEqual([
-      ['crumb', 24],
-      ['hoshino', 43],
-      ['thrupp', 35],
-    ]);
-    expect(agree(answer({ ...c, day: 10 }, () => true)).map((j) => [j.client, j.pays])).toEqual([
-      ['pip', 19],
-      ['pellow', 49],
-      ['vane', 30],
-    ]);
-    expect(agree(answer({ ...c, day: 10 }, (i) => i !== 1)).map((j) => j.pays)).toEqual([19, 27]);
+  it('charges each demand at its printed daily rate in either order', () => {
+    const prices = [
+      [12, 5],
+      [20, 10],
+      [30, 20],
+      [30, 20],
+      [40, 25],
+      [40, 25],
+      [40, 25],
+      [50, 35],
+      [50, 35],
+      [50, 35],
+    ];
+    for (const [i, price] of prices.entries()) {
+      const c = { ...newCampaign(1), day: i + 1 };
+      const ps = answer(c, () => true);
+      const expected = ps.map((p) => [p.client, ...price]);
+      const amounts = (js: typeof ps) => agree(js).map((j) => [j.client, j.pays, j.costs]);
+      expect(amounts(ps)).toEqual(expected);
+      expect(amounts([...ps].reverse())).toEqual([...expected].reverse());
+      expect(amounts(answer(c, (j) => j !== 1))).toEqual(expected.filter((_, j) => j !== 1));
+      expect(agree(answer(c, () => false))).toEqual([]);
+    }
     expect(TICKETS).toEqual([5e6, 20e6, 50e6]);
   });
   it('remembers: keeping helps, breaking hurts, and saying no is free', () => {

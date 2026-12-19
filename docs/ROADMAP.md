@@ -6,10 +6,10 @@
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Menu, opening, tutorial day | Working. Story mode and Day select. The tutorial teaches buying, cashing out and shorting on Harbour, then overlaps a tide and a candle. No settings or credits.                                                 |
 | Overnight and the paper     | Working. What you did, then one headline and the deals today.                                                                                                                                                |
-| Waiting room | Six clients, 29 visits, illustrated missions, a morning call after signing and ticket progress. |
+| Waiting room | Six clients, 29 visits, mandatory illustrated demands with daily fees and invoices, a morning call after signing and ticket progress. |
 | The pit | Whole chips. One pot, instant switches, three to eight stalls. Three waves and two rests. Missions arrive one at a time in the middle window. Mags can replay each sign. |
-| The count | A line for each stall, faction and promise. The ticket line measures the next fare. |
-| After hours | Sixteen permanent deals. One offer from each faction. Sign one, then talk to the leader. They ring tomorrow. |
+| The count | A line for each stall, faction and promise. The best chain plays again. The ticket line measures the next fare. Hold and throw stacks or tap Restack. |
+| After hours | Twenty-four permanent deals. A winning Buy and Short light the desk each day. One offer from each faction. Sign one, then talk to the leader. They ring tomorrow. |
 | Ten days and endings        | All playable. Who sailed, and who runs Grimble.                                                                                                                                                              |
 
 **Every word is a draft** until the owner approves it. See `docs/CONTENT.md`.

@@ -11,12 +11,13 @@
  *
  * How a stall behaves is in stalls.ts, and what people want from you is in missions.ts.
  */
+import { collect } from './press';
 import { newDesk, bankBonus, settleDesk } from './desk';
 import { DEALS, RAIL_GAP, MIRACLE_BUILD, TUNING, type StandId } from './content';
 import { answer, arrange, friend, gift, noticed, settleJobs, stepMissions } from './missions';
 import { rnd } from './rng';
 import { TICK, asks, begin, dark, gatherFor, live, stepHarbour, stopAndLook, tell, type Hands } from './stalls';
-import { bestMove, deal, ledger, effect, exposed, exposureCount, post } from './shared';
+import { threat, bestMove, deal, ledger, effect, exposed, exposureCount, post } from './shared';
 import type { Command, Day, DayEvent, DaySetup, Dir, Plan, Stand } from './types';
 export * from './shared';
 export { TICK, asks, height, tell } from './stalls';
@@ -138,6 +139,12 @@ export const total = (d: Day) => d.hand;
 export const open = (d: Day, id: StandId) => d.phase === 'market' && d.board.includes(id);
 
 export function apply(d: Day, c: Command): boolean {
+  const before = d.hand;
+  const ok = command(d, c);
+  if (ok) collect(d, d.hand - before);
+  return ok;
+}
+function command(d: Day, c: Command): boolean {
   if (c.type === 'ring') {
     if (d.phase !== 'morning') return false;
     d.phase = 'market';
@@ -152,8 +159,10 @@ export function apply(d: Day, c: Command): boolean {
   const old = d.pos[id]?.dir;
   const dir = c.type === 'buy' ? 1 : c.type === 'short' ? -1 : 0;
   if ((old ?? 0) === dir) return false;
-  if (dir) d.pos[id] = { dir };
-  else delete d.pos[id];
+  if (dir) {
+    d.pos[id] = { dir };
+    d.desk.press.early[id] = asks(d, id) || threat(d, id) ? 0 : 1;
+  } else delete d.pos[id];
   const e: DayEvent = dir ? { type: 'put', id, dir } : { type: 'took', id, dir: old! };
   d.events.push(e);
   noticed(d, e);
@@ -163,6 +172,7 @@ export function apply(d: Day, c: Command): boolean {
 function closingBell(d: Day): void {
   d.pos = {};
   bestMove(d);
+  const before = d.hand;
   settleJobs(d);
   for (const id of d.board.slice().sort()) {
     const { is, free } = deal(d, id);
@@ -177,6 +187,8 @@ function closingBell(d: Day): void {
     d.events.push({ type: 'gift', who: DEALS[is!].by, n: real, id });
   }
   settleDesk(d);
+  collect(d, d.hand - before);
+  for (const j of d.jobs) if (j.owed) j.owed = 0;
   d.phase = 'done';
   d.wealth.push(d.hand);
   d.events.push({ type: 'bell' });
@@ -292,6 +304,7 @@ export function step(d: Day) {
   }
   // Enemy interventions join the simultaneous market moves. Settle holds
   // afterwards so the last tick counts and the opening tick doesn't.
+  const before = d.hand;
   const enemy = d.moment?.kind === 'foe';
   if (enemy) stepMissions(d, exposed);
   post(d, count);
@@ -302,6 +315,7 @@ export function step(d: Day) {
       d.events.push({ type: 'closed', id });
     }
   if (!enemy) stepMissions(d, exposed);
+  collect(d, d.hand - before);
   if (!d.bailed && !d.hand && d.t < d.setup.seconds) {
     d.bailed = true;
     d.hand = d.gifts.mags = d.setup.chips;

@@ -668,7 +668,9 @@ svg.mark {
   width: 100%;
   /* The bell swings. The button stays still, so it's easy to hit. */
   transform-origin: 50% 6%;
-  animation: swing 1.7s ease-in-out infinite alternate;
+  transition:
+    transform 0.18s,
+    filter 0.18s;
   filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(5px 7px 0 var(--ink));
 }
 #bell.rung svg {
@@ -1278,7 +1280,7 @@ svg.mark {
   justify-items: center;
   align-content: center;
   width: 92px;
-  height: 112px;
+  height: 120px;
   padding: 6px 4px;
   background: var(--ink);
   box-shadow: inset 0 0 0 2px var(--line);
@@ -1299,8 +1301,9 @@ svg.mark {
   max-width: 100%;
   overflow: hidden;
   font-size: 15px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1;
+  text-align: center;
+  white-space: normal;
 }
 .tr.in {
   box-shadow: inset 0 0 0 2px var(--bone);
@@ -1517,7 +1520,7 @@ svg.mark {
 @media (max-aspect-ratio: 111/100) {
   #title h1 {
     left: 50%;
-    top: 69%;
+    top: 62%;
     font-size: min(17.5vw, 11vh);
     transform: translate(-50%, -50%) rotate(-5deg);
     color: var(--bone);
@@ -2241,7 +2244,7 @@ svg.mark {
   }
   .tr {
     width: 68px;
-    height: 68px;
+    height: 76px;
     padding: 2px;
   }
   .tr b {
@@ -3458,7 +3461,7 @@ svg.mark {
   z-index: 11;
   pointer-events: none;
   background: var(--stock) 19px 7px/266px 266px;
-  opacity: 0.43;
+  opacity: 0.18;
 }
 :is(
   .paper,
@@ -3624,6 +3627,10 @@ svg.mark {
 .indenture .tomorrow {
   border-top: 2px dashed #5b5548;
 }
+.indenture i {
+  text-align: center;
+  max-width: 100%;
+}
 .indenture .serial {
   position: absolute;
   right: 6%;
@@ -3649,4 +3656,222 @@ svg.mark {
   outline: 1px solid var(--line);
   outline-offset: -4px;
   box-shadow: 0 2px var(--ink);
+}
+
+/* Keep marks close to the action they refer to. */
+#bell:is(:hover, :focus-visible):not(.rung) svg {
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 0 5px var(--soon));
+}
+.frames {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.frames button {
+  padding: 6px 4px;
+  background: transparent;
+}
+.frames button::before {
+  content: '';
+  display: block;
+  width: 15px;
+  height: 4px;
+  background: var(--ink);
+  opacity: 0.32;
+}
+.frames .showing::before {
+  opacity: 1;
+  background: var(--red);
+}
+.acts button.wanted::after,
+.cell:has(.art[data-writ]) .short::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 13px);
+  bottom: calc(100% - 5px);
+  width: 26px;
+  height: 28px;
+  pointer-events: none;
+  background: center/contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 35'%3E%3Cpath fill='%23fff2d2' stroke='%2316131a' stroke-width='2' d='M9 2h17v7l4 5-2 9-9 1v7q-3 6-6 0l-1-11-5 3q-6 0-4-5l7-10zM9 8h16m-6 15v-6m5 5v-6'/%3E%3C/svg%3E");
+}
+.cell:has(.art[data-writ]) .short {
+  position: relative;
+  outline: 3px solid var(--pip);
+}
+.art {
+  position: relative;
+}
+.art[data-seal]:not([data-seal=''])::before {
+  content: attr(data-seal);
+  position: absolute;
+  left: 2px;
+  top: 0;
+  font: 700 17px/1 var(--slab);
+  color: var(--soon);
+  background: var(--ink);
+  padding: 2px 4px;
+  pointer-events: none;
+}
+#armed {
+  font: 700 17px/1 var(--slab);
+  color: var(--soon);
+  text-align: center;
+  flex: 1;
+}
+#armed.waking {
+  color: var(--bone);
+}
+#armed:empty,
+#desk:has(#receipt:not(:empty)) #armed,
+#desk:has(#armed:not(:empty)) #receipt:empty {
+  display: none;
+}
+.payout {
+  display: flex;
+  gap: 0.3em;
+  align-items: center;
+  justify-content: center;
+  color: var(--own);
+  font: 700 21px/1 var(--slab);
+  white-space: nowrap;
+}
+.payout svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.payout b {
+  color: var(--bone);
+  font-size: 1.2em;
+}
+.windfall b {
+  background: var(--soon);
+  color: var(--ink);
+  padding: 0 0.2em;
+}
+#encore,
+.punched {
+  position: fixed;
+  top: 26vh;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  background: var(--ink);
+  padding: 10px;
+  text-align: center;
+  border: 3px double var(--bone);
+  pointer-events: none;
+  z-index: 3;
+}
+#encore .payout {
+  font-size: min(4.2vw, 34px);
+  margin-top: 0.3em;
+}
+.punched {
+  background: var(--bone);
+  color: var(--ink);
+  border: 3px dashed var(--red);
+  font: 700 min(6vw, 42px)/1 var(--slab);
+  padding: 12px 1.1em;
+  white-space: nowrap;
+}
+.punched::after {
+  content: '';
+  position: absolute;
+  right: 0.25em;
+  top: 40%;
+  background: var(--ink);
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+}
+@media (max-width: 900px) {
+  #receipt .payout span {
+    font-size: 13px;
+    line-height: 1;
+    white-space: normal;
+    text-align: center;
+  }
+  #receipt {
+    container-type: inline-size;
+  }
+  @container (max-width:145px) {
+    #receipt .payout span {
+      display: none;
+    }
+  }
+  #receipt .payout,
+  #armed {
+    font-size: clamp(13px, 3.7vw, 18px);
+  }
+  #desk:has(#bank) .payout svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .indenture {
+    animation: turn-in 0.28s var(--turn) backwards;
+  }
+  .acts button.wanted::after,
+  .cell:has(.art[data-writ]) .short::after {
+    animation: jab 0.33s infinite alternate;
+  }
+  .payout b {
+    transform-origin: left;
+    animation: imprint 0.22s ease-out;
+  }
+  .punched::after {
+    animation: imprint 0.22s ease-out;
+  }
+  .windfall b {
+    animation: imprint 0.38s ease-out;
+  }
+}
+@keyframes jab {
+  to {
+    translate: 0 -5px;
+  }
+}
+@keyframes turn-in {
+  from {
+    transform: perspective(600px) rotateY(-86deg);
+    opacity: 0;
+  }
+}
+@keyframes imprint {
+  from {
+    scale: 1 1.45;
+    rotate: -4deg;
+  }
+  50% {
+    scale: 0.9;
+  }
+}
+
+#rerun {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 3px 8px;
+  border: 1px solid var(--bone);
+  line-height: 1;
+}
+#rerun b {
+  grid-column: 1/-1;
+  color: var(--soon);
+}
+#rerun:hover,
+#rerun:focus-visible {
+  border-color: var(--soon);
+}
+#encore {
+  max-width: 94vw;
+  width: max-content;
+}
+#encore .payout span {
+  white-space: normal;
+}
+@media (max-width: 719px) {
+  #tally #rerun b {
+    font-size: 18px;
+  }
 }

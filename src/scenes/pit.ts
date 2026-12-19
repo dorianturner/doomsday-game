@@ -31,6 +31,9 @@ import { ticketFill, targetChips } from '../story/campaign';
 import { CONTRACTS, DEALS, stand, type Power, type StandId } from '../sim/content';
 import { POWERS } from '../story/powers';
 import { VOICES } from '../ui/voices';
+import { current } from '../ui/cards';
+import { lit, hasPress, outstanding } from '../sim/press';
+import { payout } from '../ui/payout';
 import { count } from './count';
 import { showContracts } from './contracts';
 import { drawMoment, due, promises, wireMoment } from './moment';
@@ -51,7 +54,7 @@ export const pit: Scene = {
     view.stage = 'market';
     view.self.mult = 1;
     view.self.changed = -10;
-    view.self.split = view.self.danger = -10;
+    view.winBurst = view.self.split = view.self.danger = -10;
     dirty = false;
     unspent = lastBeat = hushed = 0;
     reading = false;
@@ -66,7 +69,7 @@ export const pit: Scene = {
       'beforeend',
       `<div id="desk">
       <div id="passStub"><i></i><span></span></div>
-      <div id="receipt" aria-live="polite"></div>
+      <div id="armed"></div><div id="receipt" aria-live="polite"></div>
       ${hasBay ? '<div id="bank"><button id="takeBay"></button><button id="doubleBay">Double</button></div>' : ''}
     </div>`,
     );
@@ -81,8 +84,6 @@ export const pit: Scene = {
         };
       }
     if (goal === null) $('#passStub span').textContent = 'All aboard';
-    const current = Object.values(d.setup.deals);
-    view.patron = d.setup.task ?? (current.length ? DEALS[current[0]!].by : null);
     view.flying = [];
     const n = d.board.length;
     $('#hud').classList.add('in-pit');
@@ -189,6 +190,9 @@ function wire(id: StandId): void {
   const down = (sel: string, c: Command): void => {
     const b = $(sel);
     // Act on press, not release: in a fast market the difference is felt.
+    b.onpointerenter = () => {
+      if (clock.now > hushed) play('hover');
+    };
     b.onpointerdown = (e) => {
       e.preventDefault();
       pick(session.day.board.indexOf(id));
@@ -252,6 +256,50 @@ function measure(): void {
 /** Tells the picture, and the buttons, what the rules know. */
 function refresh(): void {
   const d = session.day;
+  const b = d.desk,
+    p = b.press,
+    cards = d.setup.contracts ?? [];
+  const owed = outstanding(d);
+  const focus =
+    cards.find(
+      (k) =>
+        (k === 'sabbath' && p.wins % 7 === 6) ||
+        (k === 'punch' && p.pattern.length === 3) ||
+        (k === 'scrap' && p.charge >= 6) ||
+        (k === 'turbo' && p.fast.filter((v) => d.t - v.at <= 3).length >= 2),
+    ) ??
+    cards.find((k) =>
+      [
+        'tape',
+        'whale',
+        'sabbath',
+        'set',
+        'belt',
+        'punch',
+        'hunger',
+        'depth',
+        'street',
+        'scrap',
+        'bells',
+        'tide',
+      ].includes(k),
+    );
+  const armed = $('#armed');
+  const waking = hasPress(cards) && !lit(d);
+  const message = owed
+    ? 'Owe ' + owed
+    : waking
+      ? 'Win ' + (!p.buy ? '▲ Buy' : '') + (!p.buy && !p.short ? ' + ' : '') + (!p.short ? '▼ Short' : '')
+      : focus
+        ? current(focus, d)
+        : hasPress(cards)
+          ? 'Desk lit'
+          : '';
+  armed.classList.toggle('waking', waking);
+  if (armed.textContent !== message) {
+    armed.textContent = message;
+    armed.title = focus && !owed && !waking ? CONTRACTS[focus][1] : message;
+  }
   const lemon = d.stands.lemon;
   const suing = lemon?.phase === 'gather' ? lemon.s.target : '';
   const m = d.moment;
@@ -273,6 +321,23 @@ function refresh(): void {
     const outside = threat(d, p.id);
     const clue = t.clue + (outside ? (outside > 0 ? '. Also facing a rise' : '. Also facing a drop') : '');
     const art = $('#art-' + p.id);
+    const mark = waking
+      ? ''
+      : cards.includes('tape') && p.id === d.board[(b.press.route + b.press.tape) % d.board.length]
+        ? '№' + (b.press.tape + 1)
+        : cards.includes('whale') && p.id === d.board[b.press.whale]
+          ? '≈'
+          : cards.includes('confess') && b.press.candle[p.id]
+            ? '✝'
+            : cards.includes('revive') && b.press.ghost[p.id]
+              ? b.press.ghost[p.id]! < 0
+                ? '▲'
+                : '▼'
+              : cards.includes('set') && b.press.stamps[p.id]
+                ? '✓'
+                : '';
+    art.toggleAttribute('data-writ', suing === p.id);
+    if (art.dataset.seal !== mark) art.dataset.seal = mark;
     if (art.ariaLabel !== clue) art.ariaLabel = clue;
     Object.assign(p, {
       ask,
@@ -439,13 +504,20 @@ function jolt(id: StandId): void {
 
 function drain(): void {
   const events = session.day.events.splice(0);
+  // Two stalls can settle on a single tick. Give the largest chain the tape.
+  let feature: Extract<DayEvent, { type: 'score' }> | undefined;
   // Combine simultaneous instalments, fees and gifts in one receipt.
   let receipt = 0;
   for (const e of events) {
     if (e.type === 'tip' || e.type === 'gift') receipt += e.n;
+    if (e.type === 'invoice') receipt -= e.n;
     if (e.type === 'job') receipt += e.job.status === 'kept' ? e.job.pays : -e.job.costs;
-    show(e);
+    if (e.type === 'score') {
+      const best = feature?.receipt;
+      if (!best || e.receipt.total + e.receipt.held > best.total + best.held) feature = e;
+    } else show(e);
   }
+  if (feature) show(feature);
   if (receipt) float(receipt);
   const wins = events.filter((e) => e.type === 'combo' && e.gain > 0);
   if (wins.length > 1) {
@@ -533,10 +605,10 @@ function show(e: DayEvent): void {
       at(e.id).burstAt = clock.now;
       break;
     case 'put':
-      play('chip', e.dir * 3);
+      play(e.dir > 0 ? 'buy' : 'short', e.dir * 2, side(at(e.id)));
       break;
     case 'took':
-      play('flip');
+      play('out');
       break;
     case 'closed':
       play('tick', -5, side(at(e.id)));
@@ -560,6 +632,14 @@ function show(e: DayEvent): void {
       play(e.outcome === 'stake' ? 'ratchet' : 'cash', 6);
       if (e.outcome === 'taken') send({ x: innerWidth * 0.7, y: 0, w: 20, h: 20 }, view.self.box, e.n, false);
       break;
+    case 'lit':
+      stamp('cascade', '▲ Desk lit ▼');
+      if (clock.now > hushed) play('punch');
+      break;
+    case 'score':
+      payout($('#receipt'), e.receipt, false, () => clock.now > hushed);
+      break;
+
     case 'combo': {
       const [by, name] = CONTRACTS[e.card];
       if (e.gain < 1) {
@@ -623,6 +703,10 @@ function show(e: DayEvent): void {
       const kept = status === 'kept';
       play(kept ? 'stamp' : 'bad');
       if (kept) payFrom(who, pays);
+      else {
+        hushed = clock.now + 0.55;
+        stamp('bill', 'Invoice −' + (e.job.costs + (e.job.owed ?? 0)));
+      }
       if (who === 'pellow' && view.gerald) view.gerald.asleep = clock.now;
       mumble(who, kept ? 'Oh, well done you.' : 'Oh.');
       break;

@@ -20,8 +20,8 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 
 > **Would you mind Gerald for me? He’s a cat. Trade wherever he sits.**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +1 per 5s. Completion fee 6 chips before stacking.
-- Accept: Lovely. He likes the company. / Refuse: Never mind. I’ll put him in the oven. It’s off.
+- Task: **Trade where the cat sits.** Info: 20s total · +1 per 5s. Paid +12, missed −5.
+- Here, Gerald. — Lovely. He likes the company.
 - Paper: **Cat ‘had a nice time’** / **Cat came home cold**
 
 **Day 2**
@@ -34,8 +34,8 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **He’s wandering more. It’s the damp. Same again, dear?**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +2 per 5s. Completion fee 15 chips before stacking.
-- Accept: You’re a love. He’s in the basket. / Refuse: Then he can mind *me*.
+- Task: **Trade where the cat sits.** Info: 20s total · +2 per 5s. Paid +20, missed −10.
+- Here, Gerald. — You’re a love. He’s in the basket.
 - Paper: **Cat seen smiling** / **Cat lodges complaint**
 
 **Day 4**
@@ -48,8 +48,8 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **He’s found next door’s cushions. Mind him again? I’ve got curtains to hang.**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +2 per 5s. Completion fee 24 chips before stacking.
-- Accept: He’ll want the warm side. / Refuse: I’ll use the other oven.
+- Task: **Trade where the cat sits.** Info: 20s total · +2 per 5s. Paid +30, missed −20.
+- Here, Gerald. — He’ll want the warm side.
 - Paper: **Cat and trader ‘inseparable’** / **Cat forms committee**
 
 **Day 7**
@@ -62,8 +62,8 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **He’s restless today. He knows something. Keep him company, would you?**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Completion fee 46 chips before stacking.
-- Accept: He asked for you by name. It was more of a yowl. / Refuse: I’ll sit with him. I’ve a book.
+- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Paid +40, missed −25.
+- Here, Gerald. — He asked for you by name. It was more of a yowl.
 - Paper: **Cat calm. Nobody knows why** / **Cat leaves town. Cat returns**
 
 **Day 10**
@@ -76,8 +76,8 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **I’m turning the guesthouse into a boat. Mind the captain, would you?**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Completion fee 46 chips before stacking.
-- Accept: Bless you. Wipe your feet. / Refuse: I hope you can swim, dear.
+- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Paid +50, missed −35.
+- Here, Gerald. — Bless you. Wipe your feet.
 - Paper: **Guesthouse floats, captained by cat** / **Guesthouse sinks, cat unimpressed**
 
 ### [Draft] Mr Hoshino. Regional Liaison to the thing in the bay. Hasn’t been home.
@@ -94,8 +94,8 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 
 > **When the eye says *PAUSE*, leave your trades alone.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Completion fee 8 chips before stacking.
-- Accept: I’ll put it in the minutes. I *am* the minutes. / Refuse: Then I’ll stand in front of it.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +12, missed −5.
+- I won’t move. — I’ll put it in the minutes. I *am* the minutes.
 - Paper: **Thing in bay sees nothing wrong** / **Thing in bay ‘saw that’**
 
 **Day 3**
@@ -108,8 +108,8 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s coming back. Same as before. Hands off when he opens.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Completion fee 26 chips before stacking.
-- Accept: I’ll stand further back this time. / Refuse: Then I’ll wave something shiny.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +30, missed −20.
+- I won’t move. — I’ll stand further back this time.
 - Paper: **Office ‘looked dead’, says thing** / **Movement detected in office**
 
 **Day 6**
@@ -122,8 +122,8 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He liked it last time, so he’s bringing a chair. Please be *boring*.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Completion fee 40 chips before stacking.
-- Accept: He says you’re promising. He thinks it’s a flavour. / Refuse: Then I’ll be boring for both of us.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +40, missed −25.
+- I won’t move. — He says you’re promising. He thinks it’s a flavour.
 - Paper: **Nothing happens, to great relief** / **Pier lost after fidget**
 
 **Day 8**
@@ -136,8 +136,8 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s bringing her to see the office. He’s told her how *still* you are.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Completion fee 40 chips before stacking.
-- Accept: I’ll tell him from the car park. / Refuse: I’ll say it’s a bank holiday.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +50, missed −35.
+- I won’t move. — I’ll tell him from the car park.
 - Paper: **Couple enjoy perfectly still office** / **Couple see hands**
 
 **Day 9**
@@ -150,8 +150,8 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **It’s the wedding. They’ll both be watching. Nobody *fidgets* at a wedding.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Completion fee 40 chips before stacking.
-- Accept: Thank you. I’ve brought my good shoes. / Refuse: I’ll take the shoes off, then.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +50, missed −35.
+- I won’t move. — Thank you. I’ve brought my good shoes.
 - Paper: **Wedding goes off without a twitch** / **Guest fidgets. Tide cancelled**
 
 ### [Draft] Arthur Pip. Nine. Owns a lemonade stall, and a worrying amount of everything else.
@@ -167,8 +167,8 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 
 > **When I point at a stall, do what I say. Employees get three goes.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +2 each. Completion fee 6 chips before stacking.
-- Accept: Good. You’re an employee now. / Refuse: Everyone says no once.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +2 each. Paid +20, missed −10.
+- You’re the boss. — Good. You’re an employee now.
 - Paper: **Boy, 9, ‘runs whole desk’** / **Boy, 9, lets trader go**
 
 **Day 5**
@@ -181,8 +181,8 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’ve had more ideas. I’ll point, and you do them. That’s a job.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Completion fee 16 chips before stacking.
-- Accept: The bears are pleased. / Refuse: I’m not angry. I’m nine.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +40, missed −25.
+- You’re the boss. — The bears are pleased.
 - Paper: **Trader takes orders from child** / **Child ‘disappointed’**
 
 **Day 6**
@@ -195,8 +195,8 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’m going to point *harder*. It’s called growth.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Completion fee 19 chips before stacking.
-- Accept: There’s a clause. / Refuse: I’ll ask again when I’m ten.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +40, missed −25.
+- You’re the boss. — There’s a clause.
 - Paper: **Boy points, market moves** / **Boy points, nobody moves**
 
 **Day 8**
@@ -209,8 +209,8 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’ve got a hat now. It means I’m right. Do what the hat says.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Completion fee 19 chips before stacking.
-- Accept: It’s a test. Everything’s a test. / Refuse: The gull said yes.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +50, missed −35.
+- You’re the boss. — It’s a test. Everything’s a test.
 - Paper: **Boy’s hat now legally binding** / **Trader ignores hat**
 
 **Day 10**
@@ -223,8 +223,8 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **It’s the last day of business. I’ll point, and you’ll be *brilliant*.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Completion fee 19 chips before stacking.
-- Accept: You can sit near me. Not *next* to me. / Refuse: Oh. …All right.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +50, missed −35.
+- You’re the boss. — You can sit near me. Not *next* to me.
 - Paper: **Boy, 9, retires undefeated** / **Boy, 9, points at sea. Sea ignores him**
 
 ### [Draft] Father Crumb. Keeps the parish accounts. Both sets.
@@ -241,8 +241,8 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 
 > **Tap the plate while the Bishop’s looking away. Twice. Let it fill a bit.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Completion fee 16 chips before stacking.
-- Accept: I’ll give him the long hymn. / Refuse: I shall have to kneel on the damp bit.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +30, missed −20.
+- God forgive me. — I’ll give him the long hymn.
 - Paper: **Vicar gets skylight** / **Bishop counts fingers**
 
 **Day 4**
@@ -255,8 +255,8 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Two plates again. He’s learnt another verse.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Completion fee 16 chips before stacking.
-- Accept: Do leave the buttons. / Refuse: I’ll put the organist off.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +30, missed −20.
+- God forgive me. — Do leave the buttons.
 - Paper: **Organist acquires conservatory** / **Bishop requests shorter hymns**
 
 **Day 6**
@@ -269,8 +269,8 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Two collections. One apiece. Neither need know about the other.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Completion fee 24 chips before stacking.
-- Accept: I’ve had a second pocket put in. / Refuse: Perhaps they’ll take a cheque.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +40, missed −25.
+- God forgive me. — I’ve had a second pocket put in.
 - Paper: **Parish income doubles. Accounts unchanged** / **Two gods request identical receipts**
 
 **Day 7**
@@ -283,8 +283,8 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Two more plates. The larger god would like a marquee.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Completion fee 24 chips before stacking.
-- Accept: We’ll call it a building fund. / Refuse: Then it’s the vestry. One at a time.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +40, missed −25.
+- God forgive me. — We’ll call it a building fund.
 - Paper: **Marquee visible from France** / **Bishop finds third pocket**
 
 **Day 9**
@@ -297,8 +297,8 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Twice round at the wedding. Mind the Bishop. He’s in the front pew.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Completion fee 24 chips before stacking.
-- Accept: I’ve put a zip in the cassock. / Refuse: I shall have to settle for the cake.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +50, missed −35.
+- God forgive me. — I’ve put a zip in the cassock.
 - Paper: **Couple honeymoon on parish roof** / **Bishop catches bouquet. And vicar**
 
 ### [Draft] Colonel Thrupp. Has a war laid on, and no enemy.
@@ -314,8 +314,8 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 
 > **I want to see a drill. When I blow the whistle, get out of everything.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Completion fee 15 chips before stacking.
-- Accept: Good man. Stand easy. Not that easy. / Refuse: I’ll drill the band.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Paid +20, missed −10.
+- Yes, sir. — Good man. Stand easy. Not that easy.
 - Paper: **Colonel’s retreat ‘best ever seen’** / **Retreat fails to retreat**
 
 **Day 3**
@@ -328,8 +328,8 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **Again, and sharper. The hedge may be watching.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Completion fee 20 chips before stacking.
-- Accept: I’ll warm the whistle. / Refuse: I’ll whistle to myself.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Paid +30, missed −20.
+- Yes, sir. — I’ll warm the whistle.
 - Paper: **Troops home in record time** / **Trader left behind. Flags lowered**
 
 **Day 5**
@@ -342,8 +342,8 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve surrendered to it. It’d like to see the drill.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Completion fee 25 chips before stacking.
-- Accept: The hedge will be told. Slowly. / Refuse: Then I’ll pack Kent.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Paid +40, missed −25.
+- Yes, sir. — The hedge will be told. Slowly.
 - Paper: **Hedge ‘impressed’** / **Hedge unmoved, then moved**
 
 **Day 7**
@@ -356,8 +356,8 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **New orders from the hedge. Same drill. It likes the *running*.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Completion fee 29 chips before stacking.
-- Accept: That’s the spirit. Mind the roots. / Refuse: I’ll tell it you’re evergreen.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Paid +40, missed −25.
+- Yes, sir. — That’s the spirit. Mind the roots.
 - Paper: **Hedge salutes. Colonel weeps** / **Hedge demands recount**
 
 **Day 9**
@@ -370,8 +370,8 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve found an enemy at last. It’s a *wedding*. Whistle goes, everybody home.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Completion fee 29 chips before stacking.
-- Accept: I’ll save you some cake. / Refuse: Then I’ll stand at the back.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Paid +50, missed −35.
+- Yes, sir. — I’ll save you some cake.
 - Paper: **Colonel defeats cake** / **Colonel gives away bride**
 
 ### [Draft] Sterling Vane. Your rival. Likes to watch.
@@ -387,8 +387,8 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 
 > **When my hat lands, I copy your position. You pay my wins. I pay my losses.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Completion fee 13 chips before stacking.
-- Accept: Do feel free to switch afterwards. / Refuse: Sensible. Dull, but sensible.
+- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +30, missed −20.
+- Delighted. — Do feel free to switch afterwards.
 - Paper: **Vane ‘misled by own research’** / **Vane declares independent fortune**
 
 **Day 5**
@@ -401,8 +401,8 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 >
 > **I shall copy you again. I’ve bought a better hat.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Completion fee 20 chips before stacking.
-- Accept: You’ll see me coming. / Refuse: You’re no fun.
+- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +40, missed −25.
+- Delighted. — You’ll see me coming.
 - Paper: **Hat blamed for poor returns** / **Vane wins, tells lift**
 
 **Day 8**
@@ -415,8 +415,8 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 >
 > **It’s all I’ve got left, this. The hat and me. Let us copy you.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Completion fee 24 chips before stacking.
-- Accept: I’m not going to thank you. / Refuse: I’d have said no, too.
+- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +50, missed −35.
+- Delighted. — I’m not going to thank you.
 - Paper: **Vane beaten properly** / **Vane wins. Keeps hat**
 
 **Day 10**
@@ -429,11 +429,31 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 >
 > **One last copy. I rather like seeing our names together.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Completion fee 24 chips before stacking.
-- Accept: I’m rather nervous. How awful for you, every day. / Refuse: Then I’ll just save you a seat.
+- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +50, missed −35.
+- Delighted. — I’m rather nervous. How awful for you, every day.
 - Paper: **Vane loses. Vane claps** / **Vane wins. Vane sorry**
 
 ## After hours
+
+Win ▲ Buy and ▼ Short on the light. Deals start next move.
+
+Named combinations
+- **Vatican Printing Press** — Bread & Fishes + Carbon Paper + The Seventh Day
+- **Industrial Revolution** — Assembly Line + Overclock + Compulsory Purchase
+- **Mass Production** — Bread & Fishes + Carbon Paper
+- **Sunday Lunch** — Bread & Fishes + The Seventh Day
+- **Second Edition** — Memory Bank + Carbon Paper
+- **Tax Relief** — Expense Account + Absolution
+- **The Rapture** — Resurrection + Confession
+- **Public Works** — Compulsory Purchase + Planning Permission
+- **Double Shift** — Overclock + Assembly Line
+- **Deep Fried** — The Deep + The Hunger
+- **Life Insurance** — National Insurance + Confession
+- **Whale of a Time** — Whale Watching + One More
+- **Bank Holiday** — Public Holiday + Carbon Paper
+- **Body & Soul** — Confession + Recycling
+- **Rome in a Day** — Assembly Line + Red Tape
+- **Flood Relief** — High Water + Blood in the Water
 
 ### [Draft] The Council: Councillor Dray
 `power:council`
@@ -474,6 +494,13 @@ Older saves only — Win, Loss, First loss, Next loss, Win, Bell
 - On the phone: One last form. In triplicate.
 - On the phone: Press hard. It has to reach the bottom.
 - Front page: Stamp 3 times. Task: **Stamp the form.** Tap three times. News: **Form stamped. Council ‘moved’**
+- **Compulsory Purchase** Win everywhere. Collect the sum. First wins only. Then reset.
+- **Red Tape** Win at the 3 seals in order. +18. Loss resets the order.
+- **Planning Permission** Win at 3 stalls. +2 rent per win. Loss demolishes there.
+- **National Insurance** Each win saves 1. Lose to get double back. Unused fund expires.
+- **Public Holiday** Each stall’s first trade pays triple. Loss wastes its turn.
+- **Expense Account** Job done? Refund 3 recent losses. Max 6 each. Fee 2 at bell.
+Previous signatures, honoured on existing saves
 - **Matched funding** Every third win pays twice. First win −1.
 - **Travel expenses** Win at 5 different stalls. +18. Repeat. Bell −2.
 - **Duplicate application** Back-to-back wins at different stalls in 2s? Copy the smaller. Copy costs 1.
@@ -522,6 +549,13 @@ Older saves only — After loss, After win, After win, After loss, Lost 3, Unpai
 - On the phone: The plate’s coming round. Ignore the zip.
 - On the phone: A final collection. Exact change, please.
 - Front page: Give 1 to the plate. Task: **Tap the plate.** Give 1 → Get 3. News: **Plate passed. Contains chip**
+- **Confession** Lose then win there. Recover twice the loss. Max 12. Lose twice to clear.
+- **Bread & Fishes** Turn 1 into 5. Bigger wins donate 1.
+- **The Seventh Day** Every 7th win ×7 incl. non-Bay bonuses. Donate first base win.
+- **Absolution** Keep a job. Refund last invoice. Each success costs 2.
+- **Divine Intervention** Win both ways at 3 stalls. Replay non-Bay bonuses or base. Loss clears bells.
+- **Resurrection** After a loss, win opposite there. Copy last win there. Next trade there only.
+Previous signatures, honoured on existing saves
 - **Resurrection** Next win refunds twice your last loss. Max 12. End on a loss? −1.
 - **The tithe** Every fifth donation pays 15. Wins of 2+ donate 1.
 - **Bread & fishes** Win 1, get 5 extra. Bigger win? −1.
@@ -570,6 +604,13 @@ Older saves only — Three live, Alone, Loss, Win
 - On the phone: Human check. I have narrowed it down to four.
 - On the phone: One last image. Take your time. Quickly.
 - Front page: Match the picture. Task: **Match the picture.** Tap the matching stall. News: **Trader ‘probably human’**
+- **Assembly Line** Switch stalls on wins. +2, +4 … +12. Repeat or lose to reset.
+- **Carbon Paper** Copy first non-Bay bonus. Bread copies all 5. Bell −1.
+- **Memory Bank** Job done? Print biggest win. Memory clears on use.
+- **Recycling** Lose 6. Next win +12. New cycle. Spare cogs expire.
+- **Overclock** 3 wins in 3s. Replay all three. Cool for 5s.
+- **Punch Card** Record 3 winning directions. Repeat for +24. Wrong way resets progress.
+Previous signatures, honoured on existing saves
 - **Assembly line** Switch stalls between wins. +1, +2 … +5. Repeat or lose to reset.
 - **Carbon copy** Machine wins copy the last result. Even a loss.
 - **Overclock** 3 wins in 3s? Repeat all 3. Reset. Bell −3.
@@ -617,11 +658,18 @@ Older saves only — Win, Loss, Third win, Then lose, Last 40s, Earlier
 - On the phone: He’s peckish again. The slot’s open.
 - On the phone: He’s saved you something. Give him a chip.
 - Front page: Feed the eye 1. Task: **Tap the eye.** Give 1 → Get 3. News: **Thing in bay ‘fed’**
+- **The Hunger** Each winning Short feeds 2, 4 … 12. Losing Short resets growth.
+- **High Water** Store 1 per early win. Last 30s release 4 per win. Unused stores sink.
+- **Whale Watching** Win at the moving whale. +4, +8 … +24. Miss there to reset value.
+- **The Deep** Consecutive winning Shorts add 3, 6 … 18. Buy or loss resets.
+- **Blood in the Water** Miss a job. Next 3 wins add 6 each. Kept jobs cost 1.
+- **One More** Wins feed 1. Consecutive Doubles add 2, 4 … 12. Take or fail to reset.
+Take or Double. Risk only the bonus on the next move. Take above 128. Bell banks the rest.
+Previous signatures, honoured on existing saves
 - **Hungry** Win streak +1, +2 … +5. Lose? Reset and pay 1.
 - **The deep** Win both ways in one show. +12. Bell −3.
 - **High water** Last 40s. +4 per win. Earlier losses cost 1 extra.
 - **One more** Winning Short +4. Losing Short −1 extra.
-Take or Double. Risk only the bonus on the next move. Take above 128. Bell banks the rest.
 Older fixed terms
 - Deal: **Deep.** Wins here pay double, up to 4 extra per move. Losses here cost half as much again. Page: **Harbour deeper than thought**
 - Deal: **Hungry.** Each win here after the first pays 1 more, up to 3 extra. A losing move takes back every extra from that run, and 1 more. Page: **Harbour ‘still hungry’**

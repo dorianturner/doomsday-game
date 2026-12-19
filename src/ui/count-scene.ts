@@ -1,9 +1,9 @@
 /** The count. Chips can fly anywhere on the desk without changing the ledger. */
 import { ChipTable } from './chip-table';
-import { clock } from './clock';
+import { after, clock } from './clock';
 import { play } from './audio';
 import { $, calm, clamp } from './dom';
-import { B3, BO, K, K2, R, chip, el, li, pa, write, x } from './ink';
+import { B3, BO, K, K2, R, chip, drawOn, el, li, pa, write, x } from './ink';
 import { view } from './view';
 
 const TABLE = 452;
@@ -19,12 +19,23 @@ function thick(): number {
 let table: ChipTable | null = null;
 let scale = 1,
   last = 0;
-let pointer: { id: number; x: number; y: number } | null = null;
+let pointer: {
+  id: number;
+  x: number;
+  y: number;
+  last: number;
+  vx: number;
+  vy: number;
+  lift: boolean;
+  sweep: boolean;
+} | null = null;
 
 export function restack() {
-  table = null;
   pointer = null;
-  last = clock.now;
+  if (!table) return;
+  table.restack();
+  if (calm) table.step(1);
+  for (let i = 0; i < table.desk.centres.length; i++) after(i * 0.055, () => play('stack', i * 1.5));
 }
 
 function point(e: PointerEvent) {
@@ -41,9 +52,13 @@ export function playWithChips(on: boolean) {
         if (e.button !== 0 || pointer || !table) return;
         const { x, y } = point(e);
         surface.setPointerCapture(e.pointerId);
-        pointer = { id: e.pointerId, x, y };
-        const hits = table.push(x, y, calm ? 0.45 : 1);
-        if (hits) play('chip', Math.min(hits, 16));
+        pointer = { id: e.pointerId, x, y, last: clock.now, vx: 0, vy: 0, lift: false, sweep: false };
+        const hold = pointer;
+        after(0.18, () => {
+          if (pointer !== hold || !table || hold.sweep) return;
+          hold.lift = table.lift(x, y);
+          if (hold.lift) play('lift');
+        });
       };
   surface.onpointermove = !on
     ? null
@@ -52,7 +67,17 @@ export function playWithChips(on: boolean) {
         const { x, y } = point(e);
         const dx = x - pointer.x,
           dy = y - pointer.y;
+        if (pointer.lift) {
+          const dt = Math.max(0.016, clock.now - pointer.last);
+          table.drag(dx, dy);
+          Object.assign(pointer, { x, y, vx: dx / dt, vy: dy / dt, last: clock.now });
+          return;
+        }
         const steps = Math.floor(Math.hypot(dx, dy) / 16);
+        if (steps && !pointer.sweep) {
+          pointer.sweep = true;
+          if (table.push(pointer.x, pointer.y, calm ? 0.35 : 0.75)) play('scatter');
+        }
         for (let i = 1; i <= steps; i++)
           table.push(pointer.x + (dx * i) / steps, pointer.y + (dy * i) / steps, calm ? 0.09 : 0.22);
         if (steps) Object.assign(pointer, { x, y });
@@ -63,12 +88,38 @@ export function playWithChips(on: boolean) {
       !on
         ? null
         : (e) => {
-            if (pointer?.id === e.pointerId) pointer = null;
+            if (pointer?.id !== e.pointerId) return;
+            if (pointer.lift) {
+              const f = clock.now - pointer.last > 0.12 ? 0 : calm ? 0.35 : 1;
+              table?.release(pointer.vx * f, pointer.vy * f);
+              play('stack');
+            } else if (!pointer.sweep && e.type === 'pointerup' && table?.push(pointer.x, pointer.y, calm ? 0.45 : 1))
+              play('scatter');
+            pointer = null;
           };
-  restack();
+  table = null;
+  pointer = null;
+  last = clock.now;
+  sprites.clear();
 }
 
-export function drawCount(t: number, vw: number, bar: number): void {
+// Reuse the engraved faces even while the chips are flying.
+const sprites = new Map<number, HTMLCanvasElement>();
+function disc(a: number, b: number, r: number, depth: number) {
+  const margin = Math.ceil(r * 0.32) + 3;
+  const width = Math.ceil(2 * r + 6),
+    height = Math.ceil(depth + margin * 2);
+  let cv = sprites.get(depth);
+  if (!cv) {
+    cv = document.createElement('canvas');
+    drawOn(cv, width, height, () => chip(width / 2, margin, r, depth));
+    if (sprites.size > 64) sprites.clear();
+    sprites.set(depth, cv);
+  }
+  x.drawImage(cv, a - width / 2, b - margin, width, height);
+}
+
+export function drawCount(t: number, vw: number, bar: number, oswin: number): void {
   roof = Math.min(bar, TABLE - 84);
   const c = view.count;
   const h = thick();
@@ -93,7 +144,9 @@ export function drawCount(t: number, vw: number, bar: number): void {
     centres: Array.from({ length: c.cols }, (_, i) => X(i)),
   };
   table ??= new ChipTable(desk, whole);
-  table.desk = desk;
+  const previousRadius = table.desk.radius;
+  table.fit(desk);
+  if (table.desk.radius !== previousRadius) sprites.clear();
   table.setAmount(Math.floor(c.released + 1e-6), c.released > c.chips);
   table.step(clamp(t - last, 0, 0.1));
   last = t;
@@ -103,9 +156,19 @@ export function drawCount(t: number, vw: number, bar: number): void {
       x.save();
       x.translate(p.x, p.y - depth / 2);
       x.rotate(p.vx * 0.00068);
-      chip(0, -depth / 2, r, depth);
+      disc(0, -depth / 2, r, depth);
       x.restore();
-    } else chip(p.x, p.y - depth, r, depth);
+    } else disc(p.x, p.y - depth, r, depth);
+    if (
+      !calm &&
+      Math.abs(p.vx) > 280 &&
+      Math.abs(p.x - oswin) < 46 &&
+      Math.abs(p.y - 320) < 54 &&
+      t - view.fellAt > 2.4
+    ) {
+      view.fellAt = t;
+      play('clunk');
+    }
   }
   const top = TABLE - 4 - Math.ceil(whole / c.cols) * h;
 

@@ -22,7 +22,36 @@ try {
 /** What was played and when, in game time. Used to add sound to filmed gameplay. */
 export const soundLog: [number, string, number][] = [];
 
+const clips = import.meta.glob('../assets/foley/*.ogg', { eager: true, query: '?url', import: 'default' }) as Record<
+  string,
+  string
+>;
+const buffers = new Map<string, AudioBuffer>();
+// File, gain, seconds to trim before the attack. Reuse decoded buffers across the whole run.
+const cues: Record<string, [string, number, number]> = {
+  buy: ['chipLay1', 0.56, 0.04],
+  short: ['chipsStack4', 0.5, 0.035],
+  out: ['chipsCollide2', 0.46, 0.025],
+  hover: ['tick_001', 0.12, 0],
+  chip: ['chipsStack2', 0.32, 0.009],
+  whole: ['chipsStack4', 0.31, 0.035],
+  lift: ['chipsHandle2', 0.48, 0.04],
+  scatter: ['chipsCollide2', 0.6, 0.025],
+  stack: ['chipsStack2', 0.58, 0.009],
+  'deal-card': ['cardSlide2', 0.6, 0.03],
+  fan: ['cardFan1', 0.44, 0.025],
+  stamp: ['cardPlace2', 0.54, 0.037],
+  'award-machine': ['switch_003', 0.42, 0],
+  'award-church': ['glass_001', 0.24, 0],
+  'award-council': ['impactWood_medium_001', 0.43, 0],
+  'award-bay': ['chipsHandle2', 0.4, 0.045],
+  punch: ['metalLatch', 0.55, 0.01],
+  jackpot: ['handleCoins', 0.42, 0.046],
+};
+export let duckUntil = 0;
+let hoverAt = -1;
 export function startAudio(): void {
+  if (ac) return;
   try {
     ac = new AudioContext();
     const squash = ac.createDynamicsCompressor();
@@ -33,6 +62,14 @@ export function startAudio(): void {
     out = ac.createGain();
     out.connect(squash);
     const context = ac;
+    for (const [path, url] of Object.entries(clips)) {
+      const id = path.split('/').pop()!.slice(0, -4);
+      void fetch(url)
+        .then((r) => r.arrayBuffer())
+        .then((data) => context.decodeAudioData(data))
+        .then((buffer) => buffers.set(id, buffer))
+        .catch(() => undefined);
+    }
     void fetch(new URL('../assets/Trench Whistle.m4a', import.meta.url))
       .then((r) => r.arrayBuffer())
       .then((bytes) => context.decodeAudioData(bytes))
@@ -91,6 +128,11 @@ export function setRoar(loud: number): void {
 
 /** `side` is where it comes from, -1 on the left to 1 on the right. */
 export function play(name: string, a = 0, side = 0): void {
+  if (name === 'hover') {
+    if (clock.now - hoverAt < 0.11) return;
+    hoverAt = clock.now;
+  }
+  if (name === 'jackpot') duckUntil = clock.now + 0.64;
   soundLog.push([clock.now, name, a]);
   if (!ac || !out || prefs.muted || clock.manual) return;
   if (name === 'whistle' && priority) {
@@ -188,8 +230,28 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     s.connect(fl).connect(g).connect(dst);
     s.start(t + at, Math.random() * Math.max(0, 3 - len), len);
   };
+  const cue = cues[n];
+  if (cue) {
+    const [id, gain, trim] = cue,
+      buffer = buffers.get(id);
+    if (buffer) {
+      const g = ac.createGain(),
+        source = ac.createBufferSource();
+      g.gain.value = gain;
+      source.buffer = buffer;
+      source.playbackRate.value = 2 ** (Math.min(a, 9) / 24);
+      source.connect(g).connect(dst);
+      source.start(t, trim);
+    } else if (!n.startsWith('award-') && !['chip', 'whole', 'stamp', 'jackpot'].includes(n)) {
+      o('triangle', n === 'short' ? 360 : 520, 180, 0.065, n === 'hover' ? 0.024 : 0.11);
+    }
+  }
+  if (n === 'jackpot') {
+    [196, 392, 494, 587, 784, 988, 1175].forEach((hz, i) => o('triangle', hz * 0.98, hz, 0.48, 0.085, i * 0.038));
+    return;
+  }
   if (n.startsWith('award-')) {
-    const root = 330 * 2 ** ([0, 0, 4, 7, 12, 16, 19][Math.min(6, a)] / 12);
+    const root = 294 * 2 ** ([0, 0, 2, 4, 7, 9, 12, 16, 19][Math.min(8, a)] / 12);
     if (n === 'award-council') noise(900, 0.08, 0.13);
     const intervals =
       n === 'award-church' ? [1, 1.5, 2] : n === 'award-machine' ? [2, 3] : n === 'award-bay' ? [0.5, 1] : [1, 2];
@@ -294,7 +356,7 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     },
     /** A chip going down. `a` is how high the pile is: it climbs, so you can hear it. */
     chip: () => {
-      const f = 900 * 2 ** (a / 24);
+      const f = 588 * 2 ** (Math.min(36, a) / 24);
       noise(f * 3, 0.03, 0.4, 0, 6);
       o('triangle', f, f * 0.92, 0.06, 0.16);
       o('sine', f * 2.02, f * 2, 0.04, 0.05);

@@ -31,19 +31,22 @@ const WAYS: Record<string, { on: (day: number) => Player | 'random'; refuses?: b
   steady: { on: () => PLAYERS.steady },
   good: { on: () => PLAYERS.good },
   great: { on: () => PLAYERS.great },
-  'steady, refuses everybody': { on: () => PLAYERS.steady, refuses: true },
+  'steady, no clients (control)': { on: () => PLAYERS.steady, refuses: true },
   'steady, no deals': { on: () => PLAYERS.steady, plain: true },
   'steady, trading only': { on: () => PLAYERS.steady, plain: true, refuses: true },
   'steady, bust first': { on: () => ({ ...PLAYERS.steady, bust: true }), refuses: true, plain: true },
   'great, trading only': { on: () => PLAYERS.great, plain: true, refuses: true },
   'cautious, one at once': { on: () => ({ ...PLAYERS.great, eyes: 1 }), refuses: true, plain: true },
+  'blind buy, jobs & deals': { on: () => ({ ...PLAYERS.new, blind: 1 }) },
+  'blind short, jobs & deals': { on: () => ({ ...PLAYERS.new, blind: -1 }) },
+  'random, jobs & deals': { on: () => 'random' },
   'buy all': { on: () => ({ ...PLAYERS.new, blind: 1 }), refuses: true, plain: true },
   'short all': { on: () => ({ ...PLAYERS.new, blind: -1 }), refuses: true, plain: true },
   random: { on: () => 'random', refuses: true, plain: true },
   reckless: { on: () => ({ ...PLAYERS.new, eyes: 7, reckless: true }), refuses: true, plain: true },
 };
 console.log(
-  `${runs} stories each. Unless marked, players through great accept all jobs and a deal each night. Cautious, bust and blind controls trade only. All buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
+  `${runs} stories each. Unless marked, players through great play all jobs and a deal each night. Cautious, bust and blind controls trade only. All buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
 );
 const kept: Record<string, [number, number]> = {};
 for (const [name, way] of Object.entries(WAYS)) {
@@ -140,7 +143,7 @@ for (const k of Object.keys(kept).sort())
 
 // Same market and reaction model, once free, then with each job in isolation.
 // Include foregone trades and failures, not just the contents of the envelope.
-console.log('\nMean change in final chips vs declining, same seed, no deals or friends');
+console.log('\nMean change in final chips vs no clients, same seed, no deals or friends');
 for (const day of [9, 10]) {
   const c = { ...newCampaign(1), day };
   const all = visitsToday(c).map(([client, visit]) => ({ client, visit, taken: true }));

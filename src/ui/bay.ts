@@ -165,7 +165,35 @@ export function broadside(t: number, paper = false) {
       b = (i * 29) % 107;
     cut(a, b, a + 20, b - 4, a + 26 + ((i * 19) % 62), b - 2, i % 5 === 0 ? 3 : 1.3, i % 3 ? BO : B3);
   }
-  // The little steamer going out against the tide.
+  steamer(t);
+  for (let i = 0; i < 8; i++) cut(-113 + i * 5, 41 + i * 5, -47, 30 + i * 6, 47 - i * 8, 40 + i * 5, 1.8, BO);
+  gull(113, 19, 0.8, -0.11);
+}
+
+export function cover(t: number) {
+  if (calm) t = 0;
+  t = Math.floor(t * 12) / 12;
+  const rise = Math.max(0, Math.sin(t * 0.85));
+  if (rise > 0) {
+    x.save();
+    x.beginPath();
+    x.rect(0, -260, 260, 260);
+    x.clip();
+    x.translate(-56, 158 * (1 - rise));
+    x.scale(0.83, 0.83);
+    curl(t, 1);
+    x.restore();
+  }
+  pa('M-4000 0H-110L-32 -3L60 1L152 -4L241 0H4000V3000H-4000Z', K);
+  steamer(t);
+  for (let i = 0; i < 13; i++) {
+    const a = -175 + ((i * 71) % 282) + Math.sin(t + i) * 3,
+      b = 16 + i * 4;
+    cut(a, b, a + 22, b - 3, a + 28 + ((i * 37) % 45), b - 1, i % 4 ? 1.3 : 3, BO);
+  }
+}
+
+function steamer(t: number) {
   x.save();
   x.translate(-32, 24 + 2 * Math.sin(t * 1.7));
   x.rotate(-0.12 + 0.045 * Math.sin(t * 1.7));
@@ -181,6 +209,4 @@ export function broadside(t: number, paper = false) {
   li('M25 -20L23 -63M-48 -6L23 -57L66 -6', K, 2);
   pa('M22 -63l-24 6 24 6Z', R);
   x.restore();
-  for (let i = 0; i < 8; i++) cut(-113 + i * 5, 41 + i * 5, -47, 30 + i * 6, 47 - i * 8, 40 + i * 5, 1.8, BO);
-  gull(113, 19, 0.8, -0.11);
 }

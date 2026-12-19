@@ -63,6 +63,8 @@ export interface Job {
   /** Instalments already paid, even on a subsequent failure. */
   earned: number;
   costs: number;
+  /** Unpaid part of a failed demand. Costs then records only chips collected. */
+  owed?: number;
   status: 'open' | 'kept' | 'broken';
   /** How much is done, out of how much. Times, or seconds for the cat. */
   have: number;
@@ -161,6 +163,9 @@ export type DayEvent =
   | { type: 'cat'; id: StandId }
   | { type: 'tip'; who: ClientId; n: number }
   | { type: 'job'; job: Job }
+  | { type: 'invoice'; n: number; who: ClientId }
+  | { type: 'lit' }
+  | { type: 'score'; receipt: import('./press').Score }
   /** Somebody gave you chips, or took them. */
   | { type: 'gift'; who: ClientId | Power | 'mags'; n: number; id?: StandId }
   | { type: 'lull' | 'bail' | 'bell' };

@@ -35,7 +35,7 @@ const press = (...q: string[]) =>
 const seen = new Set<string>();
 let last = '';
 let still = 0;
-let turn = 0;
+
 let cards = 0;
 let calls = 0;
 const moments: Record<string, number> = {};
@@ -87,7 +87,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#new',
       '#card #skip',
       '#down',
-      turn % 4 === 3 ? '#refuse' : '#take',
+      '#take',
       '#hurry',
       '#next',
       '[id^=see-]:not(:disabled)',
@@ -108,7 +108,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
     );
     if (did === '#passage:enabled') didPier = day;
     if (did === '#fine') calls++;
-    if (/take|refuse|front|nothing/.test(did)) turn++;
+
     await pass(0.5);
   }
   const state = (await p.evaluate(`game.sceneName() + game.session.day.t + document.body.innerText`)) as string;

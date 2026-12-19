@@ -521,3 +521,12 @@ const SEATS: ClientId[][] = [
   ['pip', 'pellow', 'vane'],
 ];
 export const visitors = (day: number): ClientId[] => SEATS[day - 1].filter((id) => visitOn(id, day));
+
+export const ACKNOWLEDGE: Record<ClientId, string> = {
+  crumb: 'God forgive me.',
+  hoshino: 'I won’t move.',
+  thrupp: 'Yes, sir.',
+  vane: 'Delighted.',
+  pellow: 'Here, Gerald.',
+  pip: 'You’re the boss.',
+};

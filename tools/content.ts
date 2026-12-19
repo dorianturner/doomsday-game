@@ -1,9 +1,21 @@
 /** Writes every word a player can read into docs/CONTENT.md, so it can be reviewed like a script. Run `npm run content`. */
 import { writeFileSync } from 'node:fs';
-import { LEGAL_FUND, CONTRACTS, BAY_TERMS, DEALS, STANDS, dealsOf, type Owner } from '../src/sim/content';
+import {
+  terms,
+  LEGAL_FUND,
+  OFFERS,
+  LEGACY,
+  PAIRS,
+  DESK_RULE,
+  BAY_TERMS,
+  DEALS,
+  STANDS,
+  dealsOf,
+  type Owner,
+} from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
-import { CLIENTS } from '../src/story/clients';
-import { pays, newCampaign } from '../src/story/campaign';
+import { ACKNOWLEDGE, CLIENTS } from '../src/story/clients';
+import { newCampaign } from '../src/story/campaign';
 import { DAYS } from '../src/story/days';
 import { GRIMBLE, MORNINGS, SHIP, afterWork, TICKETED } from '../src/story/lines';
 import { OPENING } from '../src/story/opening';
@@ -44,14 +56,20 @@ for (const c of CLIENTS) {
     p(`> **${v.says}**`);
     p();
     p(
-      `- Task: **${TASK[c.id]}.** Info: ${detail(c.id, DAYS[v.day - 1].board.length)}. Completion fee ${pays(c.id, v.day, 0)} chips before stacking.`,
+      `- Task: **${TASK[c.id]}.** Info: ${detail(c.id, DAYS[v.day - 1].board.length)}. Paid +${terms(v.day).pays}, missed −${terms(v.day).costs}.`,
     );
-    p(`- Accept: ${v.yes} / Refuse: ${v.no}`);
+    p(`- ${ACKNOWLEDGE[c.id]} — ${v.yes}`);
     p(`- Paper: **${v.kept}** / **${v.broken}**`);
     p();
   }
 }
 p('## After hours');
+p();
+p(DESK_RULE);
+p();
+p('Named combinations');
+for (const [name, parts] of PAIRS) p(`- **${name}** — ${parts.map((k) => OFFERS[k][1]).join(' + ')}`);
+
 p();
 for (const id of ORDER) {
   const P = POWERS[id];
@@ -70,8 +88,10 @@ for (const id of ORDER) {
   p(`- Yes: ${P.yes} / No: ${P.no}`);
   for (const t of P.calls) p(`- On the phone: ${t.join(' / ')}`);
   p(`- Front page: ${P.tomorrow}. Task: **${P.task}.** ${P.how}. News: **${P.done}**`);
-  for (const [by, name, good, cost] of Object.values(CONTRACTS)) if (by === id) p(`- **${name}** ${good} ${cost}`);
+  for (const [by, name, good, cost] of Object.values(OFFERS)) if (by === id) p(`- **${name}** ${good} ${cost}`);
   if (id === 'bay') p(BAY_TERMS);
+  p('Previous signatures, honoured on existing saves');
+  for (const [by, name, good, cost] of Object.values(LEGACY)) if (by === id) p(`- **${name}** ${good} ${cost}`);
   p('Older fixed terms');
   for (const k of dealsOf(id))
     p(`- Deal: **${DEALS[k].name}.** ${DEALS[k].good} ${DEALS[k].catch} Page: **${headline(k, 'harbour')}**`);

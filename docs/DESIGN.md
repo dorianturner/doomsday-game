@@ -49,7 +49,17 @@ These are base chips for a Buy. A Short reverses the sign. For a gradual move yo
 
 ### What people want
 
-Each client has one sort of mission, and it's exactly the same every time they come. You can take them all. The completion fee grows with the board. On two or three stalls each earlier signature adds one chip to the fee, on four to six it adds two, and on seven or eight it adds three. The client pays the fee on completion. Instalments already earned stay in the pot. Breaking one costs up to 2 chips, and saying no costs nothing. Two missions never want opposite things.
+Every morning client brings one demand. Acknowledge it to move on. Each client always asks for the same thing. The page shows the fee and the invoice before the bell. Two missions never want opposite things.
+
+| Days | Paid on success | Billed on failure |
+| --- | ---: | ---: |
+| 1 | 12 | 5 |
+| 2 | 20 | 10 |
+| 3–4 | 30 | 20 |
+| 5–7 | 40 | 25 |
+| 8–10 | 50 | 35 |
+
+An invoice takes available chips immediately. Any balance comes out of subsequent net winnings until the closing bell. Mags’s emergency float is exempt from collection. Nothing carries into tomorrow. The count lists what the client actually took.
 
 | Who                | The mission                                             | Kept two: a friend                          | Broken two: an enemy                                  |
 | ------------------ | ------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
@@ -60,20 +70,20 @@ Each client has one sort of mission, and it's exactly the same every time they c
 | **Colonel Thrupp** | All Out within 5 seconds. One retry on a miss              | Covers the first disaster loss               | A shell drops the marked stall                         |
 | **Sterling Vane**  | Let him copy a losing order three times out of five | Matches the best move up to five chips            | Copies a position, then moves against it               |
 
-The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip's striped sleeve ends at a summons for a lawsuit and a direction for an order. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Crumb’s plate grows from one chip to thirteen in six seconds. Take it before the Bishop turns. Vane keeps his own copy of the marked position when his hat lands. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
+The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip’s glove points at the button. A summons counts down at the affected stall. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Crumb’s plate grows from one chip to thirteen in six seconds. Take it before the Bishop turns. Vane keeps his own copy of the marked position when his hat lands. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
 
 Thrupp blows his trench whistle, flags every held position and calls RETREAT. The rest of the floor goes quieter for the blast. Automatic exits count towards getting clear. Only manual exits from positions exposed when he blew earn extra chips, once per stall.
 
-| Client | Completion fee at 2 / 3 / 4 / 5 / 6 / 7 / 8 stalls | Instalments |
-| --- | --- | --- |
-| Pellow | 4 / 6 / 10 / 15 / 24 / 40 / 46 | One per five seconds of company |
-| Hoshino | 5 / 8 / 13 / 19 / 26 / 35 / 40 | Match profitable whole chips during each completed watch |
-| Pip | 2 / 3 / 4 / 6 / 10 / 16 / 19 | One per instruction followed |
-| Crumb | 3 / 5 / 8 / 12 / 16 / 20 / 24 | Take 1, 2, 3, 5, 8 or 13 |
-| Thrupp | 4 / 6 / 10 / 15 / 20 / 25 / 29 | One per manual exit from a position exposed at the whistle, paid on getting all the way Out |
-| Vane | 3 / 4 / 6 / 9 / 13 / 20 / 24 | Gain three when he loses, pay three when he wins |
+| Client | Instalments |
+| --- | --- |
+| Pellow | One per five seconds of company |
+| Hoshino | Match profitable whole chips during each completed watch |
+| Pip | One per instruction followed |
+| Crumb | Take 1, 2, 3, 5, 8 or 13 |
+| Thrupp | One per manual exit from a position exposed at the whistle, paid on getting all the way Out |
+| Vane | Gain three when he loses, pay three when he wins |
 
-A fixed instalment is worth the same as one extra signature. Hoshino counts trading wins before desk bonuses. He excludes gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
+A fixed instalment pays one chip per group of three stalls, rounded up. Hoshino counts trading wins before desk bonuses. He excludes gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
 
 An enemy always tells you what's coming, where and when, with time to get out. None of them ever hides anything or stops you cashing out. A bond is one number, up one for each promise kept and down one for each broken, and it lasts until you change it.
 
@@ -81,12 +91,14 @@ An enemy always tells you what's coming, where and when, with time to get out. N
 
 A signature lasts until sailing. There is no limit on signatures. A repeat stacks its benefit and catch. Progress resets each morning. Every movement counts once, on its first whole payment. Fractional ticks and deal bonuses cannot start another chain. The full terms are printed in [Content](CONTENT.md#after-hours).
 
-- Council deals reward moving around the floor, quick pairs, first wins and every third win.
-- Church deals reward recovery, donations, little payouts or the smallest win at the bell.
-- Machine deals link different stalls, repeat a receipt, bank losses as charge or replay three quick wins.
-- Bay deals reward a streak, both sides of one performance, the last forty seconds or Shorts. Take the bonus or double it on the next move. The stake never includes ordinary chips. Above 128 only Take is available. Unresolved stakes and bonuses cash out at the bell.
+To light the desk each morning, win one Buy and one Short entered on a lit signal. The order of the two wins does not matter. Subsequent trades entered on the light score the signed terms. Ordinary chips, client jobs and older signatures pay from the start. Neither a position nor the number held is ever locked.
 
-The hall shows who rang. Seals and rising notes mark a payout. The count attributes the net change to the faction. Old fixed-term deals run to their printed expiry.
+- Council terms reward collecting stalls, building streets, following a route and managing insurance.
+- Church terms turn losses and small wins into large receipts and reward reversals.
+- Machine terms reward switches, patterns, fast trades and jobs. Carbon Paper copies the first positive non-Bay bonus before Divine Intervention and The Seventh Day resolve.
+- Bay terms fill a separate pot. Take or Double on the next move. Only bonus chips are at stake. Above 128 only Take is available. Unresolved stakes and bonuses cash out at the bell.
+
+There are six offers per faction. The first four choices are fixed. The remaining five from each faction rotate in seeded order. Each deal appears once before it repeats. Names on the cards flag combinations with earlier signatures. The pit shows the qualifying sides, active terms and running payout. The count replays the best chain without paying it again. Press Best chain to watch it after Skip. Older deals keep their original terms.
 
 ### The phone
 
@@ -96,11 +108,11 @@ Dray has a form that wants stamping three times. The Bishop passes the plate: on
 
 ## The first multiplier
 
-For about fifteen seconds of market time Mags teaches Buy, Short, switching and Out, with a tide and a candle trading together. The notebook runs separate miniature markets. Step through signs in either direction or replay one without advancing the real day.
+For about fifteen seconds of market time Mags teaches Buy, Short, switching and Out, with a tide and a candle trading together. Each stall card loops through every example in a miniature market at twice normal speed. Skip, replay or jump to a sign without advancing the real day.
 
 ## The count
 
-The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter nearby chips. Only Restack gathers them again. The drawing never changes the bank. A skippable shutter falls on the exchange before the four offers appear. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
+The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. A skippable shutter falls on the exchange before the four offers appear. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
 
 ## Back at the office
 
@@ -112,7 +124,7 @@ A chip is worth £18k, £21k, £24k, £27k, £30k, £32k, £35k, £38k, £40k an
 
 ## Talking to people
 
-Everybody works the same way, morning and night. They talk one bubble at a time, you click for the next, and there's never anything to answer until the contract is on the desk. Then it's two buttons, and they say one more thing. Never a menu of replies.
+Everybody works the same way, morning and night. They talk one bubble at a time, you click for the next, and there's never anything to answer until the contract is on the desk. A single reply acknowledges the demand and the client has the last word. Never a menu of replies.
 
 - **The first time**, they tell you who they are. Three or four bubbles, and nothing to sign yet.
 - **After that**, two: what came of what you did last time, and how they've been. Then what they want.
@@ -141,9 +153,13 @@ Then the lamp goes out, and the night's news lands one cutting at a time: everyt
 - **Looking is what pays.** Always betting one way makes next to nothing at every stall. Reading pays, and being quick pays more. `npm run bots` and the tests check both.
 - **One mood scale for everybody.** Furious, Cross, Fine, Fond. Clients and powers use the same four faces.
 - **A deal changes your chips, never the stall.** And it's always a trade. If it's right everywhere, it's wrong.
-- **Missions are extra.** Nobody has to take one, and no two ever want opposite things.
+- **Clients insist.** Everybody gets a hearing and no two demands conflict. Missing a faction phone job still costs nothing.
 - **One gimmick each, and it never grows.** Later days are harder because there's more going on, not because anybody changed the rules.
 - **The cast remembers exact things.** "You shorted her street three times" beats "You monster".
+
+## Sound
+
+Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Tuned notes climb with each step in a payout. The whistle takes priority. A large win dips the music briefly.
 
 ## Voices
 

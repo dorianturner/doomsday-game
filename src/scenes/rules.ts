@@ -21,7 +21,7 @@ export function showRules(): void {
   const met = c && (Object.values(c.evenings).some(Boolean) || Object.keys(c.deals).length > 0);
   openBook(`<section class="book"><header><h1>Mags’s notebook</h1><button class="go" id="shutbook">Back</button></header>
     ${teacher}<article class="card basics">${chipIcon(TUNING.chips)}<h2>Chips</h2>
-      <ul><li><b class="up">▲</b><span>Rise · Buy</span></li>
+      <ul><li><b>!</b><span>Miss a job? Pay from today’s chips until the bell.</span></li><li><b class="up">▲</b><span>Rise · Buy</span></li>
       <li><b class="down">▼</b><span>Fall · Short</span></li>
       <li><b>●</b><span>Out · Leave now. Switch in one press.</span></li>
       <li><b>↻</b><span>Trade after the cue. Quiet orders expire.</span></li>
@@ -52,7 +52,7 @@ export function mountRules(): void {
   });
 }
 
-const teacher = `<div class="teacher"><canvas aria-hidden="true"></canvas><div><strong>Mags</strong><p>Pick a sign. Watch the buttons.</p></div></div>`;
+const teacher = `<div class="teacher"><canvas aria-hidden="true"></canvas><div><strong>Mags</strong><p>Watch the buttons.</p></div></div>`;
 // The notebook runs its own miniature market. No ticks or random draws from the player's day.
 type Lesson = { name: string; plan: Partial<Plan>; start: number; end: number; source?: number };
 const demo = (name: string, plan: Partial<Plan>, end: number, start = 0, source?: number): Lesson => ({
@@ -134,6 +134,7 @@ let demos: { b: HTMLButtonElement; id: StandId; i: number; d: Day }[] = [];
 let time = 0,
   owed = 0;
 function teach() {
+  owed = 0;
   demos = Array.from(document.querySelectorAll<HTMLButtonElement>('#book .demo'), (b) => {
     const id = b.dataset.example as StandId;
     const example = { b, id, i: 0, d: practice(id, 0) };
@@ -175,7 +176,10 @@ export function lesson(dt: number) {
       if (dir) apply(ex.d, { type: dir > 0 ? 'buy' : 'short', id });
       step(ex.d);
       ex.d.events.length = 0;
-      if (ex.d.t >= rehearsals[id][ex.i].end) ex.d = practice(id, ex.i);
+      if (ex.d.t >= rehearsals[id][ex.i].end) {
+        ex.i = (ex.i + 1) % rehearsals[id].length;
+        ex.d = practice(id, ex.i);
+      }
     }
     const d = ex.d,
       s = d.stands[id],
@@ -185,6 +189,21 @@ export function lesson(dt: number) {
     b.dataset.action = action;
     b.dataset.count = String(rehearsals[id].length);
     b.closest('article')!.querySelector('.folio')!.textContent = ex.i + 1 + ' / ' + rehearsals[id].length;
+    const dots = b.parentElement!.querySelector('.frames')!;
+    if (dots.childElementCount !== rehearsals[id].length) {
+      dots.innerHTML = rehearsals[id]
+        .map((p, i) => `<button aria-label="${p.name}" data-frame="${i}"></button>`)
+        .join('');
+      dots.querySelectorAll('button').forEach(
+        (btn, i) =>
+          (btn.onclick = () => {
+            ex.i = i;
+            ex.d = practice(id, i);
+            lesson(0);
+          }),
+      );
+    }
+    for (const el of dots.children) el.classList.toggle('showing', Number((el as HTMLElement).dataset.frame) === ex.i);
     const credit = d.net[id] ?? 0;
     const text = rehearsals[id][ex.i].name + (action === 'wait' ? ' · Wait' : credit ? ' · +' + credit : '');
     if (label.textContent !== text) label.textContent = text;

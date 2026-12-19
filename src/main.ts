@@ -4,7 +4,7 @@ import '@fontsource/grenze/latin-600.css';
 import './style.css';
 import { $ } from './ui/dom';
 import { advance, clock } from './ui/clock';
-import { soundLog, synth, whistleDuration } from './ui/audio';
+import { duckUntil, soundLog, synth, whistleDuration } from './ui/audio';
 import { mountPlayer, showPlayer } from './ui/player';
 import { fadeMusic } from './ui/music';
 import { dressPaper } from './ui/ink';
@@ -25,6 +25,7 @@ import { lesson, mountRules } from './scenes/rules';
 /** The music steps back for tension and goes for the count, so the game's own sounds carry those moments. */
 function musicLevel(): number {
   if (view.stage === 'count') return 0;
+  if (clock.now < duckUntil) return 0.08;
   if (view.stage === 'office') return 0.22;
   if (view.stage === 'evening') return 0.5;
   const m = session.day.moment;

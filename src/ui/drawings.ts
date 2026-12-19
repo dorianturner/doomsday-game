@@ -118,7 +118,6 @@ export const BELL = `<svg viewBox="0 0 120 130" aria-hidden="true" stroke="#0a09
 <path fill="#0a090b" stroke="none" d="M61 18Q81 24 81 64Q80 85 88 96H104Q93 85 90 58Q90 20 61 18ZM35 70Q35 35 51 29Q42 35 35 70Z"/>
 <path fill="none" stroke="#d8ceb6" stroke-width="1.6" d="M76 25Q86 36 87 61T101 98M84 58Q83 87 94 96"/>
 <path fill="none" d="M33 38Q60 32 87 37M26 73Q55 69 94 74M22 84Q60 78 98 84"/>
-<path d="M39 53Q57 34 76 53Q58 73 39 53Z"/><circle cx="57" cy="53" r="9" fill="#b3141b"/><path d="M56 46L60 53L56 60L54 53Z"/>
 <path d="M11 95Q60 88 108 95L114 107Q58 115 5 107Z" fill="#b3141b"/><path d="M15 99L56 95L22 101Z" stroke="none"/>
 </svg>`;
 

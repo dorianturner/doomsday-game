@@ -26,8 +26,8 @@ export function showContracts(done: () => void, deskOnly = false): void {
     .map((j) => {
       const end =
         j.status === 'open'
-          ? `<b class="so">${progress(j)}</b>${chipIcon(`+${j.pays}`)}`
-          : `<i class="stamp ${j.status === 'kept' ? '' : 'no'}">${j.status === 'kept' ? 'Done' : 'Broken'}</i>`;
+          ? `<b class="so">${progress(j)}</b>${chipIcon(`+${j.pays}`)}${chipIcon(`−${j.costs}`)}`
+          : `<i class="stamp ${j.status === 'kept' ? '' : 'no'}">${j.status === 'kept' ? 'Paid' : j.owed ? 'Due ' + j.owed : 'Broken'}</i>`;
       return `<div class="sheet ${j.status}"><canvas data-who="${j.client}" data-mood="${j.status === 'broken' ? -1 : j.status === 'kept' ? 0.8 : 0.1}"></canvas>
         <div><b>${esc(TASK[j.client])}</b><p>${esc(detail(j.client, d.board.length))}</p></div>${end}</div>${j.status === 'open' ? `<details class="watch-job"><summary>Watch</summary>${missionDemo(j.client, d.board.length)}</details>` : ''}`;
     })

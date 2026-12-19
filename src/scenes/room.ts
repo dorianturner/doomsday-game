@@ -7,7 +7,9 @@ import { hushAll, say } from '../ui/talk';
 import { kick, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { refresh, ringBell, session } from '../app/session';
-import { COSTS, bailedOut, pays, nextTicket, targetChips } from '../story/campaign';
+import { terms } from '../sim/content';
+import { ACKNOWLEDGE } from '../story/clients';
+import { bailedOut, nextTicket, targetChips } from '../story/campaign';
 import { client, visitOn, type ClientId, type Visit } from '../story/clients';
 import { moodOf, shift } from '../story/mood';
 import { buyIn } from '../story/money';
@@ -150,13 +152,9 @@ function meet(id: ClientId): void {
   converse(smallTalk(id), () => business(id), { name: c.name, about: c.about, voice: id });
 }
 
-/** What they want. The contract is on the desk, and you take it or you don't. Then they say one more thing. */
 function business(id: ClientId): void {
-  const c = client(id);
   const v = visit(id);
-  const camp = session.campaign;
-  const already = session.promises.filter((p) => p.taken).length;
-  const fee = pays(id, v.day, already);
+  const { pays, costs } = terms(v.day);
   const speak = (text: string, feeling: number): void => {
     say('visitor', text, 99, id);
     view.visitorMood = feeling;
@@ -165,20 +163,20 @@ function business(id: ClientId): void {
     `<div id="deal"><div class="terms brief">
       ${missionDemo(id, session.day.board.length)}
       <div class="box task"><b>${esc(TASK[id])}</b><p>${esc(detail(id, session.day.board.length))}</p></div>
-      <div class="fees"><span>Kept ${chipIcon('+' + fee)}</span>${already ? '<small>Includes +' + (fee - pays(id, v.day, 0)) + '</small>' : ''}<span>Missed ${chipIcon('−' + COSTS)}</span></div>
-    </div><div class="stamps"><button class="go" id="take">Accept</button><button class="go q" id="refuse">Refuse</button></div></div>`,
+      <div class="fees"><span>Paid ${chipIcon('+' + pays)}</span><span>Missed ${chipIcon('−' + costs)}</span></div>
+    </div><div class="stamps"><button class="go" id="take">${esc(ACKNOWLEDGE[id])}</button></div></div>`,
     'meeting',
   );
   speak(v.says, 0.2);
 
-  const decide = (taken: boolean): void => {
-    session.promises.push({ client: id, visit: v, taken });
+  click('#take', () => {
+    session.promises.push({ client: id, visit: v, taken: true });
     refresh();
     play('stamp');
     kick(9);
-    speak(taken ? v.yes : v.no, taken ? 0.8 : -0.2);
+    speak(v.yes, 0.8);
     $('#deals').hidden = !session.campaign.contracts.length && !session.promises.some((q) => q.taken);
-    $('.stamps').innerHTML = `<i class="stamp ${taken ? '' : 'no'}">${taken ? 'Signed' : 'Refused'}</i>
+    $('.stamps').innerHTML = `<i class="stamp">Noted</i>
       <button class="go q" id="next">Next</button>`;
     click('#next', () => {
       hushAll();
@@ -187,7 +185,5 @@ function business(id: ClientId): void {
       if (left.length === 1) meet(left[0]);
       else waiting();
     });
-  };
-  click('#take', () => decide(true));
-  click('#refuse', () => decide(false));
+  });
 }

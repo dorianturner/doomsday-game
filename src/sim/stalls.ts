@@ -166,14 +166,14 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
       beat(d, s, s.s.prop, s.n.by > 0 ? 1 : -1);
       h.settle(d, s, s.n.by < 0 ? 'burst' : 'good');
     },
-    tell(_d, s) {
+    tell(d, s) {
       const p = PROPS.find((q) => q.id === s.s.prop);
       const on = (s.phase === 'gather' || s.phase === 'live') && Boolean(p);
       return {
         clue: on ? `${p!.clue}${s.s.target ? `, over ${s.s.target}` : ''}` : 'Open for business',
         next: on ? ((p!.by > 0 ? 1 : -1) as Dir) : 0,
         ask: on,
-        strain: on ? 0.5 : 0,
+        strain: on ? clamp((d.t - s.since) / gatherFor(s)) : 0,
       };
     },
   },

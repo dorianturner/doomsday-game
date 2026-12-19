@@ -76,7 +76,8 @@ export const view = {
   keith: null as { at: StandId; dir: 1 | -1 } | null,
   keithIn: false,
   /** Your corner of the pit: the stopwatch, and the chips in your hand. */
-  patron: null as Power | null,
+
+  winBurst: -10,
   self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0, mult: 1, changed: -10, split: -10, danger: -10 },
   /** Chips on their way between your hand and a stall. */
   flying: [] as { at: number; a: Box; b: Box; dark: boolean; off: number }[],

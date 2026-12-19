@@ -5,6 +5,8 @@ import { play, setRoar } from '../ui/audio';
 import { ownerMark, chipIcon, stallIcon } from '../ui/drawings';
 import { hushAll, say } from '../ui/talk';
 import { rain } from '../ui/money-rain';
+import type { Score } from '../sim/press';
+import { payout, replayTime } from '../ui/payout';
 import { FALL } from '../ui/chip-table';
 import { playWithChips, restack } from '../ui/count-scene';
 import { flash, kick, resetView, view } from '../ui/view';
@@ -20,6 +22,7 @@ import { evening } from './evening';
 
 /** One thing the day came to, in chips. */
 interface Row {
+  by?: Power;
   pic: string;
   name: string;
   n: number;
@@ -40,7 +43,7 @@ let crossed = false;
 
 const restackButton = '<button id="restack" title="Put the chips back in stacks">Restack</button>';
 const worth = (): number => chipWorth(session.campaign.day);
-const signed = (n: number): string => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+const signed = (n: number): string => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${Math.abs(n)}`);
 
 /** The bell has gone. The day is counted out one stall at a time, worst first, and then it all turns into money. */
 export const count: Scene = {
@@ -121,14 +124,17 @@ function tally(): Row[] {
   for (const [power, n] of Object.entries(d.effects))
     if (n) {
       const by = power as Power;
-      out.push({ pic: ownerMark(by), name: POWERS[by].name, n });
+      out.push({ by, pic: ownerMark(by), name: POWERS[by].name, n });
     }
   out.sort((a, b) => a.n - b.n);
-  const people = d.jobs.map((j) => ({
-    pic: `<canvas data-who="${j.client}" data-mood="${j.status === 'kept' ? 0.8 : -0.8}"></canvas>`,
-    name: client(j.client).name,
-    n: j.earned + (j.status === 'kept' ? j.pays : -j.costs),
-  }));
+  const people = d.jobs.flatMap((j) => {
+    const pic = `<canvas data-who="${j.client}" data-mood="${j.status === 'kept' ? 0.8 : -0.8}"></canvas>`;
+    const name = client(j.client).name;
+    return [
+      { pic, name, n: j.earned + (j.status === 'kept' ? j.pays : 0) },
+      { pic, name: 'Bill · ' + name.split(' ').at(-1), n: j.status === 'broken' ? -j.costs : 0 },
+    ];
+  });
   const bad = [...out, ...people].filter((r) => r.n < 0);
   const good = [...people, ...out].filter((r) => r.n > 0);
   const all = [...bad, ...good];
@@ -163,6 +169,7 @@ function tally(): Row[] {
 
 function row(): void {
   const r = rows[at];
+  if (r.by && r.n > 0) play('award-' + r.by, Math.min(7, at + 1));
   $('#rows').insertAdjacentHTML(
     'beforeend',
     `<div class="tr ${r.n > 0 ? '' : 'down'}" id="tr-${at}">${r.pic}<b>0</b><span>${esc(r.name)}</span></div>`,
@@ -207,11 +214,29 @@ function land(n: number): void {
   if (!crossed && v.line && v.chips >= v.line && session.campaign.bank >= v.line * worth()) cross();
 }
 
+/** Re-use the signed receipt, including when a player skips the automatic count. */
+function encore(best: Score) {
+  document.querySelector('#encore')?.remove();
+  const slip = document.createElement('div');
+  slip.id = 'encore';
+  slip.innerHTML = 'Best chain<div></div>';
+  $('#panel').append(slip);
+  payout(slip.querySelector('div')!, best, true);
+  after(replayTime(best), () => slip.remove());
+}
+
 /** Chips in, pounds out. */
 function cash(): void {
   state = 'cashing';
   const c = session.campaign;
-  after(FALL + 0.35, () => {
+  const best = session.day.desk.press.best;
+  const wait = best ? replayTime(best) : 0;
+  if (best)
+    after(FALL + 0.22, () => {
+      if (state !== 'cashing') return;
+      encore(best);
+    });
+  after(FALL + 0.35 + wait, () => {
     if (state !== 'cashing') return;
     play('cash', 6);
     const steps = calm ? 1 : 14;
@@ -246,6 +271,15 @@ function frame(now: number, most: number): void {
 function cross(): void {
   crossed = true;
   play('horn');
+  after(0.15, () => {
+    if (view.stage !== 'count') return;
+    play('punch');
+    const ticket = document.createElement('div');
+    ticket.className = 'punched';
+    ticket.textContent = 'Seat in reach';
+    $('#panel').append(ticket);
+    after(1.3, () => ticket.remove());
+  });
   kick(22);
   flash(0.55);
   rain(50);
@@ -272,13 +306,20 @@ function settle(ledger = ''): void {
   v.released = v.chips;
   if (!crossed && v.line && v.chips >= v.line && session.campaign.bank >= v.line * worth()) cross();
   const best = ledger ? d.calls.best : null;
+  const chain = ledger ? d.desk.press.best : null;
+  const highlight = chain
+    ? `<button id="rerun" class="best" aria-label="Replay best chain"><small>↻ Best chain</small><b>${signed(chain.total)}${chain.held ? ' · Bay +' + chain.held : ''}</b></button>`
+    : best
+      ? `<div class="best"><small>Best call</small>${stallIcon(best.id)}<b>+${best.gain}</b></div>`
+      : '';
   const show = (): void => {
     panel(
       `${ledger ? `<div id="rows">${ledger}</div>` : ''}<div id="tally"><div class="sum">${ledger ? chipIcon(d.hand) : ''}<b id="sum"></b></div>
-      ${best ? `<div class="calls"><div class="best"><small>Best call</small>${stallIcon(best.id)}<b>+${best.gain}</b></div><div class="best"><small>Won</small><b>${d.calls.won} of ${d.calls.n}</b></div></div>` : ''}
+      ${highlight ? `<div class="calls">${highlight}<div class="best"><small>Won</small><b>${d.calls.won} of ${d.calls.n}</b></div></div>` : ''}
       ${restackButton}<button class="go" id="on">${isLastDay(c) ? 'Back to the office' : 'After hours'}</button></div>`,
       'counting',
     );
+    if (chain) click('#rerun', () => encore(chain));
     click('#on', () => (hushAll(), go(isLastDay(c) ? office : dusk)));
     $('#sum').textContent = money(c.bank);
     click('#restack', restack);

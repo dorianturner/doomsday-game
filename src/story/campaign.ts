@@ -6,8 +6,8 @@ import {
   CONTRACTS,
   CONTRACT_IDS,
   type Contract,
-  FEES,
-  instalment,
+  type Offer,
+  terms,
   MISSIONS,
   STANDS,
   TUNING,
@@ -181,22 +181,11 @@ export interface Promise_ {
   visit: Visit;
   taken: boolean;
 }
-export const COSTS = 2;
-export const pays = (client: ClientId, day: number, already: number): number => {
-  const size = DAYS[day - 1].board.length;
-  return FEES[client][size - 2] + instalment(size) * already;
-};
-
-/** Turns what you signed into jobs for the pit. */
+/** Legacy campaign replays and trading-only controls can still omit jobs. */
 export const agree = (promises: Promise_[]): DaySetup['jobs'] =>
   promises
     .filter((p) => p.taken)
-    .map((p, i) => ({
-      client: p.client,
-      kind: MISSIONS[p.client].kind,
-      pays: pays(p.client, p.visit.day, i),
-      costs: COSTS,
-    }));
+    .map((p) => ({ client: p.client, kind: MISSIONS[p.client].kind, ...terms(p.visit.day) }));
 
 /** The people you've kept two promises to, and the ones you've broken two to. */
 export const friendsOf = (c: Campaign): ClientId[] => CLIENTS.map((p) => p.id).filter((id) => c.clients[id].bond >= 2);
@@ -317,15 +306,12 @@ export const known = (c: Campaign): StandId[] =>
   STANDS.map((s) => s.id).filter((id) => DAYS.some((d, i) => i < c.day && d.board.includes(id)));
 // One independent, repeatable rotation per faction. Signing never consumes
 // market dice. Show every contract before offering a second copy.
-export function proposals(c: Campaign): Contract[] {
+export function proposals(c: Campaign): Offer[] {
   if (c.rung || isLastDay(c)) return [];
   return ORDER.filter(isAllowed).map((p, i) => {
     const cards = CONTRACT_IDS.filter((k) => CONTRACTS[k][0] === p);
     const dice = { rng: (c.seed + 7919 * (i + 1)) | 0 };
-    const rotation = shuffle(dice, cards);
-    // The Machine opens on day five. Its own contract can first be signed the night before.
-    const print = rotation.indexOf('print');
-    if (print >= 0) rotation.push(...rotation.splice(print, 1));
+    const rotation = [cards[0], ...shuffle(dice, cards.slice(1))];
     return rotation[(c.day - 1) % rotation.length];
   });
 }
@@ -333,7 +319,7 @@ export const leave = (c: Campaign): void => {
   c.rung = true;
 };
 export function ring(c: Campaign, card: Contract): boolean {
-  if (!c.evening || !proposals(c).includes(card)) return false;
+  if (!c.evening || !proposals(c).some((k) => k === card)) return false;
   const [by, name] = CONTRACTS[card];
   c.contracts.push(card);
   c.with = by;

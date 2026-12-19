@@ -28,7 +28,7 @@
 
 Nobody is named before you've met them, and nobody rings you about a stall you haven't seen. A test checks both.
 
-Two on the first day, three on every day after. None of them ever gets in the way of another.
+Two on the first day, three on every day after. Each one insists on a job and names the fee and invoice up front. Once the closing bell rings, any unpaid balance expires.
 
 | Who                                | Wants                                     | So you have to                       |
 | ---------------------------------- | ----------------------------------------- | ------------------------------------ |
@@ -114,7 +114,8 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - All of today's stalls are available immediately, including on a phone. Each held position with a visible move counts once. The multiplier rises from ×1 to ×10. A wrong position counts too.
 - Grimble Rail keeps the save id `land`. Two tracks show the train order. Barry promises doves and produces too many or too few. Harbour looks up and down in turn. Each tide pays gradually. The Machine copies an opening move, sometimes upside down. At Auctions, read the final paddle.
 - Each stall pays and closes when its own move finishes. A lawsuit leaves the target’s order in place. The quietest passages keep one trade moving. Mags teaches the rules with working demonstrations.
-- After hours, compare all four offers before talking to anyone. Each card shows the upside, catch and morning job. Copies stack. Only the Bay bonus can be doubled. The count separates the effects of each faction. Tap or sweep to scatter falling chips. Only Restack gathers them.
+- A winning Buy and a winning Short on lit signals unlock trading bonuses each morning. Qualifying moves can set off named combinations. The pit scores each stage and the count replays the biggest receipt.
+- After hours, compare all four offers before talking to anyone. Each card shows the upside, catch and morning job. Copies stack. Only the Bay bonus can be doubled. The count separates the effects of each faction. Hold to lift and throw a stack. Tap or sweep to scatter falling chips. Only Restack gathers them.
 - Mags teaches the first two positions in about fifteen seconds of market time. Pip gives credit as soon as you follow a new tip. Thrupp wants one clean retreat, with a second whistle if you miss.
 - After the faction visit, talk to the crew in the office. Passage goes on sale there on night three. The final night goes straight to the office.
 - Ten scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.

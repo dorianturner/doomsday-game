@@ -80,3 +80,42 @@ it('thin layers share ink only until scattered', () => {
   expect(table.drawing()).toHaveLength(15);
   expect(chips(table)).toBe(15);
 });
+
+it('sleeps without rebuilding the same stack and wakes for lift, throw, restack and losses', () => {
+  const t = new ChipTable(desk, 70);
+  t.step(1);
+  const ink = t.drawing();
+  t.step(1);
+  expect(t.drawing()).toBe(ink);
+  expect(t.lift(0, 440)).toBe(true);
+  t.drag(80, -120);
+  t.step(0.1);
+  expect(t.pieces.some((p) => p.x === 80 && p.y === 328)).toBe(true);
+  t.release(800, -300);
+  t.step(0.12);
+  expect(t.pieces.some((p) => p.vx > 0)).toBe(true);
+  t.restack();
+  t.step(0.6);
+  expect(t.drawing()).toEqual(new ChipTable(desk, 70).drawing());
+  t.setAmount(39);
+  t.step(0.25);
+  expect(chips(t)).toBe(39);
+});
+
+it('keeps the held pieces and the throw when another ledger row changes the scale', () => {
+  const t = new ChipTable(desk, 70);
+  const bottom = t.pieces[3];
+  expect(t.lift(0, 440)).toBe(true);
+  t.fit({ ...desk, radius: 31, thickness: 10, edge: 350 });
+  t.drag(40, -170);
+  expect(bottom.y).toBe(278);
+  t.release(700, -320);
+  t.fit({ ...desk, thickness: 11 });
+  t.step(0.05);
+  expect(bottom.vx).toBeGreaterThan(0);
+  expect(chips(t)).toBe(70);
+  t.restack();
+  t.fit(desk);
+  t.step(0.7);
+  expect(t.drawing()).toEqual(new ChipTable(desk, 70).drawing());
+});
