@@ -1300,8 +1300,8 @@ svg.mark {
 .tr span {
   max-width: 100%;
   overflow: hidden;
-  font-size: 15px;
-  line-height: 1;
+  font-size: 14px;
+  line-height: 1.5;
   text-align: center;
   white-space: normal;
 }
@@ -2126,7 +2126,7 @@ svg.mark {
     font-size: 26px;
   }
   .tr span {
-    font-size: 12px;
+    font-size: 11px;
   }
   .counting #rows {
     gap: 5px;
@@ -2256,7 +2256,7 @@ svg.mark {
     height: 24px;
   }
   .tr span {
-    font-size: 12px;
+    font-size: 11px;
   }
   #tally {
     gap: 6px 14px;
@@ -2307,8 +2307,8 @@ svg.mark {
     gap: 3px;
   }
   .tr {
-    width: 64px;
-    height: 63px;
+    width: 68px;
+    height: 70px;
   }
   #tally .sum {
     gap: 6px;
