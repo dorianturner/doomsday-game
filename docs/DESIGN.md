@@ -21,7 +21,7 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 1. **Whole chips, and nothing else.** There are no pounds, pence or percentages in the pit. You buy in for five chips every morning, and they turn back into money at the count.
 2. **One pot.** Buy or Short sets the position for free. Press the other to reverse or Out to leave. The same button twice changes nothing. A quiet order expires when a new performance starts. A finished move leaves that stall Out. The last tick pays before any positions close. Pick a side again for the next tide, train, boarding or act. A candle stays yours through a draught and closes at extinction. The slide and relight each get a separate trade. An outside shock pays or costs chips and leaves the target's own trade or waiting order in place. A whole chip lands or leaves at once. The little dial at the stall keeps the unfinished part, even across exits and reversals.
-3. **One look from the middle.** The stalls stand in a ring round your clock and chips. When one wants a decision its whole window lights up, and it makes a noise of its own from its own side. Quiet ones go dark. So you find out _where_ without looking, and _what_ by looking. The picture is the price. The Machine marks the stall it copies and shows the direction on the print.
+3. **One look from the middle.** The stalls stand in a ring round your clock and chips. When one wants a decision its whole window lights up, and you hear it from its own side. Harbour waits until the tide moves. Quiet ones go dark. So you find out _where_ without looking, and _what_ by looking. The picture is the price. The Machine marks the stall it copies and shows the direction on the print.
 4. **Three waves, two rests.** Every warning lasts at least two and a half seconds. Day one teaches a single tide, then puts a candle beside it. By day ten as many as five different stalls can want attention at once. The score in `story/score.ts` sets the times. `npm run pace` measures what actually happens.
 5. **Choose how much to watch.** Every stall on today's board opens at the bell. A held position marked × counts while a move is signalled or under way, including a lawyer's target and Barry's reveal. The same multiplier applies to wins and losses. One to eight such positions pay ×1, ×2, ×3, ×5, ×6, ×7, ×8 and ×10. A resting tide earns nothing and adds nothing.
 6. **Everything you need is drawn.** No clue text, no odds, no bars. If a stall knows something you should know, it's in the picture: which way the flame goes, which way up the print is, what came out of Barry’s hat. `tell()` still says it in words, for robots, tests and screen readers.
@@ -141,7 +141,7 @@ Then the lamp goes out, and the night's news lands one cutting at a time: everyt
 
 ## Rules to protect
 
-- Harbour has no washing sound. Keep the warning audible.
+- Harbour warns with its eyes. One rising or falling pair of notes plays as the tide moves off. No washing sound or crowd loop.
 - **Quiet, quiet, dread, then everything at once.** The horn at the count is the loudest moment. Nothing else may compete with it.
 - **A loss is silence.** No explosion, no jingle.
 - **Everything on screen is true.** No fake near misses, no decoys, no hidden thumb on the scale, and nothing ever drawn over what a stall is doing.
@@ -159,7 +159,7 @@ Then the lamp goes out, and the night's news lands one cutting at a time: everyt
 
 ## Sound
 
-Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Tuned notes climb with each step in a payout. The whistle takes priority. A large win dips the music briefly.
+Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Buy sounds up, Short down. The multiplier, whole chips and deals share a scale. A big win runs up to a chord. The count spreads its climb across all paying batches. The whistle takes priority. A large win dips the music briefly.
 
 ## Voices
 

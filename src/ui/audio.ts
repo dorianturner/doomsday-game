@@ -29,12 +29,14 @@ const clips = import.meta.glob('../assets/foley/*.ogg', { eager: true, query: '?
 const buffers = new Map<string, AudioBuffer>();
 // File, gain, seconds to trim before the attack. Reuse decoded buffers across the whole run.
 const cues: Record<string, [string, number, number]> = {
-  buy: ['chipLay1', 0.56, 0.04],
-  short: ['chipsStack4', 0.5, 0.035],
-  out: ['chipsCollide2', 0.46, 0.025],
+  buy: ['chipLay1', 0.72, 0.04],
+  short: ['chipsStack4', 0.68, 0.035],
+  out: ['chipsCollide2', 0.56, 0.025],
   hover: ['tick_001', 0.12, 0],
   chip: ['chipsStack2', 0.32, 0.009],
-  whole: ['chipsStack4', 0.31, 0.035],
+  whole: ['chipsStack4', 0.52, 0.035],
+  ratchet: ['switch_003', 0.24, 0],
+  cash: ['chipsHandle2', 0.56, 0.045],
   lift: ['chipsHandle2', 0.48, 0.04],
   scatter: ['chipsCollide2', 0.6, 0.025],
   stack: ['chipsStack2', 0.58, 0.009],
@@ -46,7 +48,7 @@ const cues: Record<string, [string, number, number]> = {
   'award-council': ['impactWood_medium_001', 0.43, 0],
   'award-bay': ['chipsHandle2', 0.4, 0.045],
   punch: ['metalLatch', 0.55, 0.01],
-  jackpot: ['handleCoins', 0.42, 0.046],
+  jackpot: ['handleCoins', 0.6, 0.046],
 };
 export let duckUntil = 0;
 let hoverAt = -1;
@@ -98,32 +100,6 @@ export function toggleSound(): void {
   prefs.muted = !prefs.muted;
   if (!prefs.muted && !prefs.volume) prefs.volume = 0.8;
   level();
-}
-
-let roar: GainNode | null = null;
-/** The noise of the crowd, 0 to 1. It is always there in the pit, so that silence means something. */
-export function setRoar(loud: number): void {
-  if (!ac || !out || clock.manual) return;
-  if (!roar) {
-    const len = ac.sampleRate * 3;
-    const b = ac.createBuffer(1, len, ac.sampleRate);
-    const d = b.getChannelData(0);
-    let v = 0;
-    for (let i = 0; i < len; i++)
-      d[i] = v = v * 0.96 + (Math.random() * 2 - 1) * 0.2 * (0.7 + 0.3 * Math.sin(i / 2600) * Math.sin(i / 910));
-    const src = ac.createBufferSource();
-    const f = ac.createBiquadFilter();
-    roar = ac.createGain();
-    src.buffer = b;
-    src.loop = true;
-    f.type = 'bandpass';
-    f.frequency.value = 620;
-    f.Q.value = 0.6;
-    roar.gain.value = 0;
-    src.connect(f).connect(roar).connect(out);
-    src.start();
-  }
-  roar.gain.setTargetAtTime(loud * 0.8, ac.currentTime, 0.12);
 }
 
 /** `side` is where it comes from, -1 on the left to 1 on the right. */
@@ -194,6 +170,10 @@ function syllable(ac: BaseAudioContext, dst: AudioNode, t: number, v: Voice, up:
   n.start(t);
 }
 
+// D major pentatonic. Orders, chips and deals share a key even when they overlap.
+const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24].map((semitones) => 293.66 * 2 ** (semitones / 12));
+const pitch = (step: number) => scale[Math.max(0, Math.min(scale.length - 1, Math.floor(step)))];
+
 export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string, a = 0): void {
   if (n.startsWith('say-')) return syllable(ac, dst, t, VOICES[n.slice(4)] ?? VOICES.mags, a);
   const o = (type: OscillatorType, f0: number, f1: number, len: number, v: number, at = 0) => {
@@ -242,29 +222,38 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       source.playbackRate.value = 2 ** (Math.min(a, 9) / 24);
       source.connect(g).connect(dst);
       source.start(t, trim);
-    } else if (!n.startsWith('award-') && !['chip', 'whole', 'stamp', 'jackpot'].includes(n)) {
-      o('triangle', n === 'short' ? 360 : 520, 180, 0.065, n === 'hover' ? 0.024 : 0.11);
+    } else if (['hover', 'lift', 'scatter', 'stack', 'deal-card', 'fan', 'punch'].includes(n)) {
+      o('triangle', 520, 180, 0.065, n === 'hover' ? 0.024 : 0.11);
     }
   }
+
+  // A short, bright strike over a rounder note that rings through the chip sample.
+  const pluck = (f: number, at: number, level: number, length = 0.36) => {
+    o('triangle', f * 1.007, f, length, level, at);
+    o('sine', f * 2.02, f * 2, length * 0.48, level * 0.5, at);
+  };
   if (n === 'jackpot') {
-    [196, 392, 494, 587, 784, 988, 1175].forEach((hz, i) => o('triangle', hz * 0.98, hz, 0.48, 0.085, i * 0.038));
+    const tier = Math.max(0, Math.min(3, Math.floor(a)));
+    o('sine', 164, 52, 0.52, 0.4 + 0.06 * tier);
+    // Bigger payouts run higher and ring longer. Leave room for the coins to settle.
+    const run = [0, 2, 3, 5, 7, 8].slice(0, 3 + tier);
+    const strikes = [0, 0.071, 0.132, 0.183, 0.224, 0.255, 0.3];
+    run.forEach((step, i) => pluck(pitch(step), strikes[i], 0.16, 0.42));
+    const end = strikes[run.length];
+    for (const step of [0, 3, [5, 7, 8, 10][tier]]) pluck(pitch(step), end, 0.12, 0.64 + tier * 0.07);
+    o('triangle', pitch(0) / 2, pitch(0) / 2, 0.64 + tier * 0.07, 0.26, end);
     return;
   }
   if (n.startsWith('award-')) {
-    const root = 294 * 2 ** ([0, 0, 2, 4, 7, 9, 12, 16, 19][Math.min(8, a)] / 12);
-    if (n === 'award-council') noise(900, 0.08, 0.13);
-    const intervals =
-      n === 'award-church' ? [1, 1.5, 2] : n === 'award-machine' ? [2, 3] : n === 'award-bay' ? [0.5, 1] : [1, 2];
-    intervals.forEach((ratio, i) =>
-      o(
-        n === 'award-machine' ? 'triangle' : 'sine',
-        root * ratio * (n === 'award-bay' ? 0.67 : 1),
-        root * ratio,
-        0.36,
-        0.07,
-        i * 0.05,
-      ),
-    );
+    const root = pitch(a - 1);
+    pluck(root, 0, 0.21, 0.45);
+    if (n === 'award-machine') pluck(root * 2, 0.055, 0.105, 0.2);
+    if (n === 'award-church') {
+      o('sine', root * 1.5, root * 1.5, 0.5, 0.09, 0.04);
+      o('sine', root * 2, root * 2, 0.44, 0.075, 0.08);
+    }
+    if (n === 'award-bay') o('sine', root / 3, root / 2, 0.28, 0.28);
+    if (n === 'award-council') o('sine', 180, 65, 0.26, 0.36);
     return;
   }
   const k: Record<string, () => void> = {
@@ -287,13 +276,17 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       noise(400, 0.14, 0.6);
     },
     buy: () => {
-      o('square', 330, 440, 0.07, 0.07);
-      noise(3000, 0.04, 0.15);
+      o('sine', 230, 98, 0.16, 0.31);
+      pluck(pitch(0), 0, 0.13, 0.14);
+      pluck(pitch(3), 0.041, 0.14, 0.2);
+    },
+    short: () => {
+      o('sine', 230, 73, 0.19, 0.34);
+      pluck(pitch(3), 0, 0.13, 0.14);
+      pluck(pitch(0), 0.041, 0.15, 0.2);
     },
     cash: () => {
-      [0, 3, 7, 12].forEach((s, i) =>
-        o('triangle', 440 * 2 ** ((s + a) / 12), 440 * 2 ** ((s + a) / 12), 0.16, 0.15, i * 0.05),
-      );
+      [0, 2, 3, 5].forEach((step, i) => pluck(pitch(step), i * 0.052, 0.17, i === 3 ? 0.56 : 0.32));
     },
     bad: () => {
       o('sawtooth', 190, 90, 0.28, 0.12);
@@ -324,8 +317,7 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       o('triangle', 102, 52, 4.4, 0.13, 0.2);
     },
     out: () => {
-      o('square', 70, 48, 0.11, 0.1);
-      noise(900, 0.04, 0.25);
+      o('sine', 245, 76, 0.15, 0.26);
     },
     knock: () => {
       o('sine', 210, 70, 0.18, 0.4);
@@ -356,10 +348,7 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     },
     /** A chip going down. `a` is how high the pile is: it climbs, so you can hear it. */
     chip: () => {
-      const f = 588 * 2 ** (Math.min(36, a) / 24);
-      noise(f * 3, 0.03, 0.4, 0, 6);
-      o('triangle', f, f * 0.92, 0.06, 0.16);
-      o('sine', f * 2.02, f * 2, 0.04, 0.05);
+      pluck(392 * 2 ** (a / 24), 0, 0.16, 0.19);
     },
     stamp: () => {
       o('sine', 130, 38, 0.22, 0.8);
@@ -379,17 +368,13 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       noise(180, 1.6, 0.12);
     },
     /* One sound for each stall that wants you. You should be able to play with your eyes on another one. */
-    /** Two buoys, a long way out. Up if it's about to stand, and down if it's about to sit. */
-    'ask-harbour': () => {
-      const [lo, hi] = a < 0 ? [330, 220] : [294, 440];
-      for (const [f, at] of [
-        [lo, 0],
-        [hi, 0.24],
-      ]) {
-        o('sine', f, f * 0.985, 0.5, 0.13, at);
-        o('sine', f * 2.01, f * 2, 0.22, 0.035, at);
-        noise(f * 2, 0.05, 0.16, at, 3);
-      }
+    /** One pair of buoy notes when the tide actually moves. */
+    tide: () => {
+      const notes = a < 0 ? [440, 294] : [294, 440];
+      notes.forEach((f, i) => {
+        o('sine', f, f * 0.997, 0.38, 0.14, i * 0.13);
+        o('sine', f * 2.01, f * 2, 0.18, 0.04, i * 0.13);
+      });
     },
     'ask-auction': () => {
       o('triangle', 659, 652, 0.22, 0.11);
@@ -421,10 +406,12 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       o('triangle', 220, 110, 0.18, 0.16);
       o('sine', 720, 720, 0.28, 0.11, 0.09);
     },
-    /** A chip filling up, and one running out. */
+    /** A whole chip lands. Larger wins climb the scale. */
     whole: () => {
-      o('triangle', 880 * 2 ** (a / 12), 880 * 2 ** (a / 12), 0.12, 0.16);
-      o('sine', 1320 * 2 ** (a / 12), 1320 * 2 ** (a / 12), 0.22, 0.12, 0.05);
+      const f = pitch(a - 1);
+      pluck(f, 0, 0.195);
+      pluck(f * 1.5, 0.055, 0.13, 0.29);
+      o('sine', 185, 82, 0.17, 0.24);
     },
     crack: () => {
       noise(1500, 0.07, 0.6, 0, 2);
@@ -456,8 +443,9 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       }
     },
     ratchet: () => {
-      o('triangle', 330 * 2 ** (a / 12), 440 * 2 ** (a / 12), 0.13, 0.08);
-      noise(1200, 0.045, 0.08);
+      const f = pitch(a / 2);
+      o('triangle', f / 2, f, 0.092, 0.15);
+      pluck(f, 0.043, 0.15, 0.22);
     },
     unwind: () => {
       o('triangle', 380, 145, 0.15, 0.08);

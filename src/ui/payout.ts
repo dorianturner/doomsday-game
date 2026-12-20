@@ -6,6 +6,7 @@ import { calm, esc } from './dom';
 import { ownerMark, stallIcon } from './drawings';
 import { kick, view } from './view';
 
+const bigWin = 24;
 const signed = (n: number) => (n > 0 ? '+' + n : String(n));
 
 const spacing = (r: Score, replay: boolean) => (replay ? 0.32 : Math.min(0.17, 0.84 / Math.max(1, r.parts.length)));
@@ -17,7 +18,7 @@ export function payout(box: HTMLElement, r: Score, replay = false, audible = () 
   box.replaceChildren(tape);
   const wins = r.parts.filter((p) => p.gain > 0);
   const name = pairing(wins.map((p) => p.card));
-  const big = wins.length >= 3 || r.total >= 24 || r.held >= 18;
+  const big = wins.length >= 3 || r.total >= bigWin || r.held >= 18;
   const delay = spacing(r, replay);
   const show = (icon: string, label: string, n: string, color = 'bone') => {
     tape.style.setProperty('--own', 'var(--' + color + ')');
@@ -52,7 +53,9 @@ export function payout(box: HTMLElement, r: Score, replay = false, audible = () 
       if (!big) return;
       tape.classList.add('windfall');
       if (audible()) {
-        play('jackpot');
+        // Each doubling buys another note. Replays use the same receipt as the pit.
+        const size = Math.max(1, (r.total + r.held) / bigWin);
+        play('jackpot', Math.min(3, Math.floor(Math.log2(size))));
         if (!calm) kick(replay ? 10 : 4);
         if (!replay) view.winBurst = clock.now;
       }

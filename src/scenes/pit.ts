@@ -1,7 +1,7 @@
 import { $, calm, clamp, esc } from '../ui/dom';
 import { overlay, panel, showTopBar } from '../ui/chrome';
 import { after, clock } from '../ui/clock';
-import { play, setRoar } from '../ui/audio';
+import { play } from '../ui/audio';
 import { ownerMark } from '../ui/drawings';
 import { hush, hushAll, mumble, say } from '../ui/talk';
 import { bookOpen } from '../ui/book';
@@ -135,10 +135,9 @@ export const pit: Scene = {
     const left = d.setup.seconds - d.t;
     if (dirty || d.t !== before) refresh();
     dirty = false;
-    const hot = Math.max(0, ...view.pit.map((p) => (p.phase === 'live' ? p.strain : 0)));
-    const busy = view.pit.filter((p) => p.mobs > 0).length / Math.max(1, d.board.length);
+    // Harbour stays live even at rest. Its water level mustn't speed up the clock.
+    const hot = Math.max(0, ...view.pit.map((p) => (p.phase === 'live' && p.id !== 'harbour' ? p.strain : 0)));
     const quiet = frozen || (d.moment?.kind === 'still' && d.t > d.moment.at) || clock.now < hushed;
-    setRoar(quiet ? 0.02 : d.resting ? 0.07 : 0.14 + busy * 0.34 + hot * 0.4);
     if (!quiet && clock.now - lastBeat > (left < 10 ? 0.25 : d.resting ? 1.1 : 0.66 - hot * 0.26)) {
       lastBeat = clock.now;
       play('tick');
@@ -150,7 +149,6 @@ export const pit: Scene = {
     removeEventListener('resize', measure);
     $('#desk')?.remove();
     $('#hud').classList.remove('in-pit');
-    setRoar(0);
     if (reading) overlay('');
     reading = false;
     view.pit = [];
@@ -317,7 +315,7 @@ function refresh(): void {
     const t = tell(d, p.id);
     const q = d.pos[p.id];
     const ask = t.ask;
-    if (ask && !p.ask) play('ask-' + p.id, t.next, side(p));
+    if (ask && !p.ask && p.id !== 'harbour') play('ask-' + p.id, t.next, side(p));
     const outside = threat(d, p.id);
     const clue = t.clue + (outside ? (outside > 0 ? '. Also facing a rise' : '. Also facing a drop') : '');
     const art = $('#art-' + p.id);
@@ -560,6 +558,7 @@ function direct(events: DayEvent[]): void {
 }
 
 const NOISE: Record<string, string> = {
+  tide: 'tide',
   sails: 'ding',
   miracle: 'jack',
   arrives: 'train',
@@ -611,7 +610,7 @@ function show(e: DayEvent): void {
       play('out');
       break;
     case 'closed':
-      play('tick', -5, side(at(e.id)));
+      if (e.id !== 'harbour') play('tick', -5, side(at(e.id)));
       send(at(e.id).box, view.self.box, 1, false);
       at(e.id).closed = clock.now;
       break;
@@ -801,7 +800,6 @@ function float(n: number): void {
 }
 
 function lastBell(): void {
-  setRoar(0);
   play('bell');
   hushAll();
   refresh();
