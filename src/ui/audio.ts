@@ -42,7 +42,8 @@ const cues: Record<string, [string, number, number]> = {
   stack: ['chipsStack2', 0.58, 0.009],
   'deal-card': ['cardSlide2', 0.6, 0.03],
   fan: ['cardFan1', 0.44, 0.025],
-  stamp: ['cardPlace2', 0.54, 0.037],
+  stamp: ['cardPlace2', 0.5, 0.037],
+  seal: ['cardPlace2', 0.5, 0.037],
   'award-machine': ['switch_003', 0.42, 0],
   'award-church': ['glass_001', 0.24, 0],
   'award-council': ['impactWood_medium_001', 0.43, 0],
@@ -64,6 +65,12 @@ export function startAudio(): void {
     out = ac.createGain();
     out.connect(squash);
     const context = ac;
+    // A stone room, very quietly, so nothing stops dead.
+    const room = ac.createConvolver();
+    const wet = ac.createGain();
+    room.buffer = walls(ac);
+    wet.gain.value = 0.16;
+    out.connect(room).connect(wet).connect(squash);
     for (const [path, url] of Object.entries(clips)) {
       const id = path.split('/').pop()!.slice(0, -4);
       void fetch(url)
@@ -81,6 +88,18 @@ export function startAudio(): void {
     ac = null;
   }
   startMusic(ac);
+}
+function walls(ac: AudioContext): AudioBuffer {
+  const b = ac.createBuffer(2, (ac.sampleRate * 0.45) | 0, ac.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    let soft = 0;
+    for (let i = 0; i < d.length; i++) {
+      soft += (Math.random() * 2 - 1 - soft) * 0.35;
+      d[i] = soft * (1 - i / d.length) ** 4;
+    }
+  }
+  return b;
 }
 function level(): void {
   if (volume) volume.gain.value = prefs.muted ? 0 : prefs.volume;
@@ -127,55 +146,160 @@ export function play(name: string, a = 0, side = 0): void {
   synth(ac, pan, ac.currentTime, name, a);
 }
 
-/** One syllable. `up` is how many semitones off their usual note. */
-function syllable(ac: BaseAudioContext, dst: AudioNode, t: number, v: Voice, up: number): void {
+/** The two notes a mouth rings at for each vowel. It's the difference between talking and beeping. */
+const VOWELS: Record<string, [number, number]> = {
+  a: [760, 1250],
+  e: [540, 1800],
+  i: [320, 2250],
+  o: [490, 900],
+  u: [350, 760],
+};
+/** One syllable. `up` is how many semitones off their usual note. `how` is a vowel, what it starts with, and ! to lean on it. */
+function syllable(ac: BaseAudioContext, dst: AudioNode, t: number, v: Voice, up: number, how: string): void {
   const f = v.pitch * 2 ** (up / 12);
-  const s = ac.createOscillator();
-  const ring = ac.createBiquadFilter();
+  const hard = how.endsWith('!');
+  const len = Math.max(v.long * 1.3, 0.075) * (hard ? 1.35 : 1);
+  const [f1, f2] = VOWELS[how[0]] ?? VOWELS.a;
+  // Small people have small mouths.
+  const size = Math.max(0.78, Math.min(1.4, (v.mouth / 1000) ** 0.4));
   const g = ac.createGain();
-  s.type = v.wave;
-  s.frequency.setValueAtTime(f, t);
-  s.frequency.exponentialRampToValueAtTime(f * v.bend, t + v.long);
-  ring.type = 'bandpass';
-  // The mouth opens and shuts again, which is most of what makes it sound like talking.
-  ring.frequency.setValueAtTime(v.mouth * 0.7, t);
-  ring.frequency.linearRampToValueAtTime(v.mouth * 1.25, t + v.long * 0.4);
-  ring.frequency.linearRampToValueAtTime(v.mouth * 0.8, t + v.long);
-  ring.Q.value = v.tight;
+  const loud = v.loud * (hard ? 1.25 : 1);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(v.loud, t + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + v.long);
-  if (v.warble) {
-    const w = ac.createOscillator();
-    const deep = ac.createGain();
-    w.frequency.value = v.warble;
-    deep.gain.value = f * 0.06;
-    w.connect(deep).connect(s.frequency);
-    w.start(t);
-    w.stop(t + v.long + 0.02);
+  g.gain.linearRampToValueAtTime(loud, t + 0.014);
+  g.gain.setValueAtTime(loud, t + len * 0.45);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  g.connect(dst);
+  const mouth = ac.createGain();
+  const ring = (freq: number, q: number, level: number, open: boolean): void => {
+    const b = ac.createBiquadFilter();
+    const a = ac.createGain();
+    b.type = 'bandpass';
+    b.Q.value = q;
+    b.frequency.setValueAtTime(freq * (open ? 0.7 : 1), t);
+    if (open) {
+      b.frequency.linearRampToValueAtTime(freq, t + len * 0.35);
+      b.frequency.linearRampToValueAtTime(freq * 0.85, t + len);
+    }
+    a.gain.value = level;
+    mouth.connect(b).connect(a).connect(g);
+  };
+  ring(f1 * size, 4, 1, true);
+  ring(f2 * size, 6, 0.7, true);
+  // And the one that makes it them.
+  ring(v.mouth, v.tight, 0.6, false);
+  const chest = ac.createBiquadFilter();
+  const under = ac.createGain();
+  chest.type = 'lowpass';
+  chest.frequency.value = f * 2;
+  under.gain.value = 0.3;
+  mouth.connect(chest).connect(under).connect(g);
+  // A pure note has nothing for a mouth to shape, so it gets a little reed behind it.
+  for (const [wave, level] of v.wave === 'sine'
+    ? ([
+        ['sine', 0.8],
+        ['sawtooth', 0.3],
+      ] as const)
+    : ([[v.wave, 1]] as const)) {
+    const s = ac.createOscillator();
+    const a = ac.createGain();
+    s.type = wave;
+    a.gain.value = level;
+    s.frequency.setValueAtTime(f, t);
+    s.frequency.exponentialRampToValueAtTime(f * v.bend, t + len);
+    if (v.warble) {
+      const w = ac.createOscillator();
+      const deep = ac.createGain();
+      w.frequency.value = v.warble;
+      deep.gain.value = f * 0.05;
+      w.connect(deep).connect(s.frequency);
+      w.start(t);
+      w.stop(t + len + 0.02);
+    }
+    s.connect(a).connect(mouth);
+    s.start(t);
+    s.stop(t + len + 0.02);
   }
-  s.connect(ring).connect(g).connect(dst);
-  s.start(t);
-  s.stop(t + v.long + 0.02);
-  if (!v.rough) return;
-  const b = ac.createBuffer(1, Math.max(1, (ac.sampleRate * v.long) | 0), ac.sampleRate);
-  const d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  const n = ac.createBufferSource();
-  const q = ac.createGain();
-  n.buffer = b;
-  q.gain.value = v.rough * v.loud * 0.35;
-  n.connect(ring);
-  n.connect(q);
-  n.start(t);
+  const breath = (freq: number, secs: number, level: number, into: AudioNode): void => {
+    const n = ac.createBufferSource();
+    const b = ac.createBiquadFilter();
+    const a = ac.createGain();
+    n.buffer = hiss(ac);
+    b.type = 'bandpass';
+    b.frequency.value = freq;
+    b.Q.value = 0.9;
+    a.gain.setValueAtTime(level, t);
+    a.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    n.connect(b).connect(a).connect(into);
+    n.start(t, Math.random() * 2, secs);
+  };
+  // A tongue or a lip at the front of it.
+  if (how[1] === 't') breath(1700 * size, 0.022, v.loud * 0.8, dst);
+  if (how[1] === 's') breath(4200 * size, 0.05, v.loud * 0.3, dst);
+  if (v.rough) breath(v.mouth * 1.4, len, v.rough * 1.1, g);
+}
+/** Three seconds of nothing in particular, made once. */
+function hiss(ac: BaseAudioContext): AudioBuffer {
+  let b = noiseBank.get(ac);
+  if (!b) {
+    b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+    const samples = b.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    noiseBank.set(ac, b);
+  }
+  return b;
 }
 
 // D major pentatonic. Orders, chips and deals share a key even when they overlap.
 const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24].map((semitones) => 293.66 * 2 ** (semitones / 12));
 const pitch = (step: number) => scale[Math.max(0, Math.min(scale.length - 1, Math.floor(step)))];
 
+/**
+ * How much to turn each one up or down, from measuring them side by side. Nothing beats the ship's horn, nothing distorts, and all
+ * eight stalls ask for you equally.
+ */
+const MIX: Record<string, number> = {
+  whistle: 0.31,
+  boom: 0.37,
+  clunk: 0.4,
+  jack: 0.52,
+  horn: 0.9,
+  moan: 0.56,
+  thud: 0.69,
+  pop: 0.68,
+  flip: 0.62,
+  service: 0.51,
+  lid: 0.78,
+  curtain: 0.76,
+  hell: 0.68,
+  amen: 0.77,
+  ring: 2.21,
+  hold: 2.24,
+  run: 2.63,
+  unwind: 2.09,
+  train: 1.57,
+  whoosh: 1.6,
+  tell: 1.95,
+  'ask-auction': 2.26,
+  'ask-candle': 1.14,
+  'ask-lemon': 0.97,
+  'ask-miracle': 1.32,
+  'ask-lifeboat': 2.19,
+  'ask-land': 2.21,
+  'ask-machine': 1.24,
+  tide: 1.16,
+};
+
 export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string, a = 0): void {
-  if (n.startsWith('say-')) return syllable(ac, dst, t, VOICES[n.slice(4)] ?? VOICES.mags, a);
+  if (n.startsWith('say-')) {
+    const [, who, how = 'a-'] = n.split('-', 3);
+    return syllable(ac, dst, t, VOICES[who] ?? VOICES.mags, a, n.endsWith('!') ? how + '!' : how);
+  }
+  if (MIX[n]) {
+    const desk = ac.createGain();
+    desk.gain.value = MIX[n];
+    desk.connect(dst);
+    dst = desk;
+  }
   const o = (type: OscillatorType, f0: number, f1: number, len: number, v: number, at = 0) => {
     const s = ac.createOscillator(),
       g = ac.createGain();
@@ -190,17 +314,10 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     s.stop(t + at + len + 0.02);
   };
   const noise = (f: number, len: number, v: number, at = 0, q = 1, rise = 0) => {
-    let b = noiseBank.get(ac);
-    if (!b) {
-      b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
-      const samples = b.getChannelData(0);
-      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-      noiseBank.set(ac, b);
-    }
     const s = ac.createBufferSource(),
       fl = ac.createBiquadFilter(),
       g = ac.createGain();
-    s.buffer = b;
+    s.buffer = hiss(ac);
     fl.type = 'bandpass';
     fl.frequency.value = f;
     fl.Q.value = q;
@@ -217,9 +334,10 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     if (buffer) {
       const g = ac.createGain(),
         source = ac.createBufferSource();
-      g.gain.value = gain;
+      // No two chips land quite alike.
+      g.gain.value = gain * (0.93 + Math.random() * 0.14);
       source.buffer = buffer;
-      source.playbackRate.value = 2 ** (Math.min(a, 9) / 24);
+      source.playbackRate.value = 2 ** ((Math.min(a, 9) + Math.random() * 0.8 - 0.4) / 24);
       source.connect(g).connect(dst);
       source.start(t, trim);
     } else if (['hover', 'lift', 'scatter', 'stack', 'deal-card', 'fan', 'punch'].includes(n)) {
@@ -262,7 +380,13 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       for (let i = 0; i < 6; i++) noise(500 + i * 170, 0.18, 0.16, i * 0.05, 1.4);
     },
     ring: () => {
-      for (let i = 0; i < 8; i++) o('square', i % 2 ? 880 : 740, i % 2 ? 880 : 740, 0.045, 0.05, i * 0.05);
+      // Two brass bells and a hammer.
+      for (const at of [0, 0.46])
+        for (let i = 0; i < 9; i++) {
+          const f = i % 2 ? 1175 : 1397;
+          o('sine', f, f, 0.16, 0.06, at + i * 0.036);
+          o('sine', f * 2.76, f * 2.76, 0.05, 0.012, at + i * 0.036);
+        }
     },
     tick: () => {
       o('sine', 110, 45, 0.12, 0.28);
@@ -289,7 +413,10 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       [0, 2, 3, 5].forEach((step, i) => pluck(pitch(step), i * 0.052, 0.17, i === 3 ? 0.56 : 0.32));
     },
     bad: () => {
-      o('sawtooth', 190, 90, 0.28, 0.12);
+      // Two wooden notes, going the wrong way.
+      o('triangle', 262, 247, 0.13, 0.2);
+      o('triangle', 196, 175, 0.24, 0.24, 0.11);
+      o('sine', 110, 58, 0.2, 0.3, 0.11);
     },
     bell: () => {
       [523, 786, 1318, 1890].forEach((f, i) => o('sine', f, f * 0.995, 1.5, 0.2 / (i + 1)));
@@ -317,7 +444,8 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       o('triangle', 102, 52, 4.4, 0.13, 0.2);
     },
     out: () => {
-      o('sine', 245, 76, 0.15, 0.26);
+      o('sine', 245, 86, 0.15, 0.26);
+      pluck(pitch(2), 0.012, 0.09, 0.16);
     },
     knock: () => {
       o('sine', 210, 70, 0.18, 0.4);
@@ -351,9 +479,45 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       pluck(392 * 2 ** (a / 24), 0, 0.16, 0.19);
     },
     stamp: () => {
-      o('sine', 130, 38, 0.22, 0.8);
-      noise(700, 0.08, 0.9);
-      noise(2400, 0.04, 0.3);
+      o('sine', 165, 48, 0.2, 0.6);
+      o('triangle', 294, 220, 0.09, 0.16);
+      noise(700, 0.07, 0.5);
+      noise(2400, 0.03, 0.25);
+    },
+    /** Somebody at the desk, wanting to be served. */
+    counter: () => {
+      noise(3000, 0.012, 0.2);
+      o('sine', 1568, 1566, 0.9, 0.16);
+      o('sine', 3730, 3728, 0.4, 0.035);
+      o('sine', 784, 784, 0.3, 0.05);
+    },
+    /** The phone comes up, and goes down. */
+    pickup: () => {
+      noise(1500, 0.03, 0.4);
+      o('triangle', 210, 330, 0.07, 0.2);
+      noise(2300, 0.025, 0.3, 0.085);
+      o('triangle', 330, 392, 0.09, 0.15, 0.085);
+    },
+    hangup: () => {
+      noise(1300, 0.035, 0.45);
+      o('sine', 240, 95, 0.13, 0.4);
+      noise(900, 0.04, 0.35, 0.075);
+      o('sine', 170, 70, 0.17, 0.4, 0.075);
+      o('sine', 1397, 1397, 0.3, 0.03, 0.08);
+    },
+    /** One breath of a purr. It rises as he settles. */
+    purr: () => {
+      for (let i = 0; i < 6; i++) {
+        o('triangle', 92 + a * 14, 70 + a * 10, 0.045, 0.3, i * 0.038);
+        noise(380 + a * 60, 0.03, 0.22, i * 0.038, 1.2);
+      }
+    },
+    /** Shaken on. The stamp, and then three notes home. */
+    seal: () => {
+      o('sine', 165, 48, 0.22, 0.6);
+      noise(700, 0.07, 0.45);
+      [0, 2, 3].forEach((step, i) => pluck(pitch(step), 0.07 + i * 0.065, 0.16, i === 2 ? 0.55 : 0.28));
+      pluck(pitch(5), 0.265, 0.1, 0.6);
     },
     /** The ship. You'll know it. */
     horn: () => {
@@ -395,7 +559,11 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       for (const f of [392, 494, 587]) o('triangle', f, f, 0.7, 0.07);
     },
     'ask-lifeboat': () => {
-      for (const t of [0, 0.22]) o('square', 620, 600, 0.12, 0.07, t);
+      // A ship's bell, twice, a long way off.
+      for (const at of [0, 0.22]) {
+        o('triangle', 622, 618, 0.26, 0.1, at);
+        o('sine', 1494, 1490, 0.12, 0.035, at);
+      }
     },
     'ask-land': () => {
       o('triangle', 523, 510, 0.36, 0.08);

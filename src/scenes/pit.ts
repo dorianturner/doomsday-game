@@ -28,6 +28,7 @@ import {
   type Moment,
 } from '../sim/day';
 import { ticketFill, targetChips } from '../story/campaign';
+import { client } from '../story/clients';
 import { CONTRACTS, DEALS, stand, type Power, type StandId } from '../sim/content';
 import { POWERS } from '../story/powers';
 import { VOICES } from '../ui/voices';
@@ -63,6 +64,8 @@ export const pit: Scene = {
     showTopBar(true, false);
     play('bell');
     view.pit = d.board.map(blank);
+    view.guests = [];
+    progress.clear();
     const goal = targetChips(session.campaign);
     const hasBay = d.setup.contracts?.some((k) => CONTRACTS[k][0] === 'bay');
     $('#hud').insertAdjacentHTML(
@@ -385,8 +388,40 @@ function refresh(): void {
   if (m?.kind === 'race')
     view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.at - m.from)), since: 0 };
   else if (view.hat && clock.now - view.hat.since > (view.hat.how === 'sat' ? 3 : 0.7)) view.hat = null;
+  guests();
   pills();
   drawMoment();
+}
+
+/** Whoever you're working for turns up in person and stands by a stall: the one they're after, if there is one. */
+const progress = new Map<ClientId, string>();
+function guests(): void {
+  const d = session.day;
+  const m = d.moment;
+  for (const j of d.jobs) {
+    let g = view.guests.find((q) => q.who === j.client);
+    const sat = d.cats.find((c) => c.until)?.id;
+    const home = j.kind === 'cat' ? sat : client(j.client).stall;
+    const at = (m?.who === j.client && m.kind !== 'foe' && m.targets.length === 1 ? m.targets[0] : home) ?? g?.at;
+    if (!at || !d.board.includes(at)) continue;
+    if (!g) {
+      if (j.status !== 'open') continue;
+      view.guests.push((g = { who: j.client, at, since: clock.now, mood: 0.2, felt: -9, gone: 0 }));
+      progress.set(j.client, `${Math.floor(j.have)} ${j.missed}`);
+    }
+    if (!g.gone && g.at !== at) Object.assign(g, { at, since: clock.now });
+    const now = `${Math.floor(j.have)} ${j.missed}`;
+    const [have, missed] = progress.get(j.client)!.split(' ').map(Number);
+    progress.set(j.client, now);
+    if (j.status !== 'open' && !g.gone)
+      Object.assign(g, { gone: clock.now, felt: clock.now, mood: j.status === 'kept' ? 1 : -1 });
+    else if (g.gone) continue;
+    else if (j.kind === 'cat') g.mood = d.pos[at] ? 0.8 : 0;
+    else if (j.missed > missed) Object.assign(g, { felt: clock.now, mood: -1 });
+    else if (j.have > have) Object.assign(g, { felt: clock.now, mood: 1 });
+    else if (clock.now - g.felt > 2.5) g.mood = 0.2;
+  }
+  view.guests = view.guests.filter((g) => !g.gone || clock.now - g.gone < 2.6);
 }
 
 const marked = (m: Moment, t: number): PitStand['mark'] => ({

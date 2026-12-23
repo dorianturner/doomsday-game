@@ -1,4 +1,4 @@
-/** Different players go through the whole ten days, to show whether the prices are fair and the contracts can be kept. Run `npm run campaign`. */
+/** Different players go through the whole week, to show whether the prices are fair and the contracts can be kept. Run `npm run campaign`. */
 import {
   NAMES,
   bailedOut,
@@ -15,10 +15,12 @@ import {
   ring,
   setupFor,
   visitsToday,
+  pickUp,
   whoRunsGrimble,
   type Promise_,
 } from '../src/story/campaign';
 import { TICKETS, buyIn } from '../src/story/money';
+import { ringing } from '../src/story/powers';
 
 import { PLAYERS, play, quantiles, type Player } from './bots';
 
@@ -72,6 +74,9 @@ for (const [name, way] of Object.entries(WAYS)) {
           visit,
           taken: !way.refuses,
         });
+      // One of the two phones, turn and turn about.
+      const lines = ringing(c.day);
+      if (lines.length && !way.refuses) pickUp(c, lines[(i + c.day) % lines.length]);
       trouble += foesOf(c).length;
       pals += friendsOf(c).length;
       if (bailedOut(c)) bails++;
@@ -130,7 +135,7 @@ for (const [name, way] of Object.entries(WAYS)) {
     tickets.map(pc).join(' '),
     'median nights',
     nights.map((ns) => (quantiles(ns)[1] === 11 ? '-' : quantiles(ns)[1])).join('/'),
-    `| friends ${(pals / runs / 10).toFixed(1)} and enemies ${(trouble / runs / 10).toFixed(1)} a day, bailed out ${(bails / runs).toFixed(1)} times a story | Grimble:`,
+    `| friends ${(pals / runs / 7).toFixed(1)} and enemies ${(trouble / runs / 7).toFixed(1)} a day, bailed out ${(bails / runs).toFixed(1)} times a story | Grimble:`,
     Object.entries(grimble)
       .sort((a, b) => b[1] - a[1])
       .map(([k, n]) => `${k}${pc(n)}`)
@@ -144,7 +149,7 @@ for (const k of Object.keys(kept).sort())
 // Same market and reaction model, once free, then with each job in isolation.
 // Include foregone trades and failures, not just the contents of the envelope.
 console.log('\nMean change in final chips vs no clients, same seed, no deals or friends');
-for (const day of [9, 10]) {
+for (const day of [6, 7]) {
   const c = { ...newCampaign(1), day };
   const all = visitsToday(c).map(([client, visit]) => ({ client, visit, taken: true }));
   for (const skill of ['steady', 'great']) {

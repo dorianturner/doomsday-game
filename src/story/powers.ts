@@ -1,6 +1,6 @@
 /**
- * Sign one of four whole-desk contracts, then meet the signatory.
- * Their morning call offers chips and favour. Missing it is free.
+ * The four leaders. Two of them ring every morning, and you can only answer one. What they want pays chips and favour, and
+ * missing it is free. Whoever you've answered most by the time the ship sails is left running the town.
  */
 import { stand, type DealId, type Power, type StandId } from '../sim/content';
 import { allowed } from './approved';
@@ -53,13 +53,10 @@ export const POWERS: Record<Power, PowerDef> = {
     no: 'Quite right. Nothing is the safest thing we do.',
     calls: [
       ['Dray here. I’ve a form. It’s about the last form.', 'Three copies. Press hard.'],
-      ['Morning. It’s Dray. You signed something, so now you sign something else.', 'That’s government.'],
       ['I’m told you’ve a stamp. I’ve a form with nothing on it.', 'It’s keeping me awake.'],
       ['Form enclosed. Please use both sides of the water.'],
-      ['I’ve stamped my hand. Yours next.'],
       ['Do you still have my stamp? Good.'],
       ['Three impressions. Mind the carbon.'],
-      ['One last form. In triplicate.'],
       ['Press hard. It has to reach the bottom.'],
     ],
     task: 'Stamp the form',
@@ -96,11 +93,8 @@ export const POWERS: Record<Power, PowerDef> = {
       ],
       ['Bless you, it’s the Bishop. The roof’s gone, so we’re collecting.', 'It was a good roof. It’s in the sea.'],
       ['The Bishop, calling. It’s about the plate. There’s only a button on it.', 'It’s my button.'],
-      ['A chip for the roof, if you would.'],
       ['I’m holding the plate myself today.'],
-      ['Pass the plate this way. Slowly.'],
       ['The curate’s on leave. You have the plate.'],
-      ['The plate’s coming round. Ignore the zip.'],
       ['A final collection. Exact change, please.'],
     ],
     task: 'Tap the plate',
@@ -137,11 +131,8 @@ export const POWERS: Record<Power, PowerDef> = {
       ],
       ['This is the Machine. Somebody has been trading very well.', 'I must rule out that it was me.'],
       ['Good morning. I have sent you some pictures. Please choose one.', 'I know which. I want to see if you do.'],
-      ['Identify the picture. My usual human is damp.'],
       ['I require evidence of fingers.'],
-      ['Which of these have I printed?'],
       ['Please identify the object. The others are spares.'],
-      ['Human check. I have narrowed it down to four.'],
       ['One last image. Take your time. Quickly.'],
     ],
     task: 'Match the picture',
@@ -175,11 +166,8 @@ export const POWERS: Record<Power, PowerDef> = {
       ['It’s Hoshino. I’m ringing for him. He can’t hold the receiver.', 'He’s peckish. He’d like a chip.'],
       ['Good morning. He’s up. He’s asked what you’re made of.', 'I said chips. Please give him a chip.'],
       ['It’s me. He’s got one eye open and it’s gone all… *slotty*.', 'I think he wants feeding.'],
-      ['He’s awake. A chip should do it.'],
       ['He’d like breakfast through the slot.'],
-      ['He’s learnt to say “please”. Feed him before he tries.'],
       ['Just the one chip. He’s swimming later.'],
-      ['He’s peckish again. The slot’s open.'],
       ['He’s saved you something. Give him a chip.'],
     ],
     task: 'Tap the eye',
@@ -205,6 +193,17 @@ const PAGES: Record<DealId, string> = {
 export const headline = (deal: DealId, id: StandId): string => PAGES[deal].replace('{s}', stand(id).short);
 
 export const ORDER: Power[] = ['council', 'church', 'machine', 'bay'];
+
+/** Who rings on each morning from the second. Every pair of them once, so you're never offered the same choice twice. */
+const LINES: [Power, Power][] = [
+  ['council', 'church'],
+  ['machine', 'bay'],
+  ['council', 'machine'],
+  ['church', 'bay'],
+  ['council', 'bay'],
+  ['church', 'machine'],
+];
+export const ringing = (day: number): Power[] => (LINES[day - 2] ?? []).filter(isAllowed);
 
 export const isAllowed = (p: Power): boolean => allowed(`power:${p}`);
 

@@ -65,14 +65,14 @@ export function pace(
 }
 
 if (process.argv[1]?.endsWith('pace.ts'))
-  for (let day = 1; day <= 10; day++) {
+  for (let day = 1; day <= 7; day++) {
     const p = pace(day);
     console.log(
       `day ${String(day).padStart(2)}: something to decide every ${p.every.toFixed(1)}s, for ${p.lasts.toFixed(1)}s (the quickest ${p.quickest.toFixed(1)}s). Two at once ${Math.round(p.together * 100)}% of the time. Peak ${p.peak}, 4+ for ${p.overload.toFixed(1)}s, solo lulls ${p.quiet}s, empty ${p.empty}s. By thirds of the day: ${p.thirds.map((n) => n.toFixed(1)).join(', ')}`,
     );
   }
 
-// npm run pace -- trace 10 12 prints the first visible frame, the last
+// npm run pace -- trace 7 12 prints the first visible frame, the last
 // payable beat, and simultaneous requests. Read actual events, never plans.
 function trace(day: number, seed: number) {
   const d = createDay(seed, setupFor({ ...newCampaign(seed), day }));
@@ -94,4 +94,4 @@ function trace(day: number, seed: number) {
   }
 }
 if (process.argv[1]?.endsWith('pace.ts') && process.argv[2] === 'trace')
-  trace(Number(process.argv[3] ?? 10), Number(process.argv[4] ?? 1));
+  trace(Number(process.argv[3] ?? 7), Number(process.argv[4] ?? 1));

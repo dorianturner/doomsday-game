@@ -12,17 +12,17 @@
 
 ## The day (Built)
 
-| Time                 | What happens                                                                                                                    | What it changes                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Overnight**        | Everything you did yesterday, and what somebody did about it                                                                    | What you've caused                                                         |
-| **The paper** | One headline and the next ticket | How much you still need |
-| **The waiting room** | Your colleagues first, then one of the four leaders on the phone, then faces and names. You see everybody, and then there's a bell | What else you'll be doing while you trade, and who's on your side          |
-| **The bell**         | Pounds go in, five chips come out                                                                                               | What a chip is worth today                                                 |
-| **The pit** | Three stalls on day one, eight from day six. Buy, Short or Out. More live positions multiply wins and losses | Chips and promises |
-| **The count**        | Where every chip came from, one stall at a time                                                                                 | Who gets a seat on the ship                                                |
-| **The office** | Talk to the crew. Buy passage from night three | Who gets out |
+| Time                 | What happens                                                                                                                                  | What it changes                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Overnight**        | Everything you did yesterday, and what somebody did about it                                                                                  | What you've caused                                                |
+| **The paper**        | One headline and the next ticket                                                                                                              | How much you still need                                           |
+| **The waiting room** | Your colleagues first, then two leaders ringing at once and you pick one up, then faces and names. You see everybody, and then there's a bell | What else you'll be doing while you trade, and who's on your side |
+| **The bell**         | Pounds go in, five chips come out                                                                                                             | What a chip is worth today                                        |
+| **The pit**          | Three stalls on day one, eight from day six. Buy, Short or Out. More live positions multiply wins and losses                                  | Chips and promises                                                |
+| **The count**        | Where every chip came from, one stall at a time                                                                                               | Who gets a seat on the ship                                       |
+| **The office**       | Talk to the crew. Buy passage from night three                                                                                                | Who gets out                                                      |
 
-**Story mode** plays the ten days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
+**Story mode** plays the seven days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
 
 ### The clients
 
@@ -30,31 +30,31 @@ Nobody is named before you've met them, and nobody rings you about a stall you h
 
 Two on the first day, three on every day after. Each one insists on a job and names the fee and invoice up front. Once the closing bell rings, any unpaid balance expires.
 
-| Who                                | Wants                                     | So you have to                       |
-| ---------------------------------- | ----------------------------------------- | ------------------------------------ |
-| **Mrs Pellow**, guesthouse         | Her cats minded                           | Hold a position wherever they sit        |
-| **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | Stay still once, with one retry   |
-| **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he points at                 |
-| **Father Crumb** | A little something for himself | Skim the growing collection plate twice before the Bishop turns |
-| **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get Out everywhere at the whistle |
-| **Sterling Vane**, your rival | A copy of your position | Let him copy a bad trade, then switch or leave |
+| Who                                | Wants                                     | So you have to                                                  |
+| ---------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| **Mrs Pellow**, guesthouse         | Her cats minded                           | Hold a position wherever they sit                               |
+| **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | Stay still once, with one retry                                 |
+| **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he points at                                            |
+| **Father Crumb**                   | A little something for himself            | Skim the growing collection plate twice before the Bishop turns |
+| **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get Out everywhere at the whistle                               |
+| **Sterling Vane**, your rival      | A copy of your position                   | Let him copy a bad trade, then switch or leave                  |
 
 Keep two promises and they're a friend for the rest of the story. Break two and they're an enemy. Saying no is free. What each of those does is in `docs/DESIGN.md`.
 
 ### The powers
 
-| Who                 | Speaks for                         | Starts with        |
-| ------------------- | ---------------------------------- | ------------------ |
-| **Councillor Dray** | The Council | Harbour, Lifeboats, Auctions |
-| **The Bishop**      | The Church                         | Candles, Miracles  |
-| **The Machine**     | Itself. PENNY is its little sister | The Machine        |
-| **Mr Hoshino**      | The thing in the bay               | Grimble Rail       |
+| Who                 | Speaks for                         | Starts with                  |
+| ------------------- | ---------------------------------- | ---------------------------- |
+| **Councillor Dray** | The Council                        | Harbour, Lifeboats, Auctions |
+| **The Bishop**      | The Church                         | Candles, Miracles            |
+| **The Machine**     | Itself. PENNY is its little sister | The Machine                  |
+| **Mr Hoshino**      | The thing in the bay               | Grimble Rail                 |
 
 Pip has Lemonade, and nobody to answer to.
 
 ### The endings
 
-Who sailed, and who runs Grimble. That was decided by who you signed most with, so for now a new story always ends with Pip. Needs a new answer.
+Who sailed, and who runs Grimble: whichever leader you picked up the phone to most. A tie is nobody. If you never answered, it's Pip.
 
 ## Waiting for the owner's hands
 
@@ -76,7 +76,6 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - **Music that follows the pit.** One slow tune that gains drums as it gets busy and thins out for a lull.
 - **Too much love is a problem too.** The Council makes you mayor and there are meetings. The Church makes you a saint and people take bits of you.
 - **The office as you left it** on the menu, geese included.
-- **The client comes in person** and stands in front of a stand until you keep your promise.
 
 ## Dropped
 
@@ -118,5 +117,5 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - Hold to lift and throw a stack. Tap or sweep to scatter falling chips. Only Restack gathers them.
 - Mags teaches the first two positions in about fifteen seconds of market time. Pip gives credit as soon as you follow a new tip. Thrupp wants one clean retreat, with a second whistle if you miss.
 - After the count, talk to the crew in the office. Passage goes on sale there on night three.
-- Ten scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.
+- Seven scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.
 - See [Design](DESIGN.md) for the payouts, deals and promises. The owner's playtest will decide how the curve, sound and busiest moments feel.

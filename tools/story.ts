@@ -1,5 +1,5 @@
 /**
- * Clicks through the whole ten-day story in the real build, answering every client and every phone call.
+ * Clicks through the whole seven-day story in the real build, answering every client and every phone call.
  * Fails if anything breaks, gets stuck or says "undefined". Run `npm run build` first, then `npm run story`.
  * Give it a web address to test the live site instead: `npm run story -- https://…`
  */
@@ -82,16 +82,20 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
     )) as string;
     if (m) moments[m] = (moments[m] ?? 0) + 1;
     await pass(0.25);
+  } else if (await p.evaluate(`!!document.querySelector('canvas[data-toy]') && !document.querySelector('#next')`)) {
+    // Shaking on it. The picture knows which button is right, and nothing's right while the eye is open.
+    const want = (await p.evaluate(`document.querySelector('canvas[data-toy]').dataset.want ?? ''`)) as string;
+    if (want) did = await press('#toy-' + want);
+    await pass(0.25);
   } else {
     did = await press(
       '#new',
       '#card #skip',
       '#down',
-      '#take',
       '#hurry',
       '#next',
       '[id^=see-]:not(:disabled)',
-      '#pickup',
+      '[id^=pickup-]',
       '#fine',
       '#bell',
       '#pour',
@@ -109,7 +113,9 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
 
     await pass(0.5);
   }
-  const state = (await p.evaluate(`game.sceneName() + game.session.day.t + document.body.innerText`)) as string;
+  const state = (await p.evaluate(
+    `game.sceneName() + (document.querySelector('canvas[data-toy]') ? game.clock.now : '') + game.session.day.t + document.body.innerText`,
+  )) as string;
   still = state === last ? still + 1 : 0;
   last = state;
   if (still > 60)
@@ -117,7 +123,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       `stuck in ${now} on day ${day}. Last press: ${did || 'nothing to press'}. Screen says: ${text.slice(0, 400)}`,
     );
 }
-if (calls !== 9) errors.push(`only ${calls} phone calls`);
+if (calls !== 6) errors.push(`only ${calls} phone calls`);
 if (cards !== 8) errors.push(`${cards} cards for eight stalls`);
 console.log(`Moments: ${Object.keys(moments).sort().join(', ')}`);
 if (!seen.has('ending')) errors.push('never reached the ending');

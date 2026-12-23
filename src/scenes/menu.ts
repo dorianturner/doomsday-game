@@ -56,7 +56,7 @@ function resume(c: Campaign): void {
   go(!c.evening ? (c.news.length ? night : paper) : c.atOffice || c.rung ? office : count);
 }
 
-/** Ten days. A new stall is new every time you play it, so any of them can be played again. */
+/** Seven days. A new stall is new every time you play it, so any of them can be played again. */
 function days(): void {
   const saved = load();
   const tiles = DAYS.map((_, i) => {

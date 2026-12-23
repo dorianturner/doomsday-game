@@ -14,7 +14,7 @@ npm run bots
 npm run campaign
 npm run shots     # then look at the pictures
 npm run build
-npm run story     # clicks through all ten days in the real build
+npm run story     # clicks through all seven days in the real build
 npm run preview   # play one story day and one wild day in the real build
 ```
 
@@ -41,16 +41,20 @@ Vercel is connected to `dorianturner/game`, with `main` as the live branch.
 To put out only what the owner has approved, set `VITE_APPROVED_ONLY=1` in the project's environment settings.
 
 ### One file, to send to someone
+
 `npm run build:single` puts the whole game in one file, `dist-single/index.html`. Send that file, or host it anywhere.
 
 ### itch.io, for public playtests
+
 ```bash
 npm run build
 cd dist && zip -r ../shorting-doomsday.zip . && cd ..
 ```
+
 Upload the zip as an HTML project and tick "This file will be played in the browser". `index.html` must be at the top of the zip, which is why you zip from inside `dist`. Set it to 1280 × 720 with the fullscreen button on.
 
 ### Any static website host
+
 - Build command: `npm run build`
 - Folder to publish: `dist`
 - No server, database, keys or environment settings are needed.
@@ -58,7 +62,9 @@ Upload the zip as an HTML project and tick "This file will be played in the brow
 Paths are relative, so it also works from a sub-folder.
 
 ### Steam, later
+
 Not set up. It needs:
+
 1. A desktop wrapper (Electron is the plan) that opens `dist/index.html`.
 2. `src/app/save.ts` writing to files, so Steam Cloud can copy them.
 3. A quit button, fullscreen, window sizes and controller support decided.
