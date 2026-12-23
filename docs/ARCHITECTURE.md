@@ -6,7 +6,7 @@ That is what lets robots play thousands of days to test the balance, and lets yo
 
 ```mermaid
 flowchart TD
-  scenes["scenes/<br>menu, opening, night, paper,<br>room, pit, count, evening, office, ending"]
+  scenes["scenes/<br>menu, opening, night, paper,<br>room, pit, count, office, pier, ending"]
   app["app/<br>which scene, which day, saving"]
   ui["ui/<br>drawing, sound, speech, clock"]
   story["story/<br>seven days, clients, powers, paper,<br>tutorial, money between days"]
@@ -57,6 +57,8 @@ clock → step(day)            ├→ day.events → show(event)      pictures a
 | React to something from days ago               | `only` in a beat                                                                                                   | It's given the whole `Campaign`                                                                                                                                                          |
 | Change the tutorial                            | `story/tutorial.ts`                                                                                                | It is just a day with scripted news and freezing beats                                                                                                                                   |
 | Change the opening                             | `story/opening.ts`                                                                                                 | A list of beats. The one with `buy` waits for you. Skipping already works                                                                                                                |
+| Change what happens overnight | `story/nights.ts` for words and sounds, `ui/overnight.ts` for the pictures | One film a night, and one window |
+| Make something big happen in a day | `acts` in `story/days.ts` | `stage()` in `sim/day.ts` runs them |
 | Change what's outside the window               | `story/world.ts`                                                                                                   | One line a day. `ui/scene.ts` draws it                                                                                                                                                   |
 | Change the ending                              | `story/endings.ts` for who and what, `ui/sailing.ts` for the pictures                                              | Three fates for each client. A new client needs all three, and something to float on                                                                                                     |
 | Change what leads the paper                    | `size` where the news is made in `story/campaign.ts`                                                               | The biggest leads. `story/paper.ts` sorts them                                                                                                                                           |

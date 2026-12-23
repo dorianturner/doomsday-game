@@ -116,17 +116,27 @@ Dray has a form that wants stamping three times. The Bishop passes the plate: on
 
 For about fifteen seconds of market time Mags teaches Buy, Short, switching and Out, with a tide and a candle trading together. Each stall card loops through every example in a miniature market at twice normal speed. Skip, replay or jump to a sign without advancing the real day.
 
+### The last day
+
+It has three acts, and Mags or Oswin says each one is coming.
+
+- **Everybody leaves.** All six clients run past your window with a suitcase. A friend throws you two chips.
+- **The sea comes in.** It rises behind the stalls, never in front of a picture, and the stalls bob. The buttons don't move. Stalls start going in twos.
+- **The horn.** One quiet breath, then all eight go at once for the last twenty seconds and every win pays double. Losses don't.
+
+The times are `acts` in `story/days.ts`.
+
 ## The count
 
 The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Every chip on the desk is the same size. On a rich night each one stands for 2, 5, 10 or more, and the desk says how many. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
 
 ## Back at the office
 
-Straight from the count. Talk to Mags, Oswin and PENNY before ending the night. From night three, choose the ship, pick a passenger and buy their ticket. Their window lights up. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
+Straight from the count. Talk to Mags, Oswin and PENNY before ending the night. From night three you can walk down to the ship. Hold the button and your chips pour on to the purser's crate while the price counts down; let go and they come back. Once it's paid, write a name. Nothing is spent until you do. The horn goes, somebody's porthole lights up, whoever was stood next to them says something polite, and the light is on in every view of the ship for the rest of the week. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
 
 ## The money
 
-A chip is worth £20k, £26k, £32k, £37k, £41k, £44k and £47k over seven days. The buy-in stays at five. The three tickets cost £5m, £25m and £60m, a total of £90m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
+A chip is worth £20k, £26k, £32k, £37k, £41k, £44k and £47k over seven days. The buy-in stays at five. The three tickets cost £5m, £25m and £62m, a total of £92m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
 
 ## Talking to people
 
@@ -143,7 +153,7 @@ There's nothing to sign. The count goes straight to the office.
 
 The morning paper and desk show saved cash against the next fare. The bell shows the chip target after buying in. In the pit the ticket shows progress and chips left to earn. Passage is sold in the office.
 
-Then the lamp goes out, and the night's news lands one cutting at a time: everything you did, and in red, everything somebody did about it.
+Then a short film of what happened out there while you slept: a press skips it. It ends on one client's window. A friend has a light on and is waving, an enemy has boarded it up, and if you've never settled it either way you don't go past. Each client has one night. The words are in `story/nights.ts` and the pictures in `ui/overnight.ts`.
 
 ## Rules to protect
 

@@ -7,7 +7,7 @@ import type { Line } from './director';
 export const STAFF: Line[] = [
   { who: 'mags', text: 'I’m Mags. I’ve kept this desk alive for thirty years.' },
   { who: 'mags', text: 'You own it. Try not to touch anything.' },
-  { who: 'oswin', text: 'I’m Oswin! It’s my second week! I’ve brought my own candle!' },
+  { who: 'oswin', text: 'I’m Oswin! It’s my second week! That was my *candle*!' },
   { who: 'penny', text: 'I am PENNY. I add things up. I have added you up.' },
   { who: 'mags', text: 'There are people waiting. They’ll all want something. Promise what you can keep.' },
 ];
@@ -47,9 +47,9 @@ export const MORNINGS: Line[][] = [
 ];
 /** The night the seats go on sale. */
 export const SHIP: Line[] = [
-  { who: 'mags', text: 'That’s the last ship out. It sails on day seven.' },
+  { who: 'mags', text: 'There she is. Five million was for the *first* seat.' },
   { who: 'oswin', text: 'I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!' },
-  { who: 'mags', text: 'One seat each, if you can pay for them. He drew it before he’d seen the prices.' },
+  { who: 'mags', text: 'One seat each, if you can pay for them. He drew it before he’d seen the other prices.' },
 ];
 
 /** What gets said when somebody gets a seat. */
@@ -58,6 +58,13 @@ export const TICKETED: Record<Name, { who: 'mags' | 'oswin'; text: string }> = {
   Mags: { who: 'mags', text: 'Don’t be daft. …I’ll keep it in my shoe.' },
   Oswin: { who: 'oswin', text: 'Does this include luggage? I’ve brought a typewriter.' },
 };
+/** And from whoever was stood next to them. */
+export const PASSED: Record<'Mags' | 'Oswin', string> = {
+  Mags: 'No, no. Quite right.',
+  Oswin: 'That’s all right! I like it *here*!',
+};
+/** While the pen's in your hand. */
+export const NAME_IT = 'Paid. It wants a name on it.';
 export const RENAMED: Record<Name, string> = {
   You: 'I see.',
   Mags: 'You crossed out a name to write that.',
@@ -110,7 +117,7 @@ const NIGHTS = [
   ],
   [
     'I’ve put the good biscuits up high.',
-    'I’ve found the ship! It’s got a little ship on it!',
+    'I’ve borrowed binoculars! There’s a light out there! It *waved*!',
     'The sea is now level with petty cash.',
   ],
   [

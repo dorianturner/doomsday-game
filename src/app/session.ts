@@ -1,7 +1,7 @@
 /** The game being played now: which story, which day, what you have signed, and who is directing it. Scenes share this and nothing else. */
 import { apply, createDay } from '../sim/day';
 import { allowed } from '../story/approved';
-import { daySeed, newCampaign, script, setupFor, type Campaign, type Promise_ } from '../story/campaign';
+import { NAMES, daySeed, newCampaign, script, setupFor, type Campaign, type Promise_ } from '../story/campaign';
 import { DAYS, type DayScript } from '../story/days';
 import { Director } from '../story/director';
 import { WORLD } from '../story/world';
@@ -37,8 +37,12 @@ export function openDay(campaign: Campaign, sample = session.sample): void {
   session.promises = [];
   wardrobe.hat = campaign.day >= PIPS_HAT;
   view.world = WORLD[campaign.day - 1];
+  lights();
   refresh();
 }
+
+/** Everybody you've paid for has a light on, all week, wherever you can see the ship. */
+export const lights = (): void => void (view.booked = NAMES.map((_, i) => i < session.campaign.tickets.length));
 
 /** Works the day out again from what you have signed so far. Nothing has happened yet, so nothing is lost. */
 export function refresh(): void {

@@ -20,6 +20,8 @@ import { DAYS } from '../src/story/days';
 import { ALL_EVENINGS, GRIMBLE, MORNINGS, SHIP, afterWork, epilogue, TICKETED } from '../src/story/lines';
 import { FATES } from '../src/story/endings';
 import { OPENING, PREMISE } from '../src/story/opening';
+import { FILMS, WINDOWS } from '../src/story/nights';
+import { NAME_IT, PASSED } from '../src/story/lines';
 import { ORDER, POWERS, headline } from '../src/story/powers';
 import { INTRO } from '../src/story/tutorial';
 import { verdict, EXAMPLES } from '../src/story/powers';
@@ -157,6 +159,21 @@ ALL_EVENINGS.forEach((scene, i) => {
   for (const l of scene) p(`- ${l.who}: ${l.text}`);
   p();
 });
+p('## Overnight');
+p();
+FILMS.forEach((f, i) => {
+  p(`**Night ${i + 1}**`);
+  p();
+  for (const s of f.shots) if (s.text) p(`- ${s.text}`);
+  p(`- (friend) ${WINDOWS[f.window].good}`);
+  p(`- (enemy) ${WINDOWS[f.window].bad}`);
+  p();
+});
+p('## At the ship');
+p();
+p(`- mags: ${NAME_IT}`);
+for (const [who, line] of Object.entries(PASSED)) p(`- ${who}, passed over: ${line}`);
+p();
 p('## Who the ship goes past');
 p();
 for (const c of CLIENTS)

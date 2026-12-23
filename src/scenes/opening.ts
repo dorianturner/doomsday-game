@@ -4,7 +4,7 @@ import { after, clock } from '../ui/clock';
 import { play } from '../ui/audio';
 import { stallIcon } from '../ui/drawings';
 import { hushAll, say } from '../ui/talk';
-import { kick, resetView, view } from '../ui/view';
+import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { session } from '../app/session';
 import { buyIn } from '../story/money';
@@ -14,7 +14,9 @@ import { paper } from './paper';
 
 const leave = (): void => go(paper);
 /** Seconds for one candle to become a fortune. */
-const CLIMB = 2.6;
+const CLIMB = 4;
+/** How dark the office is with the lights cut off. */
+const GLOOM = 0.86;
 let at = -1;
 let turn = 0;
 /** When the candle took off. */
@@ -32,7 +34,8 @@ const onKey = (e: KeyboardEvent): void => {
 };
 /** On to the next thing, unless it's your turn. */
 function hurry(): void {
-  if (at < OPENING.length && !OPENING[at].buy) show(at + 1);
+  const card = OPENING[at];
+  if (card && !card.buy && !card.out && !soared) show(at + 1);
 }
 
 function show(i: number): void {
@@ -44,18 +47,39 @@ function show(i: number): void {
   view.godT = card.god;
   if (card.sound) play(card.sound);
   if (card.shake) kick(card.shake);
-  if (card.line) say(card.line.who, card.line.text, card.buy ? 999 : card.seconds);
-  const buy = $<HTMLButtonElement>('#firstbuy');
-  buy.disabled = !card.buy;
-  buy.classList.toggle('lit', !!card.buy);
-  if (card.buy) buy.focus({ preventScroll: true });
+  if (card.line) say(card.line.who, card.line.text, card.seconds || 999);
+  for (const [id, mine] of [
+    ['#firstbuy', card.buy],
+    ['#firstout', card.out],
+  ] as const) {
+    const b = $<HTMLButtonElement>(id);
+    b.disabled = !mine;
+    b.classList.toggle('lit', !!mine);
+    if (mine) b.focus({ preventScroll: true });
+  }
+  if (card.out) {
+    view.candle!.smoke = true;
+    play('ask-candle');
+  }
+  if (card.back) back();
   if (card.soar) {
     soared = clock.now;
     ticks = 0;
   }
-  if (!card.buy) after(card.seconds, () => mine === turn && show(i + 1));
+  if (card.seconds) after(card.seconds, () => mine === turn && show(i + 1));
 }
 
+/** The lights come back on, and every phone in the office goes. */
+function back(): void {
+  view.candle = null;
+  view.dark = view.darkT = 0;
+  view.lamp = 1;
+  flash(0.9);
+  $('#price').classList.add('made');
+  play('cash', 4);
+  play('ring');
+  after(1.1, () => play('ring'));
+}
 /** The name of the game, once you've seen what it's about. */
 function slam(): void {
   $('#c').onclick = null;
@@ -71,7 +95,7 @@ function slam(): void {
   $('#begin').focus({ preventScroll: true });
 }
 
-/** An ordinary morning at your desk. Then it isn't. The words and the order are in story/opening.ts. */
+/** Your desk, with the lights cut off. Then the sea stands up, and you've one candle. The words and the order are in story/opening.ts. */
 export const opening: Scene = {
   name: 'opening',
   enter() {
@@ -81,15 +105,20 @@ export const opening: Scene = {
     resetView();
     view.stage = 'morning';
     view.god = BEFORE.god;
-    view.dark = 0;
+    view.dark = view.darkT = GLOOM;
+    view.lamp = 0;
+    view.candle = { flame: 0, smoke: false };
     overlay('');
     showTopBar(false);
     panel(
-      `<section id="first">${stallIcon('candle')}<div><span>One candle</span><b id="price">${price(CANDLE)}</b></div><button class="go" id="firstbuy" disabled>Buy</button><button class="link" id="skip">Skip</button></section>`,
+      `<section id="first">${stallIcon('candle')}<div><span>One candle</span><b id="price">${price(CANDLE)}</b></div><button class="go" id="firstbuy" disabled>Buy</button><button class="go" id="firstout" disabled>Out</button><button class="link" id="skip">Skip</button></section>`,
       'talking',
     );
     addEventListener('keydown', onKey);
     click('#skip', leave);
+    click('#firstout', () => {
+      if (OPENING[at]?.out) show(at + 1);
+    });
     click('#firstbuy', () => {
       if (!OPENING[at]?.buy) return;
       play('buy');
@@ -104,12 +133,11 @@ export const opening: Scene = {
     const u = Math.min(1, (clock.now - soared) / CLIMB);
     const n = CANDLE * (buyIn(session.campaign.day) / CANDLE) ** u;
     tag.textContent = price(n);
+    if (view.candle) view.candle.flame = u;
     // One tick for every step up, each a little higher than the last.
     for (; ticks < Math.floor(u * 24); ticks++) play('chip', ticks * 1.6);
     if (u < 1) return;
     soared = 0;
-    tag.classList.add('made');
-    play('cash');
   },
   exit() {
     removeEventListener('keydown', onKey);

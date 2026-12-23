@@ -2,7 +2,7 @@
 import type { ClientId, DealId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
-export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'office' | 'fin';
+export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'office' | 'pier' | 'film' | 'fin';
 
 /** What's outside the window today. The days themselves are in story/world.ts. */
 export interface Outlook {
@@ -22,6 +22,21 @@ export interface Sailing {
   now: { kind: 'client' | 'town' | 'office'; who: string; name: string; fate: 'good' | 'bad' | 'plain' } | null;
   was: Sailing['now'];
   since: number;
+}
+
+/** One night's film. `cutAt` is when it moved on to somebody's window. */
+export interface FilmView {
+  night: number;
+  since: number;
+  cutAt: number | null;
+  glimpse: { who: string; fate: 'good' | 'bad' } | null;
+}
+/** Alongside the ship, paying for a seat. `paid` is how much of the fare is on the crate, 0 to 1. */
+export interface Pier {
+  aboard: { face: string; name: string }[];
+  paid: number;
+  holding: boolean;
+  litAt: number;
 }
 
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
@@ -129,7 +144,16 @@ export const view = {
   /** When Oswin last fell off his chair. */
   fellAt: -9,
   /** The table at the end of the day. Everything is in chips. */
-  passage: null as boolean[] | null,
+  /** Which of the ship's three windows are lit. It lasts all week, so nothing resets it but a new story. */
+  booked: [false, false, false] as boolean[],
+  film: null as FilmView | null,
+  pier: null as Pier | null,
+  /** Your last candle: how tall the flame is, 0 to 1, and whether it's smoking. */
+  candle: null as { flame: number; smoke: boolean } | null,
+  /** Somebody running for the boats, and whether they threw you anything. Day seven only. */
+  leaver: null as { who: string; at: number; paid: boolean } | null,
+  /** When the sea came into the pit, or null. */
+  seaAt: null as number | null,
   count: {
     chips: 0,
     /** The tallest it will get, so it always fits. */
@@ -156,7 +180,11 @@ export const resetView = (): void =>
     hurt: 0,
     lamp: 1,
     party: false,
-    passage: null,
+    film: null,
+    pier: null,
+    candle: null,
+    leaver: null,
+    seaAt: null,
     sabotagedAt: -9,
     visitor: null,
     pit: [],

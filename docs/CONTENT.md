@@ -636,7 +636,7 @@ Hammer up? Follow the final paddle.
 
 - mags (morning): I’m Mags. I’ve kept this desk alive for thirty years.
 - mags (morning): You own it. Try not to touch anything.
-- oswin (morning): I’m Oswin! It’s my second week! I’ve brought my own candle!
+- oswin (morning): I’m Oswin! It’s my second week! That was my *candle*!
 - penny (morning): I am PENNY. I add things up. I have added you up.
 - mags (morning): There are people waiting. They’ll all want something. Promise what you can keep.
 - mags: It’s stopped, and it’s looking up. It’s *about* to stand. Buy, now.
@@ -700,14 +700,18 @@ Hammer up? Follow the final paddle.
 - oswin (morning): I’ve written to Mum! I said I might be late!
 - penny (morning): I have added it all up again. It was a good desk.
 - mags (morning): I’ve done the washing up. No sense in leaving it.
+- mags: That’s everybody off to the boats. Wave.
+- oswin: The sea’s coming in! It’s coming in *here*!
+- mags: When that horn goes, *everything* goes. Wins pay double.
+- oswin: That’s the *horn*! They’re all going! All of them!
 - Clients: pip, pellow, vane
 - Stalls: harbour, candle, lemon, land, miracle, lifeboat, machine, auction
 
 ## When the ship comes in
 
-- mags: That’s the last ship out. It sails on day seven.
+- mags: There she is. Five million was for the *first* seat.
 - oswin: I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!
-- mags: One seat each, if you can pay for them. He drew it before he’d seen the prices.
+- mags: One seat each, if you can pay for them. He drew it before he’d seen the other prices.
 
 - You boards — Very sensible.
 - Mags boards — Don’t be daft. …I’ll keep it in my shoe.
@@ -718,7 +722,7 @@ Hammer up? Follow the final paddle.
 - penny — Petty cash is up. It is no longer petty. £… short.
 - penny — Petty cash is up. It is no longer petty. All three aboard.
 - mags — I’ve put the good biscuits up high.
-- oswin — I’ve found the ship! It’s got a little ship on it!
+- oswin — I’ve borrowed binoculars! There’s a light out there! It *waved*!
 - penny — The sea is now level with petty cash. We can book another berth.
 - penny — The sea is now level with petty cash. £… short.
 - penny — The sea is now level with petty cash. All three aboard.
@@ -768,9 +772,9 @@ Hammer up? Follow the final paddle.
 
 **Night 3**
 
-- mags: That’s the last ship out. It sails on day seven.
+- mags: There she is. Five million was for the *first* seat.
 - oswin: I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!
-- mags: One seat each, if you can pay for them. He drew it before he’d seen the prices.
+- mags: One seat each, if you can pay for them. He drew it before he’d seen the other prices.
 
 **Night 4**
 
@@ -814,6 +818,56 @@ Hammer up? Follow the final paddle.
 - oswin: What about PENNY? She hasn’t got a coat!
 - penny: I will mind the shop. It is under water. I will mind it there.
 
+## Overnight
+
+**Night 1**
+
+- The sea came up the high street.
+- It used the crossing.
+- (friend) Mrs Pellow left a light on for you.
+- (enemy) Mrs Pellow has put your photo in the litter tray.
+
+**Night 2**
+
+- The last ship came in.
+- Everybody went down to look at it. Then at the prices.
+- (friend) Pip has named a flavour after you.
+- (enemy) Pip has been drawing you. With horns.
+
+**Night 3**
+
+- The last bus went home. So had the road.
+- Oswin got off early, and came back to work.
+- (friend) Colonel Thrupp saluted your window. Twice.
+- (enemy) Colonel Thrupp has dug a trench. It faces you.
+
+**Night 4**
+
+- It wasn’t looking at the town. It was waiting for somebody.
+- They’ve been shy about it for nine thousand years.
+- (friend) Father Crumb prayed for you. By name, and postcode.
+- (enemy) Father Crumb prayed *about* you.
+
+**Night 5**
+
+- They put the bunting up for the wedding.
+- It looked better when the street was dry.
+- (friend) Sterling Vane has a bet on you. To win.
+- (enemy) Sterling Vane has a bet on you. To drown.
+
+**Night 6**
+
+- Nobody slept. The ship tried its engines.
+- It sails tomorrow.
+- (friend) Mr Hoshino asked it to mind your roof.
+- (enemy) Mr Hoshino gave it your address.
+
+## At the ship
+
+- mags: Paid. It wants a name on it.
+- Mags, passed over: No, no. Quite right.
+- Oswin, passed over: That’s all right! I like it *here*!
+
 ## Who the ship goes past
 
 - Mrs Pellow — (kept) The guesthouse floats. Gerald has the wheel. (broken) The guesthouse has sunk. Breakfast is still at eight. (never) She has a sea view at last. She’s put the prices up.
@@ -845,8 +899,13 @@ Hammer up? Follow the final paddle.
 
 ## Opening
 
-- mags: One candle, forty pence. That’s us for the day.
+- mags: They’ve cut us off. This is the final demand. It’s *very* final.
+- oswin: There’s a ship out! It’s only five million pounds a *seat*!
+- mags: We’ve got forty pence, Oswin. And your candle.
+- penny: I have added it up. It did not take long.
 - oswin: The sea’s standing up! Does it *normally* stand up?
-- mags: Well? People will want candles. *Buy* it.
-- penny: The world is ending. We are up.
+- mags: Everybody’s going to want a candle. Put it on. *All* of it.
+- mags: Don’t touch it. Don’t *breathe* on it.
+- mags: It’s smoking! Get out! *Out!*
+- oswin: A hundred thousand pounds! We’re *back*!
 - Title: Seven days. One ship. Three of you.

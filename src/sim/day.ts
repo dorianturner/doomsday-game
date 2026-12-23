@@ -13,7 +13,7 @@
  */
 import { collect } from './press';
 import { newDesk, bankBonus, settleDesk } from './desk';
-import { DEALS, RAIL_GAP, MIRACLE_BUILD, TUNING, type StandId } from './content';
+import { DEALS, LEAVING, RAIL_GAP, MIRACLE_BUILD, TUNING, type StandId } from './content';
 import { answer, arrange, friend, gift, noticed, settleJobs, stepMissions } from './missions';
 import { rnd } from './rng';
 import { TICK, asks, begin, dark, gatherFor, live, stepHarbour, stopAndLook, tell, type Hands } from './stalls';
@@ -287,6 +287,20 @@ function advance(d: Day, s: Stand) {
   else if (s.phase === 'dark') dark(d, s, hands);
   else if (s.phase === 'dazed' && d.t - s.since >= TUNING.dazed) s.phase = 'calm';
 }
+/** Whatever today has booked for this very tick. */
+function stage(d: Day): void {
+  const now = (at: number) => Math.abs(at - d.t) < TICK / 2;
+  for (const a of d.setup.acts ?? []) {
+    if (now(a.at)) d.events.push({ type: 'act', what: a.what });
+    if (a.what !== 'leaving') continue;
+    LEAVING.who.forEach((who, i) => {
+      if (!now(a.at + i * LEAVING.gap)) return;
+      const n = friend(d, who) ? LEAVING.chips : 0;
+      d.events.push({ type: 'leaver', who, n });
+      if (n) gift(d, who, n);
+    });
+  }
+}
 export function step(d: Day) {
   if (d.phase !== 'market') return;
   const count = exposureCount(d);
@@ -315,6 +329,7 @@ export function step(d: Day) {
       d.events.push({ type: 'closed', id });
     }
   if (!enemy) stepMissions(d, exposed);
+  stage(d);
   collect(d, d.hand - before);
   if (!d.bailed && !d.hand && d.t < d.setup.seconds) {
     d.bailed = true;

@@ -19,7 +19,7 @@
 | **The bell**         | Pounds go in, five chips come out                                                                                                             | What a chip is worth today                                        |
 | **The pit**          | Three stalls on day one, eight from day six. Buy, Short or Out. More live positions multiply wins and losses                                  | Chips and promises                                                |
 | **The count**        | Where every chip came from, one stall at a time                                                                                               | Who gets a seat on the ship                                       |
-| **The office**       | One small scene between the three of them, then talk to anybody. Buy passage from night three                                                 | Who gets out                                                      |
+| **The office**       | One small scene between the three of them, then talk to anybody. Walk to the ship from night three                                                 | Who gets out                                                      |
 
 **Story mode** plays the seven days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
 
@@ -57,7 +57,7 @@ The ship goes past everybody you dealt with, one at a time. How each of them is 
 
 ### The opening
 
-You play it. An ordinary morning and one forty-pence candle, then the sea stands up and Mags tells you to buy. The candle climbs to exactly the money you start with. Then the title.
+You play it. The lights have been cut off. There's a ship out at five million pounds a seat, and you've got forty pence and a candle. The sea stands up, everybody wants a candle, and you put it all on. It climbs, it smokes, and it waits for you to get out at exactly the money you start with. The lights slam back on. Then the title.
 
 ### Outside the window
 

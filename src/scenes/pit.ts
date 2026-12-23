@@ -21,6 +21,7 @@ import {
   open,
   openStalls,
   step,
+  doubled,
   tell,
   type ClientId,
   type Command,
@@ -290,15 +291,18 @@ function refresh(): void {
     );
   const armed = $('#armed');
   const waking = hasPress(cards) && !lit(d);
-  const message = owed
-    ? 'Owe ' + owed
-    : waking
-      ? 'Win ' + (!p.buy ? '▲ Buy' : '') + (!p.buy && !p.short ? ' + ' : '') + (!p.short ? '▼ Short' : '')
-      : focus
-        ? current(focus, d)
-        : hasPress(cards)
-          ? 'Desk lit'
-          : '';
+  const message =
+    doubled(d) && !owed
+      ? 'Wins pay double'
+      : owed
+        ? 'Owe ' + owed
+        : waking
+          ? 'Win ' + (!p.buy ? '▲ Buy' : '') + (!p.buy && !p.short ? ' + ' : '') + (!p.short ? '▼ Short' : '')
+          : focus
+            ? current(focus, d)
+            : hasPress(cards)
+              ? 'Desk lit'
+              : '';
   armed.classList.toggle('waking', waking);
   if (armed.textContent !== message) {
     armed.textContent = message;
@@ -438,7 +442,7 @@ function eye(m: Moment | null, t: number): void {
   const d = session.day;
   const on = m && (m.kind === 'still' || (m.kind === 'foe' && m.who === 'hoshino'));
   view.cross = Boolean(on && m.kind === 'foe');
-  view.eyeT = on ? 0.45 + 0.55 * clamp((t - m.from) / Math.max(0.1, m.at - m.from)) : 0.45;
+  view.eyeT = on ? 0.45 + 0.55 * clamp((t - m.from) / Math.max(0.1, m.at - m.from)) : doubled(d) ? 1 : 0.45;
   if (on) view.eye = Math.max(view.eye, view.eyeT);
   $('#cells').classList.toggle('still', Boolean(on && !view.cross && t >= m.at));
   $('#cells').classList.toggle('toll', Boolean(on && view.cross && t >= m.at));
@@ -719,6 +723,23 @@ function show(e: DayEvent): void {
     }
     case 'keith':
       play('knock');
+      break;
+    case 'act':
+      if (e.what === 'sea') {
+        view.seaAt = clock.now;
+        play('tide');
+        play('unwind');
+      }
+      if (e.what === 'horn') {
+        play('horn');
+        kick(16);
+        flash(0.5);
+        view.eyeT = 1;
+      }
+      break;
+    case 'leaver':
+      view.leaver = { who: e.who, at: clock.now, paid: e.n > 0 };
+      play('run');
       break;
     case 'lull':
       play('hold');

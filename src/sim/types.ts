@@ -126,6 +126,16 @@ export interface DaySetup {
   /** Resting positions expire when a fresh performance opens. */
   fresh?: boolean;
   contracts?: Contract[];
+  /** Big things that happen at a set time, whatever you do. */
+  acts?: Act[];
+}
+/**
+ * leaving: everybody you've dealt with runs through, and friends throw you chips. sea: the pit floods. It changes nothing but the
+ * picture. horn: from here to the bell, every win pays double.
+ */
+export interface Act {
+  at: number;
+  what: 'leaving' | 'sea' | 'horn';
 }
 
 /** What a stall with a deal on it remembers about you, until the bell. */
@@ -167,6 +177,9 @@ export type DayEvent =
   | { type: 'score'; receipt: import('./press').Score }
   /** Somebody gave you chips, or took them. */
   | { type: 'gift'; who: ClientId | Power | 'mags'; n: number; id?: StandId }
+  | { type: 'act'; what: Act['what'] }
+  /** Somebody on their way to the boats, and what they threw you. */
+  | { type: 'leaver'; who: ClientId; n: number }
   | { type: 'lull' | 'bail' | 'bell' };
 
 export interface Movement {

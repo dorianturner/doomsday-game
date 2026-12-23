@@ -903,6 +903,7 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   const dt = Math.min(0.1, Math.max(0, clock.now - last));
   last = clock.now;
   bx(0, 0, o.W, o.H, K);
+  if (view.seaAt !== null) sea(t, o.W, o.H);
 
   for (const p of view.pit) if (p.box.w) stall(p, t, dt, o.look);
   watch(o.W, o.H);
@@ -915,6 +916,37 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   }
 }
 
+/** 0 to 1: how far the sea has come into the pit. It never gets in front of anything you need to see. */
+const tideIn = (): number => (view.seaAt === null ? 0 : calm ? 1 : clamp((clock.now - view.seaAt) / 7));
+/** It comes up behind the stalls. The furniture's floating off. */
+function sea(t: number, W: number, H: number): void {
+  if (calm) t = 0;
+  const u = tideIn();
+  const y = H * (1.02 - 0.62 * u * (2 - u));
+  bx(0, y, W, H - y + 2, '#16343a');
+  let top = `M0 ${y}`;
+  for (let X = 0; X < W; X += 40) top += `q20 ${-7 - 3 * Math.sin(t * 1.6 + X)} 40 0`;
+  li(top, B2, 3);
+  for (let i = 0; i < 34; i++) {
+    const X = ((i * 157 + t * 14) % (W + 60)) - 30,
+      Y = y + 14 + ((i * 71) % Math.max(20, H - y));
+    cut(X, Y, X + 14, Y - 4, X + 32, Y, 1.6, i % 3 ? '#3d6a70' : B3);
+  }
+  const bob = (X: number, i: number, draw: () => void) => {
+    x.save();
+    x.translate(X, y + 4 + Math.sin(t * 1.3 + i * 2) * 5);
+    x.rotate(Math.sin(t * 0.9 + i) * 0.16);
+    draw();
+    x.restore();
+  };
+  if (W < 900) return;
+  bob(W * 0.07 + ((t * 4) % 40), 0, () => block('M-34 14V-24H34V14ZM-34 -6H34M-10 -15H10M-10 4H10', B2, K, 3));
+  bob(W * 0.94 - ((t * 3) % 40), 1, () => {
+    block('M-26 6H26V16H-26ZM-22 6V-46H22V6', BO, K, 3);
+    li('M-20 16v18M20 16v18', B2, 4);
+  });
+}
+
 function stall(p: PitStand, t: number, dt: number, look: number): void {
   const { box } = p;
   const z = Math.min(box.w / 258, box.h / TALL);
@@ -924,7 +956,10 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   x.beginPath();
   x.rect(box.x, box.y, box.w, box.h);
   x.clip();
-  x.translate(cx, box.y + box.h - UNDER * z);
+  // Afloat, a little. The buttons don't move.
+  const wet = tideIn();
+  const float = calm ? 0 : wet * Math.sin(t * 1.5 + box.x * 0.01 + box.y * 0.02) * 3.5;
+  x.translate(cx, box.y + box.h - UNDER * z + float);
   x.scale(z, z);
   const up = -(box.h / z - UNDER);
 
@@ -977,6 +1012,13 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   li(`M${-w} -2H${w}`, p.dir ? (p.dir > 0 ? BO : R) : B2, p.dir ? 6 : 3);
 
   if (p.by) trim(p.by, w, t);
+  if (wet) {
+    const y = 74 - wet * 30;
+    bx(-half, y, half * 2, 80, '#16343a');
+    let top = `M${-half} ${y}`;
+    for (let X = -half; X < half; X += 26) top += `q13 ${-5 - 2 * Math.sin(t * 2 + X)} 26 0`;
+    li(top, B2, 2.4);
+  }
 
   const quiet = p.phase === 'calm' && !p.eyed && !p.dir && !p.cat && !p.mark;
   if (!quiet) company(p, t, half);
@@ -1015,6 +1057,23 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   }
 }
 
+/** Off to the boats, past your window, with a suitcase. A friend throws you something on the way. */
+function leaver(t: number, X: number, floor: number, w: number, room: number): void {
+  const l = view.leaver;
+  if (!l) return;
+  const u = (clock.now - l.at) / 2.6;
+  if (u < 0 || u > 1) return;
+  const k = room / 165;
+  const hop = calm ? 0 : Math.abs(Math.sin(t * 13)) * 9;
+  x.save();
+  x.translate(X + (calm ? 0.24 : u * 1.3 - 0.15) * w, floor + (6 - hop) * k);
+  x.scale(k, k);
+  drawFace(l.who, { t, mood: l.paid ? 0.9 : -0.2, swell: 1, talk: 0, look: l.paid ? 0 : 200 });
+  block('M52 6V-34H112V6Z', R, K, 3);
+  li('M70 -34q0 -14 12 -14t12 14M52 -14H112', K, 4);
+  x.restore();
+}
+
 /** Your corner: what's at the window, the stopwatch, and the chips in your hand. */
 function self(t: number, look: number): void {
   const { box, left, chips } = view.self;
@@ -1032,7 +1091,10 @@ function self(t: number, look: number): void {
   const band = Math.min(h * 0.44, w * 0.25);
   const y = Y + h - band / 2;
   const radius = band * 0.45;
-  if (!visitor(t)) eye(X + w * 0.5, Y + (h - band) / 2, Math.min(w * 0.17, (h - band) * 0.44), t, look);
+  if (!visitor(t)) {
+    eye(X + w * 0.5, Y + (h - band) / 2, Math.min(w * 0.17, (h - band) * 0.44), t, look);
+    leaver(t, X, Y + h - band, w, h - band);
+  }
   x.restore();
   fly();
   x.save();

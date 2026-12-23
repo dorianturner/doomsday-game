@@ -39,7 +39,8 @@ import { FATES, aboard, fateOf, voyage } from '../src/story/endings';
 import { WORLD } from '../src/story/world';
 import { CHIP, TICKETS, buyIn, chipWorth } from '../src/story/money';
 import { CROSS, FINE, FOND, FURIOUS, moodOf } from '../src/story/mood';
-import { OPENING } from '../src/story/opening';
+import { CANDLE, OPENING } from '../src/story/opening';
+import { FILMS, WINDOWS, overnight } from '../src/story/nights';
 import { makePage } from '../src/story/paper';
 import { visitFrom, ORDER, POWERS, ringing, headline } from '../src/story/powers';
 import { sampleDay } from '../src/story/sample';
@@ -428,7 +429,7 @@ describe('the waiting room', () => {
       expect(amounts(answer(c, (j) => j !== 1))).toEqual(expected.filter((_, j) => j !== 1));
       expect(agree(answer(c, () => false))).toEqual([]);
     }
-    expect(TICKETS).toEqual([5e6, 25e6, 60e6]);
+    expect(TICKETS).toEqual([5e6, 25e6, 62e6]);
   });
   it('remembers: keeping helps, breaking hurts, and saying no is free', () => {
     const c = { ...newCampaign(1), day: 2 };
@@ -644,6 +645,46 @@ describe('after hours', () => {
     bankDay(c, createDay(1, setupFor(c)), []);
     ring(c, proposals(c)[1]);
     expect(whoRunsGrimble(c)).toBeNull();
+  });
+});
+
+describe('the opening and the nights', () => {
+  it('sells you the dream at the real price, and hands you the real money', () => {
+    const said = OPENING.map((c) => c.line?.text).join(' ');
+    expect(TICKETS[0]).toBe(5e6);
+    expect(said).toContain('five million');
+    expect(CANDLE).toBe(0.4);
+    expect(said).toContain('forty pence');
+    expect(buyIn(1)).toBe(1e5);
+    expect(said).toContain('hundred thousand');
+    // It waits for you twice, and the candle climbs in between.
+    const i = OPENING.findIndex((c) => c.buy);
+    expect(OPENING.slice(i, i + 3).map((c) => [!!c.buy, !!c.soar, !!c.out])).toEqual([
+      [true, false, false],
+      [false, true, false],
+      [false, false, true],
+    ]);
+    expect(OPENING[i + 3].back).toBe(true);
+  });
+  it('has a film for every night but the last, and goes past everybody’s window once', () => {
+    expect(FILMS).toHaveLength(6);
+    expect(new Set(FILMS.map((f) => f.window)).size).toBe(6);
+    FILMS.forEach((f, i) => {
+      const texts = f.shots.flatMap((s) => s.text ?? []);
+      expect(texts.length).toBe(2);
+      for (const t of texts) expect(t.split(' ').length, t).toBeLessThan(14);
+      expect(Math.max(...f.shots.map((s) => s.at))).toBeLessThan(f.seconds);
+      expect(f.seconds).toBeLessThan(10);
+      // Nobody is in a film before you could have dealt with them.
+      const met = CLIENTS.find((p) => p.id === f.window)!.visits[0].day;
+      expect(met).toBeLessThanOrEqual(i + 1);
+      const c = { ...newCampaign(1), day: i + 2 };
+      expect(overnight(c).glimpse).toBeNull();
+      c.clients[f.window] = { bond: 1, last: 'kept' };
+      expect(overnight(c).glimpse!.text).toBe(WINDOWS[f.window].good);
+      c.clients[f.window] = { bond: -1, last: 'broken' };
+      expect(overnight(c).glimpse!.text).toBe(WINDOWS[f.window].bad);
+    });
   });
 });
 

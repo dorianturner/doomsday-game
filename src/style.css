@@ -1342,18 +1342,6 @@ svg.mark {
   background: #222a2e;
   clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 22px 100%);
 }
-.berth {
-  width: 88px;
-  text-align: center;
-  line-height: 1.1;
-}
-.berth b {
-  display: block;
-  font: 700 22px/1.1 var(--slab);
-}
-.berth i {
-  font-size: 17px;
-}
 .port {
   display: block;
   width: 78px;
@@ -1369,19 +1357,6 @@ svg.mark {
   display: block;
   width: 100%;
   height: 100%;
-}
-.berth:not(.has) canvas {
-  opacity: 0.35;
-}
-.berth.has .port {
-  border-color: var(--bone);
-  background: #c9951a;
-}
-.berth.can .port {
-  border-color: var(--gain);
-}
-.berth.can i {
-  color: var(--gain);
 }
 .swap {
   background: none;
@@ -1995,6 +1970,11 @@ svg.mark {
 #first .go:disabled {
   opacity: 0.35;
 }
+/* One button at a time: what you did, or what to do next. */
+#first #firstout:disabled,
+#first:has(#firstout:enabled) #firstbuy {
+  display: none;
+}
 #first .go.lit {
   animation: press-me 0.7s ease-in-out infinite alternate;
 }
@@ -2017,6 +1997,90 @@ svg.mark {
   font: 700 clamp(26px, 4.4vw, 44px)/1.1 var(--slab);
   -webkit-text-stroke: 0.14em var(--ink);
   paint-order: stroke fill;
+}
+#over.overnight {
+  padding: 0;
+  display: block;
+}
+#over.overnight #dawn {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  font-size: 18px;
+}
+#caption {
+  position: absolute;
+  inset: auto 0 0;
+  height: 17.5%;
+  padding: 0 16px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 700 clamp(25px, 3.8vw, 42px)/1.12 var(--slab);
+  text-wrap: balance;
+}
+#caption span {
+  animation: card-in 0.35s ease-out;
+}
+#pay {
+  position: relative;
+  overflow: hidden;
+  min-width: 9.5em;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#pay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f5c542;
+  transform-origin: left;
+  transform: scaleX(var(--paid, 0));
+}
+#pay span {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 0.14em var(--ink);
+  paint-order: stroke fill;
+}
+.fareline h2 {
+  font: 700 clamp(26px, 3.6vw, 40px)/1 var(--slab);
+  margin: 0;
+}
+.fareline p {
+  margin: 4px 0 0;
+}
+.naming {
+  flex-direction: row !important;
+}
+.naming h2 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 24px;
+}
+.late.naming .port {
+  margin: 0;
+  border-radius: 6px;
+  width: auto;
+  height: auto;
+  padding: 6px 14px 8px;
+  border: 2px solid var(--bone);
+  background: none;
+  color: var(--bone);
+  font: 700 24px/1 var(--slab);
+}
+.naming .port:hover,
+.naming .port:focus-visible {
+  background: var(--red);
+}
+.naming .port canvas {
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 4px;
+  opacity: 1;
 }
 #over.cine {
   place-items: end center;
@@ -2474,12 +2538,6 @@ svg.mark {
     gap: 4px;
     padding: 6px 24px;
   }
-  .berth {
-    width: 72px;
-  }
-  .berth b {
-    font-size: 18px;
-  }
   .port {
     width: 52px;
     height: 52px;
@@ -2512,9 +2570,6 @@ svg.mark {
   }
   #ship {
     padding: 4px 14px;
-  }
-  .berth {
-    width: 60px;
   }
 }
 
@@ -2610,9 +2665,7 @@ svg.mark {
   padding: clamp(8px, 2vh, 20px);
 }
 .late,
-.staff,
-.passengers,
-.voyage {
+.staff {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2648,15 +2701,6 @@ svg.mark {
   width: min(270px, 50vw);
   margin: auto;
 }
-.manifest h2,
-.manifest p {
-  margin: 0;
-  font-size: inherit;
-}
-.voyage {
-  flex-direction: column;
-  gap: 6px;
-}
 .late .go {
   font-size: clamp(17px, 2.4vw, 24px);
   padding: 10px 18px;
@@ -2665,56 +2709,13 @@ svg.mark {
   outline: 4px solid var(--bone);
   transform: translateY(-9px);
 }
-.berth.chosen canvas,
 .pier .can canvas {
   opacity: 1;
-}
-.pass-stub {
-  position: absolute;
-  pointer-events: none;
-  top: 15%;
-  left: 50%;
-  padding: 12px 24px;
-  border: 4px double var(--ink);
-  background: var(--bone);
-  color: var(--ink);
-  font-size: 16px;
-  transform: translateX(-50%) rotate(-7deg);
-  animation: issued 1.6s both;
-}
-.pass-stub strong {
-  display: block;
-  font-size: 32px;
-}
-.pass-stub i {
-  border: 3px solid var(--red);
-  color: var(--red);
-  font-size: 24px;
-  position: absolute;
-  right: -15px;
-  bottom: 8px;
-  transform: rotate(-15deg);
-}
-@keyframes issued {
-  0% {
-    transform: translate(-50%, 90%) scale(0.4);
-  }
-  20%,
-  78% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -60%) scale(0.65);
-    opacity: 0;
-  }
 }
 @media (max-width: 720px) {
   .late {
     flex-direction: column;
     gap: 10px;
-  }
-  .voyage {
-    flex-direction: row;
   }
   .late .go {
     padding: 8px 11px;
@@ -2771,44 +2772,6 @@ svg.mark {
   border-radius: 50%;
   background: var(--bone);
   box-shadow: inset 0 0 0 2px var(--red);
-}
-.fare {
-  pointer-events: none;
-  position: absolute;
-  top: 55%;
-  left: 14%;
-}
-.fare b {
-  position: absolute;
-  opacity: 0;
-  background: var(--bone);
-  width: 26px;
-  height: 12px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  box-shadow: 0 3px var(--red);
-  animation: fare 0.58s calc(0.055s * var(--n)) both;
-}
-@keyframes fare {
-  0% {
-    opacity: 1;
-  }
-  55% {
-    transform: translate(16vw, -6vh);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(33vw, 0);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fare {
-    display: none;
-  }
-  .pass-stub {
-    animation: issued 0.1s 1.6s forwards;
-  }
 }
 
 .replay {

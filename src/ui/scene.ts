@@ -33,6 +33,8 @@ import { drawPit } from './pit-scene';
 import { drawCount } from './count-scene';
 import { drawFace } from './faces';
 import { drawSailing } from './sailing';
+import { drawOvernight } from './overnight';
+import { drawPier } from './pier';
 
 const cv = $('#c') as HTMLCanvasElement,
   fc = $('#fx') as HTMLCanvasElement;
@@ -81,7 +83,7 @@ const BL: { x: number; w: number; h: number; t: number; c: number; o: number; n:
 }
 const pos = () => ({
   mags: -Math.min(390, vw * 0.335),
-  oswin: view.stage === 'count' ? Math.min(400, vw * 0.33) : Math.min(250, vw * 0.155),
+  oswin: view.stage === 'count' || view.stage === 'pier' ? Math.min(400, vw * 0.33) : Math.min(250, vw * 0.155),
   penny: Math.min(455, vw * 0.365),
 });
 /** Where whoever has come to see you is standing, from the middle, and how big they are. */
@@ -160,6 +162,10 @@ export function scene() {
     drawSailing(t, W, H, view.sailing);
     return;
   }
+  if (view.stage === 'film' && view.film) {
+    drawOvernight(t, W, H, view.film);
+    return;
+  }
   if (view.stage === 'market') {
     x.save();
     x.translate(...shake);
@@ -176,6 +182,16 @@ export function scene() {
   x.fillRect(0, 0, W, H);
   x.translate(W / 2 + shake[0], view.oy + shake[1]);
   x.scale(sc, sc);
+  if (view.stage === 'pier' && view.pier) {
+    drawPier(t, vw, view.pier);
+    people(calm ? 0 : Math.floor(t * 12) / 12);
+    x.restore();
+    if (view.flash > 0.01) {
+      fx.fillStyle = `rgba(233,224,200,${view.flash})`;
+      fx.fillRect(0, 0, W, H);
+    }
+    return;
+  }
   const h = vw / 2 + 30;
   // The sky, the town and the window don't move, so they're drawn once. The margin is for when the room shakes.
   const all = { x: -24, y: -24, w: W + 48, h: view.sh + 48 };
@@ -248,7 +264,7 @@ export function scene() {
         w = 44 - i * 1.2;
       bx(X - w / 2, sy + 3 + i * 3.6, w, 1.9, BO);
     }
-    const berths = view.passage ?? (w8.ship ? [false, false, false] : null);
+    const berths = w8.ship ? view.booked : null;
     if (berths && view.stage !== 'count') {
       x.save();
       x.translate(0, 292 + Math.sin(t * 1.45) * 1.6);
@@ -420,6 +436,7 @@ export function scene() {
     x.fillStyle = `rgba(5,4,6,${view.dark * 0.74})`;
     x.fillRect(0, 0, W, view.sh + 2);
   }
+  if (view.candle) lastCandle(t, view.candle, shake);
   if (view.stage === 'count') {
     x.save();
     x.translate(W / 2 + shake[0], view.oy + shake[1]);
@@ -467,6 +484,38 @@ function flood(t: number, h: number, deep: number): void {
       el(-12, -14, 7, 8, '#e9e0c8');
       li('M-19 -22q7 -6 14 0M20 -8v-9h-7', K, 2.4);
     });
+}
+/** All you've got left, on your desk with the lights off. The flame is the price. */
+function lastCandle(t: number, c: NonNullable<typeof view.candle>, shake: [number, number]): void {
+  if (calm) t = 0;
+  x.save();
+  x.translate(W / 2 + shake[0], view.oy + shake[1]);
+  x.scale(sc, sc);
+  const X = vw < 600 ? -74 : 34,
+    y = 500 - 74;
+  const big = 0.9 + c.flame * 4.2;
+  for (const r of [3, 2, 1]) {
+    x.globalAlpha = 0.05 + c.flame * 0.05;
+    el(X, y - 14 * big, (40 + 46 * big) * (r / 2), (40 + 46 * big) * (r / 2), '#f5c542');
+  }
+  x.globalAlpha = 1;
+  // It leans over and smokes before it goes, the same as the ones in the pit.
+  const lean = c.smoke ? Math.sin(t * 11) * 0.3 : Math.sin(t * 3) * 0.03;
+  block(`M${X - 34} 500V488H${X + 34}V500Z`, B2, K, 3);
+  block(`M${X - 13} 490V${y + 4}Q${X} ${y - 3} ${X + 13} ${y + 4}V490Z`, BO, K, 3);
+  li(`M${X - 13} ${y + 14}q-5 14 -2 26M${X} ${y}v-8`, K, 2.4);
+  x.save();
+  x.translate(X, y - 5);
+  x.rotate(lean);
+  flame(0, 0, big, t, c.flame > 0.02 ? '#f5c542' : R);
+  x.restore();
+  if (c.smoke)
+    for (let i = 0; i < 7; i++) {
+      const u = calm ? i / 7 : (t * 0.8 + i / 7) % 1;
+      x.globalAlpha = 0.8 * (1 - u);
+      el(X + Math.sin(u * 7 + i) * 22, y - 25 * big - u * 120, 8 + u * 20, 7 + u * 16, B3);
+    }
+  x.restore();
 }
 /** Oswin's moved in. He's done his washing. */
 function washing(t: number): void {
@@ -808,7 +857,7 @@ function people(t: number) {
     }
     x.restore();
   }
-  /* PENNY: a terminal in an iron shrine */ if (view.stage !== 'count') {
+  /* PENNY: a terminal in an iron shrine */ if (view.stage !== 'count' && view.stage !== 'pier') {
     const X = p.penny;
     x.save();
     x.translate(X, party ? Math.sin(t * 20) * 4 : 0);

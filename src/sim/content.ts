@@ -407,3 +407,10 @@ export function pairing(cards: Contract[], added?: Contract) {
     ([, parts]) => (!added || parts.includes(added as Offer)) && parts.every((k) => cards.includes(k)),
   )?.[0];
 }
+
+/** The last morning. Everybody runs for the boats in the order you met them, this many seconds apart, and friends throw you this. */
+export const LEAVING = {
+  who: ['pellow', 'hoshino', 'pip', 'thrupp', 'crumb', 'vane'] as const,
+  gap: 3.8,
+  chips: 2,
+};

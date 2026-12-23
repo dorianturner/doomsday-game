@@ -22,7 +22,7 @@ const water = (t: number, wide: number): void => {
     cut(X, 2 + (i % 3) * 7, X + 16, -4 + (i % 3) * 7, X + 34, 2 + (i % 3) * 7, i % 3 ? 1.6 : 3.4, BO);
   }
 };
-const sign = (words: string, X: number, y: number, w: number): void => {
+export const sign = (words: string, X: number, y: number, w: number): void => {
   bx(X - w / 2, y - 11, w, 21, BO);
   li(`M${X - w / 2} ${y - 11}h${w}v21h${-w}z`, K, 2);
   x.fillStyle = K;
@@ -213,7 +213,7 @@ function office(t: number, left: string[]): void {
   });
 }
 
-function ship(t: number, sailed: string[], smoke: boolean): void {
+export function ship(t: number, sailed: string[], smoke: boolean): void {
   block('M-96 -58L-90 -106H66L82 -58Z', BO, K, 3);
   for (let i = 0; i < 5; i++) bx(-76 + i * 29, -92, 14, 14, K);
   for (const X of [-56, 6]) {

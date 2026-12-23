@@ -55,7 +55,36 @@ const REST: Draft[] = [
   },
   { headline: 'Two gods seen holding hands', board: ring.slice(0, 8), beats: [] },
   { headline: 'Wedding today. Bring a boat', board: ring.slice(0, 8), beats: [] },
-  { headline: 'This is the last one', board: ring.slice(0, 8), beats: [] },
+  {
+    headline: 'This is the last one',
+    board: ring.slice(0, 8),
+    setup: {
+      lulls: [
+        [30, 37],
+        [80, 86],
+      ],
+      acts: [
+        { at: 2, what: 'leaving' },
+        { at: 38, what: 'sea' },
+        { at: 90, what: 'horn' },
+      ],
+    },
+    beats: [
+      { when: { time: 0.1 }, lines: [{ who: 'mags', text: 'That’s everybody off to the boats. Wave.', seconds: 5 }] },
+      {
+        when: { time: 32 },
+        lines: [{ who: 'oswin', text: 'The sea’s coming in! It’s coming in *here*!', seconds: 5 }],
+      },
+      {
+        when: { time: 81 },
+        lines: [{ who: 'mags', text: 'When that horn goes, *everything* goes. Wins pay double.', seconds: 8.8 }],
+      },
+      {
+        when: { time: 90 },
+        lines: [{ who: 'oswin', text: 'That’s the *horn*! They’re all going! All of them!', seconds: 4 }],
+      },
+    ],
+  },
 ];
 
 export const DAYS: DayScript[] = [

@@ -90,6 +90,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
     did = await press(
       '#new',
       '#firstbuy:enabled',
+      '#firstout:enabled',
       '#begin',
       '#down',
       '#hurry',
@@ -99,9 +100,10 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#fine',
       '#bell',
       '#pour',
-      '#purchase:not(:disabled)',
+      // Nothing lets go of it, so one press pays the lot.
+      '#pay',
+      '[id^=seat-]',
       ...(now === 'office' && didPier !== day ? ['#passage:enabled'] : []),
-      '.can .port:enabled',
       '#back-office',
       '#sleep',
       '#leave',

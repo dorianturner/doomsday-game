@@ -107,6 +107,9 @@ export function effect(d: Day, id: StandId, by: Power, delta: number) {
   d.events.push({ type: 'effect', id, by, delta });
 }
 
+/** The ship's horn has gone. Wins pay double until the bell, and losses don't. */
+export const doubled = (d: Day): boolean => !!d.setup.acts?.some((a) => a.what === 'horn' && d.t >= a.at);
+
 /** Use the last displayed exposure for the entire tick. Sort ties once, including
  * Blessing and attribution of losses when there isn't enough left to pay all. */
 export function post(d: Day, count: number) {
@@ -114,14 +117,17 @@ export function post(d: Day, count: number) {
   const awards = d.moves
     .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
     .map((m) => {
+      const twice = doubled(d) ? 2 : 1;
       // Compare the same signed order with its ordinary price. Carry fractions
       // independently so a bonus on a tide is counted once across all its ticks.
       const id = m.id;
       const raw = (d.ordinary[id] ?? 0) + m.base * (d.pos[id]?.dir ?? 0) * MULTIPLIERS[count];
-      const ordinary = Math.trunc(raw + Math.sign(raw) * 1e-9);
-      d.ordinary[id] = Math.abs(raw - ordinary) < 1e-9 ? 0 : raw - ordinary;
+      const whole = Math.trunc(raw + Math.sign(raw) * 1e-9);
+      d.ordinary[id] = Math.abs(raw - whole) < 1e-9 ? 0 : raw - whole;
+      const ordinary = whole > 0 ? whole * twice : whole;
       const prior = d.adjusted[id] ?? 0;
-      const n = reckon(d, m, count);
+      const paid = reckon(d, m, count);
+      const n = paid > 0 ? paid * twice : paid;
       const owner = d.setup.deals[id];
       return { ...m, n, ordinary, passed: (d.adjusted[id] ?? 0) - prior, owner };
     });
