@@ -29,12 +29,12 @@ export const VOICES: Record<string, Voice> = {
   // Staff. Mags has smoked since she was nine. Oswin has never finished a sentence at the pitch he started it. PENNY is a till.
   mags: {
     wave: 'sawtooth',
-    pitch: 165,
+    pitch: 225,
     wander: 2,
     bend: 0.82,
     long: 0.09,
     gap: 0.115,
-    mouth: 700,
+    mouth: 880,
     tight: 2,
     loud: 0.69,
     rough: 0.5,

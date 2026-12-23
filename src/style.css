@@ -1480,7 +1480,7 @@ svg.mark {
 }
 .toy .stamp {
   position: absolute;
-  top: 12px;
+  top: 44px;
   right: 12%;
 }
 .keys {
@@ -1515,8 +1515,44 @@ svg.mark {
 .key:active:not(:disabled) {
   translate: 0 3px;
 }
+.key.lit {
+  background: var(--soon);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 7px var(--soon);
+  animation: press-me 0.7s ease-in-out infinite alternate;
+}
+.key.held {
+  background: var(--soon);
+  translate: 0 3px;
+}
+.key.idle {
+  opacity: 0.45;
+}
 .key:disabled {
   opacity: 0.35;
+}
+@keyframes press-me {
+  to {
+    box-shadow:
+      0 0 0 3px var(--ink),
+      0 0 0 11px var(--soon);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .key.lit {
+    animation: none;
+  }
+}
+.agree {
+  margin: 0;
+  text-align: center;
+  font: 600 20px/1.1 var(--type);
+}
+.agree b {
+  color: var(--soon);
+  font: 700 25px/1.1 var(--slab);
 }
 .phone {
   width: 120px;
@@ -3595,5 +3631,21 @@ svg.mark {
 @media (max-width: 719px) {
   #tally #rerun b {
     font-size: 18px;
+  }
+}
+/* On its side, a phone needs the room for what they're saying. */
+@media (max-height: 480px) {
+  .toy canvas {
+    max-width: 250px;
+  }
+  .toy {
+    gap: 4px;
+  }
+  .toy .stamp {
+    top: 34px;
+  }
+  .key,
+  .keys .go {
+    min-height: 44px;
   }
 }

@@ -16,7 +16,7 @@ import { ACKNOWLEDGE, AGAIN, client, visitOn, type ClientId, type Visit } from '
 import { moodOf, shift } from '../story/mood';
 import { buyIn } from '../story/money';
 import { POWERS, ringing } from '../story/powers';
-import { TASK, detail } from '../story/terms';
+import { TASK, detail, toAgree } from '../story/terms';
 import { MORNINGS } from '../story/lines';
 import { showContracts } from './contracts';
 import { converse, stopTalking, type Said } from './converse';
@@ -61,7 +61,7 @@ export const room: Scene = {
     for (let left = Math.min(dt, 0.25); left > 0; left -= 0.05)
       shaking.tell(stepToy(shaking.toy, Math.min(left, 0.05)));
     if (!shaking) return;
-    cv.dataset.want = String(wanted(shaking.toy) ?? '');
+    showHow(cv, shaking.toy);
     if (shaking.toy.held && !shaking.toy.done && clock.now - purred > 0.27) {
       purred = clock.now;
       play('purr', shaking.toy.have * 2);
@@ -78,6 +78,21 @@ export const room: Scene = {
     $('#read').hidden = $('#deals').hidden = true;
   },
 };
+
+/** Says what to do, and lights the button that does it. */
+function showHow(cv: HTMLCanvasElement, g: Toy): void {
+  const want = String(wanted(g) ?? '');
+  cv.dataset.want = want;
+  const how = $('.agree b');
+  const text = toAgree(g);
+  if (how.textContent !== text) how.textContent = text;
+  document.querySelectorAll<HTMLElement>('.keys .key').forEach((b, n) => {
+    // Any of the Colonel's three will do, in any order.
+    b.classList.toggle('lit', want !== '' && (g.who === 'thrupp' ? !g.out[n] : want === String(n)));
+    b.classList.toggle('held', g.held);
+    b.classList.toggle('idle', want === '' && !g.held);
+  });
+}
 
 const visit = (id: ClientId): Visit => visitOn(id, session.campaign.day)!;
 const answer = (id: ClientId) => session.promises.find((p) => p.client === id);
@@ -97,7 +112,7 @@ function call(done: () => void): void {
     done();
   };
   play('ring');
-  const again = (): void => after(2.4, () => $('#lines') && (play('ring'), again()));
+  const again = (): void => after(3.4, () => $('#lines') && (play('ring'), again()));
   again();
   panel(
     `<div id="lines">${lines
@@ -208,8 +223,8 @@ function business(id: ClientId): void {
     `<div id="deal" class="shake"><div class="terms brief">
       <div class="box task"><b>${esc(TASK[id])}</b><p>${esc(detail(id, stalls))}</p></div>
       <div class="fees"><span>Paid ${chipIcon('+' + pays)}</span><span>Missed ${chipIcon('−' + costs)}</span></div>
-    </div><div class="toy"><canvas data-toy="${id}" width="460" height="144" role="img" aria-label="${esc(TASK[id])}"></canvas>
-      <div class="keys">${KEYS[id].map((k, n) => `<button class="key ${k.toLowerCase()}" id="toy-${n}">${k}</button>`).join('')}</div></div></div>`,
+    </div><div class="toy"><p class="agree" aria-live="polite">To agree: <b></b></p><canvas data-toy="${id}" width="460" height="144" role="img" aria-label="${esc(TASK[id])}"></canvas>
+      <div class="keys">${KEYS[id].map((k, n) => `<button class="key ${k.split(' ')[0].toLowerCase()}" id="toy-${n}">${k}</button>`).join('')}</div></div></div>`,
     'meeting',
   );
   speak(v.says, 0.2);
@@ -251,7 +266,8 @@ function business(id: ClientId): void {
     kick(9);
     speak(v.yes, 0.9);
     $('#deals').hidden = false;
-    $('.toy').insertAdjacentHTML('beforeend', '<i class="stamp">Noted</i>');
+    $('.toy').insertAdjacentHTML('beforeend', '<i class="stamp">Agreed</i>');
+    $('.agree').style.visibility = 'hidden';
     $('.keys').innerHTML = `<button class="go" id="next">${esc(ACKNOWLEDGE[id])}</button>`;
     // A breath, so a finger still going doesn't send them away.
     const next = $<HTMLButtonElement>('#next');

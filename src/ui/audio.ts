@@ -33,7 +33,6 @@ const cues: Record<string, [string, number, number]> = {
   short: ['chipsStack4', 0.68, 0.035],
   out: ['chipsCollide2', 0.56, 0.025],
   hover: ['tick_001', 0.12, 0],
-  chip: ['chipsStack2', 0.32, 0.009],
   whole: ['chipsStack4', 0.52, 0.035],
   ratchet: ['switch_003', 0.24, 0],
   cash: ['chipsHandle2', 0.56, 0.045],
@@ -53,6 +52,8 @@ const cues: Record<string, [string, number, number]> = {
 };
 export let duckUntil = 0;
 let hoverAt = -1;
+/** The phone, while it's going. */
+let bell: GainNode | null = null;
 export function startAudio(): void {
   if (ac) return;
   try {
@@ -137,6 +138,13 @@ export function play(name: string, a = 0, side = 0): void {
     mix.setTargetAtTime(0.14, t, 0.014);
     mix.setTargetAtTime(1, t + whistleDuration, 0.15);
     return synth(ac, priority, t, name, a);
+  }
+  // Picking up, or leaving it, stops the bell dead.
+  if (name === 'pickup' || name === 'hangup') bell?.gain.setTargetAtTime(0, ac.currentTime, 0.012);
+  if (name === 'ring') {
+    bell = ac.createGain();
+    bell.connect(out);
+    return synth(ac, bell, ac.currentTime, name, a);
   }
   if (!side) return synth(ac, out, ac.currentTime, name, a);
   // From the same side as the stall it came from.
@@ -258,6 +266,7 @@ const pitch = (step: number) => scale[Math.max(0, Math.min(scale.length - 1, Mat
  * eight stalls ask for you equally.
  */
 const MIX: Record<string, number> = {
+  ring: 1.5,
   whistle: 0.31,
   boom: 0.37,
   clunk: 0.4,
@@ -272,7 +281,6 @@ const MIX: Record<string, number> = {
   curtain: 0.76,
   hell: 0.68,
   amen: 0.77,
-  ring: 2.21,
   hold: 2.24,
   run: 2.63,
   unwind: 2.09,
@@ -380,13 +388,19 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
       for (let i = 0; i < 6; i++) noise(500 + i * 170, 0.18, 0.16, i * 0.05, 1.4);
     },
     ring: () => {
-      // Two brass bells and a hammer.
-      for (const at of [0, 0.46])
-        for (let i = 0; i < 9; i++) {
-          const f = i % 2 ? 1175 : 1397;
-          o('sine', f, f, 0.16, 0.06, at + i * 0.036);
-          o('sine', f * 2.76, f * 2.76, 0.05, 0.012, at + i * 0.036);
+      // Ring-ring. A hammer between two brass bells, twenty-five times a second, and the brass carries on after it.
+      for (const at of [0, 0.6]) {
+        for (let i = 0; i < 10; i++) {
+          const f = i % 2 ? 1046 : 1318;
+          const last = i > 7;
+          o('sine', f, f, last ? 0.75 : 0.2, 0.1, at + i * 0.04);
+          o('sine', f * 2.71, f * 2.71, last ? 0.35 : 0.09, 0.04, at + i * 0.04);
+          o('sine', f * 5.15, f * 5.15, 0.035, 0.018, at + i * 0.04);
+          noise(3400, 0.008, 0.09, at + i * 0.04);
         }
+        // The box it's sat in.
+        o('triangle', 262, 262, 0.42, 0.05, at);
+      }
     },
     tick: () => {
       o('sine', 110, 45, 0.12, 0.28);
@@ -476,7 +490,10 @@ export function synth(ac: BaseAudioContext, dst: AudioNode, t: number, n: string
     },
     /** A chip going down. `a` is how high the pile is: it climbs, so you can hear it. */
     chip: () => {
-      pluck(392 * 2 ** (a / 24), 0, 0.16, 0.19);
+      const f = 900 * 2 ** (a / 24);
+      noise(f * 3, 0.03, 0.4, 0, 6);
+      o('triangle', f, f * 0.92, 0.06, 0.16);
+      o('sine', f * 2.02, f * 2, 0.04, 0.05);
     },
     stamp: () => {
       o('sine', 165, 48, 0.2, 0.6);

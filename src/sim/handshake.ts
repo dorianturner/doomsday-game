@@ -28,7 +28,7 @@ const SIGNS: Dir[] = [1, -1];
 
 /** What's on the buttons. Hoshino's are only there to be left alone. */
 export const KEYS: Record<ClientId, string[]> = {
-  pellow: ['Stroke'],
+  pellow: ['Hold to stroke'],
   hoshino: ['Buy', 'Out', 'Short'],
   pip: ['Buy', 'Out', 'Short'],
   crumb: ['Take'],

@@ -49,7 +49,7 @@ These are base chips for a Buy. A Short reverses the sign. For a gradual move yo
 
 ### What people want
 
-Every morning client brings one demand. You shake on it by doing the job once at the desk, by hand and for nothing: stroke the cat, keep still for the eye, press what Pip holds up, take the plate, get out of three trades, let Vane land and then switch. It takes about three seconds, uses the same press as the pit, and can only be started again.
+Every morning client brings one demand. You shake on it by doing the job once at the desk, by hand and for nothing: stroke the cat, keep still for the eye, press what Pip holds up, take the plate, get out of three trades, let Vane land and then switch. It takes about three seconds, uses the same press as the pit, and can only be started again. A line says how to agree, and the button that does it is lit.
 
 They turn up in person too. While their job is on, each client stands in front of a stall: Mrs Pellow by the cat, Pip and Vane at whatever they are after. They cheer, wince, and leave when it is settled. They stand below the picture and never over it.
 
@@ -165,9 +165,9 @@ Then the lamp goes out, and the night's news lands one cutting at a time: everyt
 
 ## Sound
 
-Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Buy sounds up, Short down. The multiplier, whole chips and deals share a scale. A big win runs up to a chord. The count spreads its climb across all paying batches. The whistle takes priority. A large win dips the music briefly, and so does anybody talking in the waiting room.
+Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Buy sounds up, Short down. The multiplier, whole chips and deals share a scale. A big win runs up to a chord. The count is a dry, bright tick that climbs with every chip, with no sample under it. The owner asked for that one back. The whistle takes priority. A large win dips the music briefly, and so does anybody talking in the waiting room.
 
-Levels were set by measuring, not by ear. The ship's horn is loudest, the stalls all ask equally loudly, and nothing distorts. The phone is only ever the phone: clients ring the bell on the desk. A quiet stone room sits behind everything, so nothing stops dead.
+Levels were set by measuring, not by ear. The ship's horn is loudest, the stalls all ask equally loudly, and nothing distorts. The phone goes ring-ring and stops the moment you pick it up. It is only ever the phone: clients ring the bell on the desk. A quiet stone room sits behind everything, so nothing stops dead.
 
 ## Voices
 

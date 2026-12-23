@@ -1,5 +1,6 @@
 /** What a contract says. The same words on the paper you sign and in the list you can open at any time. */
 import { instalment, MISSIONS } from '../sim/content';
+import { LEAD, type Toy } from '../sim/handshake';
 import type { ClientId, Job } from '../sim/types';
 
 /** What to do, in one line. */
@@ -27,6 +28,24 @@ export function detail(who: ClientId, stalls: number): string {
       return '3 of 5 · He loses +3 · He wins −3';
     case 'pip':
       return `${need} of ${tries} · ${secs}s · +${extra} each`;
+  }
+}
+/** How to say yes: what to do with your hands, right now. */
+export function toAgree(g: Toy): string {
+  if (g.done) return 'Agreed';
+  switch (g.who) {
+    case 'pellow':
+      return 'Hold to stroke him';
+    case 'hoshino':
+      return 'Touch nothing until it shuts';
+    case 'pip':
+      return 'Press what he’s holding up';
+    case 'crumb':
+      return 'Take it before he turns';
+    case 'thrupp':
+      return g.t < LEAD.thrupp ? 'Wait for the whistle' : 'Press all three';
+    case 'vane':
+      return g.t < LEAD.vane ? 'Wait for his hand' : 'Switch, now';
   }
 }
 /** How far through it you are. */

@@ -36,8 +36,7 @@ let base = 0;
 let gap = 0,
   batch = 1;
 let next = 0;
-let notes = 0,
-  noteStep = 0;
+let notes = 0;
 let state: 'full' | 'pouring' | 'cashing' | 'done' = 'full';
 let crossed = false;
 
@@ -90,8 +89,6 @@ export const count: Scene = {
       next = clock.now;
       const all = rows.reduce((n, r) => n + Math.abs(r.n), 0);
       batch = Math.max(1, Math.ceil(all / 42));
-      const drops = rows.reduce((n, r) => n + (r.n > 0 ? Math.ceil(r.n / batch) : 0), 0);
-      noteStep = Math.min(2, 44 / Math.max(1, drops - 1));
       gap = clamp(4 / Math.max(1, all), 0.08, 0.2);
       $('#pour').textContent = 'Skip';
       if (!rows.length) cash();
@@ -193,7 +190,7 @@ function step(): void {
     const arrived = chips;
     after(FALL, () => state !== 'done' && land(arrived));
     // Every one is a note higher than the last.
-    play('chip', notes++ * noteStep);
+    play('chip', Math.min(44, notes++ * 1.6));
   } else {
     // A loss doesn't get a noise of its own. It just isn't there any more.
     v.air.push({ at: clock.now, len: 0.5, col: n % v.cols });
