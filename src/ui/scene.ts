@@ -32,7 +32,7 @@ import {
 import { drawPit } from './pit-scene';
 import { drawCount } from './count-scene';
 import { drawFace } from './faces';
-import { drawSailing } from './sailing';
+import { drawFarewell } from './farewell';
 import { drawOvernight } from './overnight';
 import { drawPier } from './pier';
 
@@ -112,6 +112,19 @@ export function place() {
       e.style.top = `${Math.max(e.offsetHeight + bar, 400 * sc + view.oy)}px`;
       continue;
     }
+    if (k === 'visitor' && view.stage === 'fin') {
+      // Over their heads on the wall, where there's somebody stood on either side.
+      if (view.fin?.scene === 'wall') {
+        const half = e.offsetWidth / 2 + 8;
+        e.classList.remove('beside');
+        e.style.left = `${clamp(view.mouth.x, half, W - half)}px`;
+        e.style.top = `${Math.max(bar + e.offsetHeight, view.mouth.y - 14)}px`;
+        continue;
+      }
+      e.style.left = `${clamp(view.mouth.x, 8, W - e.offsetWidth - 8)}px`;
+      e.style.top = `${Math.max(bar, view.mouth.y - e.offsetHeight + 14)}px`;
+      continue;
+    }
     if (k === 'visitor') {
       const { X, size } = SEAT();
       const at = (X + 62 * size) * sc + W / 2;
@@ -154,12 +167,17 @@ export function scene() {
     x.save();
     x.translate(W * (portrait ? 0.48 : 0.737), H * (portrait ? 0.36 : 0.71));
     x.scale(z, z);
-    cover(t);
+    cover(t, view.finished);
     x.restore();
     return;
   }
-  if (view.stage === 'fin' && view.sailing) {
-    drawSailing(t, W, H, view.sailing);
+  if (view.stage === 'fin' && view.fin) {
+    x.save();
+    x.translate(...shake);
+    bx(-40, -40, W + 80, H + 80, K);
+    drawFarewell(t, W, view.sh, view.fin);
+    x.restore();
+    if (view.sh < H) bx(0, view.sh, W, H - view.sh, K2);
     return;
   }
   if (view.stage === 'film' && view.film) {
@@ -184,7 +202,7 @@ export function scene() {
   x.scale(sc, sc);
   if (view.stage === 'pier' && view.pier) {
     drawPier(t, vw, view.pier);
-    people(calm ? 0 : Math.floor(t * 12) / 12);
+    if (!view.pier.boarding) people(calm ? 0 : Math.floor(t * 12) / 12);
     x.restore();
     if (view.flash > 0.01) {
       fx.fillStyle = `rgba(233,224,200,${view.flash})`;
@@ -264,7 +282,7 @@ export function scene() {
         w = 44 - i * 1.2;
       bx(X - w / 2, sy + 3 + i * 3.6, w, 1.9, BO);
     }
-    const berths = w8.ship ? view.booked : null;
+    const berths = w8.ship && !view.alone ? view.booked : null;
     if (berths && view.stage !== 'count') {
       x.save();
       x.translate(0, 292 + Math.sin(t * 1.45) * 1.6);
@@ -412,8 +430,9 @@ export function scene() {
       }
     }
     const beat = Math.floor(t * 12);
-    still('people', String(beat), all, shake, () => people(calm ? 0 : beat / 12), true);
+    still('people', beat + (view.alone ? 'alone' : ''), all, shake, () => people(calm ? 0 : beat / 12), true);
     if (view.visitor) visitor(t);
+    if (view.indoor > 0.01) indoors(t, h);
     if (view.stage !== 'count') {
       const r = view.stage == 'morning' || view.party ? Math.sin(t * 50) * (Math.sin(t * 4) > 0.3 ? 2 : 0) : 0;
       const px = vw < 600 ? -12 : -60;
@@ -484,6 +503,35 @@ function flood(t: number, h: number, deep: number): void {
       el(-12, -14, 7, 8, '#e9e0c8');
       li('M-19 -22q7 -6 14 0M20 -8v-9h-7', K, 2.4);
     });
+}
+/** The sea, on this side of the glass. */
+function indoors(t: number, h: number): void {
+  if (calm) t = 0;
+  const y = 500 - view.indoor * 250 + Math.sin(t * 1.1) * 3;
+  x.save();
+  x.globalAlpha = 0.72;
+  bx(-h, y, h * 2, 560 - y, '#16343a');
+  x.restore();
+  let top = `M${-h} ${y}`;
+  for (let X = -h; X < h; X += 40) top += `q20 ${-7 - 3 * Math.sin(t * 1.7 + X)} 40 0`;
+  li(top, BO, 3);
+  for (let i = 0; i < 24; i++) {
+    const X = ((i * 157 + t * 12) % (2 * h)) - h,
+      Y = y + 12 + ((i * 53) % Math.max(16, 480 - y));
+    cut(X, Y, X + 14, Y - 4, X + 32, Y, 1.6, i % 3 ? B2 : BO);
+  }
+  if (view.indoor < 1.2) return;
+  // Customers.
+  for (let i = 0; i < 6; i++) {
+    const X = ((i * 211 + t * (30 + i * 7)) % (2 * h + 80)) - h - 40,
+      Y = y + 70 + ((i * 67) % 250);
+    block(`M${X} ${Y}q22 -20 46 0l16 -11v22l-16 -11q-24 20 -46 0z`, i % 2 ? BO : B2, K, 2);
+    el(X + 10, Y - 2, 2.4, 2.4, K);
+  }
+  for (let i = 0; i < 5; i++) {
+    const u = (t * 0.3 + i / 5) % 1;
+    el(pos().penny + Math.sin(u * 9 + i) * 10, 320 - u * (320 - y), 3 + i, 3 + i, BO);
+  }
 }
 /** All you've got left, on your desk with the lights off. The flame is the price. */
 function lastCandle(t: number, c: NonNullable<typeof view.candle>, shake: [number, number]): void {
@@ -755,7 +803,7 @@ function people(t: number) {
     party = view.party,
     tk = (k: Who) => mouth(k) * 7,
     look = (X: number, d: number) => clamp(((mx || W / 2) - W / 2) / sc - X, -200, 200) / d;
-  /* Mags */ {
+  /* Mags */ if (!view.alone) {
     const X = p.mags,
       b = Math.sin(t * 1.6) * 2 - (party ? Math.abs(Math.sin(t * 9)) * 22 : 0);
     x.save();
@@ -770,7 +818,7 @@ function people(t: number) {
     magsPortrait(look(X, 60), tk('mags'), party);
     x.restore();
   }
-  /* Oswin */ {
+  /* Oswin */ if (!view.alone) {
     const X = p.oswin,
       b = Math.sin(t * 2.7 + 1) * 2 - (party ? Math.abs(Math.sin(t * 12)) * 32 : 0);
     x.save();

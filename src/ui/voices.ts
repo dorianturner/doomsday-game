@@ -180,6 +180,20 @@ export const VOICES: Record<string, Voice> = {
     rough: 0.2,
     breath: 6,
   },
+  // It's nine thousand years old, and it's very sorry to bother you.
+  thing: {
+    wave: 'sine',
+    pitch: 880,
+    wander: 2,
+    bend: 1.1,
+    long: 0.09,
+    gap: 0.15,
+    mouth: 1700,
+    tight: 2,
+    loud: 0.36,
+    warble: 6,
+    breath: 3,
+  },
   // The stalls. They only ever shout.
   harbour: {
     wave: 'sawtooth',

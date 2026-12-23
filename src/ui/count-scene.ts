@@ -3,7 +3,7 @@ import { ChipTable } from './chip-table';
 import { after, clock } from './clock';
 import { play } from './audio';
 import { $, calm, clamp } from './dom';
-import { B3, BO, K, K2, R, chip, drawOn, el, li, pa, write, x } from './ink';
+import { B3, BO, K, K2, R, bx, chip, drawOn, el, li, pa, write, x } from './ink';
 import { view } from './view';
 
 const TABLE = 452;
@@ -198,6 +198,22 @@ export function drawCount(t: number, vw: number, bar: number, oswin: number): vo
     );
   }
 
+  if (c.tide > 0.01) {
+    // It's got as far as the desk. It stops short of your money.
+    const y = 520 - c.tide * 50 + (calm ? 0 : Math.sin(t * 1.3) * 2);
+    bx(-vw, y, vw * 2, 80, '#16343a');
+    let edge = `M${-vw} ${y}`;
+    for (let X = -vw; X < vw; X += 40) edge += `q20 ${-6 - 2 * Math.sin(calm ? X : t * 1.7 + X)} 40 0`;
+    li(edge, BO, 3);
+  }
+  if (c.week) {
+    const u = calm ? 1 : clamp((t - c.week.at) / 0.22);
+    const size = (innerWidth < 600 ? 92 : 128) * (1.7 - 0.7 * u);
+    x.globalAlpha = u;
+    write('This week', 0, roof + 58, innerWidth < 600 ? 30 : 36);
+    write(c.week.text, 0, roof + 58 + size * 0.82, size, '#f5c542');
+    x.globalAlpha = 1;
+  }
   for (const a of c.air) {
     const age = clock.now - a.at;
     if (age < 0) continue;

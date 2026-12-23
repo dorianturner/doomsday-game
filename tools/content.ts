@@ -19,6 +19,7 @@ import { newCampaign } from '../src/story/campaign';
 import { DAYS } from '../src/story/days';
 import { ALL_EVENINGS, GRIMBLE, MORNINGS, SHIP, afterWork, epilogue, TICKETED } from '../src/story/lines';
 import { FATES } from '../src/story/endings';
+import { COUNTED, ITSELF, KEEPSAKES, OPEN, STAYED, WALL, splash, translated } from '../src/story/finale';
 import { OPENING, PREMISE } from '../src/story/opening';
 import { FILMS, WINDOWS } from '../src/story/nights';
 import { NAME_IT, PASSED } from '../src/story/lines';
@@ -174,7 +175,41 @@ p();
 p(`- mags: ${NAME_IT}`);
 for (const [who, line] of Object.entries(PASSED)) p(`- ${who}, passed over: ${line}`);
 p();
-p('## Who the ship goes past');
+p('## Locking up');
+p();
+for (const k of KEEPSAKES)
+  p(`- ${k.name} — ${k.who}: ${k.line} (after) ${k.after}${k.ashore ? ` (if you stayed) ${k.ashore}` : ''}`);
+p();
+p('## The thing in the bay');
+p();
+for (const bond of [2, -2]) {
+  const c = newCampaign(1);
+  c.clients.hoshino = { bond, last: null };
+  for (const t of translated(c)) p(`- (${bond > 0 ? 'friend' : 'enemy'}) ${t}`);
+}
+p(`- (itself) ${ITSELF.leaving} (if you stayed) ${ITSELF.staying}`);
+p();
+p('## On the harbour wall');
+p();
+for (const [id, w] of Object.entries(WALL))
+  p(
+    `- ${id} — (friend) ${w.good} (enemy) ${w.bad}${w.empty ? ` (empty ship) ${w.empty}` : ''}${w.under ? ` (somebody else has the town) ${w.under}` : ''}`,
+  );
+p(`- mags: ${STAYED.mags}`);
+p(`- oswin: ${STAYED.oswin} (empty ship) ${STAYED.oswinAlone}`);
+p(`- penny: ${COUNTED}`);
+p(`- penny, later: ${OPEN}`);
+p();
+p('## The last front page');
+p();
+for (let i = 0; i < 8; i++) {
+  const c = newCampaign(1);
+  c.tickets = (['You', 'Mags', 'Oswin'] as const).filter((_, k) => i & (1 << k));
+  c.took = ['kettle'];
+  p(`- (${c.tickets.join(', ') || 'nobody'}) ${splash(c)}`);
+}
+p();
+p('## What became of them');
 p();
 for (const c of CLIENTS)
   p(`- ${c.name} — (kept) ${FATES[c.id].good} (broken) ${FATES[c.id].bad} (never) ${FATES[c.id].plain}`);

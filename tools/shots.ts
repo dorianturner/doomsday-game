@@ -477,21 +477,50 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   if (!(await ev('game.session.campaign.tickets[0]==="Oswin"'))) errors.push(name + ' swap failed');
   await p.click('#back-office');
   await p.click('#sleep');
-  await pass(p, 3);
-  await expectScene('ending');
-  const passed = new Set<string>();
-  for (let i = 0; i < 40 && !(await p.$('#menu')); i++) {
-    const who = await ev<string>("game.view.sailing.now?.name ?? ''");
-    if (who && !passed.has(who)) {
-      passed.add(who);
-      await look(`ending-${passed.size}`);
-    }
-    await pass(p, 1);
-  }
-  if (passed.size !== 7) errors.push(`${name}: the ship passed ${passed.size} of them, not seven`);
   await pass(p, 1);
-  await look('ending');
+  await expectScene('pack');
+  await look('lock-up');
+  if (await p.isEnabled('#lock')) errors.push(name + ' could lock up with nothing');
+  for (const k of ['kettle', 'harold', 'cat', 'ledger']) await ev(`document.querySelector('[data-take=${k}]').click()`);
+  if (await ev('game.session.campaign.took.join() !== "kettle,harold,cat"'))
+    errors.push(name + ' did not carry exactly three things');
+  await pass(p, 2);
+  await look('lock-up-full');
+  await p.click('#lock');
+  await pass(p, 1);
+  await expectScene('pier');
+  await look('boarding');
+  await p.click('#sail');
+  await pass(p, 0.8);
+  await look('gangplank');
+  await until("game.sceneName() === 'ending'");
+  // You stayed, so it's the wall first and then the thing comes over.
+  const heard = new Set<string>();
+  for (let i = 0; i < 40 && (await scene(p)) === 'ending'; i++) {
+    await pass(p, 1.2);
+    const now = await ev<string>(
+      "((f) => (f ? [f.scene, f.row[f.at] ?? (f.itself ? 'itself' : f.wave ? 'waving' : f.arm ? 'moving' : 'quiet')].join('-') : ''))(game.view.fin)",
+    );
+    if (now && !heard.has(now)) {
+      heard.add(now);
+      await look(`ending-${now}`);
+    }
+    if (await p.$('#more')) await p.click('#more');
+  }
+  const turned = [...heard].filter((k) => /^wall-(?!quiet|waving)/.test(k)).length;
+  if (turned !== 7) errors.push(`${name}: ${turned} people turned round on the wall, not seven`);
+  for (const k of ['thing-itself', 'thing-moving', 'wall-waving'])
+    if (!heard.has(k)) errors.push(`${name}: never saw ${k}`);
+  await expectScene('edition');
+  await pass(p, 1);
+  await look('last-edition');
   await p.click('#menu');
+  await pass(p, 3.6);
+  await expectScene('shop');
+  await look('we-are-open');
+  await until("game.sceneName() === 'menu'");
+  await pass(p, 1);
+  await look('menu-after');
   await expectScene('menu');
   await p.close();
 }

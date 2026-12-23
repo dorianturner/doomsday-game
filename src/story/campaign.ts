@@ -2,6 +2,7 @@
  * What carries over from one day to the next: money, friendships, deals, tickets, and whatever you agreed to last night.
  * Pure rules, plain JSON, no screens. The pit's rules (sim/) know nothing about this. This knows about them.
  */
+import type { Keepsake } from './finale';
 import {
   CONTRACTS,
   CONTRACT_IDS,
@@ -24,7 +25,7 @@ import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { BEST, FINE, WORST, shift, type Mood } from './mood';
 import { ORDER, POWERS, isAllowed, ringing } from './powers';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -83,6 +84,8 @@ export interface Campaign {
   /** The stalls you've been shown the card for. */
   seen: StandId[];
   tickets: Name[];
+  /** What you saved from the office on the last night. */
+  took: Keepsake[];
   /** What was done last night, until the paper has been printed. */
   last: { by: Power } | null;
   news: Story[];
@@ -113,6 +116,7 @@ export const newCampaign = (seed: number): Campaign => ({
   with: null,
   evenings: everyone(ORDER, () => 0),
   tickets: [],
+  took: [],
   last: null,
   news: [],
   history: [],
@@ -135,8 +139,10 @@ function convert(saved: unknown): Campaign | null {
   if (c.version === SAVE_VERSION) return c;
   // Old fixed-term agreements run to their printed expiry.
   c.contracts ??= [];
+  c.took ??= [];
   // Yesterday's news had no sizes. It still prints, takings first.
-  if (c.version === 12 || c.version === 11 || c.version === 10) return { ...c, version: SAVE_VERSION };
+  if (c.version === 13 || c.version === 12 || c.version === 11 || c.version === 10)
+    return { ...c, version: SAVE_VERSION };
   if (c.version === 9) return { ...c, version: SAVE_VERSION, atOffice: false };
   const fresh = newCampaign(c.seed ?? 1);
   if (c.version === 8 || c.version === 7) return { ...c, version: SAVE_VERSION, atOffice: false, seen: [] };

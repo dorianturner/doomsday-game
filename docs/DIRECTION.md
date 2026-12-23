@@ -53,7 +53,18 @@ Pip has Lemonade, and nobody to answer to.
 
 ### The endings
 
-The ship goes past everybody you dealt with, one at a time. How each of them is doing depends on whether you looked after them, let them down or never got involved. Then the town, run by whichever leader you picked up the phone to most (a tie is nobody, and if you never answered it's Pip). Last is your own office, with PENNY and whoever wasn't booked waving from the roof. It stays funny. Nobody is mourned.
+**Built.** Bell to menu in about two and a half minutes, at your own speed.
+
+1. **The last count.** The sea comes up the desk while the chips land. It ends on one number: what the week made.
+2. **Locking up.** Eight things, and you can carry three. Somebody has a word about each. No clock.
+3. **Boarding.** Last chance to pay for a seat. Whoever has one walks up and their porthole lights. Whoever hasn't has the bags.
+4. **The thing in the bay.** It leans down, makes a very long noise, and Mr Hoshino translates. It would like to know if it was something it did. If you stay behind, it comes to the wall instead.
+5. **The wall.** Everybody who stayed, in a row, looking at the bay. Each turns round and says one thing, by how you left them. PENNY is always last. It waves, and they wave back.
+6. **The last front page.** The headline, the money, who sailed, what became of your three things, who runs the town (whichever leader you picked up the phone to most), and how each client is doing.
+7. **We are open.** The office is under water. The phone rings. PENNY answers it.
+8. **The menu remembers.** The ship has gone, whoever stayed is still on the wall, and your best week is written down.
+
+It stays funny. Nobody is mourned. There's no last trade, no scene about being a seat short, and no credits yet.
 
 ### The opening
 

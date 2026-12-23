@@ -1,4 +1,4 @@
-/** The last ship passes everybody you dealt with. What each of them is doing out there depends on how you left things. */
+/** What became of everybody you dealt with, for the last front page. It depends on how you left things. */
 import { hasTicket, whoRunsGrimble, type Campaign } from './campaign';
 import { CLIENTS, type ClientId } from './clients';
 import { GRIMBLE } from './lines';
@@ -44,36 +44,4 @@ export const fateOf = (c: Campaign, id: ClientId): Fate => {
   // If it all came out even, they go by the last thing you did.
   const sum = bond || (last === 'kept' ? 1 : last === 'broken' ? -1 : 0);
   return sum > 0 ? 'good' : sum < 0 ? 'bad' : 'plain';
-};
-
-export interface Passing {
-  kind: 'client' | 'town' | 'office';
-  /** Whose picture it is. */
-  who: string;
-  fate: Fate;
-  name: string;
-  text: string;
-}
-/** Everybody the ship goes past, in the order you met them, then the town. */
-export function voyage(c: Campaign): Passing[] {
-  const met = CLIENTS.map((p) => ({ ...p, first: p.visits[0].day }))
-    .sort((a, b) => a.first - b.first)
-    .map(({ id, name }): Passing => {
-      const fate = fateOf(c, id);
-      return { kind: 'client', who: id, fate, name, text: FATES[id][fate] };
-    });
-  const boss: Owner | 'nobody' = whoRunsGrimble(c) ?? 'nobody';
-  return [...met, { kind: 'town', who: boss, fate: 'plain', name: GRIMBLE[boss].title, text: GRIMBLE[boss].text }];
-}
-/** Faces for the ship, and for the office roof. PENNY always minds the shop. */
-export const aboard = (c: Campaign) => {
-  const all = [
-    ['You', 'you'],
-    ['Mags', 'mags'],
-    ['Oswin', 'oswin'],
-  ] as const;
-  return {
-    sailed: all.filter(([n]) => hasTicket(c, n)).map(([, face]) => face as string),
-    left: all.filter(([n]) => !hasTicket(c, n)).map(([, face]) => face as string),
-  };
 };

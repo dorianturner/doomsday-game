@@ -14,14 +14,22 @@ export interface Outlook {
   lodger?: boolean;
   packed?: boolean;
 }
-/** Somebody the ship is going past, and everybody who's on it. */
-export interface Sailing {
-  sailed: string[];
-  left: string[];
-  /** Who's alongside now, who's just gone by, and when they swapped. */
-  now: { kind: 'client' | 'town' | 'office'; who: string; name: string; fate: 'good' | 'bad' | 'plain' } | null;
-  was: Sailing['now'];
+/** The end. `row` is everybody on the wall, `at` is who's turned round, and `near` is whoever the thing is talking to. */
+export interface Farewell {
+  scene: 'thing' | 'wall';
   since: number;
+  near: string[];
+  row: string[];
+  /** How many are on the ship. */
+  aboard: number;
+  at: number | null;
+  was: number | null;
+  turned: number;
+  /** When it lifted its arm out of the way. */
+  arm: number | null;
+  /** It's speaking for itself. */
+  itself: boolean;
+  wave: number | null;
 }
 
 /** One night's film. `cutAt` is when it moved on to somebody's window. */
@@ -37,6 +45,8 @@ export interface Pier {
   paid: number;
   holding: boolean;
   litAt: number;
+  /** When they started up the gangplank, and who's staying. */
+  boarding: { since: number; left: string[] } | null;
 }
 
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
@@ -108,7 +118,15 @@ export const view = {
   veil: 0,
   veilT: 0,
   world: { god: 0.24, flood: 0 } as Outlook,
-  sailing: null as Sailing | null,
+  fin: null as Farewell | null,
+  /** Where a voice is coming from while `fin` is up, in pixels. */
+  mouth: { x: 0, y: 0 },
+  /** How far up the office the sea has got. 0 is dry, and past 1 it's over PENNY. */
+  indoor: 0,
+  /** Everybody's gone but PENNY. */
+  alone: false,
+  /** Who was on the wall when the last story ended, or null if there hasn't been one. */
+  finished: null as string[] | null,
   hurt: 0,
   lamp: 1,
   shake: 0,
@@ -166,6 +184,9 @@ export const view = {
     /** Includes chips still falling from the top of the desk. */
     released: 0,
     air: [] as { at: number; len: number; col: number }[],
+    /** The last count. How far up the desk the sea is, and what the whole week came to, once you know. */
+    tide: 0,
+    week: null as { text: string; at: number } | null,
     /** Money on the table, in pounds, as it climbs. */
     pounds: '',
   },
@@ -174,7 +195,9 @@ export const view = {
 export const resetView = (): void =>
   void Object.assign(view, {
     godT: view.world.god,
-    sailing: null,
+    fin: null,
+    indoor: 0,
+    alone: false,
     darkT: 0,
     veilT: 0,
     hurt: 0,

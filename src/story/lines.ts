@@ -93,7 +93,7 @@ export function epilogue(a: Aboard): { title: string; text: string } {
       title: 'You stayed',
       text: 'You told them not to look back. They’re looking back. Oswin’s walked into the funnel.',
     };
-  if (a.mags) return { title: 'You sent Mags', text: 'She left you the kettle, and a list. You’re already behind.' };
+  if (a.mags) return { title: 'You sent Mags', text: 'She left you a list. You’re already behind.' };
   if (a.oswin) return { title: 'You sent Oswin', text: 'He’s still saying goodbye. The ship left an hour ago.' };
   return { title: 'Nobody left', text: 'The thing in the bay waves. All three of you wave back.' };
 }

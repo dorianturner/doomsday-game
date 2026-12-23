@@ -18,24 +18,25 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 
 ## Commands
 
-| Command            | When                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| `npm run dev`      | Play it at http://localhost:5173                                                                        |
-| `npm run check`    | Types and tests. Before every commit.                                                                   |
-| `npm run bots`     | After changing any rule or number. Put the table in the pull request.                                   |
-| `npm run pace`     | After changing how stalls warn you, or how many do at once.                                             |
-| `npm run campaign` | After changing story prices or the money between days.                                                  |
-| `npm run story`    | After changing the story or any screen. Run `npm run build` first. It clicks through all seven days.    |
-| `npm run shots`    | After changing anything visible. Then open the pictures. First time: `npx playwright install chromium`. |
-| `npm run content`  | After changing any words. It rewrites `docs/CONTENT.md`.                                                |
-| `npm run format`   | Before committing.                                                                                      |
+| Command            | When                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`      | Play it at http://localhost:5173                                                                            |
+| `npm run check`    | Types and tests. Before every commit.                                                                       |
+| `npm run bots`     | After changing any rule or number. Put the table in the pull request.                                       |
+| `npm run pace`     | After changing how stalls warn you, or how many do at once.                                                 |
+| `npm run campaign` | After changing story prices or the money between days.                                                      |
+| `npm run story`    | After changing the story or any screen. Run `npm run build` first. It clicks through all seven days.        |
+| `npm run shots`    | After changing anything visible. Then open the pictures. First time: `npx playwright install chromium`.     |
+| `npm run reel`     | To watch every scene without playing it. Films them, then open `reel/index.html`. `-- night` films one set. |
+| `npm run content`  | After changing any words. It rewrites `docs/CONTENT.md`.                                                    |
+| `npm run format`   | Before committing.                                                                                          |
 
 ## Rules that are not up for debate
 
 - `src/sim` and `src/story` are pure: no DOM, no timers, no `Math.random`, no `Date`. Use `rnd(day)` for chance.
 - Players change a day only through `apply()`. Screens learn what happened only from `day.events`.
 - Timed moments use `after()` from `ui/clock.ts`, never `setTimeout`.
-- New content is data: `sim/content.ts`, `story/clients.ts`, `story/money.ts`, `story/powers.ts`, `story/days.ts`, `story/paper.ts`, `story/tutorial.ts`, `story/opening.ts`. If content needs an `if` about one day or one stand inside the rules, add an option to `DaySetup` or `StandDef` instead. How one stall behaves lives in `sim/stalls.ts`, what people want from you while you trade in `sim/missions.ts`, and what a deal does is a line in `DEALS` plus the code in `sim/day.ts` that makes that line true.
+- New content is data: `sim/content.ts`, `story/clients.ts`, `story/money.ts`, `story/powers.ts`, `story/days.ts`, `story/paper.ts`, `story/tutorial.ts`, `story/opening.ts`, `story/finale.ts`. If content needs an `if` about one day or one stand inside the rules, add an option to `DaySetup` or `StandDef` instead. How one stall behaves lives in `sim/stalls.ts`, what people want from you while you trade in `sim/missions.ts`, and what a deal does is a line in `DEALS` plus the code in `sim/day.ts` that makes that line true.
 - **Never add an id to `story/approved.ts`.** Only the owner approves content. If you change the words of something approved, take it off the list and say so.
 - Anything the picture tells you about a stall is true, and comes from its own state in `sim/stalls.ts`. There are no pounds, pence or percentages in the pit. **Nothing at a stall changes without about two and a half seconds of warning** (`TUNING.warn`), and a test watches every stall to make sure.
 - **Getting in and out always works, at once.** One press buys, shorts or cashes out. Nothing may block it, delay it or hide it. A mission can fail because you did it, and that's all.

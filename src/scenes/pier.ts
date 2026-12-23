@@ -5,17 +5,22 @@ import { after, clock } from '../ui/clock';
 import { play } from '../ui/audio';
 import { hushAll, say } from '../ui/talk';
 import { flash, kick, resetView, view } from '../ui/view';
+import { BOARDING } from '../ui/pier';
 import { go, type Scene } from '../app/flow';
 import { keep, lights, session } from '../app/session';
 import { NAMES, buyTicket, hasTicket, isLastDay, nextTicket, rename, type Name } from '../story/campaign';
 import { NAME_IT, PASSED, RENAMED, TICKETED } from '../story/lines';
 import { office } from './office';
+import { ending } from './ending';
+import { ARMFUL } from '../story/finale';
 
 /** Seconds to hand over a fare. Letting go gives it back faster than that. */
 const HOLD = 1.9;
 /** What's owed on the seat you're holding for, or null if you're not paying for one. */
 let price: number | null = null;
 let clinks = 0;
+/** Seconds each of them takes to get aboard. The picture keeps the same time. */
+const STEP = BOARDING;
 
 const face = (n: Name): string => n.toLowerCase();
 const free = (): Name[] => NAMES.filter((n) => !hasTicket(session.campaign, n));
@@ -47,7 +52,7 @@ function quay(): void {
   const nth = ['First', 'Second', 'Last'][c.tickets.length];
   price = can ? next : null;
   clinks = 0;
-  view.pier = { aboard: aboard(), paid: 0, holding: false, litAt: view.pier?.litAt ?? -9 };
+  view.pier = { aboard: aboard(), paid: 0, holding: false, litAt: view.pier?.litAt ?? -9, boarding: null };
   view.party = next === null;
   // On the last night a name can be crossed out, and another written in.
   const swaps = isLastDay(c) && free().length ? c.tickets : [];
@@ -56,10 +61,11 @@ function quay(): void {
      <p>${next === null ? 'Three seats. Three of you.' : can ? `You’ve got ${money(c.bank)}` : `You’re ${money(next - c.bank)} short`}</p></div>
      ${can ? `<button class="go" id="pay"><span id="due">Hold to pay</span></button>` : ''}
      ${swaps.map((n) => `<button class="swap" data-cross="${n}">Cross out ${n}</button>`).join('')}
-     <button class="go q" id="back-office">Back to office</button></section>`,
+     ${leaving() ? `<button class="go ${can ? 'q' : ''}" id="sail">${c.tickets.length ? 'Cast off' : 'Wave it off'}</button>` : '<button class="go q" id="back-office">Back to office</button>'}</section>`,
     'late-panel',
   );
-  click('#back-office', () => go(office));
+  if (leaving()) click('#sail', board);
+  else click('#back-office', () => go(office));
   document
     .querySelectorAll<HTMLElement>('[data-cross]')
     .forEach((b) => (b.onclick = () => cross(b.dataset.cross as Name)));
@@ -71,6 +77,35 @@ function quay(): void {
     hold(true);
   };
   pay.oncontextmenu = (e) => e.preventDefault();
+}
+
+/** You've locked up, so there's no office to go back to. */
+const leaving = (): boolean => isLastDay(session.campaign) && session.campaign.took.length === ARMFUL;
+/** Up the gangplank, one at a time. Whoever hasn't got a seat has got the bags. */
+function board(): void {
+  const c = session.campaign;
+  price = null;
+  hushAll();
+  panel('');
+  showTopBar(false);
+  view.party = false;
+  const left = free().map(face);
+  view.pier = {
+    ...view.pier!,
+    aboard: aboard(),
+    paid: 0,
+    holding: false,
+    litAt: -9,
+    boarding: { since: clock.now, left },
+  };
+  c.tickets.forEach((_, i) => {
+    after(i * STEP + 0.2, () => play('run'));
+    after((i + 1) * STEP, () => (play('ding'), kick(3)));
+  });
+  const all = c.tickets.length * STEP;
+  after(all + 0.6, () => (play('horn'), kick(14)));
+  after(all + 2.6, () => (view.veilT = 1));
+  after(all + 3.2, () => go(ending));
 }
 
 /** It's paid for. It isn't anybody's yet. */

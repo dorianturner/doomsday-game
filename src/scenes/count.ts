@@ -13,7 +13,8 @@ import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, session } from '../app/session';
 import { stand, type ClientId, type Power } from '../sim/content';
-import { bankDay, nextTicket } from '../story/campaign';
+import { bankDay, isLastDay, nextTicket } from '../story/campaign';
+import { madeInAll } from '../story/finale';
 import { office } from './office';
 import { client } from '../story/clients';
 import { POWERS } from '../story/powers';
@@ -53,6 +54,8 @@ export const count: Scene = {
     resetView();
     view.stage = 'count';
     playWithChips(true);
+    view.count.tide = 0;
+    view.count.week = null;
     view.god = view.godT = 0.42;
     view.dark = view.darkT = 0.72;
     overlay('');
@@ -96,10 +99,11 @@ export const count: Scene = {
     });
     $('#pour').focus({ preventScroll: true });
   },
-  update() {
+  update(dt) {
     const v = view.count;
     v.air = v.air.filter((a) => clock.now < a.at + a.len);
     while (state === 'pouring' && clock.now >= next) step();
+    if (isLastDay(session.campaign) && v.tide < 1) v.tide = Math.min(1, v.tide + dt / 7);
   },
   exit() {
     playWithChips(false);
@@ -308,6 +312,14 @@ function settle(ledger = ''): void {
   const v = view.count;
   v.chips = c.bank / worth();
   v.released = v.chips;
+  // It all comes down to one number.
+  if (isLastDay(c) && !v.week)
+    after(ledger ? 0.7 : 0.1, () => {
+      if (view.stage !== 'count') return;
+      v.week = { text: money(madeInAll(c)), at: clock.now };
+      play('jackpot');
+      kick(18);
+    });
   if (!crossed && v.line && v.chips >= v.line && session.campaign.bank >= v.line * worth()) cross();
   const best = ledger ? d.calls.best : null;
   const chain = ledger ? d.desk.press.best : null;

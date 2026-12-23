@@ -8,7 +8,7 @@ import { isLastDay, leave, nextDay, nextTicket, onSale } from '../story/campaign
 import { afterWork, evening } from '../story/lines';
 import { night } from './night';
 import { pier } from './pier';
-import { ending } from './ending';
+import { pack } from './pack';
 import { converse, stopTalking } from './converse';
 
 const crew = ['mags', 'oswin', 'penny'] as const;
@@ -18,6 +18,7 @@ export const office: Scene = {
     const c = session.campaign;
     const first = !c.atOffice;
     c.atOffice = true;
+    c.took = [];
     leave(c);
     keep();
     resetView();
@@ -57,7 +58,7 @@ function home() {
   panel(
     `<section class="late"><div class="staff">${crew.map((w) => `<button id="talk-${w}"><canvas data-who="${w === 'penny' ? 'machine' : w}" data-mood="${c.tickets.length === 3 ? 0.8 : isLastDay(c) ? -0.6 : 0.1}"></canvas>${w === 'penny' ? 'PENNY' : w === 'mags' ? 'Mags' : 'Oswin'}</button>`).join('')}</div>
  <button id="passage" ${onSale(c) ? '' : 'disabled'}>${liner()}<strong>${!onSale(c) ? 'Tickets from night three' : price === null ? 'All aboard' : c.bank >= price ? 'To the ship · ' + money(price) : 'View passage · ' + money(price)}</strong></button>
- <button class="go q" id="sleep">${isLastDay(c) ? 'Sail at dawn' : 'End night'}</button></section>`,
+ <button class="go q" id="sleep">${isLastDay(c) ? 'Lock up' : 'End night'}</button></section>`,
     'late-panel',
   );
   for (const who of crew)
@@ -77,7 +78,8 @@ function home() {
     }
   };
   click('#sleep', () => {
-    if (price !== null && onSale(c) && c.bank >= price) {
+    // On the last night you pass the ship on the way out.
+    if (!isLastDay(c) && price !== null && onSale(c) && c.bank >= price) {
       stopTalking();
       hushAll();
       panel(
@@ -92,7 +94,7 @@ function home() {
 
 function finish() {
   const c = session.campaign;
-  if (isLastDay(c)) return go(ending);
+  if (isLastDay(c)) return go(pack);
   if (nextDay(c)) {
     keep();
     openDay(c);

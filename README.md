@@ -26,6 +26,7 @@ The first run installs what the game needs. If your Node is too old, it says so 
 | `npm run pace`         | How often the pit wants a decision from you, day by day.                                                                            |
 | `npm run campaign`     | Robots play the whole week. Run after changing prices in the story.                                                                 |
 | `npm run shots`        | Plays every screen, saves pictures to `shots/`, fails on errors. First time: `npx playwright install chromium`.                     |
+| `npm run reel`         | Films every scene, for watching without playing. Then open `reel/index.html`. No sound.                                             |
 | `npm run content`      | Writes every line in the game to `docs/CONTENT.md`, with what the owner has approved.                                               |
 | `npm run build`        | Website build in `dist/`.                                                                                                           |
 | `npm run build:single` | The whole game as one HTML file in `dist-single/`.                                                                                  |

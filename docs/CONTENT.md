@@ -868,7 +868,53 @@ Hammer up? Follow the final paddle.
 - Mags, passed over: No, no. Quite right.
 - Oswin, passed over: That’s all right! I like it *here*!
 
-## Who the ship goes past
+## Locking up
+
+- Kettle — mags: Good. The ship’s only got the one. (after) Has been made an officer. (if you stayed) Has been made harbourmaster.
+- Pillow — oswin: It came with the desk! (after) Still not being mentioned.
+- Ledger — penny: Page nine. That is my favourite. (after) Balances, apart from you.
+- Biscuits — oswin: I’ll guard them with my *life*! (after) Did not survive the night.
+- Harold — mags: He never did like boats. (after) Has the best view in the bay.
+- A cat — penny: It was not on the list. It is now. (after) Has a cabin. You have half of one. (if you stayed) Has your chair. You have the wall.
+- Typewriter — oswin: It’s *heavier* than it looks! (after) Is the anchor now. (if you stayed) Is holding the door shut.
+- Candle — mags: We’ve been here before. (after) Worth forty pence again.
+
+## The thing in the bay
+
+- (friend) He says hello.
+- (friend) He says he’s watched you all week, through the window. He thought you’d *wave*.
+- (friend) He says you’re the only one who ever kept still for him.
+- (friend) He’d like to know if it was something he did.
+- (enemy) He says hello.
+- (enemy) He says he’s watched you all week, through the window. He thought you’d *wave*.
+- (enemy) He says he remembers you. He’s *asked* me not to say how.
+- (enemy) He’d like to know if it was something he did.
+- (itself) Safe trip. (if you stayed) Neighbours, then.
+
+## On the harbour wall
+
+- pellow — (friend) I’ve kept your room. It’s a boat now. (enemy) I’ve let your room. To the sea.
+- pip — (friend) I’m in charge of the town now. Bedtime’s at seven. (enemy) I’m telling *everyone*. (somebody else has the town) I’ve made an offer for the town. In *crayon*.
+- crumb — (friend) I said a prayer. I kept the change. (enemy) I’d pray for them. But there’s a queue. (empty ship) I blessed the ship. It’s the only one that got away.
+- thrupp — (friend) Finest retreat I ever saw. (enemy) Deserters. *Well* organised, mind. (empty ship) Nobody aboard. Best-kept ship I ever saw.
+- vane — (friend) I had money on them. Don’t tell anybody. (enemy) I’d have sunk it by now. (empty ship) I had money on nobody going. It’s my first win.
+- mags: Somebody had to do the washing up.
+- oswin: They’re waving! Are they waving? I’m *waving*! (empty ship) There’s nobody on it! I’m waving *anyway*!
+- penny: I have counted who is left. It is a good number. I will count again tomorrow.
+- penny, later: Grimble and Co. We are open.
+
+## The last front page
+
+- (nobody) Local trader stays in. Sea comes round
+- (You) Local trader leaves alone, with kettle
+- (Mags) Local trader sends staff to sea
+- (You, Mags) Local trader saves kettle
+- (Oswin) Local trader sends staff to sea
+- (You, Oswin) Local trader saves kettle
+- (Mags, Oswin) Local trader sends staff to sea
+- (You, Mags, Oswin) Local trader saves kettle
+
+## What became of them
 
 - Mrs Pellow — (kept) The guesthouse floats. Gerald has the wheel. (broken) The guesthouse has sunk. Breakfast is still at eight. (never) She has a sea view at last. She’s put the prices up.
 - Mr Hoshino — (kept) He’s been promoted. He can go home, once it drifts past. (broken) He’s been moved. He’s liaison to a much smaller thing. (never) He’s still in the meeting. It’s still Tuesday.
@@ -881,7 +927,7 @@ Hammer up? Follow the final paddle.
 
 - **Nobody left.** The thing in the bay waves. All three of you wave back.
 - **You got out.** Oswin waves from the window, then the roof, then a passing wardrobe.
-- **You sent Mags.** She left you the kettle, and a list. You’re already behind.
+- **You sent Mags.** She left you a list. You’re already behind.
 - **You left Oswin.** He’s waving with both arms. He’s fallen off the roof. He’s waving from the canopy.
 - **You sent Oswin.** He’s still saying goodbye. The ship left an hour ago.
 - **You left Mags.** She said, “Good call.” She’s started charging the sea rent.

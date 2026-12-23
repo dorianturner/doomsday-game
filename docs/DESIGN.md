@@ -136,7 +136,7 @@ Straight from the count. Talk to Mags, Oswin and PENNY before ending the night. 
 
 ## The money
 
-A chip is worth £20k, £26k, £32k, £37k, £41k, £44k and £47k over seven days. The buy-in stays at five. The three tickets cost £5m, £25m and £62m, a total of £92m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
+A chip is worth £20k, £26k, £32k, £37k, £41k, £44k and £47k over seven days. The buy-in stays at five. The three tickets cost £5m, £25m and £60m, a total of £90m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
 
 ## Talking to people
 
