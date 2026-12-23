@@ -61,5 +61,5 @@ export const INTRO: Record<import('../sim/content').StandId, string> = {
   lifeboat: 'Count the seats.',
   land: 'Nearest signal first.',
   auction: 'Wait for the hammer.',
-  machine: 'Mind the upside-down ones.',
+  machine: 'Win there, win here.',
 };

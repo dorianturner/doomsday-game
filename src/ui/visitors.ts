@@ -382,7 +382,8 @@ export function plate(t: number, turn: number, count: number, age = -1) {
   x.scale(0.53, 0.53);
   drawFace('bishop', { t, swell: 1, look: 110 - 230 * turn, talk: 0, mood: age >= 0 ? -1 : 0.4 - turn });
   x.restore();
-  collection(count);
+  // One on the pile for every three in it. The number says the rest.
+  collection(Math.ceil(count / 3));
   write(age >= 0 ? 'CAUGHT' : '+' + count, 0, -13, 42, turn ? SOON : BO, K);
   if (turn) write('!', 70, -24, 44, LOSS, K);
 }

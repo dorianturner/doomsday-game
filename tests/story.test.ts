@@ -116,7 +116,7 @@ describe('the seven days', () => {
           {
             client: id,
             kind: MISSIONS[id].kind,
-            pays: [12, 20, 30, 40, 40, 50, 50][v.day - 1],
+            pays: [25, 40, 60, 80, 80, 100, 100][v.day - 1],
             costs: [5, 10, 20, 25, 25, 35, 35][v.day - 1],
           },
         ]);
@@ -410,13 +410,13 @@ describe('the waiting room', () => {
   });
   it('charges each demand at its printed daily rate in either order', () => {
     const prices = [
-      [12, 5],
-      [20, 10],
-      [30, 20],
-      [40, 25],
-      [40, 25],
-      [50, 35],
-      [50, 35],
+      [25, 5],
+      [40, 10],
+      [60, 20],
+      [80, 25],
+      [80, 25],
+      [100, 35],
+      [100, 35],
     ];
     for (const [i, price] of prices.entries()) {
       const c = { ...newCampaign(1), day: i + 1 };

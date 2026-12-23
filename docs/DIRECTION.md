@@ -119,7 +119,7 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 ## The shared pot (Built)
 
 - All of today's stalls are available immediately, including on a phone. Each held position with a visible move counts once. The multiplier rises from ×1 to ×10. A wrong position counts too.
-- Grimble Rail keeps the save id `land`. Two tracks show the train order. Barry promises doves and produces too many or too few. Harbour looks up and down in turn. Each tide pays gradually. The Machine copies an opening move, sometimes upside down. At Auctions, read the final paddle.
+- Grimble Rail keeps the save id `land`. Two tracks show the train order. Barry promises doves and produces too many or too few. Harbour looks up and down in turn. Each tide pays gradually. The Machine shows which stall it's copying, and whatever wins there wins here. At Auctions, read the final paddle.
 - Each stall pays and closes when its own move finishes. A lawsuit leaves the target’s order in place. The quietest passages keep one trade moving. Mags teaches the rules with working demonstrations.
 - Hold to lift and throw a stack. Tap or sweep to scatter falling chips. Only Restack gathers them.
 - Mags teaches the first two positions in about fifteen seconds of market time. Pip gives credit as soon as you follow a new tip. Thrupp wants one clean retreat, with a second whistle if you miss.

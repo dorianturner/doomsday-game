@@ -16,7 +16,7 @@ You are rewarded for the world ending, right up until it costs you someone you l
 | **Miracles**    | One performance, paid once                                                                   | Compare the doves with the number Barry promised. More is good, fewer is bad.                   |
 | **Lifeboats**   | Climbs as it fills. Sails if it's exactly full, sinks if it's too many                       | Count the crowd against the seats. Overloaded boats pitch violently and splash down             |
 | **Railway**     | Incoming trains raise the price; outgoing trains lower it                                    | Both tracks show the whole train order; nearest its signal goes first                           |
-| **The Machine** | Copies the first move, settling when the original finishes                                   | The lens marks the original. The print may be upside down. Follow its arrow.                    |
+| **The Machine** | Copies one other stall, settling when that one does                                          | Its window shows who. Whatever wins there wins here                                             |
 | **Auctions**    | The last bid sets the price                                                                  | Read the paddle when the hammer rises.                                                          |
 
 1. **Whole chips, and nothing else.** There are no pounds, pence or percentages in the pit. You buy in for five chips every morning, and they turn back into money at the count.
@@ -57,11 +57,11 @@ Each client always asks for the same thing. The page shows the fee and the invoi
 
 | Days | Paid on success | Billed on failure |
 | ---- | --------------: | ----------------: |
-| 1    |              12 |                 5 |
-| 2    |              20 |                10 |
-| 3–4  |              30 |                20 |
-| 5–7  |              40 |                25 |
-| 8–10 |              50 |                35 |
+| 1    |              25 |                 5 |
+| 2    |              40 |                10 |
+| 3–4  |              60 |                20 |
+| 5–7  |              80 |                25 |
+| 8–10 |             100 |                35 |
 
 An invoice takes available chips immediately. Any balance comes out of subsequent net winnings until the closing bell. Mags’s emergency float is exempt from collection. Nothing carries into tomorrow. The count lists what the client actually took.
 
@@ -74,20 +74,20 @@ An invoice takes available chips immediately. Any balance comes out of subsequen
 | **Colonel Thrupp** | All Out within 5 seconds. One retry on a miss        | Covers the first disaster loss              | A shell drops the marked stall                  |
 | **Sterling Vane**  | Let him copy a losing order three times out of five  | Matches the best move up to five chips      | Copies a position, then moves against it        |
 
-The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip’s glove points at the button. A summons counts down at the affected stall. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Crumb’s plate grows from one chip to thirteen in six seconds. Take it before the Bishop turns. Vane keeps his own copy of the marked position when his hat lands. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
+The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip’s glove points at the button. A summons counts down at the affected stall. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Crumb’s plate grows from three chips to forty in six seconds. Take it before the Bishop turns. Vane keeps his own copy of the marked position when his hat lands. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
 
 Thrupp blows his trench whistle, flags every held position and calls RETREAT. The rest of the floor goes quieter for the blast. Automatic exits count towards getting clear. Only manual exits from positions exposed when he blew earn extra chips, once per stall.
 
 | Client  | Instalments                                                                                 |
 | ------- | ------------------------------------------------------------------------------------------- |
 | Pellow  | One per five seconds of company                                                             |
-| Hoshino | Match profitable whole chips during each completed watch                                    |
+| Hoshino | Three more for every profitable whole chip during each completed watch                      |
 | Pip     | One per instruction followed                                                                |
-| Crumb   | Take 1, 2, 3, 5, 8 or 13                                                                    |
+| Crumb   | Take 3, 6, 10, 16, 26 or 40                                                                 |
 | Thrupp  | One per manual exit from a position exposed at the whistle, paid on getting all the way Out |
-| Vane    | Gain three when he loses, pay three when he wins                                            |
+| Vane    | Gain ten when he loses, pay three when he wins                                              |
 
-A fixed instalment pays one chip per group of three stalls, rounded up. Hoshino counts trading wins before desk bonuses. He excludes gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
+A fixed instalment pays three chips per group of three stalls, rounded up. Doing what somebody asks always beats the trade you left to do it. Hoshino counts trading wins before desk bonuses. He excludes gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
 
 An enemy always tells you what's coming, where and when, with time to get out. None of them ever hides anything or stops you cashing out. A bond is one number, up one for each promise kept and down one for each broken, and it lasts until you change it.
 

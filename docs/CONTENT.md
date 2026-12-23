@@ -20,7 +20,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 
 > **Would you mind Gerald for me? He’s a cat. Trade wherever he sits.**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +1 per 5s. Paid +12, missed −5.
+- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Paid +25, missed −5.
 - Here, Gerald. — Lovely. He likes the company. (Wrong: He hadn’t finished, dear.)
 - Paper: **Cat ‘had a nice time’** / **Cat came home cold**
 
@@ -34,7 +34,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **He’s wandering more. It’s the damp. Same again, dear?**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +2 per 5s. Paid +20, missed −10.
+- Task: **Trade where the cat sits.** Info: 20s total · +6 per 5s. Paid +40, missed −10.
 - Here, Gerald. — You’re a love. He’s in the basket. (Wrong: He hadn’t finished, dear.)
 - Paper: **Cat seen smiling** / **Cat lodges complaint**
 
@@ -48,7 +48,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **I’m turning the guesthouse into a boat. Mind the captain, would you?**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Paid +50, missed −35.
+- Task: **Trade where the cat sits.** Info: 20s total · +9 per 5s. Paid +100, missed −35.
 - Here, Gerald. — Bless you. Wipe your feet. (Wrong: He hadn’t finished, dear.)
 - Paper: **Guesthouse floats, captained by cat** / **Guesthouse sinks, cat unimpressed**
 
@@ -66,7 +66,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 
 > **When the eye says *PAUSE*, leave your trades alone.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +12, missed −5.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +25, missed −5.
 - I won’t move. — I’ll put it in the minutes. I *am* the minutes. (Wrong: He saw that. He’s starting again.)
 - Paper: **Thing in bay sees nothing wrong** / **Thing in bay ‘saw that’**
 
@@ -80,7 +80,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s coming back. Same as before. Hands off when he opens.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +30, missed −20.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +60, missed −20.
 - I won’t move. — I’ll stand further back this time. (Wrong: He saw that. He’s starting again.)
 - Paper: **Office ‘looked dead’, says thing** / **Movement detected in office**
 
@@ -94,7 +94,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s bringing her to see the office. He’s told her how *still* you are.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +40, missed −25.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +80, missed −25.
 - I won’t move. — I’ll tell him from the car park. (Wrong: He saw that. He’s starting again.)
 - Paper: **Couple enjoy perfectly still office** / **Couple see hands**
 
@@ -108,7 +108,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **It’s the wedding. They’ll both be watching. Nobody *fidgets* at a wedding.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +50, missed −35.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +100, missed −35.
 - I won’t move. — Thank you. I’ve brought my good shoes. (Wrong: He saw that. He’s starting again.)
 - Paper: **Wedding goes off without a twitch** / **Guest fidgets. Tide cancelled**
 
@@ -125,7 +125,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 
 > **When I point at a stall, do what I say. Employees get three goes.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +2 each. Paid +20, missed −10.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +6 each. Paid +40, missed −10.
 - You’re the boss. — Good. You’re an employee now. (Wrong: That’s the *other* one.)
 - Paper: **Boy, 9, ‘runs whole desk’** / **Boy, 9, lets trader go**
 
@@ -139,7 +139,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’ve had more ideas. I’ll point, and you do them. That’s a job.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +40, missed −25.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +9 each. Paid +80, missed −25.
 - You’re the boss. — The bears are pleased. (Wrong: That’s the *other* one.)
 - Paper: **Trader takes orders from child** / **Child ‘disappointed’**
 
@@ -153,7 +153,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **I’ve got a hat now. It means I’m right. Do what the hat says.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +40, missed −25.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +9 each. Paid +80, missed −25.
 - You’re the boss. — It’s a test. Everything’s a test. (Wrong: That’s the *other* one.)
 - Paper: **Boy’s hat now legally binding** / **Trader ignores hat**
 
@@ -167,7 +167,7 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **It’s the last day of business. I’ll point, and you’ll be *brilliant*.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +50, missed −35.
+- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +9 each. Paid +100, missed −35.
 - You’re the boss. — You can sit near me. Not *next* to me. (Wrong: That’s the *other* one.)
 - Paper: **Boy, 9, retires undefeated** / **Boy, 9, points at sea. Sea ignores him**
 
@@ -185,7 +185,7 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 
 > **Tap the plate while the Bishop’s looking away. Twice. Let it fill a bit.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +30, missed −20.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 3 → 40 in 6s. Paid +60, missed −20.
 - God forgive me. — I’ll give him the long hymn. (Wrong: He turned round! Look holy. Again.)
 - Paper: **Vicar gets skylight** / **Bishop counts fingers**
 
@@ -199,7 +199,7 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Two collections. One apiece. Neither need know about the other.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +40, missed −25.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 3 → 40 in 6s. Paid +80, missed −25.
 - God forgive me. — I’ve had a second pocket put in. (Wrong: He turned round! Look holy. Again.)
 - Paper: **Parish income doubles. Accounts unchanged** / **Two gods request identical receipts**
 
@@ -213,7 +213,7 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Twice round at the wedding. Mind the Bishop. He’s in the front pew.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +50, missed −35.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 3 → 40 in 6s. Paid +100, missed −35.
 - God forgive me. — I’ve put a zip in the cassock. (Wrong: He turned round! Look holy. Again.)
 - Paper: **Couple honeymoon on parish roof** / **Bishop catches bouquet. And vicar**
 
@@ -230,7 +230,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 
 > **I want to see a drill. When I blow the whistle, get out of everything.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Paid +20, missed −10.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +6 per live exit · 1 retry. Paid +40, missed −10.
 - Yes, sir. — Good man. Stand easy. Not that easy. (Wrong: Too slow! Back in position!)
 - Paper: **Colonel’s retreat ‘best ever seen’** / **Retreat fails to retreat**
 
@@ -244,7 +244,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **Again, and sharper. The hedge may be watching.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Paid +30, missed −20.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +6 per live exit · 1 retry. Paid +60, missed −20.
 - Yes, sir. — I’ll warm the whistle. (Wrong: Too slow! Back in position!)
 - Paper: **Troops home in record time** / **Trader left behind. Flags lowered**
 
@@ -258,7 +258,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve found an enemy at last. It’s a *wedding*. Whistle goes, everybody home.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Paid +50, missed −35.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +9 per live exit · 1 retry. Paid +100, missed −35.
 - Yes, sir. — I’ll save you some cake. (Wrong: Too slow! Back in position!)
 - Paper: **Colonel defeats cake** / **Colonel gives away bride**
 
@@ -275,7 +275,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 
 > **When my hat lands, I copy your position. You pay my wins. I pay my losses.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +40, missed −25.
+- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +10 · He wins −3. Paid +80, missed −25.
 - Delighted. — Do feel free to switch afterwards. (Wrong: No, no. Let it *land*. Then move.)
 - Paper: **Vane ‘misled by own research’** / **Vane declares independent fortune**
 
@@ -289,7 +289,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 >
 > **I shall copy you again. I’ve bought a better hat.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +40, missed −25.
+- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +10 · He wins −3. Paid +80, missed −25.
 - Delighted. — You’ll see me coming. (Wrong: No, no. Let it *land*. Then move.)
 - Paper: **Hat blamed for poor returns** / **Vane wins, tells lift**
 
@@ -303,7 +303,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 >
 > **One last copy. I rather like seeing our names together.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +50, missed −35.
+- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +10 · He wins −3. Paid +100, missed −35.
 - Delighted. — I’m rather nervous. How awful for you, every day. (Wrong: No, no. Let it *land*. Then move.)
 - Paper: **Vane loses. Vane claps** / **Vane wins. Vane sorry**
 
@@ -602,11 +602,11 @@ Arriving? Buy. Leaving? Short.
 ### [Draft] The Machine, sold by Unit 4
 `stand:machine`
 
-> Mags — Mind the upside-down ones.
-Follow the arrow on the print.
+> Mags — Win there, win here.
+It copies another stall. Make the winning trade for that one here.
 
-- Upright print: Go the same way
-- Upside down: Go the other way
+- That stall’s going up: Buy the Machine too
+- That stall’s going down: Short the Machine too
 
 ### [Draft] Grimble Auctions, sold by The auctioneer
 `stand:auction`

@@ -1,6 +1,6 @@
 /** Loop the actual pit props beside miniature controls. These are illustrations,
  * independent of the market clock, orders, visitor queue and random draws. */
-import { plateValue, MISSIONS, TUNING, type ClientId } from '../sim/content';
+import { DUD, STILL, plateValue, MISSIONS, TUNING, type ClientId } from '../sim/content';
 import { clock, DEMO_SPEED } from './clock';
 import { calm, clamp } from './dom';
 import { cat, topper } from './pit-scene';
@@ -52,7 +52,7 @@ function draw(id: ClientId, t: number) {
         check(92, 69);
         chip(254, 50, 22, 7);
         chip(254, 39, 22, 7);
-        write('×2', 334, 56, 44, GAIN);
+        write('×' + (STILL + 1), 334, 56, 44, GAIN);
       }
       break;
     }
@@ -68,7 +68,8 @@ function draw(id: ClientId, t: number) {
       if (u > secs - 2 && !take) point(145, 92, u);
       const f = clamp((u - secs + 0.75) * 2);
       if (take)
-        for (let j = 0; j < n; j++) chip(156 + 216 * f, 98 - j * 4 - (calm ? 0 : 38 * Math.sin(f * Math.PI)), 32, 6);
+        for (let j = 0; j < Math.ceil(n / 3); j++)
+          chip(156 + 216 * f, 98 - j * 4 - (calm ? 0 : 38 * Math.sin(f * Math.PI)), 32, 6);
       if (take) write('+' + n, 374, 39, 40, GAIN);
       else {
         bx(329, 58, 100, 10, B3);
@@ -87,7 +88,7 @@ function draw(id: ClientId, t: number) {
       if (u < secs + TUNING.warn) {
         pa('M256 15h18v22h16l-25 26-26-26h17Z', LOSS);
         write(copied ? 'Copied' : 'Buy', 360, 50, 32, BO);
-      } else write('+3', 333, 53, 45, GAIN);
+      } else write('+' + DUD, 333, 53, 45, GAIN);
       break;
     }
     case 'pellow': {

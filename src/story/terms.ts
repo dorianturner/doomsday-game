@@ -1,5 +1,5 @@
 /** What a contract says. The same words on the paper you sign and in the list you can open at any time. */
-import { instalment, MISSIONS } from '../sim/content';
+import { DUD, STILL, instalment, plateValue, MISSIONS } from '../sim/content';
 import { LEAD, type Toy } from '../sim/handshake';
 import type { ClientId, Job } from '../sim/types';
 
@@ -19,13 +19,13 @@ export function detail(who: ClientId, stalls: number): string {
     case 'pellow':
       return `${need}s total · +${extra} per 5s`;
     case 'hoshino':
-      return `No Buy, Short or Out · Wins ×2 · 1 retry`;
+      return `No Buy, Short or Out · Wins ×${STILL + 1} · 1 retry`;
     case 'crumb':
-      return `${need} of ${tries} · 1 → 13 in ${secs}s`;
+      return `${need} of ${tries} · ${plateValue(0)} → ${plateValue(secs)} in ${secs}s`;
     case 'thrupp':
       return `${secs}s · +${extra} per live exit · 1 retry`;
     case 'vane':
-      return '3 of 5 · He loses +3 · He wins −3';
+      return `3 of 5 · He loses +${DUD} · He wins −3`;
     case 'pip':
       return `${need} of ${tries} · ${secs}s · +${extra} each`;
   }

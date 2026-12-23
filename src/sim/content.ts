@@ -115,10 +115,10 @@ export const STANDS: StandDef[] = [
     short: 'Machine',
     seller: 'Unit 4',
     home: 'machine',
-    how: 'Follow the arrow on the print.',
+    how: 'It copies another stall. Make the winning trade for that one here.',
     signs: [
-      { see: 'Upright print', means: 'Go the same way', dir: 0 },
-      { see: 'Upside down', means: 'Go the other way', dir: 0 },
+      { see: 'That stall’s going up', means: 'Buy the Machine too', dir: 1 },
+      { see: 'That stall’s going down', means: 'Short the Machine too', dir: -1 },
     ],
   },
   {
@@ -236,23 +236,26 @@ export const PROPS: { id: string; clue: string; by: number; often: number }[] = 
 /** What the lawyer does to whoever he's pointing at. */
 export const SUED = -2;
 
-/** Instalments reward individual successes. Client terms are fixed for the day. */
-export const instalment = (stalls: number) => Math.ceil(stalls / 3);
+/** Instalments reward individual successes, enough to beat whatever trade you left to do it. Client terms are fixed for the day. */
+export const instalment = (stalls: number) => 3 * Math.ceil(stalls / 3);
+/** What Hoshino adds on top of a win you hold still for, and what Vane loses when he copies a dud. */
+export const STILL = 3;
+export const DUD = 10;
 export const terms = (day: number) =>
   day === 1
-    ? { pays: 12, costs: 5 }
+    ? { pays: 25, costs: 5 }
     : day === 2
-      ? { pays: 20, costs: 10 }
+      ? { pays: 40, costs: 10 }
       : day === 3
-        ? { pays: 30, costs: 20 }
+        ? { pays: 60, costs: 20 }
         : day <= 5
-          ? { pays: 40, costs: 25 }
-          : { pays: 50, costs: 35 };
+          ? { pays: 80, costs: 25 }
+          : { pays: 100, costs: 35 };
 /**
  * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day seven is the one you
  * learned on day two. `need` is how many times, or how many seconds for the cat. `tries` is how many chances you get.
  */
-const DONATIONS = [1, 2, 3, 5, 8, 13];
+const DONATIONS = [3, 6, 10, 16, 26, 40];
 export const plateValue = (seconds: number) => DONATIONS[Math.min(DONATIONS.length - 1, Math.floor(seconds + 1e-8))];
 export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: number; secs: number }> = {
   // How long the cat sits still for.

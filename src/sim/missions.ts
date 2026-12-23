@@ -4,7 +4,7 @@
  *
  * Moments come one at a time, so nobody's can get in the way of anybody else's. And nothing here ever stops you cashing out.
  */
-import { plateValue, instalment, MISSIONS, TUNING, type StandId } from './content';
+import { DUD, STILL, plateValue, instalment, MISSIONS, TUNING, type StandId } from './content';
 import { demand } from './press';
 import { pick, rnd, shuffle } from './rng';
 import { TICK, intervene, tell, afterTicks } from './stalls';
@@ -78,7 +78,7 @@ function pay(d: Day, j: Job, n: number) {
 export function matchWin(d: Day, n: number) {
   const m = d.moment;
   if (!m || n <= 0 || d.t <= m.at) return;
-  if (m.kind === 'still') m.pending = (m.pending ?? 0) + n;
+  if (m.kind === 'still') m.pending = (m.pending ?? 0) + STILL * n;
 }
 
 /** Once more done. */
@@ -176,7 +176,7 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
     case 'grace': {
       m.until = afterTicks(d, secs('crumb'));
       m.at = afterTicks(d, secs('crumb') - WARN);
-      m.done = 1;
+      m.done = plateValue(0);
       return m;
     }
     case 'drill':
@@ -360,7 +360,7 @@ function finish(d: Day, m: Moment): void {
     case 'race': {
       const good = !!m.dir && m.dir !== m.answer;
       if (good) {
-        m.pending = 3;
+        m.pending = DUD;
         tick(d, m.who);
       } else {
         if (m.dir) gift(d, 'vane', -3, m.targets[0]);

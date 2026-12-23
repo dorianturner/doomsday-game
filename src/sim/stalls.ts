@@ -314,12 +314,11 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
 
   machine: {
     begin(d, s) {
-      const source = s.s.copy as StandId;
-      s.n.flip ??= rnd(d) < 0.5 ? 1 : 0;
-      s.n.dir = tell(d, source).next * (s.n.flip ? -1 : 1);
+      // Whatever wins at the stall in its window wins here.
+      s.n.dir = tell(d, s.s.copy as StandId).next;
     },
     live(d, s, h) {
-      if (!s.n.dir) s.n.dir = tell(d, s.s.copy as StandId).next * (s.n.flip ? -1 : 1);
+      if (!s.n.dir) s.n.dir = tell(d, s.s.copy as StandId).next;
       if (!d.finished.includes(s.s.copy as StandId)) return;
       move(d, s, 2 * s.n.dir, 'print');
       d.finished.push(s.id);
@@ -329,7 +328,7 @@ const STALLS: Record<Exclude<StandId, 'harbour'>, Stall> = {
     tell(_d, s) {
       const on = (s.phase === 'gather' || s.phase === 'live') && !!s.n.dir;
       return {
-        clue: on ? `${s.n.flip ? 'Inverting' : 'Copying'} ${s.s.copy}` : 'Out of paper',
+        clue: on ? `Copying ${s.s.copy}, which is going ${s.n.dir > 0 ? 'up' : 'down'}` : 'Out of paper',
         next: on ? (s.n.dir as Dir) : 0,
         ask: on,
         strain: on ? 0.5 : 0,

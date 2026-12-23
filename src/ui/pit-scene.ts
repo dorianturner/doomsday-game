@@ -495,24 +495,14 @@ const PROPS: Record<StandId, Draw> = {
     x.restore();
     x.save();
     x.translate(49, -88);
-    if (!p.n.dir) {
-      x.restore();
-      return;
-    }
-    if (p.n.flip) x.rotate(Math.PI);
     bx(-67, -78, 134, 156, K);
     bx(-63, -74, 126, 148, BO);
-    bx(-56, -55, 112, 104, K2);
+    bx(-56, -55, 112, 108, K2);
     for (let i = -3; i < 4; i++) li(`M${i * 16 - 5} 68l6 6l6 -6`, K, 1.6);
     li('M-59 -44h3M-59 -38h3M50 54l7 5', K, 1.8);
     for (let i = -2; i <= 2; i++) el(i * 22, -65, 5, 4, K);
-    emblem(p.s.copy as StandId, 0, -21, 71);
-    // The arrow turns with the paper. Its final direction is always the trade.
-    x.save();
-    x.translate(0, 26);
-    x.scale(1, p.n.dir * (p.n.flip ? -1 : 1));
-    pa('M-38 4L0 -23L38 4H14V21H-14V4Z', p.n.dir > 0 ? GAIN : LOSS);
-    x.restore();
+    // Only who it's copying. Which way that stall is going is there to see at that stall.
+    emblem(p.s.copy as StandId, 0, 0, 98);
     bx(-43, 58, 86, 7, B2);
     x.restore();
   },
