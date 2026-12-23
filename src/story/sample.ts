@@ -1,6 +1,6 @@
-/** Any day, as a steady player might reach it: deals already made, and a believable amount in the bank. For the day select. */
+/** Any day, as a steady player might reach it: friends already made, and a believable amount in the bank. For the day select. */
 import { STANDS } from '../sim/content';
-import { newCampaign, nextDay, proposals, ring, type Campaign } from './campaign';
+import { newCampaign, nextDay, type Campaign } from './campaign';
 import { visitors } from './clients';
 import { DAYS } from './days';
 import { shift } from './mood';
@@ -21,8 +21,6 @@ export function sampleDay(day: number, seed: number): Campaign {
       };
     });
     c.evening = true;
-    const offer = proposals(c)[(seed + c.day) % 4];
-    if (offer) ring(c, offer);
     nextDay(c);
     // And did what they rang about.
     if (c.caller) c.powers[c.caller] = shift(c.powers[c.caller], 1);

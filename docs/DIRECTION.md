@@ -15,12 +15,12 @@
 | Time                 | What happens                                                                                                                    | What it changes                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | **Overnight**        | Everything you did yesterday, and what somebody did about it                                                                    | What you've caused                                                         |
-| **The paper** | One headline, the next ticket and your signed deals | How much you still need and what will pay today |
-| **The waiting room** | Your colleagues first, then the phone if you signed something, then faces and names. You see everybody, and then there's a bell | What else you'll be doing while you trade, and who's on your side          |
+| **The paper** | One headline and the next ticket | How much you still need |
+| **The waiting room** | Your colleagues first, then one of the four leaders on the phone, then faces and names. You see everybody, and then there's a bell | What else you'll be doing while you trade, and who's on your side          |
 | **The bell**         | Pounds go in, five chips come out                                                                                               | What a chip is worth today                                                 |
 | **The pit** | Three stalls on day one, eight from day six. Buy, Short or Out. More live positions multiply wins and losses | Chips and promises |
 | **The count**        | Where every chip came from, one stall at a time                                                                                 | Who gets a seat on the ship                                                |
-| **After hours** | Compare one deal from each faction. Sign one and meet the leader, or pass for free | Permanent deals for the whole desk, tomorrow’s phone call and who runs Grimble |
+| **The office** | Talk to the crew. Buy passage from night three | Who gets out |
 
 **Story mode** plays the ten days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
 
@@ -54,7 +54,7 @@ Pip has Lemonade, and nobody to answer to.
 
 ### The endings
 
-Who sailed, and who you did the most business with. A tie means nobody runs Grimble. If you never signed anything, Pip does.
+Who sailed, and who runs Grimble. That was decided by who you signed most with, so for now a new story always ends with Pip. Needs a new answer.
 
 ## Waiting for the owner's hands
 
@@ -80,6 +80,7 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
 ## Dropped
 
+- **Choosing a faction after hours**, and its permanent chip deals. The owner didn't see a way to make it work. The leaders still ring in the morning with their jobs.
 - **Missions that grew a twist**: a second cat, Pip's hat, a second pile to pray over, a charge after the whistle. It got overwhelming, and the owner wants one gimmick each.
 - **Finishing with more than Vane.** He never reacted to anything you did, so it was only trading.
 - **The Assistant.** Robots made the same with it as without.
@@ -114,9 +115,8 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - All of today's stalls are available immediately, including on a phone. Each held position with a visible move counts once. The multiplier rises from ×1 to ×10. A wrong position counts too.
 - Grimble Rail keeps the save id `land`. Two tracks show the train order. Barry promises doves and produces too many or too few. Harbour looks up and down in turn. Each tide pays gradually. The Machine copies an opening move, sometimes upside down. At Auctions, read the final paddle.
 - Each stall pays and closes when its own move finishes. A lawsuit leaves the target’s order in place. The quietest passages keep one trade moving. Mags teaches the rules with working demonstrations.
-- A winning Buy and a winning Short on lit signals unlock trading bonuses each morning. Qualifying moves can set off named combinations. The pit scores each stage and the count replays the biggest receipt.
-- After hours, compare all four offers before talking to anyone. Each card shows the upside, catch and morning job. Copies stack. Only the Bay bonus can be doubled. The count separates the effects of each faction. Hold to lift and throw a stack. Tap or sweep to scatter falling chips. Only Restack gathers them.
+- Hold to lift and throw a stack. Tap or sweep to scatter falling chips. Only Restack gathers them.
 - Mags teaches the first two positions in about fifteen seconds of market time. Pip gives credit as soon as you follow a new tip. Thrupp wants one clean retreat, with a second whistle if you miss.
-- After the faction visit, talk to the crew in the office. Passage goes on sale there on night three. The final night goes straight to the office.
+- After the count, talk to the crew in the office. Passage goes on sale there on night three.
 - Ten scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.
 - See [Design](DESIGN.md) for the payouts, deals and promises. The owner's playtest will decide how the curve, sound and busiest moments feel.

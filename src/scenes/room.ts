@@ -56,7 +56,7 @@ export const room: Scene = {
 const visit = (id: ClientId): Visit => visitOn(id, session.campaign.day)!;
 const answer = (id: ClientId) => session.promises.find((p) => p.client === id);
 
-/** You signed something last night, so the phone goes before anybody's let in. It isn't a question. */
+/** One of the four rings every morning, before anybody's let in. It isn't a question. */
 function call(done: () => void): void {
   const c = session.campaign;
   if (!c.caller || session.promises.length || answered) return done();

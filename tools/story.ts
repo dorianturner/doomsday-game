@@ -1,5 +1,5 @@
 /**
- * Clicks through the whole ten-day story in the real build, answering every client and ringing somebody every night.
+ * Clicks through the whole ten-day story in the real build, answering every client and every phone call.
  * Fails if anything breaks, gets stuck or says "undefined". Run `npm run build` first, then `npm run story`.
  * Give it a web address to test the live site instead: `npm run story -- https://…`
  */
@@ -102,9 +102,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#sleep',
       '#leave',
       '#on',
-      `#pick-${['council', 'church', 'machine', 'bay'][day % 4]}:enabled`,
       '#dawn',
-      '#light',
     );
     if (did === '#passage:enabled') didPier = day;
     if (did === '#fine') calls++;
@@ -119,7 +117,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       `stuck in ${now} on day ${day}. Last press: ${did || 'nothing to press'}. Screen says: ${text.slice(0, 400)}`,
     );
 }
-if (calls < 5) errors.push(`only ${calls} phone calls`);
+if (calls !== 9) errors.push(`only ${calls} phone calls`);
 if (cards !== 8) errors.push(`${cards} cards for eight stalls`);
 console.log(`Moments: ${Object.keys(moments).sort().join(', ')}`);
 if (!seen.has('ending')) errors.push('never reached the ending');

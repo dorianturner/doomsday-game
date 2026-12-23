@@ -2,7 +2,7 @@
 import type { ClientId, DealId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
-export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'office' | 'fin';
+export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'office' | 'fin';
 
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
 export interface PitStand {

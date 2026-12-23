@@ -219,19 +219,6 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   const bank = await ev<number>('game.session.campaign.bank');
   await p.click('#on');
   await pass(p, 1);
-  await expectScene('dusk');
-  await look('after-hours');
-  await pass(p, 1);
-  await expectScene('evening');
-  await look('offers');
-  if ((await ev<number>("document.querySelectorAll('.indenture').length")) !== 4) errors.push(name + ' missing offers');
-  await p.click('#pick-council');
-  await pass(p, 0.3);
-  await look('signed');
-  await pass(p, 1);
-  await look('council-talk');
-  if ((await ev<number>('game.session.campaign.contracts.length')) !== 1) errors.push(name + ' failed to sign');
-  await p.click('#hurry');
   await expectScene('office');
   // Your story waits for you, and a day picked from the menu never touches it.
   await reload();
@@ -246,7 +233,6 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 1);
   await expectScene('office');
   if ((await ev<number>('game.session.campaign.bank')) !== bank) errors.push(`${name}: the sample day spent my money`);
-  if (await p.$('.indenture:not(:disabled)')) errors.push(`${name}: reloading gives you a second evening`);
   await p.click('#talk-mags');
   await pass(p, 0.6);
   await look('office');
@@ -276,7 +262,9 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await shot('paper-day-nine');
   await p.click('#down');
   await p.evaluate(
-    `{ const c = game.session.campaign.clients; c.pellow.bond = -2; c.vane.bond = 2; c.hoshino.bond = -2; c.crumb.bond = 1; c.thrupp.bond = 0;
+    `{ const c = game.session.campaign.clients;
+      // A save from when there were deals. They're honoured until it sails.
+      game.session.campaign.contracts = ['set', 'paper', 'loaves', 'tide', 'belt', 'sabbath']; c.pellow.bond = -2; c.vane.bond = 2; c.hoshino.bond = -2; c.crumb.bond = 1; c.thrupp.bond = 0;
       game.session.campaign.deals = { candle: { deal: 'tidy', from: 9, until: 9, gift: false }, lifeboat: { deal: 'hungry', from: 9, until: 10, gift: true } }; }`,
   );
   await pass(p, 1);
@@ -390,12 +378,6 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await look('count-rich');
   if (await p.$('.port')) errors.push(name + ' tickets before the office');
   await p.click('#on');
-  await pass(p, 0.5);
-  await p.click('#dusk');
-  await pass(p, 0.5);
-  await expectScene('evening');
-  await look('offers-day-six');
-  await p.click('#light');
   await pass(p, 0.5);
   await expectScene('office');
   await look('office-six');

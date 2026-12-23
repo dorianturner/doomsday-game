@@ -89,7 +89,10 @@ An enemy always tells you what's coming, where and when, with time to get out. N
 
 ### Deals
 
-A signature lasts until sailing. There is no limit on signatures. A repeat stacks its benefit and catch. Progress resets each morning. Every movement counts once, on its first whole payment. Fractional ticks and deal bonuses cannot start another chain. The full terms are printed in [Content](CONTENT.md#after-hours).
+Nobody offers these any more. Saves that already have some keep them until sailing, on these terms.
+
+
+A signature lasts until sailing. There is no limit on signatures. A repeat stacks its benefit and catch. Progress resets each morning. Every movement counts once, on its first whole payment. Fractional ticks and deal bonuses cannot start another chain. The full terms are printed in [Content](CONTENT.md).
 
 To light the desk each morning, win one Buy and one Short entered on a lit signal. The order of the two wins does not matter. Subsequent trades entered on the light score the signed terms. Ordinary chips, client jobs and older signatures pay from the start. Neither a position nor the number held is ever locked.
 
@@ -102,9 +105,9 @@ There are six offers per faction. The first four choices are fixed. The remainin
 
 ### The phone
 
-Sign something, and they ring the next morning before anybody's let in. You can't say no, so it can only do you good: two chips, and they think better of you. Signing on its own doesn't please them. Missing it costs nothing, and they'll ask twice.
+One of the four rings every morning before anybody's let in, in turn: Council, Church, Machine, bay. You can't say no, so it can only do you good: two chips, and they think better of you. Missing it costs nothing, and they'll ask twice.
 
-Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand. What they'll want is on the front page before you sign.
+Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand.
 
 ## The first multiplier
 
@@ -112,11 +115,11 @@ For about fifteen seconds of market time Mags teaches Buy, Short, switching and 
 
 ## The count
 
-The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. A skippable shutter falls on the exchange before the four offers appear. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
+The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
 
 ## Back at the office
 
-After signing or passing, talk to Mags, Oswin and PENNY before ending the night. From night three, choose the ship, pick a passenger and buy their ticket. Their window lights up. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
+Straight from the count. Talk to Mags, Oswin and PENNY before ending the night. From night three, choose the ship, pick a passenger and buy their ticket. Their window lights up. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
 
 ## The money
 
@@ -133,7 +136,7 @@ Everybody works the same way, morning and night. They talk one bubble at a time,
 
 ## The evening
 
-On nights one to nine, show four offers, one from each faction. Print the benefit, catch and next morning’s job before the choice. Sign one and talk to its leader, or pass. Save the choice straight away. The most signatures decide who runs Grimble.
+There's nothing to sign. The count goes straight to the office.
 
 The morning paper and desk show saved cash against the next fare. The bell shows the chip target after buying in. In the pit the ticket shows progress and chips left to earn. Passage is sold in the office.
 

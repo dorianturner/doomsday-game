@@ -146,7 +146,8 @@ describe('the ten days', () => {
       const c = sampleDay(day, 3);
       expect(c.day).toBe(day);
       expect(bailedOut(c)).toBe(false);
-      if (day > 1) expect(c.contracts.length).toBe(day - 1);
+      expect(c.contracts).toEqual([]);
+      expect(c.caller).toBe(day > 1 ? ORDER[(day - 2) % 4] : null);
       do {
         const promises = answer(c, () => true);
         bankDay(c, work(c, promises), promises);
@@ -515,12 +516,12 @@ describe('after hours', () => {
     // You couldn't say no, so it wouldn't be fair to mind.
     expect(after('missed')).toBe(FINE);
   });
-  it('nobody rings if you left with nothing', () => {
+  it('the four of them take turns to ring, whatever you did last night', () => {
     const c = tonight(4);
     leave(c);
     nextDay(c);
-    expect(c.caller).toBeNull();
-    expect(setupFor(c).task).toBeNull();
+    expect(c.caller).toBe(ORDER[(c.day - 2) % 4]);
+    expect(setupFor(c).task).toBe(c.caller);
   });
   it('no extra deals appear overnight, including on a pass', () => {
     for (let seed = 1; seed <= 100; seed++) {

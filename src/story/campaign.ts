@@ -76,7 +76,7 @@ export interface Campaign {
   deals: Partial<Record<StandId, Signed>>;
   /** How many deals you've made with each of them. */
   signed: Record<Power, number>;
-  /** Who you signed with last night. They'll be on the phone this morning. */
+  /** Who's on the phone this morning. */
   caller: Power | null;
   /** The stalls you've been shown the card for. */
   seen: StandId[];
@@ -299,7 +299,7 @@ export function rename(c: Campaign, from: Name, to: Name): boolean {
   return true;
 }
 
-/* ---------- after hours ---------- */
+/* ---------- after hours, as it was: nothing offers these now, but older saves keep what they signed ---------- */
 
 /** The stalls you have already stood in front of. Nobody talks to you about one you haven't. */
 export const known = (c: Campaign): StandId[] =>
@@ -346,8 +346,9 @@ export function targetChips(c: Campaign) {
 export function nextDay(c: Campaign): boolean {
   if (isLastDay(c)) return false;
 
-  c.caller = c.last?.by ?? null;
   c.day++;
+  // They take it in turns to ring. On an older save, whoever you signed with last night still goes first.
+  c.caller = c.last?.by ?? ORDER[(c.day - 2) % ORDER.length];
   c.evening = false;
   c.rung = false;
   c.atOffice = false;

@@ -13,12 +13,11 @@ import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, session } from '../app/session';
 import { stand, type ClientId, type Power } from '../sim/content';
-import { bankDay, isLastDay, nextTicket } from '../story/campaign';
+import { bankDay, nextTicket } from '../story/campaign';
 import { office } from './office';
 import { client } from '../story/clients';
 import { POWERS } from '../story/powers';
 import { buyIn, chipWorth } from '../story/money';
-import { evening } from './evening';
 
 /** One thing the day came to, in chips. */
 interface Row {
@@ -318,37 +317,13 @@ function settle(ledger = ''): void {
     panel(
       `${ledger ? `<div id="rows">${ledger}</div>` : ''}<div id="tally"><div class="sum">${ledger ? chipIcon(d.hand) : ''}<b id="sum"></b></div>
       ${highlight ? `<div class="calls">${highlight}<div class="best"><small>Won</small><b>${d.calls.won} of ${d.calls.n}</b></div></div>` : ''}
-      ${restackButton}<button class="go" id="on">${isLastDay(c) ? 'Back to the office' : 'After hours'}</button></div>`,
+      ${restackButton}<button class="go" id="on">Back to the office</button></div>`,
       'counting',
     );
     if (chain) click('#rerun', () => encore(chain));
-    click('#on', () => (hushAll(), go(isLastDay(c) ? office : dusk)));
+    click('#on', () => (hushAll(), go(office)));
     $('#sum').textContent = money(c.bank);
     click('#restack', restack);
   };
   show();
 }
-
-/** The exchange shuts for the night. A press skips straight to the doors. */
-const dusk: Scene = {
-  name: 'dusk',
-  enter() {
-    panel('');
-    showTopBar(false);
-    view.stage = 'evening';
-    view.darkT = 1;
-    const lights = (['council', 'church', 'machine', 'bay'] as const).map((p) => `<i>${ownerMark(p)}</i>`).join('');
-    overlay(
-      `<button id="dusk"><span>Grimble Exchange</span><strong>After hours</strong><div>${lights}</div></button>`,
-      'shutter',
-    );
-    play('out');
-    const next = () => go(evening);
-    click('#dusk', next);
-    $('#dusk').focus();
-    after(calm ? 0.25 : 1.65, next);
-  },
-  exit() {
-    overlay('');
-  },
-};

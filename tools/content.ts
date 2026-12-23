@@ -63,7 +63,7 @@ for (const c of CLIENTS) {
     p();
   }
 }
-p('## After hours');
+p('## The four leaders, and deals from older saves');
 p();
 p(DESK_RULE);
 p();

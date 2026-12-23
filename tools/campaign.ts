@@ -24,7 +24,7 @@ import { PLAYERS, play, quantiles, type Player } from './bots';
 
 const runs = Number(process.argv[2] ?? 120);
 
-const WAYS: Record<string, { on: (day: number) => Player | 'random'; refuses?: boolean; plain?: boolean }> = {
+const WAYS: Record<string, { on: (day: number) => Player | 'random'; refuses?: boolean; deals?: boolean }> = {
   'new, and never improves': { on: () => PLAYERS.new },
   'new to steady': { on: (d) => (d < 4 ? PLAYERS.new : d < 7 ? PLAYERS.casual : PLAYERS.steady) },
   casual: { on: () => PLAYERS.casual },
@@ -32,21 +32,21 @@ const WAYS: Record<string, { on: (day: number) => Player | 'random'; refuses?: b
   good: { on: () => PLAYERS.good },
   great: { on: () => PLAYERS.great },
   'steady, no clients (control)': { on: () => PLAYERS.steady, refuses: true },
-  'steady, no deals': { on: () => PLAYERS.steady, plain: true },
-  'steady, trading only': { on: () => PLAYERS.steady, plain: true, refuses: true },
-  'steady, bust first': { on: () => ({ ...PLAYERS.steady, bust: true }), refuses: true, plain: true },
-  'great, trading only': { on: () => PLAYERS.great, plain: true, refuses: true },
-  'cautious, one at once': { on: () => ({ ...PLAYERS.great, eyes: 1 }), refuses: true, plain: true },
-  'blind buy, jobs & deals': { on: () => ({ ...PLAYERS.new, blind: 1 }) },
-  'blind short, jobs & deals': { on: () => ({ ...PLAYERS.new, blind: -1 }) },
-  'random, jobs & deals': { on: () => 'random' },
-  'buy all': { on: () => ({ ...PLAYERS.new, blind: 1 }), refuses: true, plain: true },
-  'short all': { on: () => ({ ...PLAYERS.new, blind: -1 }), refuses: true, plain: true },
-  random: { on: () => 'random', refuses: true, plain: true },
-  reckless: { on: () => ({ ...PLAYERS.new, eyes: 7, reckless: true }), refuses: true, plain: true },
+  'steady, old deals': { on: () => PLAYERS.steady, deals: true },
+  'steady, trading only': { on: () => PLAYERS.steady, refuses: true },
+  'steady, bust first': { on: () => ({ ...PLAYERS.steady, bust: true }), refuses: true },
+  'great, trading only': { on: () => PLAYERS.great, refuses: true },
+  'cautious, one at once': { on: () => ({ ...PLAYERS.great, eyes: 1 }), refuses: true },
+  'blind buy, jobs': { on: () => ({ ...PLAYERS.new, blind: 1 }) },
+  'blind short, jobs': { on: () => ({ ...PLAYERS.new, blind: -1 }) },
+  'random, jobs': { on: () => 'random' },
+  'buy all': { on: () => ({ ...PLAYERS.new, blind: 1 }), refuses: true },
+  'short all': { on: () => ({ ...PLAYERS.new, blind: -1 }), refuses: true },
+  random: { on: () => 'random', refuses: true },
+  reckless: { on: () => ({ ...PLAYERS.new, eyes: 7, reckless: true }), refuses: true },
 };
 console.log(
-  `${runs} stories each. Unless marked, players through great play all jobs and a deal each night. Cautious, bust and blind controls trade only. All buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
+  `${runs} stories each. Unless marked, players through great play all jobs. Cautious, bust and blind controls trade only. All buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
 );
 const kept: Record<string, [number, number]> = {};
 for (const [name, way] of Object.entries(WAYS)) {
@@ -99,7 +99,7 @@ for (const [name, way] of Object.entries(WAYS)) {
           break;
         else nights[c.tickets.length - 1].push(c.day);
       b.push(c.bank + TICKETS.slice(0, c.tickets.length).reduce((s, t) => s + t, 0));
-      if (!way.plain && !isLastDay(c)) {
+      if (way.deals && !isLastDay(c)) {
         const offer = proposals(c)[(i + c.day) % 4];
         if (offer) ring(c, offer);
       }

@@ -27,7 +27,6 @@ function musicLevel(): number {
   if (view.stage === 'count') return 0;
   if (clock.now < duckUntil) return 0.08;
   if (view.stage === 'office') return 0.22;
-  if (view.stage === 'evening') return 0.5;
   const m = session.day.moment;
   // The music holds its breath with you.
   if (m?.kind === 'drill' || (view.reaction?.m.kind === 'drill' && clock.now - view.reaction.at < whistleDuration))

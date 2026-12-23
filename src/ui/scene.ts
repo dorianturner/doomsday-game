@@ -417,10 +417,7 @@ export function scene() {
     people(calm ? 0 : Math.floor(t * 12) / 12);
     if (view.visitor) visitor(t);
     if (view.stage !== 'count') {
-      const r =
-        view.stage == 'morning' || view.stage == 'evening' || view.party
-          ? Math.sin(t * 50) * (Math.sin(t * 4) > 0.3 ? 2 : 0)
-          : 0;
+      const r = view.stage == 'morning' || view.party ? Math.sin(t * 50) * (Math.sin(t * 4) > 0.3 ? 2 : 0) : 0;
       const px = vw < 600 ? -12 : -60;
       pa(`M${px - 36} 502l10-36h52l10 36z`, K);
       li(`M${px - 35} 500l10-34h50`, B2, 2);

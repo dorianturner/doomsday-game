@@ -433,7 +433,7 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 - Delighted. — I’m rather nervous. How awful for you, every day.
 - Paper: **Vane loses. Vane claps** / **Vane wins. Vane sorry**
 
-## After hours
+## The four leaders, and deals from older saves
 
 Win ▲ Buy and ▼ Short on the light. Deals start next move.
 
