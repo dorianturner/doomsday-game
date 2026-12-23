@@ -387,8 +387,7 @@ function refresh(): void {
     $<HTMLButtonElement>('#doubleBay').disabled = !!stake || !bonus || bonus > 128;
   }
   eye(m, d.t);
-  if (m?.kind === 'race')
-    view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.at - m.from)), since: 0 };
+  if (m?.kind === 'dare') view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / 0.8), since: 0 };
   else if (view.hat && clock.now - view.hat.since > (view.hat.how === 'sat' ? 3 : 0.7)) view.hat = null;
   guests();
   pills();
@@ -467,7 +466,6 @@ function buttons(p: PitStand): void {
     if (b.disabled !== shut) b.disabled = shut;
     if (b.ariaPressed !== String(active)) b.ariaPressed = String(active);
     b.classList.toggle('exposed', active && p.exposed);
-    b.classList.toggle('wanted', p.mark?.kind === 'says' && p.mark.dir === dir);
     b.classList.toggle('settled', !dir && !p.dir && clock.now - (p.closed ?? -2) < 0.6);
     b.classList.toggle('evacuate', d.moment?.kind === 'drill' && !!p.dir && !dir);
 
@@ -698,9 +696,6 @@ function show(e: DayEvent): void {
       send({ x: innerWidth / 2, y: -80, w: 0, h: 0 }, view.self.box, d.setup.chips, false);
       say('mags', 'Five more. Don’t ask where from.', 3.4);
       break;
-    case 'copied':
-      play('stamp');
-      break;
     case 'moment':
       moment(e.m);
       break;
@@ -799,19 +794,20 @@ function moment(m: Moment): void {
   else if (m.kind === 'still') play('lid');
   else if (m.kind === 'drill') play('whistle');
   else if (m.kind === 'grace') play('service');
-  else if (m.kind === 'race') play('hooves');
-  else if (m.kind === 'says') play('pipHorn');
+  else if (m.kind === 'dare') play('hooves');
+  else if (m.kind === 'slide') play('pipHorn');
   else if (m.kind === 'offer')
     play({ church: 'service', machine: 'printer', bay: 'splash', council: 'stamp' }[m.who as Power]);
   if (m.kind === 'offer') mumble(POWERS[m.who as Power].face, 'If you would, please.');
   else if (m.kind !== 'still' && m.kind !== 'drill')
-    mumble(m.who, m.kind === 'says' ? 'Do it now!' : 'Now then, listen here.');
+    mumble(m.who, m.kind === 'slide' ? 'Lemonade!' : 'Now then, listen here.');
 }
 function over(m: Moment, good: boolean): void {
   view.reaction = { m, good, at: clock.now };
   if (m.kind === 'drill' && good) play('whole', 10);
   if (m.kind === 'grace' && good) play('amen');
-  if (m.kind === 'race' && view.hat) {
+  if (m.kind === 'slide') play(good ? 'whole' : 'clunk', 4);
+  if (m.kind === 'dare' && view.hat) {
     Object.assign(view.hat, { how: good ? 'home' : 'sat', since: clock.now });
     play(good ? 'whole' : 'clunk', 4);
   }

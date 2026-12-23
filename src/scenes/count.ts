@@ -193,7 +193,8 @@ function step(): void {
     play('chip', Math.min(44, notes++ * 1.6));
   } else {
     // A loss doesn't get a noise of its own. It just isn't there any more.
-    v.air.push({ at: clock.now, len: 0.5, col: n % v.cols });
+    const gone = Math.floor((n - group) / v.unit) - Math.floor(n / v.unit);
+    if (gone) v.air.push({ at: clock.now, len: 0.5, col: Math.floor(n / v.unit) % v.cols });
     land(chips);
   }
   if (left) return;
@@ -253,13 +254,18 @@ function frame(now: number, most: number): void {
   const price = nextTicket(c);
   const line = price ? price / worth() : null;
   const narrow = innerWidth < 600;
+  const cols = clamp(Math.ceil(Math.max(line ?? 0, most) / (narrow ? 30 : 26)), 1, narrow ? 4 : 7);
+  // Chips never shrink to fit. On a rich night each one stands for a round number of them, so the pile stays countable.
+  const tall = Math.max((line ?? 0) * 1.12, most * 1.05) / cols;
+  const unit = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((n) => tall / n <= 26) ?? 1000;
   const which = ['One seat', 'Second seat', 'Third seat'][c.tickets.length];
   Object.assign(view.count, {
     chips: now,
     most: Math.max(most, now, 1),
     line,
     label: price ? `${which} ${money(price)}` : '',
-    cols: clamp(Math.ceil(Math.max(line ?? 0, most) / (narrow ? 30 : 26)), 1, narrow ? 4 : 7),
+    cols,
+    unit,
     released: now,
     air: [],
   });

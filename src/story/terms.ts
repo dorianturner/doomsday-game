@@ -1,5 +1,5 @@
 /** What a contract says. The same words on the paper you sign and in the list you can open at any time. */
-import { DUD, STILL, instalment, plateValue, MISSIONS } from '../sim/content';
+import { BET, STILL, instalment, plateValue, MISSIONS } from '../sim/content';
 import { LEAD, type Toy } from '../sim/handshake';
 import type { ClientId, Job } from '../sim/types';
 
@@ -7,10 +7,10 @@ import type { ClientId, Job } from '../sim/types';
 export const TASK: Record<ClientId, string> = {
   pellow: 'Trade where the cat sits',
   hoshino: 'PAUSE means hands off for 3s',
-  pip: 'Copy Pip’s sign',
+  pip: 'Catch it at the end of the counter',
   crumb: 'Tap the plate before he turns',
   thrupp: 'Whistle? Press Out everywhere',
-  vane: 'Let him copy a loser. Switch.',
+  vane: 'Win once where he’s standing',
 };
 export function detail(who: ClientId, stalls: number): string {
   const { need, tries, secs } = MISSIONS[who];
@@ -25,9 +25,9 @@ export function detail(who: ClientId, stalls: number): string {
     case 'thrupp':
       return `${secs}s · +${extra} per live exit · 1 retry`;
     case 'vane':
-      return `3 of 5 · He loses +${DUD} · He wins −3`;
+      return `${need} of ${tries} · ${secs}s · +${BET} each`;
     case 'pip':
-      return `${need} of ${tries} · ${secs}s · +${extra} each`;
+      return `${need} of ${tries} · +${extra} each`;
   }
 }
 /** How to say yes: what to do with your hands, right now. */
@@ -39,13 +39,13 @@ export function toAgree(g: Toy): string {
     case 'hoshino':
       return 'Touch nothing until it shuts';
     case 'pip':
-      return 'Press what he’s holding up';
+      return g.t < LEAD.pip ? 'Wait for the end' : 'Catch it';
     case 'crumb':
       return 'Take it before he turns';
     case 'thrupp':
       return g.t < LEAD.thrupp ? 'Wait for the whistle' : 'Press all three';
     case 'vane':
-      return g.t < LEAD.vane ? 'Wait for his hand' : 'Switch, now';
+      return g.t < LEAD.vane ? 'Watch the price' : 'It’s going up. Buy';
   }
 }
 /** How far through it you are. */

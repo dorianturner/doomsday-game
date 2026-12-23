@@ -10,7 +10,8 @@ import { fadeMusic } from './ui/music';
 import { dressPaper } from './ui/ink';
 import { missionFilms } from './ui/mission-demo';
 import { portraits } from './ui/drawings';
-import { drawNotes } from './ui/money-rain';
+import { drawNotes, raining } from './ui/money-rain';
+import { pace } from './ui/pace';
 import { H, W, fx, measure, place, scene, size } from './ui/scene';
 import { expire, talking } from './ui/talk';
 import { ease, view } from './ui/view';
@@ -36,6 +37,7 @@ function musicLevel(): number {
   return 1;
 }
 
+let sparkling = true;
 /** One frame. The order matters: staged moments, then the scene, then the picture. */
 function frame(dt: number): void {
   // You're reading, so everything waits.
@@ -48,7 +50,10 @@ function frame(dt: number): void {
   updateScene(dt);
   fadeMusic(musicLevel());
   ease(dt);
-  fx.clearRect(0, 0, W, H);
+  // The top sheet is only there for money and flashes. The rest of the time the browser needn't lay it over everything.
+  const sparkle = raining() || view.flash > 0.01;
+  if (sparkle !== sparkling) fx.canvas.style.visibility = (sparkling = sparkle) ? '' : 'hidden';
+  if (sparkle) fx.clearRect(0, 0, W, H);
   scene();
   drawNotes(dt);
   measure();
@@ -74,7 +79,10 @@ view.sh = H;
 go(menu);
 let last = 0;
 requestAnimationFrame(function loop(t) {
-  if (!clock.manual) frame(Math.min(0.05, (t - last) / 1000 || 0));
+  if (!clock.manual) {
+    if (last) pace((t - last) / 1000);
+    frame(Math.min(0.05, (t - last) / 1000 || 0));
+  }
   last = t;
   requestAnimationFrame(loop);
 });

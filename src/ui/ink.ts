@@ -3,6 +3,56 @@ import { $ } from './dom';
 
 export type Paint = string | CanvasPattern;
 export let x = $<HTMLCanvasElement>('#c').getContext('2d')!;
+/** Pixels to a point. No screen needs more than two, and a slow machine is given fewer (see pace.ts). */
+export let grain = Math.min(2, devicePixelRatio || 1);
+export const setGrain = (quality: number): void => void (grain = Math.min(2, devicePixelRatio || 1) * quality);
+
+const kept = new Map<string, { cv: HTMLCanvasElement; key: string; seen: string }>();
+/**
+ * A picture that isn't moving, drawn once and put back every frame after that. `at` is the part of the screen it covers, and
+ * `shake` is how far the screen has jumped, which moves the picture without redrawing it. While its key is changing every
+ * frame it's drawn straight on to the screen, unless it's `eager`, because keeping it would be the slower way.
+ */
+export function still(
+  name: string,
+  key: string,
+  at: { x: number; y: number; w: number; h: number },
+  shake: [number, number],
+  draw: () => void,
+  eager = false,
+): void {
+  const m = x.getTransform();
+  const [left, top] = [Math.floor(at.x * grain), Math.floor(at.y * grain)];
+  const [wide, high] = [Math.ceil(at.w * grain) + 1, Math.ceil(at.h * grain) + 1];
+  const e = m.e - shake[0] * grain,
+    f = m.f - shake[1] * grain;
+  const id = `${key} ${m.a.toFixed(4)} ${e.toFixed(1)} ${f.toFixed(1)} ${left} ${top} ${wide} ${high}`;
+  let k = kept.get(name);
+  if (!k) kept.set(name, (k = { cv: document.createElement('canvas'), key: '', seen: '' }));
+  if (k.key !== id) {
+    if (k.seen !== id && !eager) {
+      k.seen = id;
+      return draw();
+    }
+    const { cv } = k;
+    if (cv.width !== wide || cv.height !== high) Object.assign(cv, { width: wide, height: high });
+    const was = x;
+    x = cv.getContext('2d')!;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, wide, high);
+    x.setTransform(m.a, 0, 0, m.d, e - left, f - top);
+    x.save();
+    draw();
+    x.restore();
+    x = was;
+    k.key = id;
+  }
+  x.save();
+  x.setTransform(1, 0, 0, 1, Math.round(shake[0] * grain), Math.round(shake[1] * grain));
+  x.drawImage(k.cv, left, top);
+  x.restore();
+}
+
 /** Draws on some other canvas for a moment: a portrait on a button, say. */
 export function drawOn(cv: HTMLCanvasElement, wide: number, high: number, run: () => void): void {
   const r = Math.min(2, devicePixelRatio || 1);

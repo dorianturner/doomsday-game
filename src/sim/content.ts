@@ -238,9 +238,9 @@ export const SUED = -2;
 
 /** Instalments reward individual successes, enough to beat whatever trade you left to do it. Client terms are fixed for the day. */
 export const instalment = (stalls: number) => 3 * Math.ceil(stalls / 3);
-/** What Hoshino adds on top of a win you hold still for, and what Vane loses when he copies a dud. */
+/** What Hoshino adds on top of a win you hold still for, and what Vane pays every time you beat him. */
 export const STILL = 3;
-export const DUD = 10;
+export const BET = 10;
 export const terms = (day: number) =>
   day === 1
     ? { pays: 25, costs: 5 }
@@ -263,12 +263,12 @@ export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: nu
   // How long he looks for.
   hoshino: { kind: 'still', need: 1, tries: 2, secs: 3 },
   // How long he points for.
-  pip: { kind: 'says', need: 2, tries: 3, secs: TUNING.warn },
+  pip: { kind: 'slide', need: 2, tries: 3, secs: 1.2 },
   // Time before the Bishop turns round.
   crumb: { kind: 'grace', need: 2, tries: 3, secs: 6 },
   thrupp: { kind: 'drill', need: 1, tries: 2, secs: 5 },
   // How long his hat takes to get there.
-  vane: { kind: 'race', need: 3, tries: 5, secs: 1.2 },
+  vane: { kind: 'dare', need: 3, tries: 5, secs: 10 },
 };
 
 /** These apply to the whole desk. A move counts once, when the first whole chip posts. */

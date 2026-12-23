@@ -143,7 +143,7 @@ export function post(d: Day, count: number) {
     const delta = n - ordinary;
     if (owner) effect(d, id, DEALS[owner].by, delta - passed);
     if (!n) continue;
-    matchWin(d, n);
+    matchWin(d, id, n);
     d.net[id] = (d.net[id] ?? 0) + n;
     d.events.push({ type: 'trade', id, gain: n, multiplier: MULTIPLIERS[count] });
     const r = d.results[key];

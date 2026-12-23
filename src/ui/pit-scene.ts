@@ -828,7 +828,8 @@ function race(t: number): void {
   const a = view.self.box;
   const from = [a.x + a.w / 2, a.y + a.h * 0.5];
   const to = [p.box.x + Math.min(40, p.box.w * 0.17), p.box.y + p.box.h * 0.72];
-  const k = Math.min(1.1, p.box.h / 190, p.box.w / 250);
+  // It shrinks as it lands, so the stall it's sitting at can still be read.
+  const k = Math.min(1.1, p.box.h / 190, p.box.w / 250) * (h.how === 'racing' ? 1 - 0.4 * h.u : 1);
   const age = clock.now - h.since;
   const u = h.how === 'racing' ? h.u : 1 - clamp(age / 0.7);
   const at = h.how === 'home' ? lerp(0, h.u, u) : u;
@@ -852,11 +853,10 @@ function race(t: number): void {
 function mark(p: PitStand, half: number, up: number, t: number): void {
   const m = p.mark!;
   const bad = m.kind === 'foe';
-  const c = bad ? LOSS : m.kind === 'says' ? OWN.pip : SOON;
-  // Pip's is bigger than anybody's, because he asked for it to be.
-  const r = m.kind === 'says' ? 43 : 37;
+  const c = bad ? LOSS : SOON;
+  const r = 37;
   x.save();
-  x.translate(-half + (m.kind === 'says' ? 68 : 28), up + 29);
+  x.translate(-half + 28, up + 29);
   x.scale(0.61, 0.61);
   el(0, 0, r, r, K);
   x.strokeStyle = B3;
@@ -869,13 +869,8 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
   x.arc(0, 0, r, -TAU / 4, -TAU / 4 + TAU * clamp(m.left));
   x.stroke();
   const j = Math.sin(t * 10) * 2;
-  if (m.kind === 'says') {
-    // What he wants you to do here.
-    write(m.dir > 0 ? '▲' : '▼', 0, 20 + j, 52, m.dir > 0 ? BO : LOSS);
-  } else if (m.kind === 'race') {
-    if (m.dir) write(m.dir > 0 ? '▲' : '▼', 0, 17, 44, m.dir > 0 ? GAIN : LOSS, K);
-    else topper(0, 22, 0.52, 0);
-  } else if (m.who === 'thrupp') {
+  if (m.kind === 'dare') topper(0, 22, 0.52, 0);
+  else if (m.who === 'thrupp') {
     pa(`M-8 ${14 + j}V${-6 + j}Q0 ${-26 + j} 8 ${-6 + j}V${14 + j}L14 ${22 + j}H-14z`, BO);
     bx(-8, 2 + j, 16, 5, R);
   } else if (m.who === 'crumb') {
@@ -1008,8 +1003,8 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   if (p.mark) mark(p, half, up, t);
   feedback(p, half);
   x.restore();
-  if (p.mark?.kind === 'says') {
-    x.strokeStyle = OWN.pip;
+  if (p.mark?.kind === 'dare') {
+    x.strokeStyle = SOON;
     x.lineWidth = 5 + Math.sin(t * 9) * 1.5;
     x.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
   }

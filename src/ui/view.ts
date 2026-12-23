@@ -137,6 +137,8 @@ export const view = {
     line: null as number | null,
     label: '',
     cols: 1,
+    /** How many chips each one on the table stands for. */
+    unit: 1,
     /** Includes chips still falling from the top of the desk. */
     released: 0,
     air: [] as { at: number; len: number; col: number }[],

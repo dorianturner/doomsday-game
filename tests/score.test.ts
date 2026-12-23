@@ -11,8 +11,8 @@ function oblige(d: Day) {
   if (!m) for (const id of d.board) apply(d, { id, type: 'buy' });
   if (!m || d.t < m.from + 1) return;
   const id = m.targets[0];
-  if (m.kind === 'race') apply(d, { id, type: tell(d, id).next === 1 ? 'short' : 'buy' });
-  if (m.kind === 'says') apply(d, { id, type: m.dir === 1 ? 'buy' : 'short' });
+  if (m.kind === 'dare' && tell(d, id).next) apply(d, { id, type: tell(d, id).next === 1 ? 'buy' : 'short' });
+  if (m.kind === 'slide' && d.t >= m.at) apply(d, { type: 'answer', n: 0 });
   if (m.kind === 'drill') for (const id of d.board) apply(d, { id, type: 'cash' });
   if (m.kind === 'offer') apply(d, { type: 'answer', n: m.answer });
 }

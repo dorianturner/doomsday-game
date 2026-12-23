@@ -123,25 +123,25 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 
 **Day 2**
 
-> **When I point at a stall, do what I say. Employees get three goes.**
+> **I slide a lemonade. You catch it at the *end* of the counter. Employees get three goes.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +6 each. Paid +40, missed −10.
-- You’re the boss. — Good. You’re an employee now. (Wrong: That’s the *other* one.)
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +6 each. Paid +40, missed −10.
+- You’re the boss. — Good. You’re an employee now. (Wrong: That’s on the *floor* now. Again.)
 - Paper: **Boy, 9, ‘runs whole desk’** / **Boy, 9, lets trader go**
 
 **Day 4**
 
-> (kept) You did everything I said. That’s more than Mummy does.
-> (broken) I pointed, and you looked at my finger.
-> (refused) I pointed anyway. Nobody came. I’ve noted it.
+> (kept) You caught them. Mummy doesn’t even put her hand out.
+> (broken) I slid it perfectly. You were looking at the money.
+> (refused) I slid it anyway. It’s still going. I’ve noted it.
 >
 > I’ve let my babysitter go. She got a very good package.
 >
-> **I’ve had more ideas. I’ll point, and you do them. That’s a job.**
+> **I’ve made more lemonade. I slide, and you catch. That’s a job.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +9 each. Paid +80, missed −25.
-- You’re the boss. — The bears are pleased. (Wrong: That’s the *other* one.)
-- Paper: **Trader takes orders from child** / **Child ‘disappointed’**
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +9 each. Paid +80, missed −25.
+- You’re the boss. — The bears are pleased. (Wrong: That’s on the *floor* now. Again.)
+- Paper: **Trader waits tables for child** / **Child ‘disappointed’**
 
 **Day 5**
 
@@ -151,10 +151,10 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > I’ve been sent to bed twice this week. I’ve bought the bed.
 >
-> **I’ve got a hat now. It means I’m right. Do what the hat says.**
+> **I’ve got a hat now. It means we’re a chain. Same lemonade.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +9 each. Paid +80, missed −25.
-- You’re the boss. — It’s a test. Everything’s a test. (Wrong: That’s the *other* one.)
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +9 each. Paid +80, missed −25.
+- You’re the boss. — It’s a test. Everything’s a test. (Wrong: That’s on the *floor* now. Again.)
 - Paper: **Boy’s hat now legally binding** / **Trader ignores hat**
 
 **Day 7**
@@ -167,8 +167,8 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **It’s the last day of business. I’ll point, and you’ll be *brilliant*.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +9 each. Paid +100, missed −35.
-- You’re the boss. — You can sit near me. Not *next* to me. (Wrong: That’s the *other* one.)
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +9 each. Paid +100, missed −35.
+- You’re the boss. — You can sit near me. Not *next* to me. (Wrong: That’s on the *floor* now. Again.)
 - Paper: **Boy, 9, retires undefeated** / **Boy, 9, points at sea. Sea ignores him**
 
 ### [Draft] Father Crumb. Keeps the parish accounts. Both sets.
@@ -273,38 +273,38 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 
 **Day 4**
 
-> **When my hat lands, I copy your position. You pay my wins. I pay my losses.**
+> **I’ll stand at one of your stalls and bet you can’t win there. You generally can’t.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +10 · He wins −3. Paid +80, missed −25.
-- Delighted. — Do feel free to switch afterwards. (Wrong: No, no. Let it *land*. Then move.)
+- Task: **Win once where he’s standing.** Info: 3 of 5 · 10s · +10 each. Paid +80, missed −25.
+- Delighted. — Do try. It’s better when they try. (Wrong: No, no. The *other* way. Even I knew that.)
 - Paper: **Vane ‘misled by own research’** / **Vane declares independent fortune**
 
 **Day 5**
 
-> (kept) You sold me a dud. I’ve had the day taken off the calendar.
+> (kept) You beat me. I’ve had the day taken off the calendar.
 > (broken) I made a killing. I’ve told everyone. I’ve told the *lift*.
-> (refused) I copied myself. It was very quiet.
+> (refused) I bet against myself. I won. It was very quiet.
 >
 > My windows have gone. The view’s better, if anything.
 >
-> **I shall copy you again. I’ve bought a better hat.**
+> **I shall bet against you again. I’ve bought a better hat.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +10 · He wins −3. Paid +80, missed −25.
-- Delighted. — You’ll see me coming. (Wrong: No, no. Let it *land*. Then move.)
+- Task: **Win once where he’s standing.** Info: 3 of 5 · 10s · +10 each. Paid +80, missed −25.
+- Delighted. — You’ll see me coming. (Wrong: No, no. The *other* way. Even I knew that.)
 - Paper: **Hat blamed for poor returns** / **Vane wins, tells lift**
 
 **Day 7**
 
 > (kept) I’ve sold the hat. I’m renting it back.
 > (broken) I bought the hat shop. It’s gone under.
-> (refused) I paid a man to copy me. He resigned.
+> (refused) I paid a man to lose to me. He resigned.
 >
 > I came up in the lift with Oswin. He asked how I *was*.
 >
-> **One last copy. I rather like seeing our names together.**
+> **One last bet. I rather like seeing our names together.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +10 · He wins −3. Paid +100, missed −35.
-- Delighted. — I’m rather nervous. How awful for you, every day. (Wrong: No, no. Let it *land*. Then move.)
+- Task: **Win once where he’s standing.** Info: 3 of 5 · 10s · +10 each. Paid +100, missed −35.
+- Delighted. — I’m rather nervous. How awful for you, every day. (Wrong: No, no. The *other* way. Even I knew that.)
 - Paper: **Vane loses. Vane claps** / **Vane wins. Vane sorry**
 
 ## The four leaders, and deals from older saves

@@ -181,7 +181,7 @@ export const CLIENTS: Client[] = [
     visits: [
       {
         day: 2,
-        says: 'When I point at a stall, do what I say. Employees get three goes.',
+        says: 'I slide a lemonade. You catch it at the *end* of the counter. Employees get three goes.',
         yes: 'Good. You’re an employee now.',
         no: 'Everyone says no once.',
         kept: 'Boy, 9, ‘runs whole desk’',
@@ -190,15 +190,15 @@ export const CLIENTS: Client[] = [
       {
         day: 4,
         after: {
-          kept: 'You did everything I said. That’s more than Mummy does.',
-          broken: 'I pointed, and you looked at my finger.',
-          refused: 'I pointed anyway. Nobody came. I’ve noted it.',
+          kept: 'You caught them. Mummy doesn’t even put her hand out.',
+          broken: 'I slid it perfectly. You were looking at the money.',
+          refused: 'I slid it anyway. It’s still going. I’ve noted it.',
         },
         life: 'I’ve let my babysitter go. She got a very good package.',
-        says: 'I’ve had more ideas. I’ll point, and you do them. That’s a job.',
+        says: 'I’ve made more lemonade. I slide, and you catch. That’s a job.',
         yes: 'The bears are pleased.',
         no: 'I’m not angry. I’m nine.',
-        kept: 'Trader takes orders from child',
+        kept: 'Trader waits tables for child',
         broken: 'Child ‘disappointed’',
       },
       {
@@ -209,7 +209,7 @@ export const CLIENTS: Client[] = [
           refused: 'I did it all myself. I had to stand on a box.',
         },
         life: 'I’ve been sent to bed twice this week. I’ve bought the bed.',
-        says: 'I’ve got a hat now. It means I’m right. Do what the hat says.',
+        says: 'I’ve got a hat now. It means we’re a chain. Same lemonade.',
         yes: 'It’s a test. Everything’s a test.',
         no: 'The gull said yes.',
         kept: 'Boy’s hat now legally binding',
@@ -349,8 +349,8 @@ export const CLIENTS: Client[] = [
     visits: [
       {
         day: 4,
-        says: 'When my hat lands, I copy your position. You pay my wins. I pay my losses.',
-        yes: 'Do feel free to switch afterwards.',
+        says: 'I’ll stand at one of your stalls and bet you can’t win there. You generally can’t.',
+        yes: 'Do try. It’s better when they try.',
         no: 'Sensible. Dull, but sensible.',
         kept: 'Vane ‘misled by own research’',
         broken: 'Vane declares independent fortune',
@@ -358,12 +358,12 @@ export const CLIENTS: Client[] = [
       {
         day: 5,
         after: {
-          kept: 'You sold me a dud. I’ve had the day taken off the calendar.',
+          kept: 'You beat me. I’ve had the day taken off the calendar.',
           broken: 'I made a killing. I’ve told everyone. I’ve told the *lift*.',
-          refused: 'I copied myself. It was very quiet.',
+          refused: 'I bet against myself. I won. It was very quiet.',
         },
         life: 'My windows have gone. The view’s better, if anything.',
-        says: 'I shall copy you again. I’ve bought a better hat.',
+        says: 'I shall bet against you again. I’ve bought a better hat.',
         yes: 'You’ll see me coming.',
         no: 'You’re no fun.',
         kept: 'Hat blamed for poor returns',
@@ -374,10 +374,10 @@ export const CLIENTS: Client[] = [
         after: {
           kept: 'I’ve sold the hat. I’m renting it back.',
           broken: 'I bought the hat shop. It’s gone under.',
-          refused: 'I paid a man to copy me. He resigned.',
+          refused: 'I paid a man to lose to me. He resigned.',
         },
         life: 'I came up in the lift with Oswin. He asked how I *was*.',
-        says: 'One last copy. I rather like seeing our names together.',
+        says: 'One last bet. I rather like seeing our names together.',
         yes: 'I’m rather nervous. How awful for you, every day.',
         no: 'Then I’ll just save you a seat.',
         kept: 'Vane loses. Vane claps',
@@ -416,8 +416,8 @@ export const ACKNOWLEDGE: Record<ClientId, string> = {
 export const AGAIN: Record<ClientId, string> = {
   pellow: 'He hadn’t finished, dear.',
   hoshino: 'He saw that. He’s starting again.',
-  pip: 'That’s the *other* one.',
+  pip: 'That’s on the *floor* now. Again.',
   crumb: 'He turned round! Look holy. Again.',
   thrupp: 'Too slow! Back in position!',
-  vane: 'No, no. Let it *land*. Then move.',
+  vane: 'No, no. The *other* way. Even I knew that.',
 };

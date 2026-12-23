@@ -4,7 +4,31 @@ import { $, calm, clamp, lerp } from './dom';
 import { clock } from './clock';
 import { view } from './view';
 import { bubs, mouth, type Who } from './talk';
-import { B2, B3, BO, K, K2, R, R2, block, bx, cut, el, flame, hB, hB2, hK, hK2, hS, hW, li, pa, x } from './ink';
+import {
+  B2,
+  B3,
+  BO,
+  K,
+  K2,
+  R,
+  R2,
+  block,
+  bx,
+  cut,
+  el,
+  flame,
+  grain,
+  hB,
+  hB2,
+  hK,
+  hK2,
+  hS,
+  hW,
+  li,
+  pa,
+  still,
+  x,
+} from './ink';
 import { drawPit } from './pit-scene';
 import { drawCount } from './count-scene';
 import { drawFace } from './faces';
@@ -21,7 +45,7 @@ let sc = 0,
   mx = 0,
   my = 0;
 export const size = () => {
-  const r = Math.min(2, devicePixelRatio || 1);
+  const r = grain;
   W = innerWidth;
   H = innerHeight;
   for (const c of [cv, fc]) {
@@ -112,11 +136,15 @@ export const measure = () => {
 export function scene() {
   const t = clock.now;
   view.sh += (sh - view.sh) * 0.25;
+  // Close enough. If it never quite arrived, nothing could ever be kept.
+  if (Math.abs(sh - view.sh) < 0.5) view.sh = sh;
   sc = view.sh / 500;
   if (W / sc > 1500) sc = W / 1500;
   vw = W / sc;
   view.oy = view.sh - 500 * sc;
-  const s = view.shake;
+  // Whole pixels, so a kept picture stays sharp while it's jumping about.
+  const jolt = () => Math.round((Math.random() - 0.5) * view.shake * grain) / grain;
+  const shake: [number, number] = [jolt(), jolt()];
   if (view.stage === 'title') {
     const portrait = W <= H * 1.11;
     const z = Math.min(W / (portrait ? 460 : 1140), H / 640);
@@ -134,7 +162,7 @@ export function scene() {
   }
   if (view.stage === 'market') {
     x.save();
-    x.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+    x.translate(...shake);
     drawPit(t, { W, H, look: mx || W / 2 });
     x.restore();
     if (view.flash > 0.01) {
@@ -146,32 +174,36 @@ export function scene() {
   x.save();
   x.fillStyle = K;
   x.fillRect(0, 0, W, H);
-  x.translate(W / 2 + (Math.random() - 0.5) * s, view.oy + (Math.random() - 0.5) * s);
+  x.translate(W / 2 + shake[0], view.oy + shake[1]);
   x.scale(sc, sc);
   const h = vw / 2 + 30;
+  // The sky, the town and the window don't move, so they're drawn once. The margin is for when the room shakes.
+  const all = { x: -24, y: -24, w: W + 48, h: view.sh + 48 };
   {
     /* sky: pale at the horizon, engraved dark above */
-    bx(-h, -400, 2 * h, 900, BO);
-    bx(-h, -400, 2 * h, 524, B2);
-    for (let i = 0; i < 26; i++) {
-      const y = 121 + i * 4;
-      cut(-h, y, -66, y + 13, h, y, 5 - i * 0.17, B2);
-    }
-    x.save();
-    x.beginPath();
-    x.rect(-h, -400, 2 * h, 560);
-    x.clip();
-    x.fillStyle = hS;
-    x.globalAlpha = 0.8;
-    x.fillRect(-h, -400, 2 * h, 470);
-    x.globalAlpha = 0.35;
-    x.fillRect(-h, 70, 2 * h, 90);
-    x.restore();
-    el(-190, 112, 60, 60, BO);
-    el(-190, 112, 52, 52, '#e9e0c8');
-    el(-206, 98, 11, 8, B2);
-    el(-172, 126, 15, 10, B2);
-    el(-196, 138, 6, 4, B2);
+    still('sky', '', all, shake, () => {
+      bx(-h, -400, 2 * h, 900, BO);
+      bx(-h, -400, 2 * h, 524, B2);
+      for (let i = 0; i < 26; i++) {
+        const y = 121 + i * 4;
+        cut(-h, y, -66, y + 13, h, y, 5 - i * 0.17, B2);
+      }
+      x.save();
+      x.beginPath();
+      x.rect(-h, -400, 2 * h, 560);
+      x.clip();
+      x.fillStyle = hS;
+      x.globalAlpha = 0.8;
+      x.fillRect(-h, -400, 2 * h, 470);
+      x.globalAlpha = 0.35;
+      x.fillRect(-h, 70, 2 * h, 90);
+      x.restore();
+      el(-190, 112, 60, 60, BO);
+      el(-190, 112, 52, 52, '#e9e0c8');
+      el(-206, 98, 11, 8, B2);
+      el(-172, 126, 15, 10, B2);
+      el(-196, 138, 6, 4, B2);
+    });
     for (let i = 0; i < 5; i++) {
       const X = ((i * 330 + t * 5) % 1700) - 850,
         Y = 64 + i * 34;
@@ -234,35 +266,37 @@ export function scene() {
       li('M-86 16q17-6 34 0t34 0t34 0t34 0t34 0', BO, 1.6);
       x.restore();
     }
-    bx(-h, 330, 2 * h, 24, '#6a6252');
-    x.fillStyle = hK;
-    x.fillRect(-h, 336, 2 * h, 18);
-    li(`M${-h} 330H${h}`, BO, 2.4);
-    for (let X = -h - (-h % 22); X < h; X += 22) bx(X, 323, 12, 9, '#6a6252');
-    for (const b of BL) {
-      const Y = 470 - b.h * 1.12,
-        m = b.x + b.w / 2,
-        sp = b.t > 0.75 ? 46 : b.t > 0.4 ? 26 : 12;
-      bx(b.x, Y, b.w, 150, K);
-      pa(`M${b.x - 3} ${Y + 1}L${m} ${Y - sp}L${b.x + b.w + 3} ${Y + 1}z`, K);
-      if (b.t > 0.75) {
-        li(`M${m} ${Y - sp}v-12M${m - 4} ${Y - sp - 7}h8`, K, 2);
-        pa(`M${b.x} ${Y}l3-12 3 12zM${b.x + b.w} ${Y}l-3-12-3 12z`, K);
+    still('town', view.hurt.toFixed(2), all, shake, () => {
+      bx(-h, 330, 2 * h, 24, '#6a6252');
+      x.fillStyle = hK;
+      x.fillRect(-h, 336, 2 * h, 18);
+      li(`M${-h} 330H${h}`, BO, 2.4);
+      for (let X = -h - (-h % 22); X < h; X += 22) bx(X, 323, 12, 9, '#6a6252');
+      for (const b of BL) {
+        const Y = 470 - b.h * 1.12,
+          m = b.x + b.w / 2,
+          sp = b.t > 0.75 ? 46 : b.t > 0.4 ? 26 : 12;
+        bx(b.x, Y, b.w, 150, K);
+        pa(`M${b.x - 3} ${Y + 1}L${m} ${Y - sp}L${b.x + b.w + 3} ${Y + 1}z`, K);
+        if (b.t > 0.75) {
+          li(`M${m} ${Y - sp}v-12M${m - 4} ${Y - sp - 7}h8`, K, 2);
+          pa(`M${b.x} ${Y}l3-12 3 12zM${b.x + b.w} ${Y}l-3-12-3 12z`, K);
+        }
+        li(`M${b.x + 1} ${Y + 90}V${Y}L${m} ${Y - sp + 2}`, B3, 1.5);
+        x.fillStyle = hB;
+        x.globalAlpha = 0.16;
+        x.fillRect(b.x, Y, b.w * 0.45, 150);
+        x.globalAlpha = 1;
+        const lit = view.hurt < b.n * 1.05;
+        for (let j = 0; j < 4; j++)
+          for (let k = 0; k < 2; k++)
+            if ((j * 3 + k * 5 + ((b.n * 9) | 0)) % 4) {
+              const X = b.x + 4 + k * (b.w - 13),
+                yy = Y + 9 + j * 17;
+              pa(`M${X} ${yy + 9}v-6l2.5-4 2.5 4v6z`, lit ? (b.n > 0.9 ? '#d9382f' : '#e9e0c8') : '#1d1a20');
+            }
       }
-      li(`M${b.x + 1} ${Y + 90}V${Y}L${m} ${Y - sp + 2}`, B3, 1.5);
-      x.fillStyle = hB;
-      x.globalAlpha = 0.16;
-      x.fillRect(b.x, Y, b.w * 0.45, 150);
-      x.globalAlpha = 1;
-      const lit = view.hurt < b.n * 1.05;
-      for (let j = 0; j < 4; j++)
-        for (let k = 0; k < 2; k++)
-          if ((j * 3 + k * 5 + ((b.n * 9) | 0)) % 4) {
-            const X = b.x + 4 + k * (b.w - 13),
-              yy = Y + 9 + j * 17;
-            pa(`M${X} ${yy + 9}v-6l2.5-4 2.5 4v6z`, lit ? (b.n > 0.9 ? '#d9382f' : '#e9e0c8') : '#1d1a20');
-          }
-    }
+    });
     if (w8.flood) flood(t, h, w8.flood);
     if (w8.wedding)
       for (let i = -9; i < 9; i++) {
@@ -272,75 +306,77 @@ export function scene() {
         pa(`M${X + 14} ${sag(X + 14)}h30l-15 27z`, i % 2 ? R : BO);
       }
     /* gothic window wall */
-    const n = vw > 560 ? 3 : 1,
-      side = 20,
-      gap = vw > 900 ? 34 : 20,
-      tot = 2 * h - 60 - side * 2 - gap * (n - 1),
-      ws = n == 3 ? [0.27, 0.46, 0.27] : [1];
-    let X = -h + 30 + side,
-      wall = `M${-h} -400H${h}V500H${-h}z`;
-    const ar: [number, number][] = [];
-    for (const u of ws) {
-      const w = tot * u;
-      ar.push([X, w]);
-      wall += arch(X, w, 34, 474);
-      X += w + gap;
-    }
-    x.fillStyle = K2;
-    x.fill(new Path2D(wall), 'evenodd');
-    x.save();
-    x.globalAlpha = 0.5;
-    x.fillStyle = hB2;
-    x.fill(new Path2D(wall), 'evenodd');
-    x.restore();
-    for (const [X, w] of ar) {
-      li(arch(X, w, 34, 474), K, 12);
-      li(arch(X - 5, w + 10, 27, 474), B3, 2);
-      const m = X + w / 2,
-        rr = Math.min(34, w * 0.1),
-        cy = 34 + rr + Math.min(40, w * 0.12),
-        b = w > 330 ? 3 : 2;
-      for (let i = 1; i < b; i++) {
-        const q = X + (w * i) / b;
-        li(`M${q} 474V${cy + rr + 30}`, K, 7);
+    still('window', '', all, shake, () => {
+      const n = vw > 560 ? 3 : 1,
+        side = 20,
+        gap = vw > 900 ? 34 : 20,
+        tot = 2 * h - 60 - side * 2 - gap * (n - 1),
+        ws = n == 3 ? [0.27, 0.46, 0.27] : [1];
+      let X = -h + 30 + side,
+        wall = `M${-h} -400H${h}V500H${-h}z`;
+      const ar: [number, number][] = [];
+      for (const u of ws) {
+        const w = tot * u;
+        ar.push([X, w]);
+        wall += arch(X, w, 34, 474);
+        X += w + gap;
       }
-      for (let i = 0; i < b; i++) {
-        const q = X + (w * i) / b,
-          ww = w / b,
-          yy = Math.max(cy + rr + 34, 150);
-        li(
-          `M${q} ${yy + 40}Q${q + ww * 0.1} ${yy + 6} ${q + ww / 2} ${yy - 18}Q${q + ww * 0.9} ${yy + 6} ${q + ww} ${yy + 40}`,
-          K,
-          6,
-        );
-      }
-      x.strokeStyle = K;
-      x.lineWidth = 7;
-      x.beginPath();
-      x.arc(m, cy, rr, 0, 7);
-      x.stroke();
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2 + 0.785;
-        x.lineWidth = 4;
+      x.fillStyle = K2;
+      x.fill(new Path2D(wall), 'evenodd');
+      x.save();
+      x.globalAlpha = 0.5;
+      x.fillStyle = hB2;
+      x.fill(new Path2D(wall), 'evenodd');
+      x.restore();
+      for (const [X, w] of ar) {
+        li(arch(X, w, 34, 474), K, 12);
+        li(arch(X - 5, w + 10, 27, 474), B3, 2);
+        const m = X + w / 2,
+          rr = Math.min(34, w * 0.1),
+          cy = 34 + rr + Math.min(40, w * 0.12),
+          b = w > 330 ? 3 : 2;
+        for (let i = 1; i < b; i++) {
+          const q = X + (w * i) / b;
+          li(`M${q} 474V${cy + rr + 30}`, K, 7);
+        }
+        for (let i = 0; i < b; i++) {
+          const q = X + (w * i) / b,
+            ww = w / b,
+            yy = Math.max(cy + rr + 34, 150);
+          li(
+            `M${q} ${yy + 40}Q${q + ww * 0.1} ${yy + 6} ${q + ww / 2} ${yy - 18}Q${q + ww * 0.9} ${yy + 6} ${q + ww} ${yy + 40}`,
+            K,
+            6,
+          );
+        }
+        x.strokeStyle = K;
+        x.lineWidth = 7;
         x.beginPath();
-        x.arc(m + Math.cos(a) * rr * 0.48, cy + Math.sin(a) * rr * 0.48, rr * 0.45, 0, 7);
+        x.arc(m, cy, rr, 0, 7);
         x.stroke();
-      }
-    }
-    bx(-h, 470, 2 * h, 44, K);
-    li(`M${-h} 470H${h}`, B3, 2);
-    // Worn sill, bolted mullions, and the gull who comes for his cut.
-    for (const [a, w] of ar) {
-      for (const u of [a - 9, a + w + 9]) {
-        li(`M${u} 209v255`, B3, 1.5);
-        for (const y of [213, 218, 396, 450]) {
-          el(u, y, 3, 3, K);
-          el(u - 1, y - 1, 1.3, 1.3, B2);
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2 + 0.785;
+          x.lineWidth = 4;
+          x.beginPath();
+          x.arc(m + Math.cos(a) * rr * 0.48, cy + Math.sin(a) * rr * 0.48, rr * 0.45, 0, 7);
+          x.stroke();
         }
       }
-      for (let i = 0; i < 6; i++) cut(a - 6, 195 + i * 8, a - 4, 146 + i * 6, a + w * 0.23, 78 + i * 4, 1, B3);
-    }
-    if (vw > 640) gull(-vw * 0.445, 459, 1.03, -0.1);
+      bx(-h, 470, 2 * h, 44, K);
+      li(`M${-h} 470H${h}`, B3, 2);
+      // Worn sill, bolted mullions, and the gull who comes for his cut.
+      for (const [a, w] of ar) {
+        for (const u of [a - 9, a + w + 9]) {
+          li(`M${u} 209v255`, B3, 1.5);
+          for (const y of [213, 218, 396, 450]) {
+            el(u, y, 3, 3, K);
+            el(u - 1, y - 1, 1.3, 1.3, B2);
+          }
+        }
+        for (let i = 0; i < 6; i++) cut(a - 6, 195 + i * 8, a - 4, 146 + i * 6, a + w * 0.23, 78 + i * 4, 1, B3);
+      }
+      if (vw > 640) gull(-vw * 0.445, 459, 1.03, -0.1);
+    });
     if (view.stage !== 'count') {
       if (w8.lodger) washing(t);
       if (w8.packed) boxes();
@@ -359,7 +395,8 @@ export function scene() {
         else li(`M${l + o} ${o ? 34 : 28}q6-10 0-18t2-16`, B2, 1.6);
       }
     }
-    people(calm ? 0 : Math.floor(t * 12) / 12);
+    const beat = Math.floor(t * 12);
+    still('people', String(beat), all, shake, () => people(calm ? 0 : beat / 12), true);
     if (view.visitor) visitor(t);
     if (view.stage !== 'count') {
       const r = view.stage == 'morning' || view.party ? Math.sin(t * 50) * (Math.sin(t * 4) > 0.3 ? 2 : 0) : 0;
@@ -385,7 +422,7 @@ export function scene() {
   }
   if (view.stage === 'count') {
     x.save();
-    x.translate(W / 2 + (Math.random() - 0.5) * s, view.oy + (Math.random() - 0.5) * s);
+    x.translate(W / 2 + shake[0], view.oy + shake[1]);
     x.scale(sc, sc);
     drawCount(t, vw, ($('#hud').offsetHeight - view.oy) / sc, pos().oswin);
     x.restore();

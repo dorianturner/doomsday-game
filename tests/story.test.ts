@@ -428,7 +428,7 @@ describe('the waiting room', () => {
       expect(amounts(answer(c, (j) => j !== 1))).toEqual(expected.filter((_, j) => j !== 1));
       expect(agree(answer(c, () => false))).toEqual([]);
     }
-    expect(TICKETS).toEqual([5e6, 18e6, 42e6]);
+    expect(TICKETS).toEqual([5e6, 25e6, 60e6]);
   });
   it('remembers: keeping helps, breaking hurts, and saying no is free', () => {
     const c = { ...newCampaign(1), day: 2 };
@@ -798,7 +798,7 @@ it('keeps paid seats and signed terms across the new office save boundary', () =
   const c = newCampaign(4);
   c.day = 6;
   c.evening = true;
-  c.bank = 23e6;
+  c.bank = TICKETS[0] + TICKETS[1];
   ring(c, proposals(c)[3]);
   expect(buyTicket(c, 'Mags')).toBe(true);
   const { atOffice, ...old } = c;

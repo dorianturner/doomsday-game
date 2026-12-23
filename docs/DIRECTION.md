@@ -33,10 +33,10 @@ Two on the first day, three on every day after. Each one insists on a job and na
 | ---------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
 | **Mrs Pellow**, guesthouse         | Her cats minded                           | Hold a position wherever they sit                               |
 | **Mr Hoshino**, worn-out salaryman | A quiet office for his manager to look at | Stay still once, with one retry                                 |
-| **Arthur Pip**, nine, lemonade     | Staff                                     | Do what he points at                                            |
+| **Arthur Pip**, nine, lemonade     | Staff                                     | Catch the lemonade he slides you                                |
 | **Father Crumb**                   | A little something for himself            | Skim the growing collection plate twice before the Bishop turns |
 | **Colonel Thrupp**                 | An enemy. Failing that, a drill           | Get Out everywhere at the whistle                               |
-| **Sterling Vane**, your rival      | A copy of your position                   | Let him copy a bad trade, then switch or leave                  |
+| **Sterling Vane**, your rival      | To see you lose                           | Win at the stall where he bets you can’t                        |
 
 Keep two promises and they're a friend for the rest of the story. Break two and they're an enemy. Saying no is free. What each of those does is in `docs/DESIGN.md`.
 
@@ -88,6 +88,7 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
 - **Choosing a faction after hours**, and its permanent chip deals. The owner didn't see a way to make it work. The leaders still ring in the morning with their jobs.
 - **Missions that grew a twist**: a second cat, Pip's hat, a second pile to pray over, a charge after the whistle. It got overwhelming, and the owner wants one gimmick each.
+- **Pip pointing, and Vane copying.** Pip’s signs were his own stall again. Vane made you lose on purpose, and the best players were worse off for having him.
 - **Finishing with more than Vane.** He never reacted to anything you did, so it was only trading.
 - **The Assistant.** Robots made the same with it as without.
 - **Half of what Pip held up**: the calculator, the bucket and the watch. Three things are enough to learn, and each is worth two chips.
@@ -122,7 +123,7 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 - Grimble Rail keeps the save id `land`. Two tracks show the train order. Barry promises doves and produces too many or too few. Harbour looks up and down in turn. Each tide pays gradually. The Machine shows which stall it's copying, and whatever wins there wins here. At Auctions, read the final paddle.
 - Each stall pays and closes when its own move finishes. A lawsuit leaves the target’s order in place. The quietest passages keep one trade moving. Mags teaches the rules with working demonstrations.
 - Hold to lift and throw a stack. Tap or sweep to scatter falling chips. Only Restack gathers them.
-- Mags teaches the first two positions in about fifteen seconds of market time. Pip gives credit as soon as you follow a new tip. Thrupp wants one clean retreat, with a second whistle if you miss.
+- Mags teaches the first two positions in about fifteen seconds of market time. Pip wants a glass caught at the end of his counter. Thrupp wants one clean retreat, with a second whistle if you miss.
 - After the count, talk to the crew in the office. Passage goes on sale there on night three.
 - Seven scores set the rhythm. Seeds change the contents of the performances. The player decides how many to take on.
 - See [Design](DESIGN.md) for the payouts, deals and promises. The owner's playtest will decide how the curve, sound and busiest moments feel.

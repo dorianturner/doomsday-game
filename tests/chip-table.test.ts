@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { ChipTable, FALL } from '../src/ui/chip-table';
 
 const desk = { radius: 34, thickness: 12, edge: 400, roof: 45, centres: [-213, -142, -71, 0, 71, 142, 213] };
-const chips = (table: ChipTable) => table.pieces.reduce((n, p) => n + p.layers, 0);
+const chips = (table: ChipTable) => table.pieces.length;
 
 it('new winnings fall from top centre, accelerate and settle on the existing chips', () => {
   const table = new ChipTable(desk, 7);
@@ -49,20 +49,21 @@ it('a chip caught mid-drop can be deflected without changing the amount', () => 
   expect(chips(table)).toBe(1);
 });
 
-it('large balances use batches and stay on the desk through sweeps, losses and a skipped count', () => {
-  const table = new ChipTable({ ...desk, thickness: 0.25 }, 6000);
-  expect(table.pieces.length).toBeLessThanOrEqual(7 * 16);
+it('a full table is one chip each and stays on the desk through sweeps, losses and a skipped count', () => {
+  const full = 7 * 26;
+  const table = new ChipTable(desk, full);
+  expect(table.pieces).toHaveLength(full);
   for (let i = 0; i < 40; i++) {
     table.push(i * 17 - 340, 420);
     table.step(0.04);
   }
   const first = { ...table.pieces[0] };
-  table.setAmount(4700);
-  expect(chips(table)).toBe(4700);
+  table.setAmount(120);
+  expect(chips(table)).toBe(120);
   expect(table.pieces[0]).toEqual(first);
-  table.setAmount(7000, false);
+  table.setAmount(full, false);
   table.step(2);
-  expect(chips(table)).toBe(7000);
+  expect(chips(table)).toBe(full);
   for (const p of table.pieces) {
     expect(Math.abs(p.x)).toBeLessThanOrEqual(desk.edge);
     expect(p.y).toBeLessThanOrEqual(448);
@@ -70,15 +71,6 @@ it('large balances use batches and stay on the desk through sweeps, losses and a
   }
   table.setAmount(0);
   expect(table.pieces).toHaveLength(0);
-});
-
-it('thin layers share ink only until scattered', () => {
-  const table = new ChipTable({ ...desk, centres: [0], thickness: 1 }, 15);
-  const bands = table.drawing();
-  expect(bands.map((b) => b.depth)).toEqual([5, 5, 5]);
-  expect(table.push(0, 440)).toBe(15);
-  expect(table.drawing()).toHaveLength(15);
-  expect(chips(table)).toBe(15);
 });
 
 it('sleeps without rebuilding the same stack and wakes for lift, throw, restack and losses', () => {

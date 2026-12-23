@@ -68,10 +68,11 @@ describe('shaking on it', () => {
     expect(wait(eye, 0.7 + LEAD.hoshino + MISSIONS.hoshino.secs + 0.1)).toEqual(['cue', 'done']);
 
     const pip = toy('pip');
-    expect(pressToy(pip, 2)).toBe('again');
-    wait(pip, 1);
-    expect(pressToy(pip, 0)).toBe('good');
-    expect(pressToy(pip, 2)).toBe('done');
+    expect(pressToy(pip, 0)).toBe('again');
+    expect(wait(pip, 0.7 + LEAD.pip + 0.1)).toEqual(['cue']);
+    expect(wait(pip, MISSIONS.pip.secs)).toEqual(['again']);
+    wait(pip, 0.7 + LEAD.pip);
+    expect(pressToy(pip, 0)).toBe('done');
 
     // He turns round with as much warning as he gives you in the pit.
     const plate = toy('crumb');
@@ -85,8 +86,11 @@ describe('shaking on it', () => {
     expect(wait(drill, MISSIONS.thrupp.secs)).toEqual(['again']);
 
     const hat = toy('vane');
-    wait(hat, 0.5);
-    expect(pressToy(hat, 0)).toBe('again');
+    expect(pressToy(hat, 0)).toBeNull();
+    wait(hat, LEAD.vane + 0.1);
+    expect(pressToy(hat, 2)).toBe('again');
+    wait(hat, 0.7 + LEAD.vane + 0.1);
+    expect(pressToy(hat, 0)).toBe('done');
   });
   it('has somewhere for each of them to stand on every day they come', async () => {
     const { DAYS } = await import('../src/story/days');

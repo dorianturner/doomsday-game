@@ -47,14 +47,14 @@ export type JobKind =
   | 'cat'
   /** Hoshino. No trades while the eye is open. */
   | 'still'
-  /** Pip. Do what he points at. */
-  | 'says'
+  /** Pip. Catch the lemonade he slides you, at the end of the counter. */
+  | 'slide'
   /** Crumb. Skim the collection before the Bishop turns. */
   | 'grace'
   /** Thrupp. Get everything home when he whistles. */
   | 'drill'
-  /** Vane. Let him copy a bad position. */
-  | 'race';
+  /** Vane. He bets you can't win at a stall. Win there once. */
+  | 'dare';
 export interface Job {
   client: ClientId;
   kind: JobKind;
@@ -76,7 +76,7 @@ export interface Job {
 
 /** Something happening in the middle window, or to you. Only ever one at a time, so nobody's can get in the way of anybody else's. */
 export interface Moment {
-  kind: 'still' | 'says' | 'grace' | 'drill' | 'race' | 'offer' | 'foe';
+  kind: 'still' | 'slide' | 'grace' | 'drill' | 'dare' | 'offer' | 'foe';
   who: ClientId | Power;
   from: number;
   /** When it begins to count. Before that is the warning. */
@@ -156,7 +156,6 @@ export type DayEvent =
   | { type: 'bank'; n: number; outcome: 'stake' | 'won' | 'lost' | 'taken' }
   | { type: 'trade'; id: StandId; gain: number; multiplier: number }
   | { type: 'keith'; id: StandId; dir: Dir }
-  | { type: 'copied'; id: StandId; dir: Dir }
   | { type: 'moment'; m: Moment }
   /** It's over. `good` is whether that suited you. */
   | { type: 'over'; m: Moment; good: boolean }

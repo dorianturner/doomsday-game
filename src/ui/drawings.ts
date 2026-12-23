@@ -122,11 +122,19 @@ export const BELL = `<svg viewBox="0 0 120 130" aria-hidden="true" stroke="#0a09
 </svg>`;
 
 /** Draws somebody's head and shoulders on every canvas marked `data-who`. Call it once a frame while they're on screen. */
+const drawn = new WeakSet<HTMLCanvasElement>();
+let beat = -1;
+/** Twelve drawings a second, like the people in the office, and a new face straight away. */
 export function portraits(t: number): void {
+  const now = Math.floor(t * 12);
+  const all = now !== beat;
+  beat = now;
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-who]').forEach((cv) => {
+    if (!all && drawn.has(cv)) return;
     const w = cv.clientWidth;
     const h = cv.clientHeight;
     if (!w || !h) return;
+    drawn.add(cv);
     drawOn(cv, w, h, () => {
       // Head and shoulders if there's room, and only the head if there isn't.
       const near = h < 90;

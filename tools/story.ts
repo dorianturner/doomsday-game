@@ -65,9 +65,8 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
       if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
       if (d.moment?.kind === 'offer') b('[data-n="' + d.moment.answer + '"]');
-      if (d.moment?.kind === 'says') b((d.moment.dir > 0 ? '#buy-' : '#short-') + d.moment.targets[0]);
+      if (d.moment?.kind === 'slide' && d.t >= d.moment.at) b('#moment [data-n]');
       if(d.moment?.kind==='grace'&&d.moment.done>=5)b('#moment [data-n]');
-      if(d.moment?.kind==='race') b((d.moment.dir?'#short-':'#buy-') + d.moment.targets[0]);
       if(d.desk.bonus>0)document.querySelector('#takeBay')?.click();
       if (d.moment?.kind === 'still') return 'still';
       for (const id of d.board) {

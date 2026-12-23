@@ -1,10 +1,10 @@
 /** Loop the actual pit props beside miniature controls. These are illustrations,
  * independent of the market clock, orders, visitor queue and random draws. */
-import { DUD, STILL, plateValue, MISSIONS, TUNING, type ClientId } from '../sim/content';
+import { BET, STILL, plateValue, MISSIONS, TUNING, type ClientId } from '../sim/content';
 import { clock, DEMO_SPEED } from './clock';
 import { calm, clamp } from './dom';
 import { cat, topper } from './pit-scene';
-import { flag, plate, pupil, sign } from './visitors';
+import { flag, lemonade, plate, pupil } from './visitors';
 import { B3, BO, K, GAIN, LOSS, SOON, OWN, drawOn, x, bx, li, pa, write, chip } from './ink';
 
 function point(X: number, Y: number, t: number) {
@@ -28,7 +28,15 @@ function controls(selected: number, press: boolean, t: number) {
 function draw(id: ClientId, t: number) {
   const secs = MISSIONS[id].secs;
   const u =
-    t % { hoshino: TUNING.warn + secs + 1, crumb: secs + 0.6, vane: 5, pellow: 5, pip: secs + 1, thrupp: secs }[id];
+    t %
+    {
+      hoshino: TUNING.warn + secs + 1,
+      crumb: secs + 0.6,
+      vane: 5,
+      pellow: 5,
+      pip: TUNING.warn + secs + 0.6,
+      thrupp: secs,
+    }[id];
   bx(0, 0, 460, 144, K);
   const check = (X: number, Y: number) => li(`M${X - 15} ${Y}l12 12 24 -28`, GAIN, 7);
   switch (id) {
@@ -78,17 +86,12 @@ function draw(id: ClientId, t: number) {
       break;
     }
     case 'vane': {
-      // A falling price. He copies Buy at the instant the hat lands.
-      const copied = u >= secs,
-        switched = u > secs + 0.65;
-      const f = clamp(u / secs);
-      topper(calm ? 94 : 36 + 58 * f, 66, 0.79, calm ? 0 : (1 - f) * 0.46);
-      if (copied) sign('BUY', 95, 101, BO);
-      controls(switched ? 2 : 0, u < 0.8 || (switched && u < 3), u);
-      if (u < secs + TUNING.warn) {
-        pa('M256 15h18v22h16l-25 26-26-26h17Z', LOSS);
-        write(copied ? 'Copied' : 'Buy', 360, 50, 32, BO);
-      } else write('+' + DUD, 333, 53, 45, GAIN);
+      // He sits down, it goes up, you buy, he pays.
+      const f = clamp(u / 0.8);
+      topper(calm ? 94 : 36 + 58 * f, 108, 0.95, calm ? 0 : (1 - f) * 0.46);
+      controls(u < 1.4 ? -1 : 0, u >= 1.4 && u < 2.4, u);
+      if (u < 3) li(`M226 62L262 50L286 56L${286 + 90 * clamp(u / 2.6)} ${56 - 42 * clamp(u / 2.6)}`, GAIN, 6);
+      else write('+' + BET, 333, 53, 45, GAIN);
       break;
     }
     case 'pellow': {
@@ -105,15 +108,14 @@ function draw(id: ClientId, t: number) {
       break;
     }
     case 'pip': {
-      const up = Math.floor(t / (secs + 1)) % 2 === 0;
+      const at = TUNING.warn;
+      const caught = u > at + 0.5;
       x.save();
-      x.translate(93, 60);
-      x.scale(1.44, 1.44);
-      sign(up ? 'BUY' : 'SHORT', 0, 0, OWN.pip);
+      x.translate(200, 66);
+      x.scale(1.4, 1.35);
+      lemonade(Math.min(u, at + 0.5), { from: 0, at, until: at + secs }, caught ? u - at - 0.5 : -1, true);
       x.restore();
-      const i = up ? 0 : 2;
-      controls(u < 1 ? -1 : i, u >= 1 && u < 2, u);
-      if (u >= 1) check(246 + i * 81, 41);
+      if (u > at && !caught) point(338, 72, u);
       break;
     }
     case 'thrupp': {
