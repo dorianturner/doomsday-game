@@ -8,5 +8,5 @@ export function ticket(c: Campaign) {
  ${NAMES.map((n, i) => `<circle cx="${40 + 23 * i}" cy="30" r="6" fill="${c.tickets.includes(n) ? 'var(--soon)' : 'var(--bone)'}"/>`).join('')}
  </svg><div><b>${fare === null ? 'All aboard' : 'Ticket ' + (c.tickets.length + 1) + ' · ' + money(c.bank) + ' / ' + money(fare)}</b>
  <div class="inkline"><i style="width:${100 * (fare ? clamp(c.bank / fare) : 1)}%"></i></div>
- <small>${c.tickets.join(' · ') || 'Last sailing · Day ten'}${!onSale(c) ? ' · On sale night three' : fare && c.bank >= fare ? ' · Ready to book' : ''}</small></div></div>`;
+ <small>${c.tickets.join(' · ') || 'Last sailing · Day seven'}${!onSale(c) ? ' · On sale night three' : fare && c.bank >= fare ? ' · Ready to book' : ''}</small></div></div>`;
 }

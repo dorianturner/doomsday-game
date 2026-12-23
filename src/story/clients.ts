@@ -5,6 +5,8 @@
  *   after that: what came of last time, and how they are
  *   then always: what they want → you accept or refuse → they say one more thing
  *
+ * At the desk you do the job once, by hand, before they go (sim/handshake.ts). You can't fail it. They only say AGAIN.
+ *
  * Each of them only ever wants one sort of thing, and it's theirs alone. It's the same every time they come, so it only has to be learned once. The numbers are in
  * MISSIONS (sim/content.ts), and how it works is in sim/missions.ts. Saying no costs you nothing. Keep two promises and they're
  * a friend, and that lasts. Break two, and they turn the same thing on you.
@@ -12,7 +14,7 @@
  * A bubble is two or three short sentences at most, and there are never replies to pick from.
  * To add somebody: put them here, their id in sim/types.ts, a face in ui/faces.ts and a voice in ui/voices.ts.
  */
-import type { ClientId } from '../sim/types';
+import type { ClientId, StandId } from '../sim/types';
 
 export type { ClientId } from '../sim/types';
 export type Outcome = 'kept' | 'broken' | 'refused';
@@ -34,6 +36,8 @@ export interface Client {
   id: ClientId;
   name: string;
   about: string;
+  /** Where they stand in the pit while you're working for them. Mrs Pellow follows the cat. Pip's is his own. */
+  stall: StandId;
   /** What they say the first time you meet. */
   meet: string[];
   /** What being their friend gets you, from then on. */
@@ -48,6 +52,7 @@ export const CLIENTS: Client[] = [
     id: 'pellow',
     name: 'Mrs Pellow',
     about: 'Runs a guesthouse. Very good eggs.',
+    stall: 'harbour',
     meet: [
       'Mrs Pellow. I run the guesthouse on Dunmore Road.',
       'Four miles inland. Forty years of people asking me where the sea is.',
@@ -80,35 +85,7 @@ export const CLIENTS: Client[] = [
         broken: 'Cat lodges complaint',
       },
       {
-        day: 4,
-        after: {
-          kept: 'He sleeps on your chair now. It isn’t your chair any more.',
-          broken: 'He sat by the door all night, facing away.',
-          refused: 'I took him next door. They’ve gone. He’s kept the house.',
-        },
-        life: 'The neighbours left in a hurry. They let me have it cheap.',
-        says: 'He’s found next door’s cushions. Mind him again? I’ve got curtains to hang.',
-        yes: 'He’ll want the warm side.',
-        no: 'I’ll use the other oven.',
-        kept: 'Cat and trader ‘inseparable’',
-        broken: 'Cat forms committee',
-      },
-      {
         day: 7,
-        after: {
-          kept: 'He came home fat. I blame you, dear.',
-          broken: 'He came home late, with a solicitor.',
-          refused: 'He minded himself. Nobody enjoyed it.',
-        },
-        life: 'Room six came down for breakfast. He had everything.',
-        says: 'He’s restless today. He knows something. Keep him company, would you?',
-        yes: 'He asked for you by name. It was more of a yowl.',
-        no: 'I’ll sit with him. I’ve a book.',
-        kept: 'Cat calm. Nobody knows why',
-        broken: 'Cat leaves town. Cat returns',
-      },
-      {
-        day: 10,
         after: {
           kept: 'He slept right through. I didn’t. I was watching him breathe.',
           broken: 'He’s been at the window, waiting for you. Not kindly.',
@@ -127,6 +104,7 @@ export const CLIENTS: Client[] = [
     id: 'hoshino',
     name: 'Mr Hoshino',
     about: 'Regional Liaison to the thing in the bay. Hasn’t been home.',
+    stall: 'harbour',
     meet: [
       'Hoshino. I’m regional liaison to the thing in the bay.',
       'I used to be in stationery. There was a merger.',
@@ -159,25 +137,11 @@ export const CLIENTS: Client[] = [
         broken: 'Movement detected in office',
       },
       {
-        day: 6,
+        day: 5,
         after: {
           kept: 'He blinked at you. That’s a promotion, for me.',
           broken: 'You moved. He moved. We lost a pier.',
           refused: 'I told him you were out. He looked out. There’s less out now.',
-        },
-        life: 'They’ve given me a bigger desk. It’s in the water.',
-        says: 'He liked it last time, so he’s bringing a chair. Please be *boring*.',
-        yes: 'He says you’re promising. He thinks it’s a flavour.',
-        no: 'Then I’ll be boring for both of us.',
-        kept: 'Nothing happens, to great relief',
-        broken: 'Pier lost after fidget',
-      },
-      {
-        day: 8,
-        after: {
-          kept: 'He says you’re the stillest person he’s never eaten.',
-          broken: 'He saw your hands. He’d like some.',
-          refused: 'He looked in, and nobody was being still at him. He sulked.',
         },
         life: 'He’s met somebody. There’s been humming.',
         says: 'He’s bringing her to see the office. He’s told her how *still* you are.',
@@ -187,7 +151,7 @@ export const CLIENTS: Client[] = [
         broken: 'Couple see hands',
       },
       {
-        day: 9,
+        day: 6,
         after: {
           kept: 'She liked you. She said you’d make a lovely ornament.',
           broken: 'She asked if you were broken. I said yes.',
@@ -206,6 +170,7 @@ export const CLIENTS: Client[] = [
     id: 'pip',
     name: 'Arthur Pip',
     about: 'Nine. Owns a lemonade stall, and a worrying amount of everything else.',
+    stall: 'lemon',
     meet: [
       'Arthur Pip. I’m nine. I’ve got a stall, and a board of directors.',
       'Two of them are bears. One’s a lawyer.',
@@ -223,7 +188,7 @@ export const CLIENTS: Client[] = [
         broken: 'Boy, 9, lets trader go',
       },
       {
-        day: 5,
+        day: 4,
         after: {
           kept: 'You did everything I said. That’s more than Mummy does.',
           broken: 'I pointed, and you looked at my finger.',
@@ -237,25 +202,11 @@ export const CLIENTS: Client[] = [
         broken: 'Child ‘disappointed’',
       },
       {
-        day: 6,
+        day: 5,
         after: {
           kept: 'I told the bears you’re *reactive*. It’s good.',
           broken: 'You were slow. I’ve had a word with your chair.',
           refused: 'I did it all myself. I had to stand on a box.',
-        },
-        life: 'I’ve got an office now. It’s got a slide.',
-        says: 'I’m going to point *harder*. It’s called growth.',
-        yes: 'There’s a clause.',
-        no: 'I’ll ask again when I’m ten.',
-        kept: 'Boy points, market moves',
-        broken: 'Boy points, nobody moves',
-      },
-      {
-        day: 8,
-        after: {
-          kept: 'You’re Employee of the Month. It’s been a week.',
-          broken: 'I gave your badge to a gull.',
-          refused: 'I hired a gull. It’s very loyal.',
         },
         life: 'I’ve been sent to bed twice this week. I’ve bought the bed.',
         says: 'I’ve got a hat now. It means I’m right. Do what the hat says.',
@@ -265,7 +216,7 @@ export const CLIENTS: Client[] = [
         broken: 'Trader ignores hat',
       },
       {
-        day: 10,
+        day: 7,
         after: {
           kept: 'You listened to the hat. Nobody listens to the hat.',
           broken: 'You didn’t look at the hat. It’s a *very* big hat.',
@@ -284,6 +235,7 @@ export const CLIENTS: Client[] = [
     id: 'crumb',
     name: 'Father Crumb',
     about: 'Keeps the parish accounts. Both sets.',
+    stall: 'miracle',
     meet: [
       'Father Crumb. St Jude’s, up the hill.',
       'We’re collecting for a new roof.',
@@ -308,20 +260,6 @@ export const CLIENTS: Client[] = [
           broken: 'He asked why the plate was warm.',
           refused: 'I put a bucket under it. We’re collecting in that.',
         },
-        life: 'The organist’s seen my new tiles. He wants in.',
-        says: 'Two plates again. He’s learnt another verse.',
-        yes: 'Do leave the buttons.',
-        no: 'I’ll put the organist off.',
-        kept: 'Organist acquires conservatory',
-        broken: 'Bishop requests shorter hymns',
-      },
-      {
-        day: 6,
-        after: {
-          kept: 'He’s growing tomatoes. He sent me six.',
-          broken: 'The Bishop’s taken up the organ. Very hard to get behind him.',
-          refused: 'The organist has gone straight. I miss him.',
-        },
         life: 'There are two gods now. I’ve registered as a branch.',
         says: 'Two collections. One apiece. Neither need know about the other.',
         yes: 'I’ve had a second pocket put in.',
@@ -330,25 +268,11 @@ export const CLIENTS: Client[] = [
         broken: 'Two gods request identical receipts',
       },
       {
-        day: 7,
+        day: 6,
         after: {
           kept: 'They’ve both thanked me for the same candlestick.',
           broken: 'I’ve been asked to produce a book. Any book.',
           refused: 'Neither of them banks locally.',
-        },
-        life: 'They’re courting. There’s talk of a wedding.',
-        says: 'Two more plates. The larger god would like a marquee.',
-        yes: 'We’ll call it a building fund.',
-        no: 'Then it’s the vestry. One at a time.',
-        kept: 'Marquee visible from France',
-        broken: 'Bishop finds third pocket',
-      },
-      {
-        day: 9,
-        after: {
-          kept: 'We got the marquee up. It’s got weather inside.',
-          broken: 'He’s made me sew the pockets shut.',
-          refused: 'I’ve booked the coast. What’s left of it.',
         },
         life: 'They’ve asked me to marry them. To *each other*. I was relieved.',
         says: 'Twice round at the wedding. Mind the Bishop. He’s in the front pew.',
@@ -363,6 +287,7 @@ export const CLIENTS: Client[] = [
     id: 'thrupp',
     name: 'Colonel Thrupp',
     about: 'Has a war laid on, and no enemy.',
+    stall: 'land',
     meet: [
       'Thrupp. Colonel. Four hundred men, nine tanks and a band.',
       'The Ministry sent me here to win a war. They didn’t say with whom.',
@@ -394,39 +319,11 @@ export const CLIENTS: Client[] = [
         broken: 'Trader left behind. Flags lowered',
       },
       {
-        day: 5,
+        day: 6,
         after: {
           kept: 'The hedge saw it. It’s pulled back a leaf.',
           broken: 'The hedge saw it. It *rustled*.',
           refused: 'I whistled to myself. The hedge joined in.',
-        },
-        life: 'It advanced four inches in the night. We never heard it.',
-        says: 'I’ve surrendered to it. It’d like to see the drill.',
-        yes: 'The hedge will be told. Slowly.',
-        no: 'Then I’ll pack Kent.',
-        kept: 'Hedge ‘impressed’',
-        broken: 'Hedge unmoved, then moved',
-      },
-      {
-        day: 7,
-        after: {
-          kept: 'It clapped. I think it clapped. It was windy.',
-          broken: 'The hedge has *flowered*. At me.',
-          refused: 'The hedge asked who you were. I gave it next door’s address.',
-        },
-        life: 'I’m its second in command now. It’s a proper job.',
-        says: 'New orders from the hedge. Same drill. It likes the *running*.',
-        yes: 'That’s the spirit. Mind the roots.',
-        no: 'I’ll tell it you’re evergreen.',
-        kept: 'Hedge salutes. Colonel weeps',
-        broken: 'Hedge demands recount',
-      },
-      {
-        day: 9,
-        after: {
-          kept: 'Every man home! The hedge has made me a wreath.',
-          broken: 'Somebody was late. The hedge noticed. We’ve lost a shed.',
-          refused: 'I drilled alone. I beat my own record. I was the only entrant.',
         },
         life: 'The men have taken up gardening. I’ve never seen them so frightened.',
         says: 'I’ve found an enemy at last. It’s a *wedding*. Whistle goes, everybody home.',
@@ -441,6 +338,7 @@ export const CLIENTS: Client[] = [
     id: 'vane',
     name: 'Sterling Vane',
     about: 'Your rival. Likes to watch.',
+    stall: 'machine',
     meet: [
       'Vane. Sterling Vane. The glass building. You’ll have seen me looking down.',
       'I’ve watched you do this for years. It’s like watching a dog drive.',
@@ -472,25 +370,11 @@ export const CLIENTS: Client[] = [
         broken: 'Vane wins, tells lift',
       },
       {
-        day: 8,
+        day: 7,
         after: {
           kept: 'I’ve sold the hat. I’m renting it back.',
           broken: 'I bought the hat shop. It’s gone under.',
           refused: 'I paid a man to copy me. He resigned.',
-        },
-        life: 'I’ve let the staff go. I make my own coffee. It’s *brown*.',
-        says: 'It’s all I’ve got left, this. The hat and me. Let us copy you.',
-        yes: 'I’m not going to thank you.',
-        no: 'I’d have said no, too.',
-        kept: 'Vane beaten properly',
-        broken: 'Vane wins. Keeps hat',
-      },
-      {
-        day: 10,
-        after: {
-          kept: 'You sold me a dud. I walked home smiling. It’s a long walk.',
-          broken: 'I made a killing. There was nobody there. I told a pigeon.',
-          refused: 'I lost the building. A boy bought it. He’s put in a slide.',
         },
         life: 'I came up in the lift with Oswin. He asked how I *was*.',
         says: 'One last copy. I rather like seeing our names together.',
@@ -503,7 +387,7 @@ export const CLIENTS: Client[] = [
   },
 ];
 /** The day Arthur Pip turns up in one. */
-export const PIPS_HAT = 8;
+export const PIPS_HAT = 5;
 export const client = (id: ClientId): Client => CLIENTS.find((c) => c.id === id)!;
 /** Who comes on which day is decided by the visits themselves, so the two can never disagree. */
 export const visitOn = (id: ClientId, day: number): Visit | undefined => client(id).visits.find((v) => v.day === day);
@@ -512,10 +396,7 @@ const SEATS: ClientId[][] = [
   ['hoshino', 'pellow'],
   ['pip', 'thrupp', 'pellow'],
   ['crumb', 'hoshino', 'thrupp'],
-  ['vane', 'pellow', 'crumb'],
-  ['pip', 'thrupp', 'vane'],
-  ['hoshino', 'crumb', 'pip'],
-  ['thrupp', 'pellow', 'crumb'],
+  ['vane', 'pip', 'crumb'],
   ['pip', 'hoshino', 'vane'],
   ['crumb', 'hoshino', 'thrupp'],
   ['pip', 'pellow', 'vane'],
@@ -529,4 +410,14 @@ export const ACKNOWLEDGE: Record<ClientId, string> = {
   vane: 'Delighted.',
   pellow: 'Here, Gerald.',
   pip: 'You’re the boss.',
+};
+
+/** When you get it wrong at the desk. They'll go again as many times as you like. */
+export const AGAIN: Record<ClientId, string> = {
+  pellow: 'He hadn’t finished, dear.',
+  hoshino: 'He saw that. He’s starting again.',
+  pip: 'That’s the *other* one.',
+  crumb: 'He turned round! Look holy. Again.',
+  thrupp: 'Too slow! Back in position!',
+  vane: 'No, no. Let it *land*. Then move.',
 };

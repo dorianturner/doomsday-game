@@ -717,6 +717,26 @@ function crowd(p: PitStand, t: number, dt: number, half: number): void {
 
 /** Keith. The only umbrella in the building. He holds up which way he's betting, and he's always wrong. */
 const keith = { at: null as StandId | null, x: 0 };
+/** The client themselves, in front of the counter and below the picture, so they're never over anything you need to read. */
+function company(p: PitStand, t: number, half: number): void {
+  const here = view.guests.filter((g) => g.at === p.id && !(g.who === 'pip' && p.id === 'lemon'));
+  here.forEach((g, i) => {
+    const age = clock.now - g.since;
+    const felt = clock.now - g.felt;
+    const leave = g.gone ? clamp((clock.now - g.gone - 2) / 0.5) : 0;
+    const up = calm ? (leave < 1 ? 1 : 0) : clamp(age * 3.5) * (1 - leave);
+    const cheer = !calm && felt < 1.4 && g.mood > 0 ? Math.abs(Math.sin(felt * 9)) * 11 : 0;
+    const shake = !calm && felt < 0.9 && g.mood < 0 ? Math.sin(felt * 45) * 3 : 0;
+    // Head and shoulders, as big as the strip allows.
+    const z = g.who === 'thrupp' || g.who === 'vane' ? 0.42 : 0.5;
+    x.save();
+    x.translate(half - 78 - i * 62 + shake, 56 + z * 48 + (1 - up) * 80 - cheer);
+    x.scale(z, z);
+    drawFace(g.who, { t, swell: 1, look: -130, talk: felt < 0.9 ? Math.abs(Math.sin(t * 16)) : 0, mood: g.mood });
+    x.restore();
+  });
+}
+
 function umbrella(p: PitStand, t: number, dt: number, half: number): void {
   if (view.keith?.at !== p.id) return;
   if (keith.at !== p.id) Object.assign(keith, { at: p.id, x: -half - 60 });
@@ -933,6 +953,8 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   const busy = p.phase === 'gather' || p.phase === 'live';
 
   const pose = busy || p.mark || p.eyed ? t : 0;
+  // Pip minds his own stall, so he shows you there how it's going.
+  const own = p.id === 'lemon' ? view.guests.find((g) => g.who === 'pip') : undefined;
   PROPS[p.id](p, pose, (who, X, size, m) => {
     x.save();
     x.translate(X, 0);
@@ -940,7 +962,7 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
     drawFace(who, {
       t: pose,
       swell: 1,
-      mood: p.phase === 'dazed' ? -0.8 : 0.2,
+      mood: p.phase === 'dazed' ? -0.8 : (own?.mood ?? 0.2),
       look: (look - cx) / z - X,
       talk: Math.max(0, Math.sin(pose * (busy ? 15 : 3) + cx)) * (busy ? 0.8 : 0.25),
       ...(p.phase === 'dazed' ? {} : m),
@@ -971,6 +993,8 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
 
   if (p.by) trim(p.by, w, t);
 
+  const quiet = p.phase === 'calm' && !p.eyed && !p.dir && !p.cat && !p.mark;
+  if (!quiet) company(p, t, half);
   if (p.id !== 'miracle' && p.id !== 'land' && p.id !== 'auction') crowd(p, t, dt, half);
   umbrella(p, t, dt, half);
   const gerald = view.gerald;
@@ -983,11 +1007,12 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
     cat(-half + 36 + u * 26, -3, t, true);
     li(`M${-half + 45 + u * 26} -17l${28 * u} 12`, LOSS, 9);
   }
-  if (p.phase === 'calm' && !p.eyed && !p.dir && !p.cat && !p.mark) {
+  if (quiet) {
     // Nothing on here. Not worth your eyes.
     x.globalAlpha = 0.6;
     bx(-half, up, half * 2, box.h / z, K);
     x.globalAlpha = 1;
+    company(p, t, half);
   }
   business(p, half, up, t);
   if (p.mark) mark(p, half, up, t);

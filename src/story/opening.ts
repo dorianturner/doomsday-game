@@ -25,7 +25,7 @@ export const OPENING: Card[] = [
   { text: 'On the third, the market opened as normal.', seconds: 2.4, look: { god: 0.15, dark: 0.45 }, sound: 'bell' },
   { text: 'One ship is leaving. It has seats for those who can pay.', seconds: 2.8, look: { god: 0.25, dark: 0.25 } },
   {
-    text: 'You have ten days, one desk, and two people who believe in you.',
+    text: 'You have seven days, one desk, and two people who believe in you.',
     seconds: 3.6,
     look: { god: 0.3, dark: 0 },
     line: { who: 'mags', text: 'One. Oswin believes in everybody.' },

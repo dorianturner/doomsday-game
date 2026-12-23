@@ -22,9 +22,9 @@ import { CLIENTS, client, visitOn, type ClientId, type Outcome, type Visit } fro
 import { DAYS, type DayScript } from './days';
 import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { BEST, FINE, WORST, shift, type Mood } from './mood';
-import { ORDER, POWERS, isAllowed } from './powers';
+import { ORDER, POWERS, isAllowed, ringing } from './powers';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -56,7 +56,7 @@ export interface DayResult {
 export interface Campaign {
   version: number;
   seed: number;
-  /** 1 to 10. */
+  /** 1 to 7. */
   day: number;
   /** The day is done and you are still in the office. */
   evening: boolean;
@@ -74,9 +74,9 @@ export interface Campaign {
   powers: Record<Power, Mood>;
   contracts: Contract[];
   deals: Partial<Record<StandId, Signed>>;
-  /** How many deals you've made with each of them. */
+  /** How many times you've picked up to each of them, and on older saves how often you signed. */
   signed: Record<Power, number>;
-  /** Who you signed with last night. They'll be on the phone this morning. */
+  /** Whose call you took this morning. */
   caller: Power | null;
   /** The stalls you've been shown the card for. */
   seen: StandId[];
@@ -116,15 +116,24 @@ export const newCampaign = (seed: number): Campaign => ({
   history: [],
 });
 
-/** Brings an old save up to date. Returns null only if it isn't a save at all. */
+/** The story used to last ten days. This is the same place in it, now that it's a week. */
+const WEEK = [1, 2, 3, 3, 4, 5, 5, 6, 6, 7];
+const inWeek = (day: number): number => WEEK[Math.max(0, Math.min(WEEK.length, day) - 1)];
 export function upgrade(saved: unknown): Campaign | null {
+  const c = convert(saved);
+  if (!c || (saved as Campaign).version >= 12) return c;
+  const deals = Object.entries(c.deals).map(([id, s]) => [id, { ...s, from: inWeek(s.from), until: inWeek(s.until) }]);
+  return { ...c, day: inWeek(c.day), deals: Object.fromEntries(deals) };
+}
+/** Brings an old save up to date. Returns null only if it isn't a save at all. */
+function convert(saved: unknown): Campaign | null {
   const oldSave = saved as Campaign | null;
   const c = oldSave && { ...oldSave };
   if (!c || typeof c.day !== 'number' || typeof c.bank !== 'number') return null;
   if (c.version === SAVE_VERSION) return c;
   // Old fixed-term agreements run to their printed expiry.
   c.contracts ??= [];
-  if (c.version === 10) return { ...c, version: SAVE_VERSION };
+  if (c.version === 11 || c.version === 10) return { ...c, version: SAVE_VERSION };
   if (c.version === 9) return { ...c, version: SAVE_VERSION, atOffice: false };
   const fresh = newCampaign(c.seed ?? 1);
   if (c.version === 8 || c.version === 7) return { ...c, version: SAVE_VERSION, atOffice: false, seen: [] };
@@ -259,6 +268,7 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
     kept: d.jobs.filter((j) => j.status === 'kept').length,
     broken: d.jobs.filter((j) => j.status === 'broken').length,
   });
+  if (c.caller) c.signed[c.caller]++;
   if (d.task?.status === 'kept') {
     c.powers[d.task.who] = shift(c.powers[d.task.who], 1);
     c.news.push({ title: POWERS[d.task.who].done, mine: true, face: d.task.who });
@@ -269,6 +279,7 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
   c.atOffice = false;
   c.with = null;
   c.last = null;
+  c.caller = null;
 }
 
 /* ---------- tickets ---------- */
@@ -299,7 +310,7 @@ export function rename(c: Campaign, from: Name, to: Name): boolean {
   return true;
 }
 
-/* ---------- after hours ---------- */
+/* ---------- after hours, as it was: nothing offers these now, but older saves keep what they signed ---------- */
 
 /** The stalls you have already stood in front of. Nobody talks to you about one you haven't. */
 export const known = (c: Campaign): StandId[] =>
@@ -346,8 +357,8 @@ export function targetChips(c: Campaign) {
 export function nextDay(c: Campaign): boolean {
   if (isLastDay(c)) return false;
 
-  c.caller = c.last?.by ?? null;
   c.day++;
+  c.caller = null;
   c.evening = false;
   c.rung = false;
   c.atOffice = false;
@@ -355,7 +366,13 @@ export function nextDay(c: Campaign): boolean {
   return true;
 }
 
-/** Whoever you've done the most business with. Nobody, if it's a tie, and Pip, if you never did any. */
+/** Two are ringing. Picking one up lets the other ring off. You can change your mind until the bell. */
+export function pickUp(c: Campaign, p: Power): boolean {
+  if (!ringing(c.day).includes(p)) return false;
+  c.caller = p;
+  return true;
+}
+/** Whoever you've picked up to most. Nobody, if it's a tie, and Pip, if you never did. */
 export function whoRunsGrimble(c: Campaign): Owner | null {
   const sorted = ORDER.slice().sort((a, b) => c.signed[b] - c.signed[a]);
   if (!c.signed[sorted[0]]) return 'pip';

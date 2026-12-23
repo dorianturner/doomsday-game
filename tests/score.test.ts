@@ -24,7 +24,7 @@ describe('the score as played', () => {
       expect(day.board).toEqual(
         ['harbour', 'candle', 'lemon', 'land', 'miracle', 'lifeboat', 'machine', 'auction'].slice(
           0,
-          [3, 5, 6, 6, 7, 8, 8, 8, 8, 8][i],
+          [3, 5, 6, 7, 8, 8, 8][i],
         ),
       );
       const starts = day.setup.plans.slice().sort((a, b) => a.at - b.at);
@@ -135,7 +135,7 @@ describe('the score as played', () => {
   });
   it('finishes the copy alongside its source and omits rounds that would be cut off', () => {
     const d = createDay(1, {
-      ...setupFor({ ...newCampaign(1), day: 10 }),
+      ...setupFor({ ...newCampaign(1), day: 7 }),
       seconds: 22,
       plans: [
         { id: 'machine', at: 1, s: { copy: 'harbour' } },

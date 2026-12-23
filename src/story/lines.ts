@@ -20,11 +20,6 @@ export const MORNINGS: Line[][] = [
     { who: 'penny', text: 'I was asked if I am worried. I have looked up ‘worried’.' },
   ],
   [
-    { who: 'oswin', text: 'Somebody rang a bell last night! It wasn’t me! It was only a *small* bell!' },
-    { who: 'mags', text: 'My sister’s phoned from her roof. She says it’s nice up there.' },
-    { who: 'penny', text: 'I have counted everybody who owns a bell. It is Oswin.' },
-  ],
-  [
     { who: 'mags', text: 'My lodger’s bought a lifeboat. He keeps it in the hall.' },
     { who: 'oswin', text: 'Mum’s knitted me a lifejacket! It’s wool! It’s *really* heavy!' },
     { who: 'penny', text: 'I would float. Briefly.' },
@@ -32,22 +27,12 @@ export const MORNINGS: Line[][] = [
   [
     { who: 'oswin', text: 'My bus doesn’t go home any more! There isn’t a home bit!' },
     { who: 'mags', text: 'He slept under his desk. I’ve brought him a pillow. Don’t mention it.' },
-    { who: 'penny', text: 'The map is smaller today. I have deleted your dentist.' },
-  ],
-  [
     { who: 'penny', text: 'My brother copied me yesterday. I spoke to her. I liked her.' },
-    { who: 'oswin', text: 'I live here now! I’ve named the chair!' },
-    { who: 'mags', text: 'Thirty years I’ve paid into that pension. There’s a tentacle in the building.' },
   ],
   [
     { who: 'mags', text: 'Two gods, holding hands outside the chip shop. My Harold never held my hand.' },
     { who: 'oswin', text: 'Do you think they’ve told anybody? I’m so *happy* for them!' },
     { who: 'penny', text: 'I have been watching love. It is mostly queueing.' },
-  ],
-  [
-    { who: 'oswin', text: 'It knocked on our window in the night! I said we were closed!' },
-    { who: 'mags', text: 'My road’s gone. I saved the kettle and the cat. I don’t own a cat.' },
-    { who: 'penny', text: 'My brother asked me to come home. I said I was busy. I was not busy.' },
   ],
   [
     { who: 'mags', text: 'I’ve put a hat on. It’s a wedding. You wear a hat.' },
@@ -62,7 +47,7 @@ export const MORNINGS: Line[][] = [
 ];
 /** The night the seats go on sale. */
 export const SHIP: Line[] = [
-  { who: 'mags', text: 'That’s the last ship out. It sails on day ten.' },
+  { who: 'mags', text: 'That’s the last ship out. It sails on day seven.' },
   { who: 'oswin', text: 'I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!' },
   { who: 'mags', text: 'One seat each, if you can pay for them. He drew it before he’d seen the prices.' },
 ];
@@ -109,7 +94,7 @@ export const GRIMBLE: Record<Owner | 'nobody', { title: string; text: string }> 
   nobody: { title: 'Nobody runs Grimble', text: 'All four have claimed victory. So has Pip.' },
 };
 
-/** The pillow, the tie and the spare key travel through ten nights. */
+/** The pillow, the tie and the spare key travel through seven nights. */
 const NIGHTS = [
   [
     'He’s brought six pencils. Shall I tell him we use ink?',
@@ -122,11 +107,6 @@ const NIGHTS = [
     'The sea is now level with petty cash.',
   ],
   [
-    'He’s drawn me in a hat. I haven’t worn one in years.',
-    'Do you reckon there’s a dress code?',
-    'I have checked the small ship. It also costs extra.',
-  ],
-  [
     'I’ve lent him Harold’s tie. Don’t make a fuss.',
     'It’s got anchors on! Tiny little anchors!',
     'Oswin has practised his knot eleven times.',
@@ -134,22 +114,12 @@ const NIGHTS = [
   [
     'That pillow’s from home. He thinks it came with the desk.',
     'The chair folds flat if you take the wheels off!',
-    'I have turned the heating on under his desk.',
-  ],
-  [
-    'I was going to chuck that chair out.',
-    'Mum says anchors are bad luck. I’ve turned them upside down!',
     'My brother offered to copy the key. I said two, please.',
   ],
   [
     'Found my hat. Still smells of the races.',
     'Mags is teaching me to dance! I’ve only trodden on her once!',
     'The spare key fits neither door. It fits me.',
-  ],
-  [
-    'He asked me for a reference. I wrote him a good one.',
-    'She put “indispensable”! I looked it up!',
-    'I have kept a copy of his reference.',
   ],
   [
     'I’ve put a stitch in his tie. It’ll last the crossing.',
@@ -169,13 +139,13 @@ export function afterWork(c: import('./campaign').Campaign, price: number | null
         : 'We can book another berth.';
   return {
     mags:
-      c.day === 10 && !has('You') && c.tickets.length === 2
+      c.day === NIGHTS.length && !has('You') && c.tickets.length === 2
         ? 'You’ve forgotten somebody. You.'
         : c.day === 4 && has('You') && !has('Mags')
           ? 'I see you’ve made your arrangements.'
           : mags,
     oswin:
-      c.day === 10 && !has('Oswin')
+      c.day === NIGHTS.length && !has('Oswin')
         ? 'I’ve found a very good spot to wave from!'
         : has('Oswin') && c.day === 4
           ? 'I’ve checked it six times! It’s still got my name on!'

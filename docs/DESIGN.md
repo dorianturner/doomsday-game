@@ -8,21 +8,21 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 **Eight stalls.** The picture is always true. Three open on day one and the ring is full on day six.
 
-| Stall           | What it does                                                                                                                                                                  | What you watch                                                                                                                            |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Harbour** | The tide rises and falls in turn. | When the gulls land, look at the eyes. Buy for up, Short for down. |
-| **Candles**     | Climbs, fastest at the end, until it burns down. Then it slides until somebody finds a match                                                                                  | Leaning is only a draught. Sinking, red and smoking, means it's going out                                                                 |
-| **Lemonade**    | Pip holds something up, and then does it. One thing, one jump, two chips each way                                                                                   | A paintbrush is up. A lawyer is up, and whoever he's pointing at goes down. A FREE sign is down                                           |
-| **Miracles** | One performance, paid once | Compare the doves with the number Barry promised. More is good, fewer is bad. |
-| **Lifeboats**   | Climbs as it fills. Sails if it's exactly full, sinks if it's too many                                                                                                        | Count the crowd against the seats. Overloaded boats pitch violently and splash down                                                                               |
-| **Railway** | Incoming trains raise the price; outgoing trains lower it | Both tracks show the whole train order; nearest its signal goes first |
-| **The Machine** | Copies the first move, settling when the original finishes | The lens marks the original. The print may be upside down. Follow its arrow. |
-| **Auctions** | The last bid sets the price | Read the paddle when the hammer rises. |
+| Stall           | What it does                                                                                 | What you watch                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Harbour**     | The tide rises and falls in turn.                                                            | When the gulls land, look at the eyes. Buy for up, Short for down.                              |
+| **Candles**     | Climbs, fastest at the end, until it burns down. Then it slides until somebody finds a match | Leaning is only a draught. Sinking, red and smoking, means it's going out                       |
+| **Lemonade**    | Pip holds something up, and then does it. One thing, one jump, two chips each way            | A paintbrush is up. A lawyer is up, and whoever he's pointing at goes down. A FREE sign is down |
+| **Miracles**    | One performance, paid once                                                                   | Compare the doves with the number Barry promised. More is good, fewer is bad.                   |
+| **Lifeboats**   | Climbs as it fills. Sails if it's exactly full, sinks if it's too many                       | Count the crowd against the seats. Overloaded boats pitch violently and splash down             |
+| **Railway**     | Incoming trains raise the price; outgoing trains lower it                                    | Both tracks show the whole train order; nearest its signal goes first                           |
+| **The Machine** | Copies the first move, settling when the original finishes                                   | The lens marks the original. The print may be upside down. Follow its arrow.                    |
+| **Auctions**    | The last bid sets the price                                                                  | Read the paddle when the hammer rises.                                                          |
 
 1. **Whole chips, and nothing else.** There are no pounds, pence or percentages in the pit. You buy in for five chips every morning, and they turn back into money at the count.
 2. **One pot.** Buy or Short sets the position for free. Press the other to reverse or Out to leave. The same button twice changes nothing. A quiet order expires when a new performance starts. A finished move leaves that stall Out. The last tick pays before any positions close. Pick a side again for the next tide, train, boarding or act. A candle stays yours through a draught and closes at extinction. The slide and relight each get a separate trade. An outside shock pays or costs chips and leaves the target's own trade or waiting order in place. A whole chip lands or leaves at once. The little dial at the stall keeps the unfinished part, even across exits and reversals.
 3. **One look from the middle.** The stalls stand in a ring round your clock and chips. When one wants a decision its whole window lights up, and you hear it from its own side. Harbour waits until the tide moves. Quiet ones go dark. So you find out _where_ without looking, and _what_ by looking. The picture is the price. The Machine marks the stall it copies and shows the direction on the print.
-4. **Three waves, two rests.** Every warning lasts at least two and a half seconds. Day one teaches a single tide, then puts a candle beside it. By day ten as many as five different stalls can want attention at once. The score in `story/score.ts` sets the times. `npm run pace` measures what actually happens.
+4. **Three waves, two rests.** Every warning lasts at least two and a half seconds. Day one teaches a single tide, then puts a candle beside it. By the last days as many as five different stalls can want attention at once. The score in `story/score.ts` sets the times. `npm run pace` measures what actually happens.
 5. **Choose how much to watch.** Every stall on today's board opens at the bell. A held position marked × counts while a move is signalled or under way, including a lawyer's target and Barry's reveal. The same multiplier applies to wins and losses. One to eight such positions pay ×1, ×2, ×3, ×5, ×6, ×7, ×8 and ×10. A resting tide earns nothing and adds nothing.
 6. **Everything you need is drawn.** No clue text, no odds, no bars. If a stall knows something you should know, it's in the picture: which way the flame goes, which way up the print is, what came out of Barry’s hat. `tell()` still says it in words, for robots, tests and screen readers.
 7. **Every clue is at its own stall, but one.** Keith, with the red umbrella, hurries to a stall just before it moves. He's always wrong.
@@ -36,52 +36,56 @@ You are rewarded for the world ending, right up until it costs you someone you l
 
 These are base chips for a Buy. A Short reverses the sign. For a gradual move you earn only the part you hold. For a jump it's where you are when it lands.
 
-| Stall | Movement |
-| --- | --- |
-| Harbour | ±2 over 3.6 seconds after a 2.6 second look. |
-| Candles | Burn +3, draught clears +1, extinction −4, slide −1, match +2 |
-| Lemonade | Brush +2, lawyer +2 and target −2, FREE −2 |
-| Miracles | Two seconds for the promise, 2.6 to compare, then ±3 |
-| Auctions | Two seconds of bidding, 2.6 to read the final paddle, then ±3 |
-| Lifeboats | Safe group +1, exact fill +2, sinking −4 |
-| Grimble Rail | Four trains 3.8 seconds apart, ±2 each |
-| Machine | ±2 on the first native move of the marked stall. A lawsuit on the original does not fire the copier |
+| Stall        | Movement                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| Harbour      | ±2 over 3.6 seconds after a 2.6 second look.                                                        |
+| Candles      | Burn +3, draught clears +1, extinction −4, slide −1, match +2                                       |
+| Lemonade     | Brush +2, lawyer +2 and target −2, FREE −2                                                          |
+| Miracles     | Two seconds for the promise, 2.6 to compare, then ±3                                                |
+| Auctions     | Two seconds of bidding, 2.6 to read the final paddle, then ±3                                       |
+| Lifeboats    | Safe group +1, exact fill +2, sinking −4                                                            |
+| Grimble Rail | Four trains 3.8 seconds apart, ±2 each                                                              |
+| Machine      | ±2 on the first native move of the marked stall. A lawsuit on the original does not fire the copier |
 
 ### What people want
 
-Every morning client brings one demand. Acknowledge it to move on. Each client always asks for the same thing. The page shows the fee and the invoice before the bell. Two missions never want opposite things.
+Every morning client brings one demand. You shake on it by doing the job once at the desk, by hand and for nothing: stroke the cat, keep still for the eye, press what Pip holds up, take the plate, get out of three trades, let Vane land and then switch. It takes about three seconds, uses the same press as the pit, and can only be started again. A line says how to agree, and the button that does it is lit.
+
+They turn up in person too. While their job is on, each client stands in front of a stall: Mrs Pellow by the cat, Pip and Vane at whatever they are after. They cheer, wince, and leave when it is settled. They stand below the picture and never over it.
+
+Each client always asks for the same thing. The page shows the fee and the invoice before the bell. Two missions never want opposite things.
 
 | Days | Paid on success | Billed on failure |
-| --- | ---: | ---: |
-| 1 | 12 | 5 |
-| 2 | 20 | 10 |
-| 3–4 | 30 | 20 |
-| 5–7 | 40 | 25 |
-| 8–10 | 50 | 35 |
+| ---- | --------------: | ----------------: |
+| 1    |              12 |                 5 |
+| 2    |              20 |                10 |
+| 3–4  |              30 |                20 |
+| 5–7  |              40 |                25 |
+| 8–10 |              50 |                35 |
 
 An invoice takes available chips immediately. Any balance comes out of subsequent net winnings until the closing bell. Mags’s emergency float is exempt from collection. Nothing carries into tomorrow. The count lists what the client actually took.
 
-| Who                | The mission                                             | Kept two: a friend                          | Broken two: an enemy                                  |
-| ------------------ | ------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
-| **Mrs Pellow**     | Hold a position by the cat, 20 seconds in all               | The cat sits by whichever stall starts next | Leave the marked position or lose one chip |
-| **Mr Hoshino**     | No trades for three seconds. One retry after a miss   | The eye looks at whatever can't wait        | Opening or reversing costs one while it watches          |
-| **Pip**            | Follow two of three fresh tips, 2.6 seconds each       | Two extra chips at the bell              | Free lemonade drops the marked stalls                 |
-| **Father Crumb**   | Skim two plates out of three before the Bishop turns          | Your first lost chip each day comes back    | Lightning, at two stalls you're told about            |
-| **Colonel Thrupp** | All Out within 5 seconds. One retry on a miss              | Covers the first disaster loss               | A shell drops the marked stall                         |
-| **Sterling Vane**  | Let him copy a losing order three times out of five | Matches the best move up to five chips            | Copies a position, then moves against it               |
+| Who                | The mission                                          | Kept two: a friend                          | Broken two: an enemy                            |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------- | ----------------------------------------------- |
+| **Mrs Pellow**     | Hold a position by the cat, 20 seconds in all        | The cat sits by whichever stall starts next | Leave the marked position or lose one chip      |
+| **Mr Hoshino**     | No trades for three seconds. One retry after a miss  | The eye looks at whatever can't wait        | Opening or reversing costs one while it watches |
+| **Pip**            | Follow two of three fresh tips, 2.6 seconds each     | Two extra chips at the bell                 | Free lemonade drops the marked stalls           |
+| **Father Crumb**   | Skim two plates out of three before the Bishop turns | Your first lost chip each day comes back    | Lightning, at two stalls you're told about      |
+| **Colonel Thrupp** | All Out within 5 seconds. One retry on a miss        | Covers the first disaster loss              | A shell drops the marked stall                  |
+| **Sterling Vane**  | Let him copy a losing order three times out of five  | Matches the best move up to five chips      | Copies a position, then moves against it        |
 
 The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip’s glove points at the button. A summons counts down at the affected stall. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Crumb’s plate grows from one chip to thirteen in six seconds. Take it before the Bishop turns. Vane keeps his own copy of the marked position when his hat lands. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
 
 Thrupp blows his trench whistle, flags every held position and calls RETREAT. The rest of the floor goes quieter for the blast. Automatic exits count towards getting clear. Only manual exits from positions exposed when he blew earn extra chips, once per stall.
 
-| Client | Instalments |
-| --- | --- |
-| Pellow | One per five seconds of company |
-| Hoshino | Match profitable whole chips during each completed watch |
-| Pip | One per instruction followed |
-| Crumb | Take 1, 2, 3, 5, 8 or 13 |
-| Thrupp | One per manual exit from a position exposed at the whistle, paid on getting all the way Out |
-| Vane | Gain three when he loses, pay three when he wins |
+| Client  | Instalments                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------- |
+| Pellow  | One per five seconds of company                                                             |
+| Hoshino | Match profitable whole chips during each completed watch                                    |
+| Pip     | One per instruction followed                                                                |
+| Crumb   | Take 1, 2, 3, 5, 8 or 13                                                                    |
+| Thrupp  | One per manual exit from a position exposed at the whistle, paid on getting all the way Out |
+| Vane    | Gain three when he loses, pay three when he wins                                            |
 
 A fixed instalment pays one chip per group of three stalls, rounded up. Hoshino counts trading wins before desk bonuses. He excludes gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
 
@@ -89,7 +93,9 @@ An enemy always tells you what's coming, where and when, with time to get out. N
 
 ### Deals
 
-A signature lasts until sailing. There is no limit on signatures. A repeat stacks its benefit and catch. Progress resets each morning. Every movement counts once, on its first whole payment. Fractional ticks and deal bonuses cannot start another chain. The full terms are printed in [Content](CONTENT.md#after-hours).
+Nobody offers these any more. Saves that already have some keep them until sailing, on these terms.
+
+A signature lasts until sailing. There is no limit on signatures. A repeat stacks its benefit and catch. Progress resets each morning. Every movement counts once, on its first whole payment. Fractional ticks and deal bonuses cannot start another chain. The full terms are printed in [Content](CONTENT.md).
 
 To light the desk each morning, win one Buy and one Short entered on a lit signal. The order of the two wins does not matter. Subsequent trades entered on the light score the signed terms. Ordinary chips, client jobs and older signatures pay from the start. Neither a position nor the number held is ever locked.
 
@@ -102,9 +108,9 @@ There are six offers per faction. The first four choices are fixed. The remainin
 
 ### The phone
 
-Sign something, and they ring the next morning before anybody's let in. You can't say no, so it can only do you good: two chips, and they think better of you. Signing on its own doesn't please them. Missing it costs nothing, and they'll ask twice.
+From day two, two of the four ring at once before anybody's let in, and you can only pick one up. That chooses which small job turns up in the pit, for two chips and their favour. Every pair of them rings once. Missing the job costs nothing, they'll ask twice, and you can let both ring. Whoever you've picked up to most runs Grimble at the end. A tie is nobody, and never answering leaves it to Pip.
 
-Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand. What they'll want is on the front page before you sign.
+Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand.
 
 ## The first multiplier
 
@@ -112,19 +118,19 @@ For about fifteen seconds of market time Mags teaches Buy, Short, switching and 
 
 ## The count
 
-The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. A skippable shutter falls on the exchange before the four offers appear. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
+The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
 
 ## Back at the office
 
-After signing or passing, talk to Mags, Oswin and PENNY before ending the night. From night three, choose the ship, pick a passenger and buy their ticket. Their window lights up. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
+Straight from the count. Talk to Mags, Oswin and PENNY before ending the night. From night three, choose the ship, pick a passenger and buy their ticket. Their window lights up. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
 
 ## The money
 
-A chip is worth £18k, £21k, £24k, £27k, £30k, £32k, £35k, £38k, £40k and £43k over ten days. The buy-in stays at five. The three tickets cost £5m, £20m and £50m, a total of £75m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
+A chip is worth £20k, £26k, £32k, £37k, £41k, £44k and £47k over seven days. The buy-in stays at five. The three tickets cost £5m, £18m and £42m, a total of £65m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
 
 ## Talking to people
 
-Everybody works the same way, morning and night. They talk one bubble at a time, you click for the next, and there's never anything to answer until the contract is on the desk. A single reply acknowledges the demand and the client has the last word. Never a menu of replies.
+Everybody works the same way, morning and night. They talk one bubble at a time, you click for the next, and there's never anything to answer until the job is on the desk. Doing it once is the answer, and the client has the last word. Never a menu of replies.
 
 - **The first time**, they tell you who they are. Three or four bubbles, and nothing to sign yet.
 - **After that**, two: what came of what you did last time, and how they've been. Then what they want.
@@ -133,7 +139,7 @@ Everybody works the same way, morning and night. They talk one bubble at a time,
 
 ## The evening
 
-On nights one to nine, show four offers, one from each faction. Print the benefit, catch and next morning’s job before the choice. Sign one and talk to its leader, or pass. Save the choice straight away. The most signatures decide who runs Grimble.
+There's nothing to sign. The count goes straight to the office.
 
 The morning paper and desk show saved cash against the next fare. The bell shows the chip target after buying in. In the pit the ticket shows progress and chips left to earn. Passage is sold in the office.
 
@@ -159,11 +165,13 @@ Then the lamp goes out, and the night's news lands one cutting at a time: everyt
 
 ## Sound
 
-Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Buy sounds up, Short down. The multiplier, whole chips and deals share a scale. A big win runs up to a chord. The count spreads its climb across all paying batches. The whistle takes priority. A large win dips the music briefly.
+Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Buy sounds up, Short down. The multiplier, whole chips and deals share a scale. A big win runs up to a chord. The count is a dry, bright tick that climbs with every chip, with no sample under it. The owner asked for that one back. The whistle takes priority. A large win dips the music briefly, and so does anybody talking in the waiting room.
+
+Levels were set by measuring, not by ear. The ship's horn is loudest, the stalls all ask equally loudly, and nothing distorts. The phone goes ring-ring and stops the moment you pick it up. It is only ever the phone: clients ring the bell on the desk. A quiet stone room sits behind everything, so nothing stops dead.
 
 ## Voices
 
-Nobody says real words out loud. Everybody makes their own noise at their own speed (`ui/voices.ts`): Mrs Pellow warbles, the Colonel barks, Pip squeaks, Vane drawls, the Bishop drones like an organ and PENNY is a till. They go up for a question and stop for breath. The eight sellers shout when somebody runs at their stall, from their own side.
+Nobody says real words out loud. Everybody makes their own noise at their own speed (`ui/voices.ts`): Mrs Pellow warbles, the Colonel barks, Pip squeaks, Vane drawls, the Bishop drones like an organ and PENNY is a till. Every written syllable is one sound with its own vowel, so a line has the rhythm of its words. They lean on starred words, pause at commas and full stops, and go up for a question. Mouths open on each syllable, and somebody you skip stops talking. Everybody at the desk is equally loud. The eight sellers shout when somebody runs at their stall, from their own side.
 
 ## The humour
 

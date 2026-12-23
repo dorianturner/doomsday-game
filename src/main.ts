@@ -12,7 +12,7 @@ import { missionFilms } from './ui/mission-demo';
 import { portraits } from './ui/drawings';
 import { drawNotes } from './ui/money-rain';
 import { H, W, fx, measure, place, scene, size } from './ui/scene';
-import { expire } from './ui/talk';
+import { expire, talking } from './ui/talk';
 import { ease, view } from './ui/view';
 import { go, sceneName, updateScene } from './app/flow';
 import { session } from './app/session';
@@ -26,8 +26,8 @@ import { lesson, mountRules } from './scenes/rules';
 function musicLevel(): number {
   if (view.stage === 'count') return 0;
   if (clock.now < duckUntil) return 0.08;
-  if (view.stage === 'office') return 0.22;
-  if (view.stage === 'evening') return 0.5;
+  if (view.stage === 'office') return talking() ? 0.14 : 0.22;
+  if (view.stage === 'morning' && talking()) return 0.35;
   const m = session.day.moment;
   // The music holds its breath with you.
   if (m?.kind === 'drill' || (view.reaction?.m.kind === 'drill' && clock.now - view.reaction.at < whistleDuration))

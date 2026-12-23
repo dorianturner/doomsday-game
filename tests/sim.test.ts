@@ -1109,8 +1109,8 @@ describe('friends and enemies', () => {
 describe('how much it asks of you', () => {
   it('teaches overlap, then escalates with no shorter warnings', () => {
     const early = pace(2),
-      middle = pace(5),
-      late = pace(9);
+      middle = pace(4),
+      late = pace(6);
     expect(early.peak).toBe(3);
     expect(middle.peak).toBe(4);
     expect(late.peak).toBe(5);

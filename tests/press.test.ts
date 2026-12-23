@@ -42,22 +42,21 @@ describe('permanent terms', () => {
   it('offers one from each faction, visits the entire deck before repeats and allows a single signature', () => {
     const c = newCampaign(64);
     const seen = new Set<Contract>();
-    for (let day = 1; day <= 7; day++) {
+    for (let day = 1; day <= 6; day++) {
       Object.assign(c, { day, evening: true, rung: false });
       const row = proposals(c);
       expect(row.map((k) => CONTRACTS[k][0])).toEqual(['council', 'church', 'machine', 'bay']);
-      if (day === 1 || day === 7) expect(row).toEqual(['set', 'confess', 'belt', 'hunger']);
-      if (day <= 6)
-        for (const k of row) {
-          expect(seen.has(k)).toBe(false);
-          seen.add(k);
-        }
+      if (day === 1) expect(row).toEqual(['set', 'confess', 'belt', 'hunger']);
+      for (const k of row) {
+        expect(seen.has(k)).toBe(false);
+        seen.add(k);
+      }
       expect(ring(c, row[0])).toBe(true);
       expect(ring(c, row[1])).toBe(false);
     }
     expect(seen).toEqual(new Set(CONTRACT_IDS));
     expect(seen.size).toBe(24);
-    expect(c.contracts).toHaveLength(7);
+    expect(c.contracts).toHaveLength(6);
   });
   it('lights once on two winning sides and pays from the next move', () => {
     const d = desk('loaves');

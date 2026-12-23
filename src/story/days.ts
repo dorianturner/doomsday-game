@@ -1,5 +1,5 @@
 /**
- * The ten days, in order. Each switches on one new thing. Who visits is in story/clients.ts. The money is in story/money.ts.
+ * The seven days, in order. Each switches on one new thing. Who visits is in story/clients.ts. The money is in story/money.ts.
  * The stalls on a board are open at the bell. How a stall works is on its card, so nobody has to explain it here.
  */
 import { scores } from './score';
@@ -41,20 +41,11 @@ const rules = (n: number, more: Partial<Rules> = {}): Rules => ({
 type Draft = Omit<DayScript, 'clients' | 'setup'> & { setup?: Partial<Rules> };
 const ring: StandId[] = ['harbour', 'candle', 'lemon', 'land', 'miracle', 'lifeboat', 'machine', 'auction'];
 const REST: Draft[] = [
+  { headline: 'It sat up', board: ring.slice(0, 5), setup: { seconds: 90 }, beats: [] },
+  { headline: 'Lifeboats ‘mostly for show’', board: ring.slice(0, 6), beats: [] },
   {
-    headline: 'It sat up',
-    board: ring.slice(0, 5),
-    setup: { seconds: 90 },
-    beats: [],
-  },
-  {
-    headline: 'Bell rung. No one admits it',
-    board: ring.slice(0, 6),
-    beats: [],
-  },
-  {
-    headline: 'Lifeboats ‘mostly for show’',
-    board: ring.slice(0, 6),
+    headline: 'Machine copies itself. Both deny it',
+    board: ring.slice(0, 7),
     beats: [
       {
         when: { event: 'keith' },
@@ -62,36 +53,9 @@ const REST: Draft[] = [
       },
     ],
   },
-  {
-    headline: 'Trains ‘mostly leaving’',
-    board: ring.slice(0, 7),
-    beats: [],
-  },
-  {
-    headline: 'Machine copies itself. Both deny it',
-    board: ring.slice(0, 8),
-    beats: [],
-  },
-  {
-    headline: 'Two gods seen holding hands',
-    board: ring.slice(0, 8),
-    beats: [],
-  },
-  {
-    headline: 'It has learned to knock',
-    board: ring.slice(0, 8),
-    beats: [],
-  },
-  {
-    headline: 'Wedding today. Bring a boat',
-    board: ring.slice(0, 8),
-    beats: [],
-  },
-  {
-    headline: 'This is the last one',
-    board: ring.slice(0, 8),
-    beats: [],
-  },
+  { headline: 'Two gods seen holding hands', board: ring.slice(0, 8), beats: [] },
+  { headline: 'Wedding today. Bring a boat', board: ring.slice(0, 8), beats: [] },
+  { headline: 'This is the last one', board: ring.slice(0, 8), beats: [] },
 ];
 
 export const DAYS: DayScript[] = [

@@ -14,7 +14,7 @@ import {
   type Owner,
 } from '../src/sim/content';
 import { APPROVED } from '../src/story/approved';
-import { ACKNOWLEDGE, CLIENTS } from '../src/story/clients';
+import { ACKNOWLEDGE, AGAIN, CLIENTS } from '../src/story/clients';
 import { newCampaign } from '../src/story/campaign';
 import { DAYS } from '../src/story/days';
 import { GRIMBLE, MORNINGS, SHIP, afterWork, TICKETED } from '../src/story/lines';
@@ -58,12 +58,12 @@ for (const c of CLIENTS) {
     p(
       `- Task: **${TASK[c.id]}.** Info: ${detail(c.id, DAYS[v.day - 1].board.length)}. Paid +${terms(v.day).pays}, missed −${terms(v.day).costs}.`,
     );
-    p(`- ${ACKNOWLEDGE[c.id]} — ${v.yes}`);
+    p(`- ${ACKNOWLEDGE[c.id]} — ${v.yes} (Wrong: ${AGAIN[c.id]})`);
     p(`- Paper: **${v.kept}** / **${v.broken}**`);
     p();
   }
 }
-p('## After hours');
+p('## The four leaders, and deals from older saves');
 p();
 p(DESK_RULE);
 p();
@@ -109,7 +109,7 @@ for (const s of STANDS) {
 
   p();
 }
-p('## The ten days');
+p('## The seven days');
 p();
 DAYS.forEach((d, i) => {
   head(`day:${i + 1}`, d.headline);
@@ -126,13 +126,19 @@ p();
 for (const [name, l] of Object.entries(TICKETED)) p(`- ${name} boards — ${l.text}`);
 const c = newCampaign(1);
 const evening = new Set<string>();
-for (const day of Array.from({ length: 10 }, (_, i) => i + 1))
+for (const day of Array.from({ length: DAYS.length }, (_, i) => i + 1))
   for (const tickets of [[], ['You'], ['Oswin'], ['Mags', 'Oswin'], ['You', 'Mags', 'Oswin']] as (typeof c.tickets)[])
     for (const price of [0, 1e6, null]) {
       const offer = day === 6 ? { by: 'bay' as const } : null;
       for (const [who, line] of Object.entries(
         afterWork(
-          { ...c, day, tickets, last: offer, history: [{ day, chips: day === 10 ? 110 : 30, kept: 1, broken: 0 }] },
+          {
+            ...c,
+            day,
+            tickets,
+            last: offer,
+            history: [{ day, chips: day === DAYS.length ? 110 : 30, kept: 1, broken: 0 }],
+          },
           price,
           () => '£…',
         ),

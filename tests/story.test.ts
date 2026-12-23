@@ -20,6 +20,7 @@ import {
   nextDay,
   nextTicket,
   onSale,
+  pickUp,
   proposals,
   rename,
   ring,
@@ -30,7 +31,7 @@ import {
   type Campaign,
   type Promise_,
 } from '../src/story/campaign';
-import { CLIENTS, client, visitOn } from '../src/story/clients';
+import { AGAIN, CLIENTS, client, visitOn } from '../src/story/clients';
 import { DAYS } from '../src/story/days';
 import { Director } from '../src/story/director';
 import { GRIMBLE, MORNINGS, RENAMED, SHIP, TICKETED, epilogue } from '../src/story/lines';
@@ -38,11 +39,11 @@ import { CHIP, TICKETS, buyIn, chipWorth } from '../src/story/money';
 import { CROSS, FINE, FOND, FURIOUS, moodOf } from '../src/story/mood';
 import { OPENING } from '../src/story/opening';
 import { makePage } from '../src/story/paper';
-import { ORDER, POWERS, headline } from '../src/story/powers';
+import { ORDER, POWERS, ringing, headline } from '../src/story/powers';
 import { sampleDay } from '../src/story/sample';
 import { TASK, detail, onTheClock, progress } from '../src/story/terms';
 import { TUTORIAL } from '../src/story/tutorial';
-import { VOICES } from '../src/ui/voices';
+import { VOICES, speech } from '../src/ui/voices';
 
 const tonightOn = (day: number): Campaign => ({ ...newCampaign(7), day, evening: true });
 const answer = (c: Campaign, take: (i: number) => boolean): Promise_[] =>
@@ -62,7 +63,7 @@ function work(c: Campaign, promises: Promise_[]): Day {
   return d;
 }
 
-describe('the ten days', () => {
+describe('the seven days', () => {
   it('can be played through with any mix of answers, ringing anybody, however far', () => {
     for (let s = 1; s <= 16; s++) {
       const c = newCampaign(s);
@@ -83,15 +84,15 @@ describe('the ten days', () => {
         expect(again).toEqual(c);
         if (!on) break;
       }
-      expect(c.history).toHaveLength(10);
+      expect(c.history).toHaveLength(7);
       expect([...ORDER, 'pip', null]).toContain(whoRunsGrimble(c));
     }
   });
   it('costs more to play every day, and opens up as it goes', () => {
-    for (let i = 1; i < 10; i++) expect(CHIP[i]).toBeGreaterThan(CHIP[i - 1]);
+    for (let i = 1; i < 7; i++) expect(CHIP[i]).toBeGreaterThan(CHIP[i - 1]);
     expect(new Set(DAYS.flatMap((d) => d.board)).size).toBe(STANDS.length);
     DAYS.reduce((a, b) => (expect(b.board.length).toBeGreaterThanOrEqual(a.board.length), b));
-    expect(DAYS[9].board.length).toBe(STANDS.length);
+    expect(DAYS[6].board.length).toBe(STANDS.length);
   });
   it('brings two people on the first morning, and at least three on every one after', () => {
     DAYS.forEach((d, i) => {
@@ -113,21 +114,21 @@ describe('the ten days', () => {
           {
             client: id,
             kind: MISSIONS[id].kind,
-            pays: [12, 20, 30, 30, 40, 40, 40, 50, 50, 50][v.day - 1],
-            costs: [5, 10, 20, 20, 25, 25, 25, 35, 35, 35][v.day - 1],
+            pays: [12, 20, 30, 40, 40, 50, 50][v.day - 1],
+            costs: [5, 10, 20, 25, 25, 35, 35][v.day - 1],
           },
         ]);
       }
   });
   it('never ends the story early: if you can’t buy in, you still get your five chips, and owe nobody', () => {
-    const c = { ...newCampaign(1), bank: 1000, day: 8 };
+    const c = { ...newCampaign(1), bank: 1000, day: 6 };
     expect(bailedOut(c)).toBe(true);
     const d = createDay(1, setupFor(c));
     expect(d.hand).toBe(TUNING.chips);
     d.phase = 'done';
     d.hand = 2;
     bankDay(c, d, []);
-    expect(c.bank).toBe(2 * chipWorth(8));
+    expect(c.bank).toBe(2 * chipWorth(6));
   });
   it('turns chips back into exactly what they cost', () => {
     const c = { ...newCampaign(1), bank: 5e6, day: 4 };
@@ -137,27 +138,28 @@ describe('the ten days', () => {
     expect(c.bank).toBe(5e6);
   });
   it('fits on a phone, with nothing missing that anybody asked for', () => {
-    const c = { ...newCampaign(1), day: 9 };
-    expect(setupFor(c).board).toEqual(DAYS[8].board);
+    const c = { ...newCampaign(1), day: 6 };
+    expect(setupFor(c).board).toEqual(DAYS[5].board);
     expect(setupFor(c).board).toHaveLength(8);
   });
   it('has any day ready to play from the menu', () => {
-    for (let day = 1; day <= 10; day++) {
+    for (let day = 1; day <= 7; day++) {
       const c = sampleDay(day, 3);
       expect(c.day).toBe(day);
       expect(bailedOut(c)).toBe(false);
-      if (day > 1) expect(c.contracts.length).toBe(day - 1);
+      expect(c.contracts).toEqual([]);
+      expect(c.caller).toBeNull();
       do {
         const promises = answer(c, () => true);
         bankDay(c, work(c, promises), promises);
       } while (nextDay(c));
-      expect(c.day).toBe(10);
+      expect(c.day).toBe(7);
     }
   });
   it('loads saves from older versions of the game, and refuses rubbish', () => {
     expect(upgrade({ version: 3, seed: 4, day: 5, bank: 2e6, tickets: [{ name: 'You', paid: 1 }] })).toEqual({
       ...newCampaign(4),
-      day: 5,
+      day: 4,
       bank: 2e6,
     });
     expect(upgrade(JSON.parse(JSON.stringify(newCampaign(2))))).toEqual(newCampaign(2));
@@ -180,7 +182,7 @@ describe('the ten days', () => {
       clients: { pellow: { mood: 3, last: 'kept' }, vane: { mood: 0, last: 'broken' } },
     };
     const now = upgrade(old)!;
-    expect(now).toMatchObject({ day: 6, bank: 9, with: 'bay', tickets: ['Mags'], deals: {}, news: [] });
+    expect(now).toMatchObject({ day: 5, bank: 9, with: 'bay', tickets: ['Mags'], deals: {}, news: [] });
     expect(now.powers).toEqual(old.powers);
     expect(now.evenings).toEqual(old.evenings);
     expect(now.clients).toMatchObject({ pellow: { bond: 2, last: 'kept' }, vane: { bond: -2 }, pip: { bond: 0 } });
@@ -197,12 +199,17 @@ describe('the ten days', () => {
       version: newCampaign(1).version,
       bank: 8e6,
       caller: 'bay',
-      deals: { candle: { deal: 'multi', from: 4, until: 5, gift: true } },
+      deals: { candle: { deal: 'multi', from: 3, until: 4, gift: true } },
     });
     expect(Object.keys(next).sort()).toEqual(Object.keys(newCampaign(1)).sort());
     createDay(1, setupFor(next));
-    const seven = { ...sampleDay(9, 42), version: 7, bank: 4567890 };
-    expect(upgrade(JSON.parse(JSON.stringify(seven)))).toEqual({ ...seven, version: newCampaign(1).version, seen: [] });
+    const seven = { ...sampleDay(6, 42), version: 7, bank: 4567890 };
+    expect(upgrade(JSON.parse(JSON.stringify(seven)))).toEqual({
+      ...seven,
+      day: 5,
+      version: newCampaign(1).version,
+      seen: [],
+    });
     expect(upgrade(null)).toBeNull();
     expect(upgrade({ hello: 1 })).toBeNull();
   });
@@ -303,7 +310,7 @@ describe('the waiting room', () => {
     }
   });
   it('starts every day with the three of them', () => {
-    expect(MORNINGS).toHaveLength(10);
+    expect(MORNINGS).toHaveLength(7);
     for (const m of [...MORNINGS, SHIP]) {
       expect(m.length).toBeGreaterThanOrEqual(3);
       for (const l of m) expect(l.text.split(' ').length, l.text).toBeLessThan(19);
@@ -341,11 +348,8 @@ describe('the waiting room', () => {
       [12, 5],
       [20, 10],
       [30, 20],
-      [30, 20],
       [40, 25],
       [40, 25],
-      [40, 25],
-      [50, 35],
       [50, 35],
       [50, 35],
     ];
@@ -359,7 +363,7 @@ describe('the waiting room', () => {
       expect(amounts(answer(c, (j) => j !== 1))).toEqual(expected.filter((_, j) => j !== 1));
       expect(agree(answer(c, () => false))).toEqual([]);
     }
-    expect(TICKETS).toEqual([5e6, 20e6, 50e6]);
+    expect(TICKETS).toEqual([5e6, 18e6, 42e6]);
   });
   it('remembers: keeping helps, breaking hurts, and saying no is free', () => {
     const c = { ...newCampaign(1), day: 2 };
@@ -389,11 +393,11 @@ describe('the waiting room', () => {
     expect(friendsOf(c)).toEqual(['pellow']);
     expect(c.news.at(-1)!.title).toContain('friend');
     expect(setupFor({ ...c, day: 3 }).friends).toEqual(['pellow']);
-    for (let i = 0; i < 4; i++) day([1, 2, 4, 7][i], 'broken');
+    for (let i = 0; i < 4; i++) day([1, 2, 7, 7][i], 'broken');
     expect(friendsOf(c)).toEqual([]);
     expect(foesOf(c)).toEqual(['pellow']);
-    expect(setupFor({ ...c, day: 8 }).foes).toEqual(['pellow']);
-    day(10, 'kept');
+    expect(setupFor({ ...c, day: 6 }).foes).toEqual(['pellow']);
+    day(7, 'kept');
     expect(foesOf(c)).toEqual([]);
     expect([3, 2, 1, 0, -1, -2].map(moodOf)).toEqual([FOND, FOND, FINE, FINE, CROSS, FURIOUS]);
   });
@@ -418,7 +422,7 @@ describe('after hours', () => {
   it('offers exactly one whole-desk contract per faction, without repeats until each rotation ends', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const c = { ...tonight(1), seed };
-      for (let day = 1; day <= 9; day++) {
+      for (let day = 1; day <= 6; day++) {
         const shown = proposals(c);
         expect(shown.map((k) => CONTRACTS[k][0])).toEqual(ORDER);
         if (day < 4) expect(shown).not.toContain('print');
@@ -431,7 +435,7 @@ describe('after hours', () => {
         expect(proposals(c)).toEqual([]);
         nextDay(c);
         expect(setupFor(c).contracts).toEqual(c.contracts);
-        expect(c.caller).toBe('council');
+        expect(c.caller).toBeNull();
         bankDay(c, createDay(seed, setupFor(c)), []);
       }
       expect(new Set(c.contracts.slice(0, 4)).size).toBe(4);
@@ -459,8 +463,10 @@ describe('after hours', () => {
     const setup = setupFor(c);
     expect(setup.deals[id]).toBe('expenses');
     expect(setup.gifts).toContain(id);
-    // And they've rung up about something.
-    expect(setup.task).toBe('council');
+    // And if you pick up to them, there's something they want.
+    expect(setup.task).toBeNull();
+    expect(pickUp(c, 'council')).toBe(true);
+    expect(setupFor(c).task).toBe('council');
     const page = makePage(script(c).headline, setup);
     expect(page.deals).toContainEqual({ id, deal: 'expenses', gift: true });
   });
@@ -501,7 +507,7 @@ describe('after hours', () => {
     expect(c.powers.church).toBe(FINE);
     expect(c.powers.council).toBe(FINE);
     nextDay(c);
-    expect(c.caller).toBe('council');
+    expect(pickUp(c, 'council')).toBe(true);
     const after = (status: 'kept' | 'missed'): number => {
       const k: Campaign = structuredClone(c);
       const d = createDay(1, setupFor(k));
@@ -515,12 +521,26 @@ describe('after hours', () => {
     // You couldn't say no, so it wouldn't be fair to mind.
     expect(after('missed')).toBe(FINE);
   });
-  it('nobody rings if you left with nothing', () => {
-    const c = tonight(4);
-    leave(c);
-    nextDay(c);
-    expect(c.caller).toBeNull();
-    expect(setupFor(c).task).toBeNull();
+  it('two of them ring every morning, and only the one you pick up to has a job for you', () => {
+    const pairs = new Set<string>();
+    for (let day = 2; day <= 7; day++) {
+      const c = { ...newCampaign(1), day };
+      const lines = ringing(day);
+      expect(lines).toHaveLength(2);
+      pairs.add(lines.join());
+      expect(setupFor(c).task).toBeNull();
+      const [other] = ORDER.filter((p) => !lines.includes(p));
+      expect(pickUp(c, other)).toBe(false);
+      expect(pickUp(c, lines[1])).toBe(true);
+      expect(setupFor(c).task).toBe(lines[1]);
+      bankDay(c, createDay(1, setupFor(c)), []);
+      expect(c.signed[lines[1]]).toBe(1);
+      expect(c.signed[lines[0]]).toBe(0);
+      nextDay(c);
+      if (day < 7) expect(c.caller).toBeNull();
+    }
+    expect(pairs.size).toBe(6);
+    expect(ringing(1)).toEqual([]);
   });
   it('no extra deals appear overnight, including on a pass', () => {
     for (let seed = 1; seed <= 100; seed++) {
@@ -568,9 +588,9 @@ describe('tickets', () => {
     expect(c.bank).toBe(0);
   });
   it('can have the name crossed out, but only on the last night', () => {
-    const c: Campaign = { ...newCampaign(1), day: 9, tickets: ['You'] };
+    const c: Campaign = { ...newCampaign(1), day: 6, tickets: ['You'] };
     expect(rename(c, 'You', 'Oswin')).toBe(false);
-    c.day = 10;
+    c.day = 7;
     expect(rename(c, 'You', 'Oswin')).toBe(true);
     expect(hasTicket(c, 'Oswin') && !hasTicket(c, 'You')).toBe(true);
   });
@@ -582,6 +602,34 @@ describe('voices', () => {
     for (const id of [...who, ...STANDS.map((s) => s.id)]) expect(VOICES[id], id).toBeTruthy();
     const heard = Object.values(VOICES).map((v) => `${v.wave} ${v.pitch} ${v.gap}`);
     expect(new Set(heard).size).toBe(heard.length);
+  });
+});
+
+describe('talking', () => {
+  it('gives everybody who ever says a line a voice of their own', () => {
+    const lines = [
+      ...MORNINGS.flat(),
+      ...SHIP,
+      ...Object.values(TICKETED),
+      ...DAYS.flatMap((d) => d.beats.flatMap((b) => b.lines)),
+    ];
+    for (const l of lines) expect(speech(l.who, l.text).length, `${l.who}: ${l.text}`).toBeGreaterThan(1);
+    for (const c of OPENING) if (c.line) expect(speech(c.line.who, c.line.text).length).toBeGreaterThan(1);
+    for (const c of CLIENTS)
+      for (const line of [...c.meet, AGAIN[c.id], ...c.visits.flatMap((v) => [v.says, v.yes, v.life ?? v.says])])
+        expect(speech(c.id, line).length, line).toBeGreaterThan(1);
+    for (const p of ORDER)
+      for (const line of POWERS[p].calls.flat()) expect(speech(POWERS[p].face, line).length).toBeGreaterThan(1);
+  });
+  it('says every syllable, leans on starred words, stops for full stops, and goes up for a question', () => {
+    expect(speech('mags', 'Everybody up.').map((s) => s.vowel)).toEqual(['e', 'e', 'i', 'o', 'i', 'u']);
+    expect(speech('mags', 'Not *that* one').map((s) => s.hard)).toEqual([false, true, false]);
+    const gap = (t: string) => ((s) => s[1].at - s[0].at)(speech('mags', t));
+    expect(gap('No. No')).toBeGreaterThan(2 * gap('No no'));
+    expect(speech('mags', 'You?')[0].up).toBeGreaterThan(speech('mags', 'You.')[0].up + 4);
+    // Nobody holds you up.
+    for (const id of Object.keys(VOICES))
+      expect(speech(id, 'something or other '.repeat(20)).at(-1)!.at).toBeLessThan(4);
   });
 });
 
@@ -652,9 +700,9 @@ describe('words', () => {
 
 describe('terms in the evening paper', () => {
   it('retains the bank, tickets, bonds and deals from version eight and replays the lessons once', () => {
-    const old = { ...sampleDay(9, 34), version: 8 };
+    const old = { ...sampleDay(6, 34), version: 8 };
     const current = upgrade(JSON.parse(JSON.stringify(old)))!;
-    expect(current).toEqual({ ...old, version: newCampaign(1).version, seen: [] });
+    expect(current).toEqual({ ...old, day: 5, version: newCampaign(1).version, seen: [] });
     current.seen.push('lemon');
     expect(upgrade(JSON.parse(JSON.stringify(current)))).toEqual(current);
   });
@@ -685,12 +733,12 @@ it('keeps paid seats and signed terms across the new office save boundary', () =
   const c = newCampaign(4);
   c.day = 6;
   c.evening = true;
-  c.bank = 25e6;
+  c.bank = 23e6;
   ring(c, proposals(c)[3]);
   expect(buyTicket(c, 'Mags')).toBe(true);
   const { atOffice, ...old } = c;
   const migrated = upgrade({ ...old, version: 9 })!;
-  expect(migrated).toEqual(c);
+  expect(migrated).toEqual({ ...c, day: 5 });
   migrated.atOffice = true;
   const resumed = upgrade(JSON.parse(JSON.stringify(migrated)))!;
   expect(resumed.atOffice).toBe(true);
@@ -698,5 +746,6 @@ it('keeps paid seats and signed terms across the new office save boundary', () =
   expect(resumed.bank).toBe(0);
   expect(nextDay(resumed)).toBe(true);
   expect(resumed.atOffice).toBe(false);
-  expect(resumed.caller).toBe('bay');
+  expect(resumed.caller).toBeNull();
+  expect(resumed.signed.bay).toBe(1);
 });

@@ -243,13 +243,13 @@ export const terms = (day: number) =>
     ? { pays: 12, costs: 5 }
     : day === 2
       ? { pays: 20, costs: 10 }
-      : day <= 4
+      : day === 3
         ? { pays: 30, costs: 20 }
-        : day <= 7
+        : day <= 5
           ? { pays: 40, costs: 25 }
           : { pays: 50, costs: 35 };
 /**
- * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day ten is the one you
+ * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day seven is the one you
  * learned on day two. `need` is how many times, or how many seconds for the cat. `tries` is how many chances you get.
  */
 const DONATIONS = [1, 2, 3, 5, 8, 13];
