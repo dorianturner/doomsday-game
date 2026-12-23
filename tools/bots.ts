@@ -189,7 +189,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (!only || only === 'days') {
     const days = 300;
     console.log(
-      `\n${days} campaign days each, rotating through all ten. Everybody starts with ${STANDARD_DAY.chips} chips.\n`,
+      `\n${days} campaign days each, rotating through all seven. Everybody starts with ${STANDARD_DAY.chips} chips.\n`,
     );
     console.log('player'.padEnd(16), 'bad day', 'typical', 'great day', ' rescued, ends >5', ' bailed out');
     const all: Record<string, Player | 'random'> = {
@@ -201,7 +201,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     };
     for (const [name, w] of Object.entries(all)) {
       const runs = Array.from({ length: days }, (_, i) =>
-        play(i + 1, w, setupFor({ ...newCampaign(i + 1), day: (i % 10) + 1 })),
+        play(i + 1, w, setupFor({ ...newCampaign(i + 1), day: (i % 7) + 1 })),
       );
       console.log(
         name.padEnd(16),

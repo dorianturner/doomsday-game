@@ -15,6 +15,7 @@ export interface Voice {
   /** The shape of their mouth: what note it rings at, and how tightly. Low is mumbling, and high is pinched. */
   mouth: number;
   tight: number;
+  /** Set by measuring, so everybody at the desk is as loud as everybody else, and the stalls are a little behind them. */
   loud: number;
   /** A wobble, in Hz. */
   warble?: number;
@@ -28,14 +29,14 @@ export const VOICES: Record<string, Voice> = {
   // Staff. Mags has smoked since she was nine. Oswin has never finished a sentence at the pitch he started it. PENNY is a till.
   mags: {
     wave: 'sawtooth',
-    pitch: 165,
+    pitch: 225,
     wander: 2,
     bend: 0.82,
     long: 0.09,
     gap: 0.115,
-    mouth: 700,
+    mouth: 880,
     tight: 2,
-    loud: 0.5,
+    loud: 0.69,
     rough: 0.5,
     breath: 5,
   },
@@ -48,7 +49,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.062,
     mouth: 1500,
     tight: 1,
-    loud: 0.7,
+    loud: 0.84,
     breath: 9,
   },
   penny: {
@@ -60,7 +61,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.09,
     mouth: 1900,
     tight: 3,
-    loud: 0.32,
+    loud: 0.4,
     breath: 4,
   },
   // Clients. A warbling landlady, a man speaking from under water, a squeak, a tremble, a bark and a drawl.
@@ -73,7 +74,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.14,
     mouth: 1000,
     tight: 1.5,
-    loud: 0.65,
+    loud: 0.51,
     warble: 9,
     breath: 4,
   },
@@ -86,7 +87,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.17,
     mouth: 360,
     tight: 1,
-    loud: 0.6,
+    loud: 0.39,
     warble: 3,
     breath: 3,
   },
@@ -99,7 +100,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.07,
     mouth: 2400,
     tight: 2,
-    loud: 0.3,
+    loud: 0.52,
     breath: 7,
   },
   crumb: {
@@ -111,7 +112,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.12,
     mouth: 900,
     tight: 1.5,
-    loud: 0.8,
+    loud: 0.9,
     warble: 13,
     breath: 2,
   },
@@ -124,7 +125,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.16,
     mouth: 560,
     tight: 1.5,
-    loud: 0.55,
+    loud: 0.69,
     rough: 0.8,
     breath: 2,
   },
@@ -137,7 +138,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.19,
     mouth: 1250,
     tight: 5,
-    loud: 0.75,
+    loud: 0.58,
     breath: 4,
   },
   // After hours. Dray is a filing cabinet. The Bishop is an organ. The Machine was built to sort the post.
@@ -150,7 +151,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.105,
     mouth: 480,
     tight: 1,
-    loud: 0.45,
+    loud: 0.44,
     breath: 8,
   },
   bishop: {
@@ -162,7 +163,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.26,
     mouth: 300,
     tight: 0.7,
-    loud: 0.6,
+    loud: 0.28,
     warble: 5,
     breath: 5,
   },
@@ -175,7 +176,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.055,
     mouth: 1200,
     tight: 1,
-    loud: 0.22,
+    loud: 0.37,
     rough: 0.2,
     breath: 6,
   },
@@ -189,7 +190,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.1,
     mouth: 1300,
     tight: 2,
-    loud: 0.4,
+    loud: 0.37,
     breath: 3,
   },
   candle: {
@@ -201,7 +202,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.19,
     mouth: 420,
     tight: 1,
-    loud: 0.5,
+    loud: 0.14,
     warble: 6,
     breath: 3,
   },
@@ -214,7 +215,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.085,
     mouth: 2300,
     tight: 2,
-    loud: 0.24,
+    loud: 0.25,
     breath: 4,
   },
   miracle: {
@@ -226,7 +227,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.13,
     mouth: 1100,
     tight: 1.5,
-    loud: 0.75,
+    loud: 0.35,
     warble: 11,
     breath: 3,
   },
@@ -239,7 +240,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.15,
     mouth: 1500,
     tight: 2.5,
-    loud: 0.42,
+    loud: 0.29,
     breath: 2,
   },
   auction: {
@@ -251,7 +252,7 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.08,
     mouth: 990,
     tight: 2,
-    loud: 0.44,
+    loud: 0.54,
     breath: 4,
   },
   land: {
@@ -263,8 +264,67 @@ export const VOICES: Record<string, Voice> = {
     gap: 0.13,
     mouth: 800,
     tight: 2,
-    loud: 0.45,
+    loud: 0.44,
     rough: 0.35,
     breath: 2,
   },
 };
+
+/** One syllable: when, how far off their usual note, the shape of the mouth, what it starts with, and whether it's leant on. */
+export interface Syllable {
+  at: number;
+  up: number;
+  vowel: 'a' | 'e' | 'i' | 'o' | 'u';
+  start: 't' | 's' | '-';
+  hard: boolean;
+  /** How long it lasts. */
+  long: number;
+}
+/** Nobody goes on for longer than this, however long the line is. */
+const BREATH = 3.4;
+
+/**
+ * Turns a line into talking. Every syllable written is one spoken, with its own vowel, so it has the rhythm of the words. They
+ * stop at commas and full stops, lean on *starred* words, drift down as they go, and go up for a question.
+ */
+export function speech(who: string, text: string): Syllable[] {
+  const v = VOICES[who];
+  if (!v) return [];
+  const out: Syllable[] = [];
+  let at = 0;
+  let starred = false;
+  let run = 0;
+  for (const word of text.split(/\s+/)) {
+    if (/^\W*\*/.test(word)) starred = true;
+    const groups = [...word.toLowerCase().matchAll(/([^aeiouy\W\d_]*)([aeiouy]+)/g)];
+    // An e on the end doesn't usually make a sound.
+    if (groups.length > 1 && /[^aeiouy\W]e\W*$/i.test(word)) groups.pop();
+    if (!groups.length && /[a-z\d]/i.test(word)) groups.push(['', '', 'a'] as unknown as RegExpExecArray);
+    groups.forEach(([, before, vowels], i) => {
+      if (at > BREATH) return;
+      const vowel = (vowels[0] === 'y' ? 'i' : vowels[0]) as Syllable['vowel'];
+      const hard = starred && i === 0;
+      // The same line always sounds the same.
+      const seed = (vowels.charCodeAt(0) * 7 + (before.charCodeAt(0) || 3) * 5 + out.length * 3) % 11;
+      const long = Math.max(v.long * 1.3, 0.075) * (hard ? 1.35 : 1);
+      out.push({
+        at,
+        up: ((seed - 5) / 5) * v.wander - Math.min(2, run * 0.2) + (hard ? 3 : 0),
+        vowel,
+        start: /^[ptkbdgcqx]/.test(before) ? 't' : /^[sfzhvj]/.test(before) ? 's' : '-',
+        hard,
+        long,
+      });
+      at += v.gap * (hard ? 1.3 : 1) * (++run % (v.breath * 2) ? 1 : 1.7);
+    });
+    if (/\*\W*$/.test(word)) starred = false;
+    const last = out[out.length - 1];
+    if (last && /[.!?…]\W*$/.test(word)) {
+      last.up += /\?\W*$/.test(word) ? 4 : /!\W*$/.test(word) ? 1.5 : -2;
+      last.long *= 1.3;
+      at += v.gap * 1.8;
+      run = 0;
+    } else if (/[,;:—]\W*$/.test(word)) at += v.gap * 0.9;
+  }
+  return out;
+}

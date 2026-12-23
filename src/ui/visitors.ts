@@ -4,7 +4,7 @@ import type { Moment } from '../sim/types';
 import { clock } from './clock';
 import { calm, clamp, lerp } from './dom';
 import { drawFace } from './faces';
-import { B2, BO, GAIN, K, LOSS, OWN, R, SOON, bx, chip, el, hB, li, pa, write, x } from './ink';
+import { B2, BO, GAIN, K, LOSS, OWN, R, SOON, block, bx, chip, el, hB, li, pa, write, x } from './ink';
 import { view, type Box, type PitStand } from './view';
 
 const mid = (b: Box) => b.x + b.w / 2;
@@ -213,8 +213,11 @@ export function visitor(t: number): boolean {
     x.restore();
     if (m.kind === 'grace') {
       if (good) {
-        prayer(calm ? 1 : clamp(age * 4));
-        write('AMEN', 0, 47, 44, BO, K);
+        if (!calm && age < 0.25) skim(Math.floor(age * 12), m.done);
+        else {
+          prayer(calm ? 1 : clamp((age - 0.25) * 6));
+          write('AMEN', 0, 47, 44, BO, K);
+        }
       } else {
         const now = view.pit[0].now;
         const turn = clamp((now - m.at) / (m.until - m.at));
@@ -290,54 +293,18 @@ export function visitor(t: number): boolean {
   return true;
 }
 
-/** Pip threads his sleeve up the edge of a column. The summons always
- * occupies the right corner. The order has its own mark on the left. */
-function point(source: Box, p: PitStand, order: boolean, t: number) {
-  const dst = p.box;
-  const z = order ? Math.min(windowHeight(source) / 112, source.w / 276) : Math.min(source.w / 258, source.h / 234);
-  const k = Math.min(dst.w / 258, dst.h / 234);
-  const side = order ? direction(source, dst) : -1;
-  const startX = mid(source) + side * z * (order ? 22 : 29);
-  const startY = order ? source.y + windowHeight(source) / 2 + z * 8 : source.y + source.h - z * 139;
-  const endX = mid(dst) + (order ? -1 : 1) * (dst.w / 2 - 68 * k);
-  const endY = dst.y + 29 * k;
-  const edge = source.x + (side === 1 ? source.w : 0) - side * 4;
-  const lane = dst.x + (order ? 0 : dst.w) + (order ? 4 : -4);
-  const y = order ? dst.y + 1 : source.y + 1;
-  const finger = order ? 1 : -1;
-  const hand = endX - finger * (42 * k + 3 + (calm ? 0 : Math.sin(t * 14) * 2));
-  const bend = Math.abs(edge - lane) < 6 ? '' : `V${y}H${lane}`;
-  const d = `M${startX} ${startY}Q${edge} ${startY + 24 * z} ${edge} ${startY}${bend}V${endY}H${hand}`;
-  x.save();
-  x.lineJoin = 'round';
-  const width = clamp(k * 14, 4, 9);
-  li(d, K, width + 3);
-  li(d, order ? OWN.pip : R, width);
-  x.setLineDash([width * 0.7, width * 1.25]);
-  li(d, BO, width);
-  x.setLineDash([]);
-  x.translate(hand, endY);
-  const size = width / 7;
-  x.scale(size * finger, size);
-  const glove = 'M-6 -5Q-5 -11 1 -9L5 -6H15Q21 -5 16 -1H8Q10 6 3 8H-6Z';
-  pa(glove, BO);
-  li(glove, K, 1.8);
-  li('M-4 -5V6M3 0H8M3 4H7', K, 1.2);
-  x.restore();
-}
-export function arms(t: number) {
-  const pip = view.pit.find((p) => p.id === 'lemon');
-  const victim = view.pit.find((p) => p.eyed);
-  if (pip && victim) point(pip.box, victim, false, t);
-  const task = view.pit.find((p) => p.mark?.kind === 'says');
-  if (task) point(view.self.box, task, true, t);
-}
-
+/** Pip serves the summons directly on the stall being sued. */
 export function business(p: PitStand, half: number, up: number, t: number) {
   const stamped = view.summons?.id === p.id ? clock.now - view.summons.at : 99;
   if (p.eyed || stamped < 0.75) {
     x.save();
-    x.translate(half - 68, up + 34);
+    x.translate(half - 40, up + 42);
+    if (p.eyed) {
+      const remaining = view.pit.find((q) => q.id === 'lemon')?.strain ?? 0;
+      bx(-28, 32, 56, 6, K);
+      bx(-28, 32, 56 * (1 - clamp(remaining)), 6, SOON);
+    }
+    x.scale(1.2, 1.2);
     x.rotate(0.12);
     bx(-23, -28, 46, 56, BO);
     li('M-23 -28H23V28H-23ZM-14 -16H15M-14 -9H15M-14 -2H8', K, 4);
@@ -415,10 +382,38 @@ export function plate(t: number, turn: number, count: number, age = -1) {
   x.scale(0.53, 0.53);
   drawFace('bishop', { t, swell: 1, look: 110 - 230 * turn, talk: 0, mood: age >= 0 ? -1 : 0.4 - turn });
   x.restore();
-  el(0, 28, 70, 17, K);
-  pa('M-67 25Q0 84 67 25Z', OWN.church);
-  el(0, 24, 66, 10, BO);
-  for (let i = 0; i < count; i++) chip(((i % 3) - 1) * 31, 22 - 8 * Math.floor(i / 3), 17, 6);
+  collection(count);
   write(age >= 0 ? 'CAUGHT' : '+' + count, 0, -13, 42, turn ? SOON : BO, K);
   if (turn) write('!', 70, -24, 44, LOSS, K);
+}
+
+function collection(count: number, offset = 0) {
+  block('M-69 24Q0 4 69 24Q61 48 13 49L24 54H-24L-13 49Q-55 48 -69 24Z', OWN.church, K, 3);
+  el(0, 24, 68, 11, K);
+  el(0, 24, 64, 9, BO);
+  li('M-57 33Q0 54 57 33M-34 39L-29 44M29 44L34 39', K, 2);
+  li('M0 36V47M-4 40H4', BO, 3);
+  for (let i = 0; i < count; i++) chip(offset + ((i % 3) - 1) * 31, 22 - 8 * Math.floor(i / 3), 17, 6);
+}
+
+/** Reach, sweep, disappear up the sleeve. The hands meet in prayer on the next pose. */
+function skim(frame: number, count: number) {
+  const shift = [0, -26, -74][frame];
+  collection(count, shift);
+  x.save();
+  x.translate(shift, [0, -2, 6][frame]);
+  if (frame) pa('M8 -4L126 -14L42 0ZM10 4L99 6L11 10ZM2 13L115 18L6 18Z', BO);
+  block(
+    'M-54 22L-34 -6Q-23 -17 11 -13L44 -7Q54 -3 49 4L44 13Q42 20 36 16L33 4L20 5Q19 19 8 16L4 7L-22 11L-29 33Z',
+    BO,
+    K,
+    3,
+  );
+  li('M42 12L39 0L21 -4M31 4L28 12Q24 16 20 11M-11 -8L-16 -3', K, 2);
+  el(2, -3, 8, 9, K);
+  el(2, -3, 6, 6, R);
+  el(0, -5, 2, 2, BO);
+  block('M-60 -2L-33 9L-39 42L-60 46Z', K, BO, 2);
+  li('M-42 9L-49 37', OWN.church, 5);
+  x.restore();
 }

@@ -5,6 +5,7 @@
  * Moments come one at a time, so nobody's can get in the way of anybody else's. And nothing here ever stops you cashing out.
  */
 import { plateValue, instalment, MISSIONS, TUNING, type StandId } from './content';
+import { demand } from './press';
 import { pick, rnd, shuffle } from './rng';
 import { TICK, intervene, tell, afterTicks } from './stalls';
 import type { ClientId, Command, Day, DayEvent, Dir, Job, Moment } from './types';
@@ -49,15 +50,17 @@ function keep(d: Day, j: Job): void {
   j.status = 'kept';
   j.have = j.need;
   d.hand += j.pays;
-  d.events.push({ type: 'job', job: j });
+  d.events.push({ type: 'job', job: { ...j } });
+  demand(d, j);
 }
 function fail(d: Day, j: Job): void {
   j.status = 'broken';
-  // Nobody can take what you haven't got.
+  j.owed = Math.max(0, j.costs - d.hand);
   j.costs = Math.min(j.costs, d.hand);
   d.hand -= j.costs;
   d.queue = d.queue.filter((q) => q.who !== j.client || q.kind === 'foe');
-  d.events.push({ type: 'job', job: j });
+  d.events.push({ type: 'job', job: { ...j } });
+  demand(d, j);
 }
 /** Once more missed. You're allowed as many as it says. */
 function miss(d: Day, who: Moment['who']): void {

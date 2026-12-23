@@ -2,7 +2,7 @@
 import type { ClientId, DealId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
-export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'evening' | 'office' | 'fin';
+export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'office' | 'fin';
 
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
 export interface PitStand {
@@ -51,6 +51,16 @@ export interface Box {
   h: number;
 }
 
+export interface Guest {
+  who: ClientId;
+  at: StandId;
+  since: number;
+  mood: number;
+  /** When they last cheered or winced. */
+  felt: number;
+  gone: number;
+}
+
 export const view = {
   stage: 'title' as Stage,
   sh: 0,
@@ -76,7 +86,8 @@ export const view = {
   keith: null as { at: StandId; dir: 1 | -1 } | null,
   keithIn: false,
   /** Your corner of the pit: the stopwatch, and the chips in your hand. */
-  patron: null as Power | null,
+
+  winBurst: -10,
   self: { box: { x: 0, y: 0, w: 0, h: 0 } as Box, left: 0, chips: 0, mult: 1, changed: -10, split: -10, danger: -10 },
   /** Chips on their way between your hand and a stall. */
   flying: [] as { at: number; a: Box; b: Box; dark: boolean; off: number }[],
@@ -89,6 +100,8 @@ export const view = {
   reaction: null as { m: Moment; good: boolean; at: number } | null,
   gerald: null as { from: StandId | null; id: StandId; at: number; asleep: number; progress: number } | null,
   summons: null as { id: StandId; at: number } | null,
+  /** Clients you're working for, stood at a stall in person. `mood` is -1 to 1. `gone` is when they were settled, or 0. */
+  guests: [] as Guest[],
   /** Vane's hat: on its way to a stall, sat there, or on its way home with nothing. `u` is how far along it is, 0 to 1. */
   hat: null as { to: StandId; how: 'racing' | 'sat' | 'home'; u: number; since: number } | null,
   /** When Oswin last fell off his chair. */
@@ -134,6 +147,7 @@ export const resetView = (): void =>
     reaction: null,
     gerald: null,
     summons: null,
+    guests: [],
     fellAt: -9,
   });
 

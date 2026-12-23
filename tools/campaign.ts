@@ -1,4 +1,4 @@
-/** Different players go through the whole ten days, to show whether the prices are fair and the contracts can be kept. Run `npm run campaign`. */
+/** Different players go through the whole week, to show whether the prices are fair and the contracts can be kept. Run `npm run campaign`. */
 import {
   NAMES,
   bailedOut,
@@ -15,35 +15,40 @@ import {
   ring,
   setupFor,
   visitsToday,
+  pickUp,
   whoRunsGrimble,
   type Promise_,
 } from '../src/story/campaign';
 import { TICKETS, buyIn } from '../src/story/money';
+import { ringing } from '../src/story/powers';
 
 import { PLAYERS, play, quantiles, type Player } from './bots';
 
 const runs = Number(process.argv[2] ?? 120);
 
-const WAYS: Record<string, { on: (day: number) => Player | 'random'; refuses?: boolean; plain?: boolean }> = {
+const WAYS: Record<string, { on: (day: number) => Player | 'random'; refuses?: boolean; deals?: boolean }> = {
   'new, and never improves': { on: () => PLAYERS.new },
   'new to steady': { on: (d) => (d < 4 ? PLAYERS.new : d < 7 ? PLAYERS.casual : PLAYERS.steady) },
   casual: { on: () => PLAYERS.casual },
   steady: { on: () => PLAYERS.steady },
   good: { on: () => PLAYERS.good },
   great: { on: () => PLAYERS.great },
-  'steady, refuses everybody': { on: () => PLAYERS.steady, refuses: true },
-  'steady, no deals': { on: () => PLAYERS.steady, plain: true },
-  'steady, trading only': { on: () => PLAYERS.steady, plain: true, refuses: true },
-  'steady, bust first': { on: () => ({ ...PLAYERS.steady, bust: true }), refuses: true, plain: true },
-  'great, trading only': { on: () => PLAYERS.great, plain: true, refuses: true },
-  'cautious, one at once': { on: () => ({ ...PLAYERS.great, eyes: 1 }), refuses: true, plain: true },
-  'buy all': { on: () => ({ ...PLAYERS.new, blind: 1 }), refuses: true, plain: true },
-  'short all': { on: () => ({ ...PLAYERS.new, blind: -1 }), refuses: true, plain: true },
-  random: { on: () => 'random', refuses: true, plain: true },
-  reckless: { on: () => ({ ...PLAYERS.new, eyes: 7, reckless: true }), refuses: true, plain: true },
+  'steady, no clients (control)': { on: () => PLAYERS.steady, refuses: true },
+  'steady, old deals': { on: () => PLAYERS.steady, deals: true },
+  'steady, trading only': { on: () => PLAYERS.steady, refuses: true },
+  'steady, bust first': { on: () => ({ ...PLAYERS.steady, bust: true }), refuses: true },
+  'great, trading only': { on: () => PLAYERS.great, refuses: true },
+  'cautious, one at once': { on: () => ({ ...PLAYERS.great, eyes: 1 }), refuses: true },
+  'blind buy, jobs': { on: () => ({ ...PLAYERS.new, blind: 1 }) },
+  'blind short, jobs': { on: () => ({ ...PLAYERS.new, blind: -1 }) },
+  'random, jobs': { on: () => 'random' },
+  'buy all': { on: () => ({ ...PLAYERS.new, blind: 1 }), refuses: true },
+  'short all': { on: () => ({ ...PLAYERS.new, blind: -1 }), refuses: true },
+  random: { on: () => 'random', refuses: true },
+  reckless: { on: () => ({ ...PLAYERS.new, eyes: 7, reckless: true }), refuses: true },
 };
 console.log(
-  `${runs} stories each. Unless marked, players through great accept all jobs and a deal each night. Cautious, bust and blind controls trade only. All buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
+  `${runs} stories each. Unless marked, players through great play all jobs. Cautious, bust and blind controls trade only. All buy a ticket as soon as it leaves them tomorrow's buy-in.\n`,
 );
 const kept: Record<string, [number, number]> = {};
 for (const [name, way] of Object.entries(WAYS)) {
@@ -69,6 +74,9 @@ for (const [name, way] of Object.entries(WAYS)) {
           visit,
           taken: !way.refuses,
         });
+      // One of the two phones, turn and turn about.
+      const lines = ringing(c.day);
+      if (lines.length && !way.refuses) pickUp(c, lines[(i + c.day) % lines.length]);
       trouble += foesOf(c).length;
       pals += friendsOf(c).length;
       if (bailedOut(c)) bails++;
@@ -96,7 +104,7 @@ for (const [name, way] of Object.entries(WAYS)) {
           break;
         else nights[c.tickets.length - 1].push(c.day);
       b.push(c.bank + TICKETS.slice(0, c.tickets.length).reduce((s, t) => s + t, 0));
-      if (!way.plain && !isLastDay(c)) {
+      if (way.deals && !isLastDay(c)) {
         const offer = proposals(c)[(i + c.day) % 4];
         if (offer) ring(c, offer);
       }
@@ -127,7 +135,7 @@ for (const [name, way] of Object.entries(WAYS)) {
     tickets.map(pc).join(' '),
     'median nights',
     nights.map((ns) => (quantiles(ns)[1] === 11 ? '-' : quantiles(ns)[1])).join('/'),
-    `| friends ${(pals / runs / 10).toFixed(1)} and enemies ${(trouble / runs / 10).toFixed(1)} a day, bailed out ${(bails / runs).toFixed(1)} times a story | Grimble:`,
+    `| friends ${(pals / runs / 7).toFixed(1)} and enemies ${(trouble / runs / 7).toFixed(1)} a day, bailed out ${(bails / runs).toFixed(1)} times a story | Grimble:`,
     Object.entries(grimble)
       .sort((a, b) => b[1] - a[1])
       .map(([k, n]) => `${k}${pc(n)}`)
@@ -140,8 +148,8 @@ for (const k of Object.keys(kept).sort())
 
 // Same market and reaction model, once free, then with each job in isolation.
 // Include foregone trades and failures, not just the contents of the envelope.
-console.log('\nMean change in final chips vs declining, same seed, no deals or friends');
-for (const day of [9, 10]) {
+console.log('\nMean change in final chips vs no clients, same seed, no deals or friends');
+for (const day of [6, 7]) {
   const c = { ...newCampaign(1), day };
   const all = visitsToday(c).map(([client, visit]) => ({ client, visit, taken: true }));
   for (const skill of ['steady', 'great']) {

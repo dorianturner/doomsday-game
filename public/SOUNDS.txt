@@ -1,4 +1,16 @@
 Trench Whistle.m4a is the sound supplied for Colonel Thrupp.
 
-harbour.wav uses a public domain recording by Dsw4.
-https://commons.wikimedia.org/wiki/File:Waves.ogg
+Kenney provided the chip, card, mechanical and coin effects under CC0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Casino Audio
+https://cc0-sounds.exi.software/collection/kenney_casinoaudio/
+
+Interface Sounds
+https://cc0-sounds.exi.software/collection/kenney_interfacesounds/
+
+Impact Sounds
+https://cc0-sounds.exi.software/collection/kenney_impactsounds/
+
+RPG Audio
+https://cc0-sounds.exi.software/collection/kenney_rpgaudio/

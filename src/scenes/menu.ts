@@ -13,7 +13,6 @@ import { sampleDay } from '../story/sample';
 import { opening } from './opening';
 import { count } from './count';
 import { office } from './office';
-import { evening } from './evening';
 import { night } from './night';
 import { paper } from './paper';
 
@@ -33,7 +32,7 @@ export const menu: Scene = {
 
 function front(): void {
   const saved = load();
-  overlay(`<section id="title"><h1>Shorting<br>Doomsday</h1>
+  overlay(`<section id="title"><h1><span>Shorting</span><br>Doomsday</h1>
     <nav><button class="go" id="new">Story mode</button><button class="go q" id="pick">Day select</button></nav></section>`);
   click('#pick', days);
   click('#new', () => {
@@ -54,10 +53,10 @@ function begin(): void {
 function resume(c: Campaign): void {
   startAudio();
   openDay(c, false);
-  go(!c.evening ? (c.news.length ? night : paper) : c.atOffice || c.rung ? office : c.with ? evening : count);
+  go(!c.evening ? (c.news.length ? night : paper) : c.atOffice || c.rung ? office : count);
 }
 
-/** Ten days. A new stall is new every time you play it, so any of them can be played again. */
+/** Seven days. A new stall is new every time you play it, so any of them can be played again. */
 function days(): void {
   const saved = load();
   const tiles = DAYS.map((_, i) => {

@@ -115,7 +115,7 @@ describe('the desk', () => {
     expect(d.hand).toBe(265);
   });
   it('expires resting orders at a new performance and accepts either side immediately', () => {
-    const setup = setupFor({ ...newCampaign(2), day: 10 });
+    const setup = setupFor({ ...newCampaign(2), day: 7 });
     for (const id of setup.board) {
       const d = createDay(3, setup);
       apply(d, { type: 'ring' });
@@ -126,7 +126,7 @@ describe('the desk', () => {
     }
   });
   it('changes neither prices nor warnings and reconciles the whole count', () => {
-    const setup = setupFor({ ...newCampaign(4), day: 10 });
+    const setup = setupFor({ ...newCampaign(4), day: 7 });
     const plain = createDay(45, setup),
       loaded = createDay(45, { ...setup, contracts: CONTRACT_IDS });
     for (const d of [plain, loaded]) apply(d, { type: 'ring' });

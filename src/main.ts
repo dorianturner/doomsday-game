@@ -4,14 +4,15 @@ import '@fontsource/grenze/latin-600.css';
 import './style.css';
 import { $ } from './ui/dom';
 import { advance, clock } from './ui/clock';
-import { soundLog, synth, whistleDuration } from './ui/audio';
+import { duckUntil, soundLog, synth, whistleDuration } from './ui/audio';
 import { mountPlayer, showPlayer } from './ui/player';
 import { fadeMusic } from './ui/music';
+import { dressPaper } from './ui/ink';
 import { missionFilms } from './ui/mission-demo';
 import { portraits } from './ui/drawings';
 import { drawNotes } from './ui/money-rain';
 import { H, W, fx, measure, place, scene, size } from './ui/scene';
-import { expire } from './ui/talk';
+import { expire, talking } from './ui/talk';
 import { ease, view } from './ui/view';
 import { go, sceneName, updateScene } from './app/flow';
 import { session } from './app/session';
@@ -24,8 +25,9 @@ import { lesson, mountRules } from './scenes/rules';
 /** The music steps back for tension and goes for the count, so the game's own sounds carry those moments. */
 function musicLevel(): number {
   if (view.stage === 'count') return 0;
-  if (view.stage === 'office') return 0.22;
-  if (view.stage === 'evening') return 0.5;
+  if (clock.now < duckUntil) return 0.08;
+  if (view.stage === 'office') return talking() ? 0.14 : 0.22;
+  if (view.stage === 'morning' && talking()) return 0.35;
   const m = session.day.moment;
   // The music holds its breath with you.
   if (m?.kind === 'drill' || (view.reaction?.m.kind === 'drill' && clock.now - view.reaction.at < whistleDuration))
@@ -57,6 +59,7 @@ function frame(dt: number): void {
   $('#veil').style.opacity = view.veil.toFixed(3);
 }
 
+dressPaper();
 mountPlayer();
 mountRules();
 

@@ -29,6 +29,7 @@ export interface StandDef {
   signs: { see: string; means: string; dir: 1 | -1 | 0 }[];
 }
 
+export const LEGAL_FUND = 'LEGAL FUND';
 export const STANDS: StandDef[] = [
   {
     id: 'harbour',
@@ -235,19 +236,20 @@ export const PROPS: { id: string; clue: string; by: number; often: number }[] = 
 /** What the lawyer does to whoever he's pointing at. */
 export const SUED = -2;
 
-/** Two to eight stalls. Each extra promise signed that morning adds the same
- * premium as one instalment. The eye matches profitable chips during its watch. */
+/** Instalments reward individual successes. Client terms are fixed for the day. */
 export const instalment = (stalls: number) => Math.ceil(stalls / 3);
-export const FEES: Record<ClientId, number[]> = {
-  pellow: [4, 6, 10, 15, 24, 40, 46],
-  hoshino: [5, 8, 13, 19, 26, 35, 40],
-  pip: [2, 3, 4, 6, 10, 16, 19],
-  crumb: [3, 5, 8, 12, 16, 20, 24],
-  thrupp: [4, 6, 10, 15, 20, 25, 29],
-  vane: [3, 4, 6, 9, 13, 20, 24],
-};
+export const terms = (day: number) =>
+  day === 1
+    ? { pays: 12, costs: 5 }
+    : day === 2
+      ? { pays: 20, costs: 10 }
+      : day === 3
+        ? { pays: 30, costs: 20 }
+        : day <= 5
+          ? { pays: 40, costs: 25 }
+          : { pays: 50, costs: 35 };
 /**
- * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day ten is the one you
+ * What each client's mission asks. It's one thing, and it's the same one every time they come: a mission on day seven is the one you
  * learned on day two. `need` is how many times, or how many seconds for the cat. `tries` is how many chances you get.
  */
 const DONATIONS = [1, 2, 3, 5, 8, 13];
@@ -267,7 +269,8 @@ export const MISSIONS: Record<ClientId, { kind: JobKind; need: number; tries: nu
 };
 
 /** These apply to the whole desk. A move counts once, when the first whole chip posts. */
-export const CONTRACTS = {
+/** Original signatures still settle on existing saves. */
+export const LEGACY = {
   grant: ['council', 'Matched funding', 'Every third win pays twice.', 'First win −1.'],
   claim: ['council', 'Travel expenses', 'Win at 5 different stalls. +18. Repeat.', 'Bell −2.'],
   carbon: [
@@ -290,12 +293,75 @@ export const CONTRACTS = {
   flood: ['bay', 'High water', 'Last 40s. +4 per win.', 'Earlier losses cost 1 extra.'],
   again: ['bay', 'One more', 'Winning Short +4.', 'Losing Short −1 extra.'],
 } as const satisfies Record<string, readonly [Power, string, string, string]>;
+export const OFFERS = {
+  set: ['council', 'Compulsory Purchase', 'Win everywhere. Collect the sum.', 'First wins only. Then reset.'],
+  tape: ['council', 'Red Tape', 'Win at the 3 seals in order. +18.', 'Loss resets the order.'],
+  street: ['council', 'Planning Permission', 'Win at 3 stalls. +2 rent per win.', 'Loss demolishes there.'],
+  cover: ['council', 'National Insurance', 'Each win saves 1. Lose to get double back.', 'Unused fund expires.'],
+  public: ['council', 'Public Holiday', 'Each stall’s first trade pays triple.', 'Loss wastes its turn.'],
+  expenses: ['council', 'Expense Account', 'Job done? Refund 3 recent losses.', 'Max 6 each. Fee 2 at bell.'],
+  confess: ['church', 'Confession', 'Lose then win there. Recover twice the loss.', 'Max 12. Lose twice to clear.'],
+  loaves: ['church', 'Bread & Fishes', 'Turn 1 into 5.', 'Bigger wins donate 1.'],
+  sabbath: ['church', 'The Seventh Day', 'Every 7th win ×7 incl. non-Bay bonuses.', 'Donate first base win.'],
+  pardon: ['church', 'Absolution', 'Keep a job. Refund last invoice.', 'Each success costs 2.'],
+  bells: [
+    'church',
+    'Divine Intervention',
+    'Win both ways at 3 stalls. Replay non-Bay bonuses or base.',
+    'Loss clears bells.',
+  ],
+  revive: [
+    'church',
+    'Resurrection',
+    'After a loss, win opposite there. Copy last win there.',
+    'Next trade there only.',
+  ],
+  belt: ['machine', 'Assembly Line', 'Switch stalls on wins. +2, +4 … +12.', 'Repeat or lose to reset.'],
+  paper: ['machine', 'Carbon Paper', 'Copy first non-Bay bonus. Bread copies all 5.', 'Bell −1.'],
+  memory: ['machine', 'Memory Bank', 'Job done? Print biggest win.', 'Memory clears on use.'],
+  scrap: ['machine', 'Recycling', 'Lose 6. Next win +12.', 'New cycle. Spare cogs expire.'],
+  turbo: ['machine', 'Overclock', '3 wins in 3s. Replay all three.', 'Cool for 5s.'],
+  punch: ['machine', 'Punch Card', 'Record 3 winning directions. Repeat for +24.', 'Wrong way resets progress.'],
+  hunger: ['bay', 'The Hunger', 'Each winning Short feeds 2, 4 … 12.', 'Losing Short resets growth.'],
+  tide: ['bay', 'High Water', 'Store 1 per early win. Last 30s release 4 per win.', 'Unused stores sink.'],
+  whale: ['bay', 'Whale Watching', 'Win at the moving whale. +4, +8 … +24.', 'Miss there to reset value.'],
+  depth: ['bay', 'The Deep', 'Consecutive winning Shorts add 3, 6 … 18.', 'Buy or loss resets.'],
+  blood: ['bay', 'Blood in the Water', 'Miss a job. Next 3 wins add 6 each.', 'Kept jobs cost 1.'],
+  greed: ['bay', 'One More', 'Wins feed 1. Consecutive Doubles add 2, 4 … 12.', 'Take or fail to reset.'],
+} as const satisfies Record<string, readonly [Power, string, string, string]>;
+export type Offer = keyof typeof OFFERS;
+export const CONTRACTS = { ...LEGACY, ...OFFERS };
 export type Contract = keyof typeof CONTRACTS;
-export const CONTRACT_IDS = Object.keys(CONTRACTS) as Contract[];
+export const CONTRACT_IDS = Object.keys(OFFERS) as Offer[];
+export const DESK_RULE = 'Win ▲ Buy and ▼ Short on the light. Deals start next move.';
 export const BAY_TERMS = 'Take or Double. Risk only the bonus on the next move. Take above 128. Bell banks the rest.';
 
 /** Small worked examples, ending with the additional payout for one copy. */
 export const EXAMPLE: Record<Contract, (string | number)[]> = {
+  set: ['A', 'B', '…', 'Replay'],
+  tape: ['I', 'II', 'III', 18],
+  street: ['3 houses', 2],
+  cover: ['Save', 3, 6],
+  public: ['First', 2, 6],
+  expenses: [-2, -4, 'Job', 6],
+  confess: [-3, 'Win', 6],
+  loaves: [1, 5],
+  sabbath: ['7th', 2, 14],
+  pardon: ['Job', 'Refund'],
+  bells: ['▲▼', '×3', 'Replay'],
+  revive: ['▲', -2, '▼', 'Copy'],
+  belt: ['A', 'B', 'C', 4],
+  paper: ['Bonus', 4, 8],
+  memory: ['Best', 6, 'Job', 6],
+  scrap: [-6, 'Win', 12],
+  turbo: [2, 3, 1, 6],
+  punch: ['▲▼▲', '▲▼▲', 24],
+  hunger: ['▼', '▼', '▼', 6],
+  tide: ['Store', '30s', 4],
+  whale: ['Whale', 'Win', 4],
+  depth: ['▼', '▼', 6],
+  blood: ['Miss', 'Win', 6],
+  greed: ['Double', 4, 10],
   grant: [2, 1, 3, 3],
   claim: ['5 stalls', 18],
   carbon: [4, 3, 2],
@@ -313,3 +379,28 @@ export const EXAMPLE: Record<Contract, (string | number)[]> = {
   flood: ['40s', 1, 4],
   again: ['Short', 4],
 };
+
+/** Names for combinations of signed terms. The receipts themselves determine which fired. */
+export const PAIRS: [string, Offer[]][] = [
+  ['Vatican Printing Press', ['loaves', 'paper', 'sabbath']],
+  ['Industrial Revolution', ['belt', 'turbo', 'set']],
+  ['Mass Production', ['loaves', 'paper']],
+  ['Sunday Lunch', ['loaves', 'sabbath']],
+  ['Second Edition', ['memory', 'paper']],
+  ['Tax Relief', ['expenses', 'pardon']],
+  ['The Rapture', ['revive', 'confess']],
+  ['Public Works', ['set', 'street']],
+  ['Double Shift', ['turbo', 'belt']],
+  ['Deep Fried', ['depth', 'hunger']],
+  ['Life Insurance', ['cover', 'confess']],
+  ['Whale of a Time', ['whale', 'greed']],
+  ['Bank Holiday', ['public', 'paper']],
+  ['Body & Soul', ['confess', 'scrap']],
+  ['Rome in a Day', ['belt', 'tape']],
+  ['Flood Relief', ['tide', 'blood']],
+];
+export function pairing(cards: Contract[], added?: Contract) {
+  return PAIRS.find(
+    ([, parts]) => (!added || parts.includes(added as Offer)) && parts.every((k) => cards.includes(k)),
+  )?.[0];
+}

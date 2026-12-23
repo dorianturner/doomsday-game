@@ -133,12 +133,17 @@ export const chip = (X: number, Y: number, r: number, h: number, dark = false): 
   x.strokeStyle = dark ? R : K;
   x.lineWidth = 1.7;
   x.stroke();
+  if (r >= 12) {
+    el(X, Y, r * 0.69, k * 0.65, dark ? R : B2);
+    el(X - r * 0.04, Y - k * 0.07, r * 0.58, k * 0.48, dark ? K : BO);
+  }
   if (h > 5 && !dark)
     for (const s of [-0.62, 0, 0.62])
       bx(X + s * r - r * 0.06, Y + k * 0.75 * Math.sqrt(1 - s * s), r * 0.12, h - 0.6, R);
 };
 /** One chip, face up, with a number on it. This is what chips look like everywhere you have to count them. */
 export const token = (X: number, Y: number, r: number, n: string): void => {
+  el(X, Y + r * 0.075, r, r, B3);
   el(X, Y, r, r, BO);
   for (let i = 0; i < 8; i++) {
     x.strokeStyle = R;
@@ -157,3 +162,41 @@ export const token = (X: number, Y: number, r: number, n: string): void => {
   x.fillStyle = K;
   x.fillText(n, X, Y + r * (n.length > 2 ? 0.25 : 0.36), r * 1.38);
 };
+
+/** A pointed nib travels along the curve, then lifts off the paper. */
+export function cut(a: number, b: number, c: number, d: number, e: number, f: number, width = 2, colour: Paint = K) {
+  x.fillStyle = colour;
+  x.beginPath();
+  x.moveTo(a, b);
+  x.quadraticCurveTo(c, d, e, f);
+  const k = (width * 2) / (Math.hypot(e - a, f - b) || 1);
+  x.quadraticCurveTo(c + (b - f) * k, d + (e - a) * k, a, b);
+  x.fill();
+}
+export function block(path: string, colour: Paint, edge: Paint = K, width = 2.5) {
+  pa(path, colour);
+  li(path, edge, width);
+}
+/** One plate per print run. Scratches stay fixed in the paper, even on held frames. */
+export function dressPaper() {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 384;
+  const g = tile.getContext('2d')!;
+  let n = 379;
+  const roll = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 36500; i++) {
+    const a = roll() * 384,
+      b = roll() * 384;
+    g.fillStyle = roll() < 0.54 ? K : '#fff9e4';
+    g.globalAlpha = 0.04 + 0.16 * roll();
+    g.fillRect(a, b, roll() * 1.8 + 0.4, roll() + 0.6);
+    if (i % 84 === 0) {
+      g.beginPath();
+      g.moveTo(a, b);
+      g.quadraticCurveTo(a + 2, b - 1, a + roll() * 9, b + roll() * 5 - 3);
+      g.lineTo(a + 1, b + 0.7);
+      g.fill();
+    }
+  }
+  document.documentElement.style.setProperty('--stock', 'url(' + tile.toDataURL() + ')');
+}

@@ -25,7 +25,7 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 | `npm run bots`     | After changing any rule or number. Put the table in the pull request.                                   |
 | `npm run pace`     | After changing how stalls warn you, or how many do at once.                                             |
 | `npm run campaign` | After changing story prices or the money between days.                                                  |
-| `npm run story`    | After changing the story or any screen. Run `npm run build` first. It clicks through all ten days.      |
+| `npm run story`    | After changing the story or any screen. Run `npm run build` first. It clicks through all seven days.    |
 | `npm run shots`    | After changing anything visible. Then open the pictures. First time: `npx playwright install chromium`. |
 | `npm run content`  | After changing any words. It rewrites `docs/CONTENT.md`.                                                |
 | `npm run format`   | Before committing.                                                                                      |
@@ -81,7 +81,7 @@ What the owner has said they want from the game, in play after play. Anything ne
 **People**
 
 - **Everybody has a gimmick, and it's only theirs.** Every client, every power and every stall is one idea you could say in a sentence. If two feel alike, one of them changes.
-- **One gimmick, for good.** A mission on day ten is the one you learned the first time. It doesn't grow a twist, and it doesn't get faster. Nothing piles up until it's overwhelming.
+- **One gimmick, for good.** A mission on day seven is the one you learned the first time. It doesn't grow a twist, and it doesn't get faster. Nothing piles up until it's overwhelming.
 - **Make it obvious.** Say what's wanted, show where, and give enough time to do it. Let people miss one.
 - **Missions are extra, and they're for showing off.** Saying no is free. Taking several pays more. They stack, and no two people ever want opposite things.
 - **How you treat people lasts.** Friends and enemies change the pit for the rest of the story, and you can see it happening.

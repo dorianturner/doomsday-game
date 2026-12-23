@@ -1,8 +1,10 @@
 import { CONTRACTS, HIGH_TIDE, type Contract, type StandId } from './content';
 import type { Day } from './types';
 
+import { press, score } from './press';
 type Receipt = { id: StandId; gain: number; at: number };
 export const newDesk = () => ({
+  press: press(),
   last: null as Receipt | null,
   recent: [] as Receipt[],
   run: 0,
@@ -42,6 +44,7 @@ export function bankBonus(d: Day, action: 'take' | 'double') {
   b.bonus = 0;
   if (action === 'double') b.stake = n;
   else {
+    b.press.doubles = 0;
     d.hand += n;
     d.effects.bay = (d.effects.bay ?? 0) + n;
   }
@@ -60,13 +63,16 @@ export function combine(d: Day, id: StandId, key: string, n: number) {
   if (b.stake) {
     const stake = b.stake;
     b.stake = 0;
-    if (win) b.bonus += 2 * stake;
-    d.events.push({ type: 'bank', outcome: win ? 'won' : 'lost', n: win ? 2 * stake : stake });
+    const presses = d.setup.contracts?.filter((k) => k === 'greed').length ?? 0;
+    b.press.doubles = win ? Math.min(6, b.press.doubles + 1) : 0;
+    const won = 2 * stake + 2 * b.press.doubles * presses;
+    if (win) b.bonus += won;
+    d.events.push({ type: 'bank', outcome: win ? 'won' : 'lost', n: win ? won : stake });
   }
   if (win) {
     b.wins++;
     b.run++;
-    b.line = last && last.gain > 0 && last.id !== id ? Math.min(5, b.line + 1) : 0;
+    b.line = last && last.gain > 0 && last.id !== id ? Math.min(6, b.line + 1) : 0;
     if (first) b.seen.push(id);
     if (!b.round.includes(id)) b.round.push(id);
     if (n >= 2) b.tithes++;
@@ -109,7 +115,7 @@ export function combine(d: Day, id: StandId, key: string, n: number) {
       case 'prayer':
         break;
       case 'line':
-        v = b.line;
+        v = Math.min(5, b.line);
         break;
       case 'print':
         if (win && id === 'machine') v = last?.gain ?? 0;
@@ -136,6 +142,7 @@ export function combine(d: Day, id: StandId, key: string, n: number) {
     if (v) amounts.set(card, (amounts.get(card) ?? 0) + v);
   }
   for (const [card, v] of amounts) post(d, id, card, v, v > 0 ? ++chain : 0);
+  score(d, n, id);
   if (win) {
     b.rescue = 0;
     if (b.charge >= 6) b.charge = 0;
@@ -150,6 +157,8 @@ export function settleDesk(d: Day) {
   b.stake = 0;
   bankBonus(d, 'take');
   const bill: Partial<Record<Contract, number>> = {
+    paper: -1,
+    expenses: -2,
     claim: -2,
     holiday: -3,
     prayer: b.low * 10 - 3,

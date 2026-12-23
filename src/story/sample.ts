@@ -1,17 +1,18 @@
-/** Any day, as a steady player might reach it: deals already made, and a believable amount in the bank. For the day select. */
+/** Any day, as a steady player might reach it: friends already made, and a believable amount in the bank. For the day select. */
 import { STANDS } from '../sim/content';
-import { newCampaign, nextDay, proposals, ring, type Campaign } from './campaign';
+import { newCampaign, nextDay, type Campaign } from './campaign';
 import { visitors } from './clients';
 import { DAYS } from './days';
 import { shift } from './mood';
+import { ringing } from './powers';
 
 /** Pounds in the bank on the morning of each day, after buying the tickets below. */
-const BANK = [0.09, 1, 3, 1, 4.6, 9, 14.6, 20.6, 8.5, 17.7].map((m) => m * 1e6);
-const TICKETS = [0, 0, 0, 1, 1, 1, 1, 1, 2, 2];
+const BANK = [0.1, 1.7, 5.2, 7, 16, 8, 21].map((m) => m * 1e6);
+const TICKETS = [0, 0, 0, 1, 1, 2, 2];
 
 export function sampleDay(day: number, seed: number): Campaign {
   const c = newCampaign(seed);
-  while (c.day < day) {
+  while (c.day < Math.min(day, DAYS.length)) {
     // Two jobs kept, and one that wasn't.
     visitors(c.day).forEach((id, i) => {
       const bad = i === (seed + c.day) % 3;
@@ -20,12 +21,14 @@ export function sampleDay(day: number, seed: number): Campaign {
         last: bad ? 'broken' : 'kept',
       };
     });
+    // Took a call most mornings, and did what they rang about.
+    const p = ringing(c.day)[(seed + c.day) % 2];
+    if (p) {
+      c.signed[p]++;
+      c.powers[p] = shift(c.powers[p], 1);
+    }
     c.evening = true;
-    const offer = proposals(c)[(seed + c.day) % 4];
-    if (offer) ring(c, offer);
     nextDay(c);
-    // And did what they rang about.
-    if (c.caller) c.powers[c.caller] = shift(c.powers[c.caller], 1);
     if (c.day < day) {
       c.news = [];
       c.last = null;
@@ -33,7 +36,7 @@ export function sampleDay(day: number, seed: number): Campaign {
   }
   // You've met everything that turned up before today.
   c.seen = STANDS.map((s) => s.id).filter((id) => DAYS.some((d, i) => i + 1 < day && d.board.includes(id)));
-  c.bank = BANK[day - 1];
-  c.tickets = (['Oswin', 'Mags'] as const).slice(0, TICKETS[day - 1]);
+  c.bank = BANK[c.day - 1];
+  c.tickets = (['Oswin', 'Mags'] as const).slice(0, TICKETS[c.day - 1]);
   return c;
 }
