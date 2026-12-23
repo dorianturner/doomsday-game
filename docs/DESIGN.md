@@ -106,9 +106,9 @@ To light the desk each morning, win one Buy and one Short entered on a lit signa
 
 There are six offers per faction. The first four choices are fixed. The remaining five from each faction rotate in seeded order. Each deal appears once before it repeats. Names on the cards flag combinations with earlier signatures. The pit shows the qualifying sides, active terms and running payout. The count replays the best chain without paying it again. Press Best chain to watch it after Skip. Older deals keep their original terms.
 
-### The phone
+### The phone, and who comes up
 
-From day two, two of the four ring at once before anybody's let in, and you can only pick one up. That chooses which small job turns up in the pit, for two chips and their favour. Every pair of them rings once. Missing the job costs nothing, they'll ask twice, and you can let both ring. Whoever you've picked up to most runs Grimble at the end. A tie is nobody, and never answering leaves it to Pip.
+From day two, two of the four ring at once before anybody's let in, and you can only pick one up. They’re downstairs, so then they’re in front of you: who they are over the first two visits, how they’ve been after that, and what they’ve come for. That chooses which small job turns up in the pit, for two chips and their favour. Every pair of them rings once. Missing the job costs nothing, they'll ask twice, and you can let both ring. Whoever you've picked up to most runs Grimble at the end. A tie is nobody, and never answering leaves it to Pip.
 
 Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand.
 

@@ -41,7 +41,7 @@ import { CHIP, TICKETS, buyIn, chipWorth } from '../src/story/money';
 import { CROSS, FINE, FOND, FURIOUS, moodOf } from '../src/story/mood';
 import { OPENING } from '../src/story/opening';
 import { makePage } from '../src/story/paper';
-import { ORDER, POWERS, ringing, headline } from '../src/story/powers';
+import { visitFrom, ORDER, POWERS, ringing, headline } from '../src/story/powers';
 import { sampleDay } from '../src/story/sample';
 import { TASK, detail, onTheClock, progress } from '../src/story/terms';
 import { TUTORIAL } from '../src/story/tutorial';
@@ -475,7 +475,8 @@ describe('after hours', () => {
       const P = POWERS[p];
       expect(P.meet.length).toBeGreaterThanOrEqual(4);
       expect(P.chats.length).toBeGreaterThanOrEqual(4);
-      for (const line of [...P.meet, ...P.chats.flat(), P.yes, P.no])
+      expect(P.rings).toHaveLength(3);
+      for (const line of [...P.rings, ...P.meet, ...P.chats.flat(), P.yes, P.no])
         expect(line.split(' ').length, line).toBeLessThan(19);
       expect(P.calls.length).toBeGreaterThanOrEqual(3);
       for (const line of P.calls.flat()) expect(line.split(' ').length, line).toBeLessThan(19);
@@ -483,6 +484,22 @@ describe('after hours', () => {
     const all = Object.keys(DEALS).flatMap((k) => STANDS.map((s) => headline(k as DealId, s.id)));
     expect(new Set(all).size).toBe(all.length);
     for (const t of all) expect(t.length, t).toBeLessThan(46);
+  });
+  it('whoever you answer comes up in person, introduces themselves once and never repeats a line', () => {
+    for (const p of ORDER) {
+      const days = [2, 3, 4, 5, 6, 7].filter((d) => ringing(d).includes(p));
+      expect(days).toHaveLength(3);
+      const said = days.flatMap((day, before) => {
+        const { chat, ask } = visitFrom(p, day, before);
+        expect(chat.length && ask.length, `${p} on day ${day}`).toBeTruthy();
+        expect(chat.length + ask.length).toBeLessThanOrEqual(4);
+        return [...chat, ...ask];
+      });
+      expect(said.slice(0, 2)).toEqual(POWERS[p].meet.slice(0, 2));
+      expect(new Set(said).size).toBe(said.length);
+      // Meeting them late is still meeting them.
+      expect(visitFrom(p, 7, 0).chat).toEqual(POWERS[p].meet.slice(0, 2));
+    }
   });
   it('offers exactly one whole-desk contract per faction, without repeats until each rotation ends', () => {
     for (let seed = 1; seed <= 30; seed++) {
@@ -723,7 +740,7 @@ describe('words', () => {
       for (const id of d.clients)
         read(day, id, [visitOn(id, day), client(id).visits[0].day === day ? client(id).meet : '']);
       for (const p of ORDER) {
-        read(day, p, [POWERS[p].meet, POWERS[p].chats, POWERS[p].calls]);
+        read(day, p, [POWERS[p].rings, POWERS[p].meet, POWERS[p].chats, POWERS[p].calls]);
         const c = tonightOn(day);
         for (const id of known(c))
           read(

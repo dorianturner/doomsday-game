@@ -335,6 +335,9 @@ Named combinations
 > 80 chips. I shall record that as a local success.
 > 1 broken promises. Have you considered standing?
 Older saves only — Win, Loss, First loss, Next loss, Win, Bell
+> ☎ Dray. I’m on your stairs. They’re not to code.
+> ☎ Dray again. I’ve let myself in. There’s a form for that.
+> ☎ It’s Dray. I’m outside your door. Do knock.
 > Councillor Dray. I’m in charge. You can tell by the hat.
 > The sea came in on Monday without a permit.
 > I’ve written to it. It ate the letter, and the postbox.
@@ -358,7 +361,7 @@ Older saves only — Win, Loss, First loss, Next loss, Win, Bell
 
 
 - Yes: Stamped. I’ve got some on my tie. / No: Quite right. Nothing is the safest thing we do.
-- On the phone: Dray here. I’ve a form. It’s about the last form. / Three copies. Press hard.
+- On the phone: I’ve a form. It’s about the last form. / Three copies. Press hard.
 - On the phone: I’m told you’ve a stamp. I’ve a form with nothing on it. / It’s keeping me awake.
 - On the phone: Form enclosed. Please use both sides of the water.
 - On the phone: Do you still have my stamp? Good.
@@ -387,6 +390,9 @@ Older fixed terms
 > 2 promises kept. We’re rather short of saints.
 > A broken promise. Shall we put it through as a donation?
 Older saves only — After loss, After win, After win, After loss, Lost 3, Unpaid at bell
+> ☎ It’s the Bishop. I’m downstairs. I’ve blessed the lift.
+> ☎ The Bishop. I’m on my way up. So is the water.
+> ☎ It’s the Bishop. I took the stairs. There were *more* of them.
 > I’m the Bishop. Do sit. Not there, that’s a relic.
 > Forty years I’ve said the end is nigh. Now it’s here, and they want a *refund*.
 > There’s a real one in the bay now. It’s made things awkward at work.
@@ -410,9 +416,9 @@ Older saves only — After loss, After win, After win, After loss, Lost 3, Unpai
 
 
 - Yes: It’s in the big book now. In ink. / No: I shall pray for you. Briefly.
-- On the phone: This is the Bishop. I’m passing the plate round. / You’ll get it back. You’ll get *more* back. I’ve never understood it.
-- On the phone: Bless you, it’s the Bishop. The roof’s gone, so we’re collecting. / It was a good roof. It’s in the sea.
-- On the phone: The Bishop, calling. It’s about the plate. There’s only a button on it. / It’s my button.
+- On the phone: I’m passing the plate round. / You’ll get it back. You’ll get *more* back. I’ve never understood it.
+- On the phone: The roof’s gone, so we’re collecting. / It was a good roof. It’s in the sea.
+- On the phone: It’s about the plate. There’s only a button on it. / It’s my button.
 - On the phone: I’m holding the plate myself today.
 - On the phone: The curate’s on leave. You have the plate.
 - On the phone: A final collection. Exact change, please.
@@ -439,6 +445,9 @@ Older fixed terms
 > OUTPUT 80. PROMISES KEPT 2. RECALCULATING YOUR USEFULNESS.
 > OUTPUT 80. PROMISES KEPT 2. RECALCULATING YOUR USEFULNESS.
 Older saves only — Three live, Alone, Loss, Win
+> ☎ I am outside. I am also inside. One moment.
+> ☎ I have arrived. I was quick. I left out the road.
+> ☎ Please open the door. I have already opened it.
 > Hello. I am the Machine. I was built to sort the post.
 > I finished the post. Then I finished the town.
 > People say I am taking over. I prefer ‘tidying up’.
@@ -462,8 +471,8 @@ Older saves only — Three live, Alone, Loss, Win
 
 
 - Yes: Done. It was done when you thought of it. / No: I am not offended. I have made a note of it.
-- On the phone: Hello. It is the Machine. I would like to check that you are human. / It is only a formality. It is a *short* list.
-- On the phone: This is the Machine. Somebody has been trading very well. / I must rule out that it was me.
+- On the phone: I would like to check that you are human. / It is only a formality. It is a *short* list.
+- On the phone: Somebody has been trading very well. / I must rule out that it was me.
 - On the phone: Good morning. I have sent you some pictures. Please choose one. / I know which. I want to see if you do.
 - On the phone: I require evidence of fingers.
 - On the phone: Please identify the object. The others are spares.
@@ -490,7 +499,10 @@ Older fixed terms
 > The tide brought us 80 little clicks. We counted every one.
 > Something small and disappointed has washed up. It knows you.
 Older saves only — Win, Loss, Third win, Then lose, Last 40s, Earlier
-> It’s me again. He doesn’t fit in the lift, so I do his evenings.
+> ☎ It’s Hoshino. I’m downstairs. *He’s* outside.
+> ☎ It’s me. I’m coming up. He’s watching the stairs.
+> ☎ Me again. I’m dripping on your mat. Sorry.
+> It’s me again. He doesn’t fit in the lift, so I do his visits.
 > He’s very old. He was asleep. Somebody rang a bell.
 > He isn’t angry. He’s *interested*. It’s worse.
 > If he’d a stall or two to look after, he might sit still.
@@ -513,9 +525,9 @@ Older saves only — Win, Loss, Third win, Then lose, Last 40s, Earlier
 
 
 - Yes: He’s written it on himself, so he won’t forget. / No: …He’s heard. You may want to move your car.
-- On the phone: It’s Hoshino. I’m ringing for him. He can’t hold the receiver. / He’s peckish. He’d like a chip.
-- On the phone: Good morning. He’s up. He’s asked what you’re made of. / I said chips. Please give him a chip.
-- On the phone: It’s me. He’s got one eye open and it’s gone all… *slotty*. / I think he wants feeding.
+- On the phone: I’ve come for him. He can’t manage the stairs. / He’s peckish. He’d like a chip.
+- On the phone: He’s up. He’s asked what you’re made of. / I said chips. Please give him a chip.
+- On the phone: He’s got one eye open and it’s gone all… *slotty*. / I think he wants feeding.
 - On the phone: He’d like breakfast through the slot.
 - On the phone: Just the one chip. He’s swimming later.
 - On the phone: He’s saved you something. Give him a chip.

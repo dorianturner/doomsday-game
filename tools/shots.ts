@@ -307,6 +307,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 0.6);
   await look('on-the-phone');
   await p.click('#hurry');
+  await pass(p, 0.6);
+  // And up they come.
+  await look('leader-in-person');
+  if (!(await ev('game.view.visitor'))) errors.push(`${name}: whoever rang never came up`);
+  await p.click('#hurry');
   await pass(p, 0.5);
   await look('phone-task');
   if (await p.$('#refuse')) errors.push(`${name}: you can say no to the phone`);

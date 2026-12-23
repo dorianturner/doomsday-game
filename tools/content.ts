@@ -82,6 +82,7 @@ for (const id of ORDER) {
         .flatMap((k) => EXAMPLES[k].map((example) => example.label))
         .join(', '),
   );
+  for (const t of P.rings) p(`> ☎ ${t}`);
   for (const t of P.meet) p(`> ${t}`);
   p();
   for (const t of P.chats) p(`> ${t.join(' / ')}\n`);
