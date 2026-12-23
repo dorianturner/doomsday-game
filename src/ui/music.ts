@@ -72,6 +72,11 @@ export function startMusic(context: AudioContext | null): void {
   load(0);
 }
 
+/** If the browser stopped it, and you didn't, it carries on. */
+export function wakeMusic(): void {
+  if (started && playing && el.paused) void el.play().catch(() => {});
+}
+
 /** How much of the music to let through, 0 to 1. Fades over about a second; safe to call every frame. */
 export function fadeMusic(to: number): void {
   if (to === fadeTo) return;

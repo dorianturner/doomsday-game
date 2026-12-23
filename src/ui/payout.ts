@@ -12,7 +12,7 @@ const signed = (n: number) => (n > 0 ? '+' + n : String(n));
 const spacing = (r: Score, replay: boolean) => (replay ? 0.32 : Math.min(0.17, 0.84 / Math.max(1, r.parts.length)));
 export const replayTime = (r: Score) => 1.25 + spacing(r, true) * (r.parts.length + 1);
 /** Replay actual ledger entries. A later trade can take over the tape at any time. */
-export function payout(box: HTMLElement, r: Score, replay = false, audible = () => true) {
+export function payout(box: HTMLElement, r: Score, replay = false) {
   const tape = document.createElement('div');
   tape.className = 'payout';
   box.replaceChildren(tape);
@@ -36,14 +36,14 @@ export function payout(box: HTMLElement, r: Score, replay = false, audible = () 
       if (bank) held += gain;
       else sum += gain;
       show(ownerMark(by), title + ' ' + signed(gain), bank ? 'Bay +' + held : signed(sum), by);
-      if (gain > 0 && audible()) {
+      if (gain > 0) {
         play('award-' + by, ++note);
         if (!replay && big) view.winBurst = clock.now;
       }
     }),
   );
   const end = delay * (r.parts.length + 1);
-  if (!r.id && !wins.length && r.total >= 20 && audible()) play('whole', 4);
+  if (!r.id && !wins.length && r.total >= 20) play('whole', 4);
   if (wins.length)
     after(end, () => {
       if (!tape.isConnected) return;
@@ -52,13 +52,11 @@ export function payout(box: HTMLElement, r: Score, replay = false, audible = () 
       show(ownerMark(by), name ?? (wins.length > 1 ? wins.length + ' deals' : CONTRACTS[wins[0].card][1]), total, by);
       if (!big) return;
       tape.classList.add('windfall');
-      if (audible()) {
-        // Each doubling buys another note. Replays use the same receipt as the pit.
-        const size = Math.max(1, (r.total + r.held) / bigWin);
-        play('jackpot', Math.min(3, Math.floor(Math.log2(size))));
-        if (!calm) kick(replay ? 10 : 4);
-        if (!replay) view.winBurst = clock.now;
-      }
+      // Each doubling buys another note. Replays use the same receipt as the pit.
+      const size = Math.max(1, (r.total + r.held) / bigWin);
+      play('jackpot', Math.min(3, Math.floor(Math.log2(size))));
+      if (!calm) kick(replay ? 10 : 4);
+      if (!replay) view.winBurst = clock.now;
     });
   after(end + (replay ? 1.25 : 0.83), () => tape.remove());
 }

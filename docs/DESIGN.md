@@ -149,7 +149,7 @@ Then the lamp goes out, and the night's news lands one cutting at a time: everyt
 
 - Harbour warns with its eyes. One rising or falling pair of notes plays as the tide moves off. No washing sound or crowd loop.
 - **Quiet, quiet, dread, then everything at once.** The horn at the count is the loudest moment. Nothing else may compete with it.
-- **A loss is silence.** No explosion, no jingle.
+- **A loss is silence.** No explosion, no jingle. The ticking stops for a moment too. A win always makes its sound, even straight after a loss or while somebody’s asking for something.
 - **Everything on screen is true.** No fake near misses, no decoys, no hidden thumb on the scale, and nothing ever drawn over what a stall is doing.
 - **No surprises.** If it changes, you were shown for two and a half seconds. If it's against you, there was time to get out.
 - **Cashing out always works.**

@@ -42,6 +42,7 @@ import { firstTime } from './rules';
 
 let unspent = 0;
 let lastBeat = 0;
+/** Until when the ticking and the small clicks keep quiet. Never anything you've won: that always makes its noise. */
 let hushed = 0;
 /** You're reading your contracts, so nothing moves. */
 let reading = false;
@@ -668,10 +669,10 @@ function show(e: DayEvent): void {
       break;
     case 'lit':
       stamp('cascade', '▲ Desk lit ▼');
-      if (clock.now > hushed) play('punch');
+      play('punch');
       break;
     case 'score':
-      payout($('#receipt'), e.receipt, false, () => clock.now > hushed);
+      payout($('#receipt'), e.receipt, false);
       break;
 
     case 'combo': {
@@ -682,7 +683,7 @@ function show(e: DayEvent): void {
       }
       stamp(by, ownerMark(by) + esc(name) + ' +' + e.gain + (e.held ? ' ↗' : ''), by);
       after((e.chain - 1) * 0.08, () => {
-        if (clock.now > hushed) play('award-' + by, e.chain);
+        play('award-' + by, e.chain);
         if (!e.held) send(at(e.id).box, view.self.box, e.gain, false);
       });
       break;
@@ -772,7 +773,8 @@ function trade(id: StandId, gain: number) {
     kick(Math.min(6, gain / 3));
   }
   if (gain < 0) hushed = now + 0.55;
-  else if (now - lastNote > 0.18 && now > hushed) {
+  // Two stalls paying on the same tick are one sound. Anything later gets its own.
+  else if (now - lastNote > 0.07) {
     play('whole', Math.min(10, p.gain), side(p));
     lastNote = now;
   }

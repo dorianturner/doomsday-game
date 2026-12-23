@@ -4,7 +4,7 @@ import '@fontsource/grenze/latin-600.css';
 import './style.css';
 import { $ } from './ui/dom';
 import { advance, clock } from './ui/clock';
-import { duckUntil, soundLog, synth, whistleDuration } from './ui/audio';
+import { duckUntil, fetchClips, soundLog, synth, whistleDuration } from './ui/audio';
 import { mountPlayer, showPlayer } from './ui/player';
 import { fadeMusic } from './ui/music';
 import { dressPaper } from './ui/ink';
@@ -71,6 +71,7 @@ mountRules();
 // Tests and filming drive the game by hand through this. Nothing in the game itself uses it.
 const w = window as unknown as Record<string, unknown>;
 clock.manual = Boolean(w.__manual);
+if (!clock.manual) fetchClips();
 w.game = { frame, session, view, clock, apply, sceneName, soundLog, synth };
 
 rules.approvedOnly = import.meta.env.VITE_APPROVED_ONLY === '1';
