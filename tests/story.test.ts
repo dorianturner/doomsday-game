@@ -34,7 +34,9 @@ import {
 import { AGAIN, CLIENTS, client, visitOn } from '../src/story/clients';
 import { DAYS } from '../src/story/days';
 import { Director } from '../src/story/director';
-import { GRIMBLE, MORNINGS, RENAMED, SHIP, TICKETED, epilogue } from '../src/story/lines';
+import { ALL_EVENINGS, GRIMBLE, MORNINGS, RENAMED, SHIP, TICKETED, epilogue, evening } from '../src/story/lines';
+import { FATES, aboard, fateOf, voyage } from '../src/story/endings';
+import { WORLD } from '../src/story/world';
 import { CHIP, TICKETS, buyIn, chipWorth } from '../src/story/money';
 import { CROSS, FINE, FOND, FURIOUS, moodOf } from '../src/story/mood';
 import { OPENING } from '../src/story/opening';
@@ -316,6 +318,69 @@ describe('the waiting room', () => {
       for (const l of m) expect(l.text.split(' ').length, l.text).toBeLessThan(19);
     }
     for (const m of MORNINGS) expect(new Set(m.map((l) => l.who)).size).toBe(3);
+  });
+  it('has one small scene every night, and the last depends on how many are booked', () => {
+    for (let day = 1; day <= 7; day++) expect(evening(day, 0).length).toBeGreaterThanOrEqual(3);
+    expect(evening(3, 0)).toBe(SHIP);
+    expect(new Set([0, 1, 2, 3].map((n) => evening(7, n))).size).toBe(4);
+    const said = ALL_EVENINGS.flat();
+    for (const l of said) expect(l.text.split(' ').length, l.text).toBeLessThan(19);
+    expect(new Set(said.map((l) => l.text)).size).toBe(said.length);
+  });
+  it('gets worse outside the window every day, and never better', () => {
+    expect(WORLD).toHaveLength(7);
+    for (let i = 1; i < 7; i++) {
+      expect(WORLD[i].god).toBeGreaterThan(WORLD[i - 1].god);
+      expect(WORLD[i].flood).toBeGreaterThan(WORLD[i - 1].flood);
+    }
+    // The ship is there from the night you can buy a seat on it.
+    WORLD.forEach((w, i) => expect(!!w.ship).toBe(onSale({ ...newCampaign(1), day: i + 1 })));
+  });
+  it('leads the paper with the biggest thing you did, and prints the rest once', () => {
+    const c = { ...newCampaign(1), day: 3 };
+    const ps = answer(c, (i) => i < 2);
+    const d = createDay(1, setupFor(c, ps));
+    d.phase = 'done';
+    d.jobs[0].status = 'kept';
+    d.jobs[1].status = 'broken';
+    bankDay(c, d, ps);
+    const page = () => makePage('x', setupFor(c), c.news);
+    expect(page().lead!.title).toBe(ps[1].visit.broken);
+    c.bank = TICKETS[0];
+    buyTicket(c, 'Mags');
+    expect(page().lead!.face).toBe('mags');
+    expect([page().lead, ...page().rest]).toHaveLength(c.news.length);
+    expect(new Set([page().lead, ...page().rest])).toEqual(new Set(c.news));
+    expect(makePage('x', setupFor(c)).lead).toBeNull();
+  });
+  it('sails past everybody, as you left them', () => {
+    const c = newCampaign(1);
+    expect(voyage(c).map((p) => p.fate)).toEqual(Array(7).fill('plain'));
+    Object.assign(c.clients.pellow, { bond: 2, last: 'broken' });
+    Object.assign(c.clients.vane, { bond: -1, last: 'refused' });
+    Object.assign(c.clients.pip, { bond: 0, last: 'broken' });
+    expect([fateOf(c, 'pellow'), fateOf(c, 'vane'), fateOf(c, 'pip'), fateOf(c, 'crumb')]).toEqual([
+      'good',
+      'bad',
+      'bad',
+      'plain',
+    ]);
+    const words = Object.values(FATES).flatMap((f) => Object.values(f));
+    expect(new Set(words).size).toBe(CLIENTS.length * 3);
+    for (const w of words) expect(w.length, w).toBeLessThan(70);
+    c.tickets = ['Oswin'];
+    expect(aboard(c)).toEqual({ sailed: ['oswin'], left: ['you', 'mags'] });
+  });
+  it('keeps a version twelve story whole', () => {
+    const old = {
+      ...newCampaign(1),
+      version: 12,
+      day: 6,
+      bank: 9e6,
+      tickets: ['You'],
+      news: [{ title: 'x', mine: true }],
+    };
+    expect(upgrade(old)).toEqual({ ...old, version: 13 });
   });
   it('writes the terms so anybody can follow them, and they fit', () => {
     for (const { id } of CLIENTS) {
@@ -609,7 +674,7 @@ describe('talking', () => {
   it('gives everybody who ever says a line a voice of their own', () => {
     const lines = [
       ...MORNINGS.flat(),
-      ...SHIP,
+      ...ALL_EVENINGS.flat(),
       ...Object.values(TICKETED),
       ...DAYS.flatMap((d) => d.beats.flatMap((b) => b.lines)),
     ];
@@ -654,7 +719,7 @@ describe('words', () => {
     read(1, 'the opening', OPENING);
     DAYS.forEach((d, i) => {
       const day = i + 1;
-      read(day, 'the day', [d.headline, d.beats, MORNINGS[i], i >= 2 ? SHIP : '']);
+      read(day, 'the day', [d.headline, d.beats, MORNINGS[i], evening(day, 0), i === 6 ? ALL_EVENINGS : '']);
       for (const id of d.clients)
         read(day, id, [visitOn(id, day), client(id).visits[0].day === day ? client(id).meet : '']);
       for (const p of ORDER) {
@@ -670,7 +735,7 @@ describe('words', () => {
     });
   });
   it('never counts the days any way but one to ten', () => {
-    const all = JSON.stringify([DAYS, CLIENTS, OPENING, POWERS, TUTORIAL, MORNINGS, SHIP]);
+    const all = JSON.stringify([DAYS, CLIENTS, OPENING, POWERS, TUTORIAL, MORNINGS, ALL_EVENINGS, FATES]);
     expect(all).not.toMatch(/\bday (2\d|30)\b|days? left|\bruin/i);
   });
   it('has something to say when a name goes on a ticket', () => {

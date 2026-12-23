@@ -66,7 +66,7 @@ function eye(a: number, b: number, r: number, t: number, angle: number) {
   x.restore();
 }
 
-function beast(t: number) {
+export function beast(t: number) {
   curl(t, -1);
   curl(t, 1);
   x.save();

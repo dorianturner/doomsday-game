@@ -53,6 +53,8 @@ export const pit: Scene = {
   enter() {
     const d = session.day;
     view.stage = 'market';
+    // Harbour does its own rising and falling, so the pit starts from the same place every day.
+    view.god = view.godT = 0.3;
     view.self.mult = 1;
     view.self.changed = -10;
     view.winBurst = view.self.split = view.self.danger = -10;

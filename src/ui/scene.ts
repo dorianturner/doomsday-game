@@ -8,6 +8,7 @@ import { B2, B3, BO, K, K2, R, R2, block, bx, cut, el, flame, hB, hB2, hK, hK2, 
 import { drawPit } from './pit-scene';
 import { drawCount } from './count-scene';
 import { drawFace } from './faces';
+import { drawSailing } from './sailing';
 
 const cv = $('#c') as HTMLCanvasElement,
   fc = $('#fx') as HTMLCanvasElement;
@@ -67,7 +68,8 @@ export function place() {
   if (!sc) return;
   const p: Record<string, number> = pos(),
     top: Record<string, number> = { mags: 190, oswin: 268, penny: 236, hoshino: 330 };
-  const bar = view.stage === 'market' || $('#hud').hidden ? 10 : $('#hud').offsetHeight + 6;
+  const bar =
+    view.stage === 'market' ? 10 : $('#hud').hidden ? $('#rules').offsetHeight + 14 : $('#hud').offsetHeight + 6;
   for (const k of Object.keys(bubs) as Who[]) {
     const e = bubs[k]!.e;
     if (view.stage === 'market') {
@@ -124,6 +126,10 @@ export function scene() {
     x.scale(z, z);
     cover(t);
     x.restore();
+    return;
+  }
+  if (view.stage === 'fin' && view.sailing) {
+    drawSailing(t, W, H, view.sailing);
     return;
   }
   if (view.stage === 'market') {
@@ -188,87 +194,13 @@ export function scene() {
         x.lineTo(Math.cos(a + 0.45) * 1400, 250 + Math.sin(a + 0.45) * 1400);
         x.fill();
       }
-    /* the thing: pure ink with white engraved ribs */
-    const gy = lerp(262, 12, view.god) + Math.sin(t * 0.6) * 4,
-      gx = 20,
-      gw = 235,
-      mad = clamp(1 - (t - view.sabotagedAt) / 4);
-    x.save();
-    x.beginPath();
-    x.rect(-h, -400, 2 * h, 676);
-    x.clip();
-    for (let i = 0; i < 6; i++) {
-      const L = i < 3 ? -1 : 1,
-        X = gx + L * (150 + (i % 3) * 66),
-        ht = (170 - (i % 3) * 34) * clamp(view.god * 1.7) * (1 + 0.08 * Math.sin(t + i)),
-        sw = Math.sin(t * 0.9 + i * 1.7) * 20,
-        w = 30 - (i % 3) * 6,
-        tx = X + L * 40 + sw * 2,
-        ty = 290 - ht;
-      pa(
-        `M${X - w / 2} 330Q${X + sw - w * 0.6} ${290 - ht * 0.6} ${tx - 3} ${ty}q${L * 22} ${-22} ${L * 34} 2q${-L * 14} ${-6} ${-L * 20} 10Q${X + sw + w * 0.7} ${290 - ht * 0.5} ${X + w / 2} 330z`,
-        K,
-      );
-      for (let j = 1; j < 7; j++) {
-        const u = j / 7.5,
-          yy = 330 - (40 + ht) * u,
-          xx = lerp(X, tx, u * u) + sw * u * (1 - u) * 1.6;
-        el(xx - L * w * 0.12 * (1 - u), yy, 3.6 * (1.2 - u), 2.6 * (1.2 - u), B2);
-      }
-    }
-    const body = `M${gx - gw} 330C${gx - gw + 6} ${gy + 90} ${gx - 120} ${gy} ${gx} ${gy}S${gx + gw - 6} ${gy + 90} ${gx + gw} 330z`;
-    pa(body, K);
-    x.save();
-    x.clip(new Path2D(body));
-    for (let i = 0; i < 15; i++) {
-      const k = 1 - i * 0.055,
-        o = i * 13;
-      li(
-        `M${gx - gw * k} ${345 + o * 0.2}C${gx - gw * k + 6} ${gy + 92 + o} ${gx - 150 * k} ${gy + 8 + o} ${gx - 34 + i * 3} ${gy + 7 + o}`,
-        i % 3 ? B3 : B2,
-        i % 3 ? 1.2 : 1.8,
-      );
-    }
-    x.restore();
-    for (let i = 0; i < 9; i++) {
-      const u = -0.8 + i * 0.2,
-        X = gx + u * gw * 0.82,
-        Y = gy + Math.pow(Math.abs(u), 2.3) * 190 + 4;
-      pa(`M${X - 9} ${Y + 9}L${X + u * 26} ${Y - 26 - 6 * Math.sin(t * 1.3 + i)}L${X + 9} ${Y + 9}z`, K);
-    }
-    const bl = view.stage === 'office' || Math.sin(t * 0.7) > 0.985 || t % 6.3 < 0.13;
-    [
-      [-84, 82, 23],
-      [-14, 58, 32],
-      [66, 88, 20],
-      [-46, 128, 14],
-      [32, 132, 17],
-      [104, 134, 11],
-    ].forEach(([ex, ey, er], i) => {
-      const X = gx + ex,
-        Y = gy + ey,
-        dx = (clamp(((mx || W / 2) - W / 2) / sc - X, -300, 300) / 300) * er * 0.4,
-        dy = (clamp(((my || H) - view.oy) / sc - Y, -300, 300) / 300) * er * 0.35;
-      el(X, Y, er + 6, er + 4, K);
-      for (let j = 0; j < 10; j++) {
-        const a = j * 0.628 + 0.3;
-        li(
-          `M${X + Math.cos(a) * (er + 5)} ${Y + Math.sin(a) * (er + 3)}L${X + Math.cos(a) * (er + 11)} ${Y + Math.sin(a) * (er + 9)}`,
-          B3,
-          1.4,
-        );
-      }
-      if (bl && i % 2 == 0) {
-        li(`M${X - er} ${Y}q${er} 7 ${er * 2} 0`, BO, 2.5);
-        return;
-      }
-      pa(
-        `M${X - er * 1.1} ${Y}Q${X} ${Y - er * 1.35} ${X + er * 1.1} ${Y}Q${X} ${Y + er * 1.35} ${X - er * 1.1} ${Y}z`,
-        mad > 0.05 ? '#d9382f' : '#e9e0c8',
-      );
-      el(X + dx, Y + dy, er * (mad > 0.05 ? 0.14 : 0.24), er * 0.6, K);
-    });
-    x.restore();
+    /* the thing in the bay, and whoever it's met */
+    const w8 = view.world;
+    if (w8.two) {
+      const apart = Math.min(150, vw * 0.24);
+      thing(t, view.god * 0.86, apart + 20, 0.72, w8.wedding ? 'veil' : '');
+      thing(t + 1.7, view.god, 20 - apart * 0.62, 0.86, w8.wedding ? 'hat' : '');
+    } else thing(t, view.god, 20, 1);
     /* sea, wall, town of spires */
     const sy = 274;
     x.fillStyle = '#222a2e';
@@ -284,7 +216,8 @@ export function scene() {
         w = 44 - i * 1.2;
       bx(X - w / 2, sy + 3 + i * 3.6, w, 1.9, BO);
     }
-    if (view.stage === 'office' && view.passage) {
+    const berths = view.passage ?? (w8.ship ? [false, false, false] : null);
+    if (berths && view.stage !== 'count') {
       x.save();
       x.translate(0, 292 + Math.sin(t * 1.45) * 1.6);
       pa('M-84 -5H46L83 -15L64 12H-63Z', K);
@@ -294,7 +227,7 @@ export function scene() {
         bx(u, -43, 13, 15, K);
         bx(u, -41, 13, 4, R);
       }
-      view.passage.forEach((on, i) => {
+      berths.forEach((on, i) => {
         el(i * 29 - 35, -17, 8, 8, K);
         if (on) el(i * 29 - 35, -17, 6, 6, '#f5c542');
       });
@@ -330,6 +263,14 @@ export function scene() {
             pa(`M${X} ${yy + 9}v-6l2.5-4 2.5 4v6z`, lit ? (b.n > 0.9 ? '#d9382f' : '#e9e0c8') : '#1d1a20');
           }
     }
+    if (w8.flood) flood(t, h, w8.flood);
+    if (w8.wedding)
+      for (let i = -9; i < 9; i++) {
+        const X = i * 62,
+          sag = (u: number) => 168 + Math.sin((((u % 248) + 248) % 248) / 79) * 26;
+        li(`M${X} ${sag(X)}L${X + 62} ${sag(X + 62)}`, K, 2);
+        pa(`M${X + 14} ${sag(X + 14)}h30l-15 27z`, i % 2 ? R : BO);
+      }
     /* gothic window wall */
     const n = vw > 560 ? 3 : 1,
       side = 20,
@@ -400,6 +341,10 @@ export function scene() {
       for (let i = 0; i < 6; i++) cut(a - 6, 195 + i * 8, a - 4, 146 + i * 6, a + w * 0.23, 78 + i * 4, 1, B3);
     }
     if (vw > 640) gull(-vw * 0.445, 459, 1.03, -0.1);
+    if (view.stage !== 'count') {
+      if (w8.lodger) washing(t);
+      if (w8.packed) boxes();
+    }
     /* iron chandelier */
     {
       const l = -pos().oswin * 0.62,
@@ -449,6 +394,184 @@ export function scene() {
     fx.fillStyle = `rgba(233,224,200,${view.flash})`;
     fx.fillRect(0, 0, W, H);
   }
+}
+/** The town, a bit less of it every day. */
+function flood(t: number, h: number, deep: number): void {
+  const y = lerp(468, 385, deep) + Math.sin(t * 0.9) * 2;
+  bx(-h, y, 2 * h, 520 - y, '#222a2e');
+  x.save();
+  x.globalAlpha = 0.5;
+  bx(-h, y, 2 * h, 520 - y, hW);
+  x.restore();
+  let top = `M${-h} ${y}`;
+  for (let X = -h; X < h; X += 36) top += `q18 ${-6 - 2 * Math.sin(t * 1.4 + X)} 36 0`;
+  li(top, BO, 2.4);
+  for (let i = 0; i < 26; i++) {
+    const X = ((i * 157 + t * 7) % (2 * h)) - h,
+      Y = y + 10 + ((i * 37) % 80);
+    cut(X, Y, X + 14, Y - 3, X + 30, Y, 1.5, B2);
+  }
+  // Things that used to be in the high street.
+  const bob = (X: number, i: number, draw: () => void) => {
+    x.save();
+    x.translate(X, y + 3 + Math.sin(t * 1.2 + i) * 2.4);
+    x.rotate(Math.sin(t * 0.8 + i * 2) * 0.12);
+    draw();
+    x.restore();
+  };
+  if (deep > 0.2)
+    bob(-Math.min(230, vw * 0.2), 0, () => {
+      block('M-9 12V-24Q0 -33 9 -24V12Z', R, K, 2.4);
+      bx(-6, -17, 12, 3, K);
+    });
+  if (deep > 0.45)
+    bob(Math.min(120, vw * 0.09), 1, () => {
+      block('M-30 -8H30Q28 11 17 12H-17Q-28 11 -30 -8Z', BO, K, 2.4);
+      el(-12, -14, 7, 8, '#e9e0c8');
+      li('M-19 -22q7 -6 14 0M20 -8v-9h-7', K, 2.4);
+    });
+}
+/** Oswin's moved in. He's done his washing. */
+function washing(t: number): void {
+  const wide = Math.min(118, vw * 0.21),
+    a = pos().oswin - wide * 0.9,
+    sway = Math.sin(t * 1.1) * 0.05;
+  li(`M${a} 196Q${a + wide} 226 ${a + wide * 2} 194`, B2, 2.4);
+  const peg = (u: number, draw: () => void) => {
+    x.save();
+    x.translate(a + wide * 2 * u, 196 + 58 * u * (1 - u));
+    x.rotate(sway * (1 + u));
+    draw();
+    bx(-2, -5, 4, 9, BO);
+    x.restore();
+  };
+  peg(0.2, () => block('M-7 0H7V24L18 34Q14 44 3 38L-7 30Z', BO, K, 2));
+  peg(0.45, () => {
+    block('M-5 0H5L9 34L0 44L-9 34Z', R, K, 2);
+    for (const y of [14, 27]) li(`M0 ${y - 4}v8M-3 ${y}q3 6 6 0`, BO, 1.4);
+  });
+  peg(0.74, () => {
+    block('M-17 0H-6Q0 7 6 0H17V38H-17Z', B2, K, 2);
+    li('M-17 13H17M-17 25H17', K, 3);
+  });
+}
+/** The last morning. Everything's in boxes, and the boxes are labelled. */
+function boxes(): void {
+  const box = (X: number, y: number, w: number, tall: number, label: string) => {
+    x.save();
+    x.translate(X, y);
+    block(`M${-w / 2} 0V${-tall}H${w / 2}V0Z`, B2, K, 3);
+    bx(-w / 2, -tall, w, tall, hK);
+    bx(-7, -tall, 14, tall, BO);
+    bx(-w / 2 + 6, -tall * 0.68, w - 12, 19, BO);
+    x.fillStyle = K;
+    x.font = '700 15px Grenze,serif';
+    x.textAlign = 'center';
+    x.fillText(label, 0, -tall * 0.68 + 14, w - 16);
+    x.restore();
+  };
+  const X = vw < 560 ? vw * 0.02 : 36;
+  box(X, 500, 92, 60, 'BISCUITS');
+  box(X + 6, 440, 74, 44, 'HAROLD');
+  if (vw > 760) box(-vw * 0.2, 500, 86, 52, 'INK');
+}
+/** The thing: pure ink with white engraved ribs. `god` is how far out of the water it is, `at` is where, and `k` how big. */
+function thing(t: number, god: number, at: number, k: number, wearing: '' | 'hat' | 'veil' = ''): void {
+  const gy = lerp(262, 12, god) + Math.sin(t * 0.6) * 4,
+    gx = 0,
+    gw = 235,
+    mad = clamp(1 - (t - view.sabotagedAt) / 4);
+  x.save();
+  // Everything is measured from the water line, so a smaller one still sits in the same sea.
+  x.translate(at, 276);
+  x.scale(k, k);
+  x.translate(0, -276);
+  x.beginPath();
+  x.rect(-2000, -1200, 4000, 1476);
+  x.clip();
+  for (let i = 0; i < 6; i++) {
+    const L = i < 3 ? -1 : 1,
+      X = gx + L * (150 + (i % 3) * 66),
+      ht = (170 - (i % 3) * 34) * clamp(god * 1.7) * (1 + 0.08 * Math.sin(t + i)),
+      sw = Math.sin(t * 0.9 + i * 1.7) * 20,
+      w = 30 - (i % 3) * 6,
+      tx = X + L * 40 + sw * 2,
+      ty = 290 - ht;
+    pa(
+      `M${X - w / 2} 330Q${X + sw - w * 0.6} ${290 - ht * 0.6} ${tx - 3} ${ty}q${L * 22} ${-22} ${L * 34} 2q${-L * 14} ${-6} ${-L * 20} 10Q${X + sw + w * 0.7} ${290 - ht * 0.5} ${X + w / 2} 330z`,
+      K,
+    );
+    for (let j = 1; j < 7; j++) {
+      const u = j / 7.5,
+        yy = 330 - (40 + ht) * u,
+        xx = lerp(X, tx, u * u) + sw * u * (1 - u) * 1.6;
+      el(xx - L * w * 0.12 * (1 - u), yy, 3.6 * (1.2 - u), 2.6 * (1.2 - u), B2);
+    }
+  }
+  const body = `M${gx - gw} 330C${gx - gw + 6} ${gy + 90} ${gx - 120} ${gy} ${gx} ${gy}S${gx + gw - 6} ${gy + 90} ${gx + gw} 330z`;
+  pa(body, K);
+  x.save();
+  x.clip(new Path2D(body));
+  for (let i = 0; i < 15; i++) {
+    const n = 1 - i * 0.055,
+      o = i * 13;
+    li(
+      `M${gx - gw * n} ${345 + o * 0.2}C${gx - gw * n + 6} ${gy + 92 + o} ${gx - 150 * n} ${gy + 8 + o} ${gx - 34 + i * 3} ${gy + 7 + o}`,
+      i % 3 ? B3 : B2,
+      i % 3 ? 1.2 : 1.8,
+    );
+  }
+  x.restore();
+  for (let i = 0; i < 9; i++) {
+    const u = -0.8 + i * 0.2,
+      X = gx + u * gw * 0.82,
+      Y = gy + Math.pow(Math.abs(u), 2.3) * 190 + 4;
+    pa(`M${X - 9} ${Y + 9}L${X + u * 26} ${Y - 26 - 6 * Math.sin(t * 1.3 + i)}L${X + 9} ${Y + 9}z`, K);
+  }
+  const bl = view.stage === 'office' || Math.sin(t * 0.7) > 0.985 || t % 6.3 < 0.13;
+  [
+    [-84, 82, 23],
+    [-14, 58, 32],
+    [66, 88, 20],
+    [-46, 128, 14],
+    [32, 132, 17],
+    [104, 134, 11],
+  ].forEach(([ex, ey, er], i) => {
+    const X = gx + ex,
+      Y = gy + ey,
+      dx = (clamp(((mx || W / 2) - W / 2) / sc - at - X, -300, 300) / 300) * er * 0.4,
+      dy = (clamp(((my || H) - view.oy) / sc - Y, -300, 300) / 300) * er * 0.35;
+    el(X, Y, er + 6, er + 4, K);
+    for (let j = 0; j < 10; j++) {
+      const a = j * 0.628 + 0.3;
+      li(
+        `M${X + Math.cos(a) * (er + 5)} ${Y + Math.sin(a) * (er + 3)}L${X + Math.cos(a) * (er + 11)} ${Y + Math.sin(a) * (er + 9)}`,
+        B3,
+        1.4,
+      );
+    }
+    if (bl && i % 2 == 0) {
+      li(`M${X - er} ${Y}q${er} 7 ${er * 2} 0`, BO, 2.5);
+      return;
+    }
+    pa(
+      `M${X - er * 1.1} ${Y}Q${X} ${Y - er * 1.35} ${X + er * 1.1} ${Y}Q${X} ${Y + er * 1.35} ${X - er * 1.1} ${Y}z`,
+      mad > 0.05 ? '#d9382f' : '#e9e0c8',
+    );
+    el(X + dx, Y + dy, er * (mad > 0.05 ? 0.14 : 0.24), er * 0.6, K);
+  });
+  if (wearing === 'hat') {
+    pa(`M-46 ${gy + 6}H46V${gy - 4}H28V${gy - 58}H-28V${gy - 4}H-46Z`, K);
+    li(`M-46 ${gy + 6}H46V${gy - 4}H28V${gy - 58}H-28V${gy - 4}H-46Z`, BO, 2);
+    bx(-27, gy - 18, 54, 11, R);
+  } else if (wearing === 'veil') {
+    pa(
+      `M-62 ${gy + 60}Q-58 ${gy - 14} 0 ${gy - 20}Q58 ${gy - 14} 62 ${gy + 60}L44 ${gy + 40}Q34 ${gy + 14} 0 ${gy + 10}Q-34 ${gy + 14} -44 ${gy + 40}Z`,
+      BO,
+    );
+    for (let i = -2; i < 3; i++) el(i * 15, gy - 15 + i * i * 2, 7, 7, i % 2 ? R : '#f4ecd8');
+  }
+  x.restore();
 }
 export function magsPortrait(glance: number, talk: number, party = false) {
   const gown = 'M-78 520C-80 436-52 400 0 400s80 36 78 120z';

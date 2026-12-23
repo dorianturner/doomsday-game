@@ -24,7 +24,6 @@ After that:
 
 - More clients as odd as Mrs Pellow, one at a time.
 - Powers that go too far: being made mayor, being made a saint.
-- Endings that remember what you did to the town.
 - Desktop build and Steam page. See [DEPLOY.md](../DEPLOY.md).
 
 ## Open questions

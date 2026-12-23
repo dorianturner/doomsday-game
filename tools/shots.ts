@@ -149,9 +149,25 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#new');
   await pass(p, 2);
   await expectScene('opening');
-  await p.click('#skip');
+  await look('opening-before');
+  if (await p.isEnabled('#firstbuy')) errors.push(`${name}: the candle was for sale before anything happened`);
+  await pass(p, 3);
+  await look('opening-it-stands');
+  await until(`!document.querySelector('#firstbuy').disabled`);
+  await pass(p, 20);
+  if (!(await p.isEnabled('#firstbuy'))) errors.push(`${name}: the opening did not wait for you`);
+  await look('opening-buy');
+  await p.click('#firstbuy');
+  await pass(p, 1.6);
+  await look('opening-soaring');
+  await until(`!!document.querySelector('#begin')`);
+  await pass(p, 0.4);
+  await look('opening-title');
+  await p.click('#begin');
   await pass(p, 1);
   await expectScene('paper');
+  if ((await ev<string>("document.querySelector('.paper h1').textContent")) !== 'It waved')
+    errors.push(`${name}: something on the front page before you have done anything`);
   await shot('paper');
   await p.click('#down');
   await pass(p, 2);
@@ -230,6 +246,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#on');
   await pass(p, 1);
   await expectScene('office');
+  await look('evening-one');
+  await p.click('#hurry');
   // Your story waits for you, and a day picked from the menu never touches it.
   await reload();
   await p.click('#pick');
@@ -242,24 +260,23 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#carry');
   await pass(p, 1);
   await expectScene('office');
+  if (await p.$('#hurry')) errors.push(`${name}: the evening played itself again after a reload`);
   if ((await ev<number>('game.session.campaign.bank')) !== bank) errors.push(`${name}: the sample day spent my money`);
   await p.click('#talk-mags');
   await pass(p, 0.6);
   await look('office');
   await p.click('#sleep');
-  await pass(p, 3);
+  await pass(p, 1);
   await expectScene('night');
-  await look('overnight');
+  await shot('new-day');
   await p.click('#rules');
   await look('rules-at-night');
+  await pass(p, 4);
+  await expectScene('night');
   await p.keyboard.press('Escape');
-  await pass(p, 8);
-  await look('overnight-all');
-  await p.click('#dawn');
-  await pass(p, 2);
-  await shot('new-day');
-  await pass(p, 2.5);
+  await pass(p, 3);
   await expectScene('paper');
+  if (!(await p.$('.paper .lead'))) errors.push(`${name}: yesterday is not on the front page`);
   await shot('paper-day-two');
 
   // Day six, with everything open and an enemy on the way.
@@ -392,6 +409,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#on');
   await pass(p, 0.5);
   await expectScene('office');
+  await look('evening-four');
+  await p.click('#hurry');
   await look('office-four');
   await p.click('#passage');
   await p.click('#seat-Mags');
@@ -414,6 +433,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#on');
   await pass(p, 0.5);
   await expectScene('office');
+  await look('evening-last');
+  await p.click('#hurry');
   await p.click('#passage');
   await pass(p, 0.6);
   await look('last-night');
@@ -424,9 +445,22 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   if (!(await ev('game.session.campaign.tickets[0]==="Oswin"'))) errors.push(name + ' swap failed');
   await p.click('#back-office');
   await p.click('#sleep');
-  await pass(p, 2);
+  await pass(p, 3);
   await expectScene('ending');
-  await shot('ending');
+  const passed = new Set<string>();
+  for (let i = 0; i < 40 && !(await p.$('#menu')); i++) {
+    const who = await ev<string>("game.view.sailing.now?.name ?? ''");
+    if (who && !passed.has(who)) {
+      passed.add(who);
+      await look(`ending-${passed.size}`);
+    }
+    await pass(p, 1);
+  }
+  if (passed.size !== 7) errors.push(`${name}: the ship passed ${passed.size} of them, not seven`);
+  await pass(p, 1);
+  await look('ending');
+  await p.click('#menu');
+  await expectScene('menu');
   await p.close();
 }
 await browser.close();

@@ -14,13 +14,12 @@
 
 | Time                 | What happens                                                                                                                                  | What it changes                                                   |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Overnight**        | Everything you did yesterday, and what somebody did about it                                                                                  | What you've caused                                                |
-| **The paper**        | One headline and the next ticket                                                                                                              | How much you still need                                           |
+| **The paper**        | The biggest thing you did yesterday leads. The world's news, the rest of yours and the next ticket go underneath                              | What you've caused, and how much you still need                   |
 | **The waiting room** | Your colleagues first, then two leaders ringing at once and you pick one up, then faces and names. You see everybody, and then there's a bell | What else you'll be doing while you trade, and who's on your side |
 | **The bell**         | Pounds go in, five chips come out                                                                                                             | What a chip is worth today                                        |
 | **The pit**          | Three stalls on day one, eight from day six. Buy, Short or Out. More live positions multiply wins and losses                                  | Chips and promises                                                |
 | **The count**        | Where every chip came from, one stall at a time                                                                                               | Who gets a seat on the ship                                       |
-| **The office**       | Talk to the crew. Buy passage from night three                                                                                                | Who gets out                                                      |
+| **The office**       | One small scene between the three of them, then talk to anybody. Buy passage from night three                                                 | Who gets out                                                      |
 
 **Story mode** plays the seven days in order. **Day select** plays any one of them, set up as somebody steady might reach it, and never touches your story.
 
@@ -54,7 +53,15 @@ Pip has Lemonade, and nobody to answer to.
 
 ### The endings
 
-Who sailed, and who runs Grimble: whichever leader you picked up the phone to most. A tie is nobody. If you never answered, it's Pip.
+The ship goes past everybody you dealt with, one at a time. How each of them is doing depends on whether you looked after them, let them down or never got involved. Then the town, run by whichever leader you picked up the phone to most (a tie is nobody, and if you never answered it's Pip). Last is your own office, with PENNY and whoever wasn't booked waving from the roof. It stays funny. Nobody is mourned.
+
+### The opening
+
+You play it. An ordinary morning and one forty-pence candle, then the sea stands up and Mags tells you to buy. The candle climbs to exactly the money you start with. Then the title.
+
+### Outside the window
+
+It's worse every day, and never better: the thing rises, the town floods, the ship docks on day three, Oswin moves in on day four, there are two of them on day five, a wedding on day six, and boxes on day seven. The days are in `story/world.ts`.
 
 ## Waiting for the owner's hands
 

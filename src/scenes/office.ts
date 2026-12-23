@@ -18,8 +18,7 @@ import {
   rename,
   type Name,
 } from '../story/campaign';
-import { afterWork, RENAMED, SHIP, TICKETED } from '../story/lines';
-import { ON_SALE } from '../story/money';
+import { afterWork, evening, RENAMED, TICKETED } from '../story/lines';
 import { night } from './night';
 import { ending } from './ending';
 import { converse, stopTalking } from './converse';
@@ -37,10 +36,11 @@ export const office: Scene = {
     view.stage = 'office';
     view.party = c.tickets.length === 3;
     view.dark = view.darkT = 0.34;
-    view.god = view.godT = 0.23;
+    view.god = view.world.god;
     overlay('');
     showTopBar(true);
-    if (first && c.day === ON_SALE) converse(SHIP, home);
+    // One small thing happens every night. Then the evening's yours.
+    if (first) converse(evening(c.day, c.tickets.length), home);
     else home();
   },
   exit() {
@@ -68,7 +68,7 @@ function home() {
   const price = nextTicket(c);
   const lines = afterWork(c, price, money);
   panel(
-    `<section class="late"><div class="staff">${crew.map((w) => `<button id="talk-${w}"><canvas data-who="${w === 'penny' ? 'machine' : w}" data-mood="${c.tickets.length === 3 ? 0.8 : c.day === 10 ? -0.6 : 0.1}"></canvas>${w === 'penny' ? 'PENNY' : w === 'mags' ? 'Mags' : 'Oswin'}</button>`).join('')}</div>
+    `<section class="late"><div class="staff">${crew.map((w) => `<button id="talk-${w}"><canvas data-who="${w === 'penny' ? 'machine' : w}" data-mood="${c.tickets.length === 3 ? 0.8 : isLastDay(c) ? -0.6 : 0.1}"></canvas>${w === 'penny' ? 'PENNY' : w === 'mags' ? 'Mags' : 'Oswin'}</button>`).join('')}</div>
  <button id="passage" ${onSale(c) ? '' : 'disabled'}>${liner()}<strong>${!onSale(c) ? 'Tickets from night three' : price === null ? 'All aboard' : c.bank >= price ? 'Buy passage · ' + money(price) : 'View passage · ' + money(price)}</strong></button>
  <button class="go q" id="sleep">${isLastDay(c) ? 'Sail at dawn' : 'End night'}</button></section>`,
     'late-panel',

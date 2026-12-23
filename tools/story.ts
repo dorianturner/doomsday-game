@@ -52,7 +52,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
   const day = (await p.evaluate(`game.session.campaign?.day ?? 0`)) as number;
   if (`${day} ${now}` !== trail) console.log((trail = `${day} ${now}`));
   seen.add(now);
-  if (now === 'ending') break;
+  if (now === 'ending' && (await p.evaluate(`!!document.querySelector('#menu')`))) break;
   let did = '';
   if (await press('#shutbook')) {
     cards++;
@@ -90,7 +90,8 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
   } else {
     did = await press(
       '#new',
-      '#card #skip',
+      '#firstbuy:enabled',
+      '#begin',
       '#down',
       '#hurry',
       '#next',

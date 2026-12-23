@@ -622,7 +622,7 @@ Hammer up? Follow the final paddle.
 ### [Draft] It waved
 `day:1`
 
-- mags (morning): Morning. I’m Mags. I’ve kept this desk alive for thirty years.
+- mags (morning): I’m Mags. I’ve kept this desk alive for thirty years.
 - mags (morning): You own it. Try not to touch anything.
 - oswin (morning): I’m Oswin! It’s my second week! I’ve brought my own candle!
 - penny (morning): I am PENNY. I add things up. I have added you up.
@@ -702,20 +702,20 @@ Hammer up? Follow the final paddle.
 - Oswin boards — Does this include luggage? I’ve brought a typewriter.
 - mags — He’s brought six pencils. Shall I tell him we use ink?
 - oswin — They’re painting over the return fares!
-- penny — I have reserved three spaces in the ledger. We can book another berth.
-- penny — I have reserved three spaces in the ledger. £… short.
-- penny — I have reserved three spaces in the ledger. All three aboard.
+- penny — Petty cash is up. It is no longer petty. We can book another berth.
+- penny — Petty cash is up. It is no longer petty. £… short.
+- penny — Petty cash is up. It is no longer petty. All three aboard.
 - mags — I’ve put the good biscuits up high.
 - oswin — I’ve found the ship! It’s got a little ship on it!
 - penny — The sea is now level with petty cash. We can book another berth.
 - penny — The sea is now level with petty cash. £… short.
 - penny — The sea is now level with petty cash. All three aboard.
-- mags — I’ve lent him Harold’s tie. Don’t make a fuss.
-- oswin — It’s got anchors on! Tiny little anchors!
+- mags — He’s slept in that tie. Twice.
+- oswin — I’ve drawn PENNY on as well! She’s the funnel!
 - penny — Oswin has practised his knot eleven times. We can book another berth.
 - penny — Oswin has practised his knot eleven times. £… short.
 - penny — Oswin has practised his knot eleven times. All three aboard.
-- mags — That pillow’s from home. He thinks it came with the desk.
+- mags — He snores in shorthand.
 - oswin — The chair folds flat if you take the wheels off!
 - penny — My brother offered to copy the key. I said two, please. We can book another berth.
 - penny — My brother offered to copy the key. I said two, please. £… short.
@@ -723,15 +723,15 @@ Hammer up? Follow the final paddle.
 - mags — I see you’ve made your arrangements.
 - oswin — I’ve checked it six times! It’s still got my name on!
 - mags — Found my hat. Still smells of the races.
-- oswin — Mags is teaching me to dance! I’ve only trodden on her once!
+- oswin — I’ve counted the stairs! There used to be *more*!
 - penny — The spare key fits neither door. It fits me. We can book another berth.
 - penny — The spare key fits neither door. It fits me. £… short.
 - penny — The spare key fits neither door. It fits me. All three aboard.
 - mags — I’ve put a stitch in his tie. It’ll last the crossing.
 - oswin — I’ve wrapped the biscuits separately. For customs!
-- penny — I have put my spare key in his pocket. We can book another berth.
-- penny — I have put my spare key in his pocket. £… short.
-- penny — I have put my spare key in his pocket. All three aboard.
+- penny — He has lost the key. It is round his neck. We can book another berth.
+- penny — He has lost the key. It is round his neck. £… short.
+- penny — He has lost the key. It is round his neck. All three aboard.
 - mags — Leave the cups. Just this once.
 - oswin — I’ve found a very good spot to wave from!
 - penny — I shall lock up. I have a key. We can book another berth.
@@ -739,6 +739,88 @@ Hammer up? Follow the final paddle.
 - penny — I shall lock up. I have a key. All three aboard.
 - oswin — I’ve left the little light on for PENNY!
 - mags — You’ve forgotten somebody. You.
+
+## One small thing every night
+
+**Night 1**
+
+- oswin: Is it always like this?
+- mags: No. Some days there’s a bus.
+- penny: I have reserved three spaces in the ledger. For us.
+
+**Night 2**
+
+- oswin: Mags? What do people *wear* to the end of the world?
+- mags: A tie. Here. It was my Harold’s.
+- oswin: It’s got anchors on! Tiny little *anchors*!
+
+**Night 3**
+
+- mags: That’s the last ship out. It sails on day seven.
+- oswin: I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!
+- mags: One seat each, if you can pay for them. He drew it before he’d seen the prices.
+
+**Night 4**
+
+- oswin: My desk came with a pillow!
+- mags: They all do. Go to sleep.
+- penny: Desks do not come with pillows. I have said nothing.
+
+**Night 5**
+
+- mags: It’s a wedding. You’ll need to dance. One, two, three.
+- oswin: I’m dancing! Mags, am I *dancing*?
+- mags: You’re standing on me, love.
+
+**Night 6**
+
+- penny: Oswin. Hold out your hand.
+- oswin: It’s a key! What does it open?
+- penny: Me. Do not let it go to your head.
+
+**Last night, 0 booked**
+
+- mags: No berths, then. I’ll put the kettle on.
+- oswin: I can swim! I’ve got a certificate! It’s for *trying*!
+- penny: I have ordered three snorkels. They come on Thursday.
+
+**Last night, 1 booked**
+
+- mags: One berth. Three of us. I can add up.
+- oswin: I could go as *luggage*! I’m very foldable!
+- penny: I have measured him. He is not.
+
+**Last night, 2 booked**
+
+- mags: Two berths. Three of us. Somebody’s going to be polite.
+- oswin: We could take *turns*!
+- penny: It sails once.
+
+**Last night, 3 booked**
+
+- mags: Three berths. I’ve checked. There’s a kettle.
+- oswin: What about PENNY? She hasn’t got a coat!
+- penny: I will mind the shop. It is under water. I will mind it there.
+
+## Who the ship goes past
+
+- Mrs Pellow — (kept) The guesthouse floats. Gerald has the wheel. (broken) The guesthouse has sunk. Breakfast is still at eight. (never) She has a sea view at last. She’s put the prices up.
+- Mr Hoshino — (kept) He’s been promoted. He can go home, once it drifts past. (broken) He’s been moved. He’s liaison to a much smaller thing. (never) He’s still in the meeting. It’s still Tuesday.
+- Arthur Pip — (kept) He’s bought the horizon. You’re staff. (broken) He’s let the sea go. It wasn’t a team player. (never) He’s selling lemonade to the fish. They keep coming back.
+- Father Crumb — (kept) The church has come loose. He’s passing the plate to the gulls. (broken) The Bishop caught him by the collar. He’s sold the collar. (never) His roof still leaks. So does everything else.
+- Colonel Thrupp — (kept) His finest retreat yet. He’s leading it. (broken) He has surrendered to the hedge. (never) Still no enemy. He’s saluted a buoy.
+- Sterling Vane — (kept) He’s lost everything. He’s never looked so well. (broken) He still owns the glass building. It’s an aquarium. (never) He’s waving. He’ll say it was at somebody else.
+
+## Who sailed
+
+- **Nobody left.** The thing in the bay waves. All three of you wave back.
+- **You got out.** Oswin waves from the window, then the roof, then a passing wardrobe.
+- **You sent Mags.** She left you the kettle, and a list. You’re already behind.
+- **You left Oswin.** He’s waving with both arms. He’s fallen off the roof. He’s waving from the canopy.
+- **You sent Oswin.** He’s still saying goodbye. The ship left an hour ago.
+- **You left Mags.** She said, “Good call.” She’s started charging the sea rent.
+- **You stayed.** You told them not to look back. They’re looking back. Oswin’s walked into the funnel.
+- **Everyone got out.** Mags counts the lifeboats twice. Oswin’s mum was aboard all along.
 
 ## Who is left in charge
 
@@ -751,8 +833,8 @@ Hammer up? Follow the final paddle.
 
 ## Opening
 
-- On the first day, something sat down in the bay.
-- On the second, the Machine said sorry for what it was about to do.
-- On the third, the market opened as normal.
-- One ship is leaving. It has seats for those who can pay.
-- You have seven days, one desk, and two people who believe in you.
+- mags: One candle, forty pence. That’s us for the day.
+- oswin: The sea’s standing up! Does it *normally* stand up?
+- mags: Well? People will want candles. *Buy* it.
+- penny: The world is ending. We are up.
+- Title: Seven days. One ship. Three of you.

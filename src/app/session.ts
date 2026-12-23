@@ -4,6 +4,8 @@ import { allowed } from '../story/approved';
 import { daySeed, newCampaign, script, setupFor, type Campaign, type Promise_ } from '../story/campaign';
 import { DAYS, type DayScript } from '../story/days';
 import { Director } from '../story/director';
+import { WORLD } from '../story/world';
+import { view } from '../ui/view';
 import { wardrobe } from '../ui/faces';
 import { PIPS_HAT } from '../story/clients';
 import { save } from './save';
@@ -34,6 +36,7 @@ export function openDay(campaign: Campaign, sample = session.sample): void {
   session.script = { ...today, clients: today.clients.filter((id) => allowed(`client:${id}`)) };
   session.promises = [];
   wardrobe.hat = campaign.day >= PIPS_HAT;
+  view.world = WORLD[campaign.day - 1];
   refresh();
 }
 

@@ -17,8 +17,9 @@ import { APPROVED } from '../src/story/approved';
 import { ACKNOWLEDGE, AGAIN, CLIENTS } from '../src/story/clients';
 import { newCampaign } from '../src/story/campaign';
 import { DAYS } from '../src/story/days';
-import { GRIMBLE, MORNINGS, SHIP, afterWork, TICKETED } from '../src/story/lines';
-import { OPENING } from '../src/story/opening';
+import { ALL_EVENINGS, GRIMBLE, MORNINGS, SHIP, afterWork, epilogue, TICKETED } from '../src/story/lines';
+import { FATES } from '../src/story/endings';
+import { OPENING, PREMISE } from '../src/story/opening';
 import { ORDER, POWERS, headline } from '../src/story/powers';
 import { INTRO } from '../src/story/tutorial';
 import { verdict, EXAMPLES } from '../src/story/powers';
@@ -147,13 +148,34 @@ for (const day of Array.from({ length: DAYS.length }, (_, i) => i + 1))
     }
 for (const line of evening) p(line);
 p();
+p('## One small thing every night');
+p();
+ALL_EVENINGS.forEach((scene, i) => {
+  p(i < 6 ? `**Night ${i + 1}**` : `**Last night, ${i - 6} booked**`);
+  p();
+  for (const l of scene) p(`- ${l.who}: ${l.text}`);
+  p();
+});
+p('## Who the ship goes past');
+p();
+for (const c of CLIENTS)
+  p(`- ${c.name} — (kept) ${FATES[c.id].good} (broken) ${FATES[c.id].bad} (never) ${FATES[c.id].plain}`);
+p();
+p('## Who sailed');
+p();
+for (let i = 0; i < 8; i++) {
+  const e = epilogue({ you: !!(i & 1), mags: !!(i & 2), oswin: !!(i & 4) });
+  p(`- **${e.title}.** ${e.text}`);
+}
+p();
 p('## Who is left in charge');
 p();
 for (const k of [...ORDER, 'pip', 'nobody'] as (Owner | 'nobody')[]) p(`- **${GRIMBLE[k].title}.** ${GRIMBLE[k].text}`);
 p();
 p('## Opening');
 p();
-for (const c of OPENING) p(`- ${c.text}`);
+for (const c of OPENING) if (c.line) p(`- ${c.line.who}: ${c.line.text}`);
+p(`- Title: ${PREMISE}`);
 p();
 
 const done = ids.filter((i) => APPROVED.includes(i)).length;

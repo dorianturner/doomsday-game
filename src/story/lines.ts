@@ -5,7 +5,7 @@ import type { Line } from './director';
 
 /** Two people and a Machine you share an office with. Said once, on the first morning. */
 export const STAFF: Line[] = [
-  { who: 'mags', text: 'Morning. I’m Mags. I’ve kept this desk alive for thirty years.' },
+  { who: 'mags', text: 'I’m Mags. I’ve kept this desk alive for thirty years.' },
   { who: 'mags', text: 'You own it. Try not to touch anything.' },
   { who: 'oswin', text: 'I’m Oswin! It’s my second week! I’ve brought my own candle!' },
   { who: 'penny', text: 'I am PENNY. I add things up. I have added you up.' },
@@ -73,14 +73,21 @@ export function epilogue(a: Aboard): { title: string; text: string } {
   if (a.you && a.mags && a.oswin)
     return { title: 'Everyone got out', text: 'Mags counts the lifeboats twice. Oswin’s mum was aboard all along.' };
   if (a.you && a.mags)
-    return { title: 'You left Oswin', text: 'He said he understood. He gave you his candle, for the trip.' };
+    return {
+      title: 'You left Oswin',
+      text: 'He’s waving with both arms. He’s fallen off the roof. He’s waving from the canopy.',
+    };
   if (a.you && a.oswin)
-    return { title: 'You left Mags', text: 'She said, “Good call.” She was always right, and she hated it.' };
-  if (a.you) return { title: 'You got out', text: 'Oswin waves from the window, and then from the roof.' };
+    return { title: 'You left Mags', text: 'She said, “Good call.” She’s started charging the sea rent.' };
+  if (a.you)
+    return { title: 'You got out', text: 'Oswin waves from the window, then the roof, then a passing wardrobe.' };
   if (a.mags && a.oswin)
-    return { title: 'You stayed', text: 'They went without looking back, as you told them to. You put the kettle on.' };
-  if (a.mags) return { title: 'You sent Mags', text: 'She left the kettle on for you, and a list.' };
-  if (a.oswin) return { title: 'You sent Oswin', text: 'You can see his candle for hours.' };
+    return {
+      title: 'You stayed',
+      text: 'You told them not to look back. They’re looking back. Oswin’s walked into the funnel.',
+    };
+  if (a.mags) return { title: 'You sent Mags', text: 'She left you the kettle, and a list. You’re already behind.' };
+  if (a.oswin) return { title: 'You sent Oswin', text: 'He’s still saying goodbye. The ship left an hour ago.' };
   return { title: 'Nobody left', text: 'The thing in the bay waves. All three of you wave back.' };
 }
 
@@ -94,12 +101,12 @@ export const GRIMBLE: Record<Owner | 'nobody', { title: string; text: string }> 
   nobody: { title: 'Nobody runs Grimble', text: 'All four have claimed victory. So has Pip.' },
 };
 
-/** The pillow, the tie and the spare key travel through seven nights. */
+/** What they say if you go over to them. The big moments are in EVENINGS. */
 const NIGHTS = [
   [
     'He’s brought six pencils. Shall I tell him we use ink?',
     'They’re painting over the return fares!',
-    'I have reserved three spaces in the ledger.',
+    'Petty cash is up. It is no longer petty.',
   ],
   [
     'I’ve put the good biscuits up high.',
@@ -107,27 +114,82 @@ const NIGHTS = [
     'The sea is now level with petty cash.',
   ],
   [
-    'I’ve lent him Harold’s tie. Don’t make a fuss.',
-    'It’s got anchors on! Tiny little anchors!',
+    'He’s slept in that tie. Twice.',
+    'I’ve drawn PENNY on as well! She’s the funnel!',
     'Oswin has practised his knot eleven times.',
   ],
   [
-    'That pillow’s from home. He thinks it came with the desk.',
+    'He snores in shorthand.',
     'The chair folds flat if you take the wheels off!',
     'My brother offered to copy the key. I said two, please.',
   ],
   [
     'Found my hat. Still smells of the races.',
-    'Mags is teaching me to dance! I’ve only trodden on her once!',
+    'I’ve counted the stairs! There used to be *more*!',
     'The spare key fits neither door. It fits me.',
   ],
   [
     'I’ve put a stitch in his tie. It’ll last the crossing.',
     'I’ve wrapped the biscuits separately. For customs!',
-    'I have put my spare key in his pocket.',
+    'He has lost the key. It is round his neck.',
   ],
   ['Leave the cups. Just this once.', 'I’ve left the little light on for PENNY!', 'I shall lock up. I have a key.'],
 ];
+/** Every night, one small thing happens in the office. The tie, the pillow and the key all come back. */
+const EVENINGS: Line[][] = [
+  [
+    { who: 'oswin', text: 'Is it always like this?' },
+    { who: 'mags', text: 'No. Some days there’s a bus.' },
+    { who: 'penny', text: 'I have reserved three spaces in the ledger. For us.' },
+  ],
+  [
+    { who: 'oswin', text: 'Mags? What do people *wear* to the end of the world?' },
+    { who: 'mags', text: 'A tie. Here. It was my Harold’s.' },
+    { who: 'oswin', text: 'It’s got anchors on! Tiny little *anchors*!' },
+  ],
+  SHIP,
+  [
+    { who: 'oswin', text: 'My desk came with a pillow!' },
+    { who: 'mags', text: 'They all do. Go to sleep.' },
+    { who: 'penny', text: 'Desks do not come with pillows. I have said nothing.' },
+  ],
+  [
+    { who: 'mags', text: 'It’s a wedding. You’ll need to dance. One, two, three.' },
+    { who: 'oswin', text: 'I’m dancing! Mags, am I *dancing*?' },
+    { who: 'mags', text: 'You’re standing on me, love.' },
+  ],
+  [
+    { who: 'penny', text: 'Oswin. Hold out your hand.' },
+    { who: 'oswin', text: 'It’s a key! What does it open?' },
+    { who: 'penny', text: 'Me. Do not let it go to your head.' },
+  ],
+];
+/** The last night depends on how many of you are going. */
+const LAST: Line[][] = [
+  [
+    { who: 'mags', text: 'No berths, then. I’ll put the kettle on.' },
+    { who: 'oswin', text: 'I can swim! I’ve got a certificate! It’s for *trying*!' },
+    { who: 'penny', text: 'I have ordered three snorkels. They come on Thursday.' },
+  ],
+  [
+    { who: 'mags', text: 'One berth. Three of us. I can add up.' },
+    { who: 'oswin', text: 'I could go as *luggage*! I’m very foldable!' },
+    { who: 'penny', text: 'I have measured him. He is not.' },
+  ],
+  [
+    { who: 'mags', text: 'Two berths. Three of us. Somebody’s going to be polite.' },
+    { who: 'oswin', text: 'We could take *turns*!' },
+    { who: 'penny', text: 'It sails once.' },
+  ],
+  [
+    { who: 'mags', text: 'Three berths. I’ve checked. There’s a kettle.' },
+    { who: 'oswin', text: 'What about PENNY? She hasn’t got a coat!' },
+    { who: 'penny', text: 'I will mind the shop. It is under water. I will mind it there.' },
+  ],
+];
+export const evening = (day: number, berths: number): Line[] => EVENINGS[day - 1] ?? LAST[berths];
+export const ALL_EVENINGS: Line[][] = [...EVENINGS, ...LAST];
+
 export function afterWork(c: import('./campaign').Campaign, price: number | null, money: (n: number) => string) {
   const [mags, oswin, penny] = NIGHTS[c.day - 1];
   const has = (who: import('./campaign').Name) => c.tickets.includes(who);

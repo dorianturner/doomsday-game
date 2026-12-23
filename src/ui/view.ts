@@ -4,6 +4,26 @@ import { calm, clamp } from './dom';
 
 export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'office' | 'fin';
 
+/** What's outside the window today. The days themselves are in story/world.ts. */
+export interface Outlook {
+  god: number;
+  flood: number;
+  ship?: boolean;
+  two?: boolean;
+  wedding?: boolean;
+  lodger?: boolean;
+  packed?: boolean;
+}
+/** Somebody the ship is going past, and everybody who's on it. */
+export interface Sailing {
+  sailed: string[];
+  left: string[];
+  /** Who's alongside now, who's just gone by, and when they swapped. */
+  now: { kind: 'client' | 'town' | 'office'; who: string; name: string; fate: 'good' | 'bad' | 'plain' } | null;
+  was: Sailing['now'];
+  since: number;
+}
+
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
 export interface PitStand {
   id: StandId;
@@ -72,6 +92,8 @@ export const view = {
   /** Everything fades out and back in between one day and the next. 1 is black. */
   veil: 0,
   veilT: 0,
+  world: { god: 0.24, flood: 0 } as Outlook,
+  sailing: null as Sailing | null,
   hurt: 0,
   lamp: 1,
   shake: 0,
@@ -125,7 +147,8 @@ export const view = {
 
 export const resetView = (): void =>
   void Object.assign(view, {
-    godT: 0.3,
+    godT: view.world.god,
+    sailing: null,
     darkT: 0,
     veilT: 0,
     hurt: 0,

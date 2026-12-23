@@ -1794,6 +1794,62 @@ svg.mark {
   text-align: center;
   text-wrap: balance;
 }
+.lead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.lead canvas,
+.lead .mark {
+  flex: none;
+  width: clamp(76px, 14vw, 118px);
+  height: clamp(82px, 15vw, 126px);
+  background: var(--ink);
+}
+.lead .mark {
+  padding: 14px;
+}
+.paper .lead h1 {
+  font-size: clamp(34px, 6.4vw, 62px);
+  text-align: left;
+}
+.paper .also {
+  margin-bottom: 12px;
+  padding: 5px 0 7px;
+  border-block: 2px solid;
+  font: 700 clamp(23px, 3.6vw, 32px)/1.05 var(--slab);
+  text-align: center;
+}
+/* However much news there is, you can always go in. */
+@media (min-height: 521px) {
+  .paper .go {
+    position: sticky;
+    bottom: 0;
+  }
+}
+.briefs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(186px, 1fr));
+  gap: 8px 18px;
+  margin: 12px 0;
+}
+.briefs p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.1;
+}
+.briefs canvas,
+.briefs .mark {
+  flex: none;
+  width: 42px;
+  height: 45px;
+  background: var(--ink);
+}
+.briefs .mark {
+  padding: 6px;
+}
 .paper .pic canvas {
   object-fit: cover;
   border-block: 3px double var(--ink);
@@ -1895,64 +1951,10 @@ svg.mark {
 #over.black {
   background: var(--ink);
 }
-#night {
-  width: min(1000px, 100%);
-  max-height: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-}
-#night h1 {
-  font: 700 50px/1 var(--slab);
-}
-.moon {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  box-shadow: inset -15px -4px 0 0 var(--bone);
-}
-.cuttings {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-.cutting {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(470px, 100%);
-  min-height: 78px;
-  padding: 8px 14px;
-  background: var(--bone);
-  color: var(--ink);
-  rotate: var(--tilt);
-  animation: land 0.22s ease-in;
-}
-.cutting.theirs {
-  background: var(--blood);
-  color: var(--bone);
-}
-.cutting h3 {
-  flex: 1;
-  font: 700 27px/1.05 var(--slab);
-}
-.cutting canvas,
-.cutting .mark {
-  width: 58px;
-  height: 62px;
-  flex: none;
+#dawn {
+  background: none;
+  color: inherit;
   padding: 0;
-  background: var(--ink);
-}
-.cutting .mark {
-  padding: 9px;
-}
-.cutting .stall {
-  width: 46px;
-  height: 46px;
-  padding: 5px;
-  background: var(--ink);
 }
 @keyframes land {
   from {
@@ -1964,32 +1966,86 @@ svg.mark {
   font: 700 clamp(90px, 20vw, 220px)/1 var(--slab);
 }
 
-/* the opening */
-#over.cine {
-  place-items: end center;
-  padding-bottom: 9vh;
-  cursor: pointer;
+/* the opening, and the last ship out */
+#first {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 30px);
 }
-#card {
-  width: min(820px, 100%);
+#first > svg {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+#first span,
+#first b {
+  display: block;
+  line-height: 1.05;
+}
+#first b {
+  min-width: 4.2em;
+  font: 700 46px/1 var(--slab);
+  font-variant-numeric: tabular-nums;
+}
+#first b.made {
+  color: var(--gain);
+  animation: land 0.25s ease-in;
+}
+#first .go:disabled {
+  opacity: 0.35;
+}
+#first .go.lit {
+  animation: press-me 0.7s ease-in-out infinite alternate;
+}
+#slam {
   display: grid;
   justify-items: center;
-  gap: 26px;
+  gap: 16px;
+  text-align: center;
 }
-#card #next {
-  background: none;
-  padding: 8px 16px;
-  font: 700 clamp(32px, 5.4vw, 58px)/1.05 var(--slab);
-  -webkit-text-stroke: 0.12em var(--ink);
+#slam h1 {
+  font: 700 clamp(74px, 17vw, 190px)/0.8 var(--slab);
+  -webkit-text-stroke: 0.08em var(--ink);
   paint-order: stroke fill;
-  text-wrap: balance;
+  animation: land 0.26s ease-in;
+}
+#slam h1 span {
+  font-size: 0.62em;
+}
+#slam p {
+  font: 700 clamp(26px, 4.4vw, 44px)/1.1 var(--slab);
+  -webkit-text-stroke: 0.14em var(--ink);
+  paint-order: stroke fill;
+}
+#over.cine {
+  place-items: end center;
+  padding-bottom: 4vh;
+  cursor: pointer;
+}
+#passing {
+  width: min(820px, 100%);
+  min-height: 150px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  text-align: center;
   animation: card-in 0.35s ease-out;
 }
-#card #skip {
-  background: var(--ink);
-  padding: 10px 20px;
-  min-height: 44px;
-  text-decoration: underline;
+#passing h2 {
+  font: 700 clamp(32px, 5vw, 54px)/1 var(--slab);
+}
+#passing p {
+  font-size: clamp(20px, 2.8vw, 28px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+@media (max-height: 520px) {
+  #passing {
+    min-height: 100px;
+    gap: 2px;
+  }
 }
 @keyframes card-in {
   from {
@@ -2242,21 +2298,6 @@ svg.mark {
     gap: 8px;
     min-height: 74px;
     margin-bottom: 8px;
-  }
-  .cutting {
-    min-height: 60px;
-    padding: 5px 9px;
-  }
-  .cutting h3 {
-    font-size: 21px;
-  }
-  .cutting canvas,
-  .cutting .mark {
-    width: 44px;
-    height: 48px;
-  }
-  .cuttings {
-    gap: 8px;
   }
   .tr {
     width: 68px;
