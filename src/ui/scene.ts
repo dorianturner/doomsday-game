@@ -25,7 +25,9 @@ import {
   hS,
   hW,
   li,
+  seg,
   pa,
+  shape,
   still,
   x,
 } from './ink';
@@ -202,7 +204,7 @@ export function scene() {
   x.scale(sc, sc);
   if (view.stage === 'pier' && view.pier) {
     drawPier(t, vw, view.pier);
-    if (!view.pier.boarding) people(calm ? 0 : Math.floor(t * 12) / 12);
+    if (!view.pier.boarding) staff(t, shake);
     x.restore();
     if (view.flash > 0.01) {
       fx.fillStyle = `rgba(233,224,200,${view.flash})`;
@@ -336,7 +338,7 @@ export function scene() {
       for (let i = -9; i < 9; i++) {
         const X = i * 62,
           sag = (u: number) => 168 + Math.sin((((u % 248) + 248) % 248) / 79) * 26;
-        li(`M${X} ${sag(X)}L${X + 62} ${sag(X + 62)}`, K, 2);
+        seg(X, sag(X), X + 62, sag(X + 62), K, 2);
         pa(`M${X + 14} ${sag(X + 14)}h30l-15 27z`, i % 2 ? R : BO);
       }
     /* gothic window wall */
@@ -429,8 +431,7 @@ export function scene() {
         else li(`M${l + o} ${o ? 34 : 28}q6-10 0-18t2-16`, B2, 1.6);
       }
     }
-    const beat = Math.floor(t * 12);
-    still('people', beat + (view.alone ? 'alone' : ''), all, shake, () => people(calm ? 0 : beat / 12), true);
+    staff(t, shake);
     if (view.visitor) visitor(t);
     if (view.indoor > 0.01) indoors(t, h);
     if (view.stage !== 'count') {
@@ -645,7 +646,7 @@ function thing(t: number, god: number, at: number, k: number, wearing: '' | 'hat
   const body = `M${gx - gw} 330C${gx - gw + 6} ${gy + 90} ${gx - 120} ${gy} ${gx} ${gy}S${gx + gw - 6} ${gy + 90} ${gx + gw} 330z`;
   pa(body, K);
   x.save();
-  x.clip(new Path2D(body));
+  x.clip(shape(body));
   for (let i = 0; i < 15; i++) {
     const n = 1 - i * 0.055,
       o = i * 13;
@@ -678,8 +679,11 @@ function thing(t: number, god: number, at: number, k: number, wearing: '' | 'hat
     el(X, Y, er + 6, er + 4, K);
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628 + 0.3;
-      li(
-        `M${X + Math.cos(a) * (er + 5)} ${Y + Math.sin(a) * (er + 3)}L${X + Math.cos(a) * (er + 11)} ${Y + Math.sin(a) * (er + 9)}`,
+      seg(
+        X + Math.cos(a) * (er + 5),
+        Y + Math.sin(a) * (er + 3),
+        X + Math.cos(a) * (er + 11),
+        Y + Math.sin(a) * (er + 9),
         B3,
         1.4,
       );
@@ -711,7 +715,7 @@ export function magsPortrait(glance: number, talk: number, party = false) {
   const gown = 'M-78 520C-80 436-52 400 0 400s80 36 78 120z';
   pa(gown, K);
   x.save();
-  x.clip(new Path2D(gown));
+  x.clip(shape(gown));
   pa('M-78 520C-80 436-52 400-14 400C-40 430-46 470-44 520z', hB);
   x.restore();
   li('M-77 516C-79 436-50 401-16 400', B2, 2.4);
@@ -731,7 +735,7 @@ export function magsPortrait(glance: number, talk: number, party = false) {
     'M-46 329Q-63 325 -55 297C-73 242 -35 218 -35 212Q-49 193 -12 198C12 174 54 195 46 227Q66 249 53 272Q70 293 42 331Z';
   block(roll, BO, K, 3.1);
   x.save();
-  x.clip(new Path2D(roll));
+  x.clip(shape(roll));
   pa('M-49 221Q30 243 46 202L78 335L35 339Z', hK);
   for (let i = 0; i < 13; i++) {
     const b = 195 + i * 8.4;
@@ -748,7 +752,7 @@ export function magsPortrait(glance: number, talk: number, party = false) {
   const f = 'M-40 318C-42 296 42 296 40 318C42 350 22 386 0 390C-22 386-42 350-40 318z';
   block(f, '#e9e0c8');
   x.save();
-  x.clip(new Path2D(f));
+  x.clip(shape(f));
   pa('M14 296C22 330 20 360 4 392H50V296z', hK);
   li('M-30 352q8 8 10 20M-24 350q8 6 10 16M30 350q-8 8-10 20', K, 1.6);
   x.restore();
@@ -798,28 +802,47 @@ export function magsPortrait(glance: number, talk: number, party = false) {
   else if (m > 2) el(0, 370, 10, 2 + m, R2);
   else li('M-13 372q13-9 26 0', R2, 4.5);
 }
-function people(t: number) {
-  const p = pos(),
-    party = view.party,
-    tk = (k: Who) => mouth(k) * 7,
-    look = (X: number, d: number) => clamp(((mx || W / 2) - W / 2) / sc - X, -200, 200) / d;
-  /* Mags */ if (!view.alone) {
-    const X = p.mags,
+/**
+ * Mags, Oswin and PENNY, twelve drawings a second each. They take turns, so no one frame has all three to draw, and each is
+ * only as big as they are.
+ */
+function staff(t: number, shake: [number, number]): void {
+  const p = pos();
+  STAFF.forEach(({ who, draw, wide, top, foot }, i) => {
+    const beat = Math.floor(t * 12 + i / 3);
+    const at = {
+      x: W / 2 + (p[who] - wide) * sc,
+      y: view.oy + top * sc,
+      w: wide * 2 * sc,
+      h: (foot - top) * sc,
+    };
+    still(who, `${beat} ${view.stage} ${view.alone} ${view.party}`, at, shake, () => draw(calm ? 0 : beat / 12), true);
+  });
+}
+const tk = (k: Who) => mouth(k) * 7;
+const look = (X: number, d: number) => clamp(((mx || W / 2) - W / 2) / sc - X, -200, 200) / d;
+function mags(t: number): void {
+  const party = view.party;
+  if (!view.alone) {
+    const X = pos().mags,
       b = Math.sin(t * 1.6) * 2 - (party ? Math.abs(Math.sin(t * 9)) * 22 : 0);
     x.save();
     x.translate(X, b);
     if (party)
       for (const s of [-1, 1]) {
-        li(`M${s * 52} 446L${s * 94} 340`, K, 27);
-        li(`M${s * 52 - 11} 440L${s * 94 - 11} 342`, B3, 2);
+        seg(s * 52, 446, s * 94, 340, K, 27);
+        seg(s * 52 - 11, 440, s * 94 - 11, 342, B3, 2);
         el(s * 97, 322, 11, 15, BO);
         for (let i = -1; i < 2; i++) li(`M${s * 97 + i * 6} 314l${i * 5} -18`, BO, 4.5);
       }
     magsPortrait(look(X, 60), tk('mags'), party);
     x.restore();
   }
-  /* Oswin */ if (!view.alone) {
-    const X = p.oswin,
+}
+function oswin(t: number): void {
+  const party = view.party;
+  if (!view.alone) {
+    const X = pos().oswin,
       b = Math.sin(t * 2.7 + 1) * 2 - (party ? Math.abs(Math.sin(t * 12)) * 32 : 0);
     x.save();
     x.translate(X, b + 6);
@@ -841,7 +864,7 @@ function people(t: number) {
     li('M-37 423L-64 450L-50 456L-59 465L-19 513M31 424L62 449L47 451L55 464L22 498', B2, 2);
     for (let i = 0; i < 6; i++) cut(36 + i * 6, 433 + i * 3, 51 + i * 5, 453, 65 + i * 5, 513, 1, B3);
     x.save();
-    x.clip(new Path2D(co));
+    x.clip(shape(co));
     pa('M-72 520C-76 452-52 430-14 430C-38 456-42 490-40 520z', hB);
     x.restore();
     li('M-71 516C-75 452-50 431-18 430', B2, 2.2);
@@ -856,7 +879,7 @@ function people(t: number) {
     const f = 'M-43 372C-43 330 43 330 43 372C43 402 24 428 0 430C-24 428-43 402-43 372z';
     pa(f, '#e9e0c8');
     x.save();
-    x.clip(new Path2D(f));
+    x.clip(shape(f));
     pa('M18 330C28 366 26 400 8 432H50V330z', hK);
     for (const s of [-1, 1]) {
       el(s * 17, 384, 17, 17, hK2);
@@ -905,8 +928,12 @@ function people(t: number) {
     }
     x.restore();
   }
-  /* PENNY: a terminal in an iron shrine */ if (view.stage !== 'count' && view.stage !== 'pier') {
-    const X = p.penny;
+}
+/** A terminal in an iron shrine. */
+function penny(t: number): void {
+  const party = view.party;
+  if (view.stage !== 'count' && view.stage !== 'pier') {
+    const X = pos().penny;
     x.save();
     x.translate(X, party ? Math.sin(t * 20) * 4 : 0);
     if (vw < 560) (x.translate(0, 500), x.scale(0.78, 0.78), x.translate(0, -500));
@@ -967,6 +994,13 @@ function people(t: number) {
     x.restore();
   }
 }
+
+/** How far either side of them, and up and down, they ever reach. Oswin needs room to fall off his chair. */
+const STAFF = [
+  { who: 'mags', draw: mags, wide: 130, top: 130, foot: 530 },
+  { who: 'oswin', draw: oswin, wide: 240, top: 240, foot: 620 },
+  { who: 'penny', draw: penny, wide: 95, top: 235, foot: 530 },
+] as const;
 
 /** Whoever is in the waiting room chair. */
 function visitor(t: number): void {

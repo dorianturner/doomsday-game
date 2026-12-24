@@ -53,6 +53,53 @@ export function still(
   x.restore();
 }
 
+const screen = x;
+const stamps = new Map<string, HTMLCanvasElement>();
+/** How many to keep. The one that's gone longest without being used is rubbed out for the next. */
+const DRAWER = 48;
+/**
+ * Something small that looks the same for a few frames running. It's cut once, exactly where it falls between the pixels, so
+ * it's as sharp as drawing it. `box` is all the room it ever needs: left, top, right and bottom. `key` is everything that
+ * changes how it looks.
+ */
+export function stamp(key: string, box: readonly [number, number, number, number], draw: () => void): void {
+  const m = x.getTransform();
+  // Only straight on to the screen, and only if it's upright and solid. Anything else would show.
+  if (x !== screen || m.b || m.c || x.globalAlpha !== 1) return draw();
+  const left = m.e + box[0] * m.a,
+    top = m.f + box[1] * m.d;
+  const [X, Y] = [Math.floor(left), Math.floor(top)];
+  // A quarter of a pixel is as fine as anybody can see.
+  const [dx, dy] = [Math.round((left - X) * 4) / 4, Math.round((top - Y) * 4) / 4];
+  const id = `${key} ${m.a.toFixed(3)} ${m.d.toFixed(3)} ${dx} ${dy}`;
+  let cv = stamps.get(id);
+  if (cv) stamps.delete(id);
+  else {
+    // In round sizes, so an old one can usually be used again as it is.
+    const wide = Math.ceil(((box[2] - box[0]) * m.a + 2) / 32) * 32,
+      high = Math.ceil(((box[3] - box[1]) * m.d + 2) / 32) * 32;
+    if (stamps.size >= DRAWER) {
+      const [oldest, was] = stamps.entries().next().value!;
+      stamps.delete(oldest);
+      cv = was;
+    } else cv = document.createElement('canvas');
+    if (cv.width !== wide || cv.height !== high) Object.assign(cv, { width: wide, height: high });
+    x = cv.getContext('2d')!;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, wide, high);
+    x.setTransform(m.a, 0, 0, m.d, dx - box[0] * m.a, dy - box[1] * m.d);
+    x.save();
+    draw();
+    x.restore();
+    x = screen;
+  }
+  stamps.set(id, cv);
+  x.save();
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.drawImage(cv, X, Y);
+  x.restore();
+}
+
 /** Draws on some other canvas for a moment: a portrait on a button, say. */
 export function drawOn(cv: HTMLCanvasElement, wide: number, high: number, run: () => void): void {
   const r = Math.min(2, devicePixelRatio || 1);
@@ -119,6 +166,24 @@ export const hK = hatch(K, 5, 2.3, -38),
   hB2 = hatch(B3, 7, 1.2, 0),
   hS = hatch(K, 6, 2.2, 0),
   hW = hatch('#8f9a99', 8, 1.3, 0);
+/**
+ * Shapes are written as text, and most of them are the same text every frame. Reading one is slow, so it's kept. The ones that
+ * move are never asked for again, so whatever wasn't used since the last clear-out goes.
+ */
+const MOST = 1500;
+let shapes = new Map<string, Path2D>(),
+  older = new Map<string, Path2D>();
+export function shape(d: string): Path2D {
+  let p = shapes.get(d);
+  if (p) return p;
+  p = older.get(d) ?? new Path2D(d);
+  if (shapes.size >= MOST) {
+    older = shapes;
+    shapes = new Map();
+  }
+  shapes.set(d, p);
+  return p;
+}
 export const el = (X: number, Y: number, a: number, b: number, c: Paint) => {
     x.fillStyle = c;
     x.beginPath();
@@ -133,15 +198,26 @@ export const el = (X: number, Y: number, a: number, b: number, c: Paint) => {
   },
   pa = (d: string, c: Paint) => {
     x.fillStyle = c;
-    x.fill(new Path2D(d));
+    x.fill(shape(d));
   },
   li = (d: string, c: Paint, w = 2) => {
     x.strokeStyle = c;
     x.lineWidth = w;
     x.lineCap = 'round';
     x.lineJoin = 'round';
-    x.stroke(new Path2D(d));
+    x.stroke(shape(d));
   };
+/** One straight stroke. The same as writing it out for `li`, without having to be read. */
+export const seg = (a: number, b: number, c: number, d: number, colour: Paint, w = 2): void => {
+  x.strokeStyle = colour;
+  x.lineWidth = w;
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+  x.beginPath();
+  x.moveTo(a, b);
+  x.lineTo(c, d);
+  x.stroke();
+};
 export const flame = (X: number, Y: number, s: number, t: number, c: string = R) => {
   const j = Math.sin(t * 13 + X) * 1.6;
   pa(
@@ -248,5 +324,8 @@ export function dressPaper() {
       g.fill();
     }
   }
-  document.documentElement.style.setProperty('--stock', 'url(' + tile.toDataURL() + ')');
+  // As a link, not as the picture itself. Half a million letters in a style get read again every time a button changes.
+  const png = Uint8Array.from(atob(tile.toDataURL().split(',')[1]), (c) => c.charCodeAt(0));
+  const link = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+  document.documentElement.style.setProperty('--stock', `url(${link})`);
 }

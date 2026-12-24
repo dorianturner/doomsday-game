@@ -1,6 +1,28 @@
 /** Everybody who isn't staff: the sellers in the pit and the clients in your waiting room. Drawn from the chin up, standing at 0,0. */
 import { calm } from './dom';
-import { block, cut, chip, OWN, B2, B3, BO, K, K2, R, bx, el, flame, hB, hK, li, pa, x } from './ink';
+import {
+  block,
+  cut,
+  chip,
+  OWN,
+  B2,
+  B3,
+  BO,
+  K,
+  K2,
+  R,
+  bx,
+  el,
+  flame,
+  hB,
+  hK,
+  li,
+  seg,
+  pa,
+  stamp,
+  shape,
+  x,
+} from './ink';
 
 export interface Mood {
   t: number;
@@ -59,7 +81,7 @@ const SPECS: Record<string, Spec> = {
         'M-36 -95Q-52 -101 -42 -117Q-56 -157 -29 -191Q-43 -206 -14 -203C9 -225 48 -210 36 -183Q56 -145 40 -126L37 -96Z';
       block(hair, BO);
       x.save();
-      x.clip(new Path2D(hair));
+      x.clip(shape(hair));
       for (let i = 0; i < 11; i++) cut(-53, -156 + 7 * i, 20, -183 + 6 * i, 49, -212 + 7 * i, i % 3 ? 1.6 : 4);
       pa('M-27 -135L44 -199L42 -93Z', hK);
       x.restore();
@@ -92,7 +114,7 @@ const SPECS: Record<string, Spec> = {
       );
       for (const k of [-1, 1]) {
         cut(35 * k, -109, 50 * k, -119, 54 * k, -100, 2);
-        li(`M${30 * k} -136L${7 * k} -117`, K, 3);
+        seg(30 * k, -136, 7 * k, -117, K, 3);
         cut(26 * k, -96, 17 * k, -81, 5 * k, -94, 2.2);
       }
       collar();
@@ -483,19 +505,36 @@ const noses: Record<string, string> = {
   hoshino: 'M-3 -99L-9 -85L3 -83',
   miracle: 'M-3 -98C-15 -77 4 -82 7 -91',
 };
-export function drawFace(who: string, m: Mood): void {
+/** All the room anybody ever takes up, hats, hands and all. */
+const ROOM = [-150, -300, 150, 80] as const;
+/** Everybody has twelve drawings a second, but not all at the same moment, or that's the frame that's late. */
+const turn = new Map<string, number>();
+export function drawFace(who: string, mood: Mood): void {
+  if (!turn.has(who)) turn.set(who, (turn.size * 5) % 12);
+  const m = {
+    ...mood,
+    t: calm ? 0 : Math.floor(mood.t * 12 + turn.get(who)! / 12) / 12,
+    talk: Math.round(mood.talk * 4) / 4,
+    look: Math.round(mood.look / 6) * 6,
+    mood: Math.round(mood.mood * 50) / 50,
+  };
+  // Somebody about to go off changes every frame, and takes up more room than this.
+  if (m.swell !== 1) return paintFace(who, m);
+  stamp(`${who} ${m.t} ${m.talk} ${m.look} ${m.mood}`, ROOM, () => paintFace(who, m));
+}
+function paintFace(who: string, m: Mood): void {
   const s = SPECS[who] ?? SPECS.harbour;
   const { w, h } = s;
-  const t = calm ? 0 : Math.floor(m.t * 12) / 12;
+  const { t } = m;
   const flick = who === 'crumb' ? pose(t, 59, 14) - pose(t + 2.25, 59, 20) : who === 'vane' ? pose(t, 67, 26) : 0;
-  m = { ...m, t, look: m.look + flick * 270, talk: Math.round(m.talk * 4) / 4 };
+  m = { ...m, look: m.look + flick * 270 };
 
   const cy = -98;
   // coat
   const coat = 'M-72 5L-65 -25L-66 -30Q-55 -54 -13 -66L23 -65L57 -45L67 -16L72 5Z';
   pa(coat, s.coat ?? K);
   x.save();
-  x.clip(new Path2D(coat));
+  x.clip(shape(coat));
   pa('M-70 4C-70 -46 -46 -66 -10 -66C-36 -40 -40 -18 -38 4z', hB);
   x.restore();
   li('M-69 2C-69 -46 -46 -65 -10 -66', B2, 2.4);
@@ -539,7 +578,7 @@ export function drawFace(who: string, m: Mood): void {
       block(f, s.skin ?? FACE);
 
       x.save();
-      x.clip(new Path2D(f));
+      x.clip(shape(f));
       pa(
         `M${w * 0.4} ${cy - h * 1.2}C${w * 0.7} ${cy - 10} ${w * 0.6} ${cy + 20} ${w * 0.1} ${cy + h}H${w + 4}V${cy - h * 1.2}z`,
         hK,

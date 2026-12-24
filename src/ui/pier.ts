@@ -1,7 +1,7 @@
 /** The side of the last ship, close up, with three portholes to fill. Reads `view.pier` and knows no rules. Same scale as the office. */
 import { calm, clamp } from './dom';
 import { drawFace } from './faces';
-import { B2, B3, BO, K, K2, K3, R, SOON, bx, chip, cut, el, hB, hK, hS, hW, li, pa, write, x } from './ink';
+import { B2, B3, BO, K, K2, K3, R, SOON, bx, chip, cut, el, hB, hK, hS, hW, li, seg, pa, write, x } from './ink';
 import type { Pier } from './view';
 
 /** Seconds each. */
@@ -34,11 +34,7 @@ function porthole(X: number, y: number, r: number, t: number, who: string | unde
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6,
       b = r + 16 + lit * 30;
-    li(
-      `M${X + Math.cos(a) * b} ${y + Math.sin(a) * b}L${X + Math.cos(a) * (b + 14)} ${y + Math.sin(a) * (b + 14)}`,
-      SOON,
-      4,
-    );
+    seg(X + Math.cos(a) * b, y + Math.sin(a) * b, X + Math.cos(a) * (b + 14), y + Math.sin(a) * (b + 14), SOON, 4);
   }
 }
 
@@ -148,7 +144,7 @@ export function drawPier(t: number, vw: number, p: Pier): void {
   bx(-h, 346, h * 2, 200, B3);
   bx(-h, 346, h * 2, 200, hK);
   li(`M${-h} 346H${h}`, K, 6);
-  for (let X = -Math.ceil(h / 74) * 74; X < h; X += 74) li(`M${X} 349L${X * 1.4} 500`, K, 3);
+  for (let X = -Math.ceil(h / 74) * 74; X < h; X += 74) seg(X, 349, X * 1.4, 500, K, 3);
   if (p.boarding) return gangplank(t, vw, p, gap);
   // The purser's crate, and your money on it.
   pa(`M-62 500V${CRATE}H62V500Z`, B2);

@@ -28,6 +28,7 @@ This file is for every coding agent. `CLAUDE.md` only points here, so change thi
 | `npm run story`    | After changing the story or any screen. Run `npm run build` first. It clicks through all seven days.        |
 | `npm run shots`    | After changing anything visible. Then open the pictures. First time: `npx playwright install chromium`.     |
 | `npm run reel`     | To watch every scene without playing it. Films them, then open `reel/index.html`. `-- night` films one set. |
+| `npm run perf`     | After changing what's drawn every frame. Run `npm run build` first. `-- pit --why` says where the time goes. |
 | `npm run content`  | After changing any words. It rewrites `docs/CONTENT.md`.                                                    |
 | `npm run format`   | Before committing.                                                                                          |
 

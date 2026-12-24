@@ -94,6 +94,8 @@ export function startAudio(): void {
     const room = ac.createConvolver();
     const wet = ac.createGain();
     room.buffer = walls(ac);
+    // Made now, while nothing's moving, and not in the middle of the first thing that needs it.
+    hiss(ac);
     wet.gain.value = 0.16;
     out.connect(room).connect(wet).connect(squash);
     fetchClips();

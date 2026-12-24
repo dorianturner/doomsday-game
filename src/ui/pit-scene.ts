@@ -14,14 +14,24 @@ import { emblem } from './drawings';
 import { clock } from './clock';
 import { drawFace, type Mood } from './faces';
 import { B2, B3, BO, GAIN, K, K2, K3, LOSS, OWN, R, SEA, SOON } from './ink';
-import { block, bx, chip, cut, el, flame, hB, hB2, hK, li, pa, token, write, x } from './ink';
+import { block, bx, chip, cut, el, flame, hB, hB2, hK, li, seg, pa, stamp, token, write, x } from './ink';
 import { view, type Box, type PitStand } from './view';
 
 const TAU = 6.2832;
 const wave = (X: number, Y: number, w: number, t: number, c: string, thick: number): void => {
-  let d = `M${X} ${Y}`;
-  for (let i = 0; i < w; i += 22) d += `q5.5 ${-7 - Math.sin(t * 2 + i) * 2} 11 0t11 0`;
-  li(d, c, thick);
+  x.beginPath();
+  x.moveTo(X, Y);
+  // Each crest and then the dip after it.
+  for (let i = 0, at = X; i < w; i += 22, at += 22) {
+    const high = 7 + Math.sin(t * 2 + i) * 2;
+    x.quadraticCurveTo(at + 5.5, Y - high, at + 11, Y);
+    x.quadraticCurveTo(at + 16.5, Y + high, at + 22, Y);
+  }
+  x.strokeStyle = c;
+  x.lineWidth = thick;
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+  x.stroke();
 };
 
 /* ---------- one drawing per stall, standing on the counter at 0,0 ---------- */
@@ -43,6 +53,18 @@ export function illustrate(p: Illustration, t: number) {
     x.restore();
   });
   x.restore();
+}
+/** The lemonade, stacked by somebody who's proud of it. */
+function cups(): void {
+  for (let r = 0; r < 4; r++)
+    for (let c = 0; c < 7 - r; c++) {
+      const X = (c - (6 - r) / 2) * 22 + Math.sin(11 * c + 7 * r) * 1.45;
+      const Y = -(r + 1) * 17;
+      pa(`M${X - 10} ${Y}h20l-4 17h-12z`, BO);
+      li(`M${X - 10} ${Y}h20l-4 17h-12z`, K, 2);
+      pa(`M${X + 3} ${Y}l6 2-4 14-3 -2Z`, B2);
+      li(`M${X - 9} ${Y + 4}l17 1`, K, 1.5);
+    }
 }
 type Draw = (
   p: Illustration,
@@ -191,8 +213,11 @@ const PROPS: Record<StandId, Draw> = {
           const a = (i / (4 + p.mobs * 2)) * TAU + t * 0.4;
           const r = 34 + p.mobs * 9;
           const Y = -24 - hgt;
-          li(
-            `M${54 + Math.cos(a) * r} ${Y + Math.sin(a) * r}L${54 + Math.cos(a) * (r + 12)} ${Y + Math.sin(a) * (r + 12)}`,
+          seg(
+            54 + Math.cos(a) * r,
+            Y + Math.sin(a) * r,
+            54 + Math.cos(a) * (r + 12),
+            Y + Math.sin(a) * (r + 12),
             BO,
             3,
           );
@@ -201,15 +226,7 @@ const PROPS: Record<StandId, Draw> = {
   },
 
   lemon(p, t, face) {
-    for (let r = 0; r < 4; r++)
-      for (let c = 0; c < 7 - r; c++) {
-        const X = (c - (6 - r) / 2) * 22 + Math.sin(11 * c + 7 * r) * 1.45;
-        const Y = -(r + 1) * 17;
-        pa(`M${X - 10} ${Y}h20l-4 17h-12z`, BO);
-        li(`M${X - 10} ${Y}h20l-4 17h-12z`, K, 2);
-        pa(`M${X + 3} ${Y}l6 2-4 14-3 -2Z`, B2);
-        li(`M${X - 9} ${Y + 4}l17 1`, K, 1.5);
-      }
+    stamp('cups', [-90, -78, 90, 6], cups);
     const on = p.phase === 'gather' || p.phase === 'live';
     x.save();
     x.translate(0, -66);
@@ -686,7 +703,7 @@ function crowd(p: PitStand, t: number, dt: number, half: number): void {
     li('M-20 60C-20 23 -13 15 -2 14', B3, 1.6);
     if (here && !c.run && c.seed > 0.4) {
       const a = Math.sin(t * 10 + c.seed * 20) * 6;
-      li(`M14 24L${21 + a * 0.5} -10`, K, 8);
+      seg(14, 24, 21 + a * 0.5, -10, K, 8);
       el(21 + a * 0.5, -16, 5, 7, BO);
     }
     el(0, 0, 13, 15, K);
@@ -838,7 +855,7 @@ function race(t: number): void {
   if (h.how === 'racing') {
     // Where it's going, and how much of the way is left.
     x.setLineDash([4, 12]);
-    li(`M${X} ${Y}L${to[0]} ${to[1]}`, SOON, 2);
+    seg(X, Y, to[0], to[1], SOON, 2);
     x.setLineDash([]);
   }
   x.globalAlpha = h.how === 'home' ? clamp(u * 2) : 1;
@@ -1125,7 +1142,7 @@ function self(t: number, look: number): void {
     for (const p of view.pit)
       if (p.exposed) {
         const b = p.box;
-        li(`M${b.x + b.w / 2} ${b.y + b.h}L${dial} ${y}`, SOON, 2);
+        seg(b.x + b.w / 2, b.y + b.h, dial, y, SOON, 2);
       }
     x.restore();
   }
@@ -1156,8 +1173,11 @@ function self(t: number, look: number): void {
       for (let i = 0; i < 12; i++) {
         const angle = (i * TAU) / 12 + (calm ? 0 : t * mult * 0.27);
         const len = radius * (mult >= 6 ? 1.19 : 1.07);
-        li(
-          `M${Math.cos(angle) * radius * 0.92} ${Math.sin(angle) * radius * 0.92}L${Math.cos(angle) * len} ${Math.sin(angle) * len}`,
+        seg(
+          Math.cos(angle) * radius * 0.92,
+          Math.sin(angle) * radius * 0.92,
+          Math.cos(angle) * len,
+          Math.sin(angle) * len,
           mult === 8 ? BO : SOON,
           2,
         );

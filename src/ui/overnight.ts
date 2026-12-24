@@ -2,7 +2,7 @@
 import { beast, gull } from './bay';
 import { calm, clamp } from './dom';
 import { drawFace } from './faces';
-import { B2, B3, BO, K, K2, K3, R, SOON, block, bx, cut, el, flame, hB, hK, hS, li, pa, x } from './ink';
+import { B2, B3, BO, K, K2, K3, R, SOON, block, bx, cut, el, flame, hB, hK, hS, li, seg, pa, shape, x } from './ink';
 import { ship, sign } from './sailing';
 import type { FilmView } from './view';
 
@@ -226,7 +226,7 @@ function bunting(t: number, w: number): void {
       const sag = (a: number) => -44 + row * 66 + Math.sin(((a + 1200) % 230) / 73) * 24;
       const X = (i - 7) * 62 + row * 20,
         wet = t > 3.9 ? Math.sin(t * 2 + i) * 6 : 0;
-      li(`M${X} ${sag(X)}L${X + 62} ${sag(X + 62)}`, K, 3);
+      seg(X, sag(X), X + 62, sag(X + 62), K, 3);
       pa(`M${X + 14} ${sag(X + 14)}h34l${-17 + wet} ${34 * pop}z`, (i + row) % 2 ? R : BO);
     }
   const y = 300 - ease((t - 3) / 3.2) * 330;
@@ -262,8 +262,11 @@ function roof(t: number, w: number): void {
   for (let i = 0; i < 26; i++) {
     const a = -Math.PI * (i / 25),
       b = 108 + ((i * 53) % 26);
-    li(
-      `M${150 + Math.cos(a) * b} ${40 - dawn * 96 + Math.sin(a) * b}L${150 + Math.cos(a) * (b + 26 * dawn)} ${40 - dawn * 96 + Math.sin(a) * (b + 26 * dawn)}`,
+    seg(
+      150 + Math.cos(a) * b,
+      40 - dawn * 96 + Math.sin(a) * b,
+      150 + Math.cos(a) * (b + 26 * dawn),
+      40 - dawn * 96 + Math.sin(a) * (b + 26 * dawn),
       R,
       3,
     );
@@ -306,7 +309,7 @@ function glimpse(t: number, w: number, g: NonNullable<FilmView['glimpse']>): voi
   const glass = 'M-120 122V-116Q0 -212 120 -116V122Z';
   pa(glass, good ? SOON : K2);
   x.save();
-  x.clip(new Path2D(glass));
+  x.clip(shape(glass));
   if (!good) bx(-140, -240, 280, 400, hB);
   face(g.who, t, 0, 128, 1.62, good ? 0.9 : -0.9, good ? 0 : -30);
   x.restore();

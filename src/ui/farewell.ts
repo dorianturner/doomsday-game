@@ -3,7 +3,7 @@ import { beast } from './bay';
 import { calm, clamp } from './dom';
 import { clock } from './clock';
 import { drawFace } from './faces';
-import { B2, B3, BO, K, K2, R, SOON, bx, cut, drawOn, el, hB, hK, hW, li, x } from './ink';
+import { B2, B3, BO, K, K2, R, SOON, bx, cut, drawOn, el, hB, hK, hW, li, seg, x } from './ink';
 import { ship } from './sailing';
 import { mouth } from './talk';
 import { view, type Farewell } from './view';
@@ -60,11 +60,7 @@ const dawn = (X: number, y: number, r: number): void => {
   for (let i = 0; i < 44; i++) {
     const a = (i / 44) * Math.PI * 2,
       b = r + 10 + ((i * 53) % 34);
-    li(
-      `M${X + Math.cos(a) * (r + 6)} ${y + Math.sin(a) * (r + 6)}L${X + Math.cos(a) * b} ${y + Math.sin(a) * b}`,
-      R,
-      2.4,
-    );
+    seg(X + Math.cos(a) * (r + 6), y + Math.sin(a) * (r + 6), X + Math.cos(a) * b, y + Math.sin(a) * b, R, 2.4);
   }
 };
 /** Where the bubble comes out, in pixels. */
