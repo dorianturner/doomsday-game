@@ -3,7 +3,7 @@
  * you'll need in the pit, at the same speed, so it explains itself. You can't fail: they only ask you to go again.
  */
 import { MISSIONS, plateValue, TUNING } from './content';
-import type { ClientId } from './types';
+import type { ClientId, Power, StandId } from './types';
 
 export interface Toy {
   who: ClientId;
@@ -127,4 +127,48 @@ export function pressToy(g: Toy, n: number): Told {
 export function releaseToy(g: Toy): Told {
   if (g.who !== 'pellow' || !g.held || g.done) return null;
   return again(g);
+}
+
+/** How long you get when one of the four asks in the pit, and here too. */
+export const OFFER_SECS = 7;
+/**
+ * The four who ring up ask for something in the pit as well, so you do that once first too. It's the same window, the same presses
+ * and the same time to do it in.
+ */
+export interface Favour {
+  who: Power;
+  /** Seconds into this go. Below nought is the breath before they start again. */
+  t: number;
+  done: number;
+  need: number;
+  pictures: StandId[];
+  /** Which picture is right. Only the Machine minds. */
+  answer: number;
+  agreed: boolean;
+}
+export const favour = (who: Power, board: readonly StandId[]): Favour => ({
+  who,
+  t: 0,
+  done: 0,
+  need: who === 'council' ? 3 : 1,
+  pictures: board.slice(0, 4),
+  answer: who === 'machine' ? 2 : 0,
+  agreed: false,
+});
+/** A different question each time, so you can't just press the same place. */
+function askAgain(f: Favour): Told {
+  Object.assign(f, { t: -0.7, done: 0, answer: f.who === 'machine' ? (f.answer + 3) % f.pictures.length : 0 });
+  return 'again';
+}
+export function stepFavour(f: Favour, dt: number): Told {
+  if (f.agreed) return null;
+  f.t += dt;
+  return f.t >= OFFER_SECS ? askAgain(f) : null;
+}
+export function pressFavour(f: Favour, n: number): Told {
+  if (f.agreed || f.t < 0) return null;
+  if (n !== f.answer) return askAgain(f);
+  if (++f.done < f.need) return 'good';
+  f.agreed = true;
+  return 'done';
 }

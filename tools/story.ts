@@ -99,6 +99,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '[id^=see-]:not(:disabled)',
       '[id^=pickup-]',
       '#fine',
+      `.training:has(.window:not([inert])) [data-n="${await p.evaluate("document.querySelector('.training .window')?.dataset.want")}"]`,
       '#bell',
       '#pour',
       // Nothing lets go of it, so one press pays the lot.

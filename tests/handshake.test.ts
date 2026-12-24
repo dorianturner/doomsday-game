@@ -9,6 +9,10 @@ import {
   stepToy,
   toy,
   wanted,
+  favour,
+  pressFavour,
+  stepFavour,
+  OFFER_SECS,
   type Told,
   type Toy,
 } from '../src/sim/handshake';
@@ -102,5 +106,33 @@ describe('shaking on it', () => {
     const day = (d: number) => upgrade({ ...newCampaign(1), version: 11, day: d, bank: 7e6, tickets: ['You'] })!;
     expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((d) => day(d).day)).toEqual([1, 2, 3, 3, 4, 5, 5, 6, 6, 7]);
     expect(day(9)).toMatchObject({ bank: 7e6, tickets: ['You'] });
+  });
+});
+
+describe('doing one for whoever rang', () => {
+  const board = ['harbour', 'candle', 'land', 'lemon', 'auction'] as const;
+  it('takes exactly the presses it takes in the pit', () => {
+    for (const [who, presses] of [
+      ['council', 3],
+      ['church', 1],
+      ['machine', 1],
+      ['bay', 1],
+    ] as const) {
+      const f = favour(who, board);
+      for (let i = 1; i < presses; i++) expect(pressFavour(f, f.answer)).toBe('good');
+      expect(pressFavour(f, f.answer), who).toBe('done');
+      expect(pressFavour(f, f.answer)).toBeNull();
+    }
+  });
+  it('can’t be lost, only asked again, with a different picture', () => {
+    const f = favour('machine', board);
+    const was = f.answer;
+    expect(pressFavour(f, (was + 1) % 4)).toBe('again');
+    expect(f.answer).not.toBe(was);
+    expect(pressFavour(f, f.answer)).toBeNull();
+    stepFavour(f, 0.8);
+    expect(stepFavour(f, OFFER_SECS)).toBe('again');
+    stepFavour(f, 0.8);
+    expect(pressFavour(f, f.answer)).toBe('done');
   });
 });

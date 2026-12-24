@@ -64,6 +64,7 @@ const WORK = [
   '#begin',
   '[id^=pickup-]:enabled',
   '#fine',
+  'favour',
   '[id^=see-]:enabled',
   '#bell',
 ];
@@ -290,6 +291,11 @@ async function film(clip: Clip): Promise<Filmed> {
             const want = document.querySelector<HTMLElement>('canvas[data-toy]')?.dataset.want;
             if (!want) continue;
             s = '#toy-' + want;
+          }
+          if (s === 'favour') {
+            const want = document.querySelector<HTMLElement>('.training .window:not([inert])')?.dataset.want;
+            if (!want) continue;
+            s = `.training [data-n="${want}"]`;
           }
           const e = document.querySelector<HTMLButtonElement>(s);
           if (!e || e.disabled || !e.getClientRects().length) continue;

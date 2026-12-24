@@ -24,6 +24,9 @@ export interface PowerDef {
   /** What they want done in the pit, and how. It's the same every time. */
   task: string;
   how: string;
+  /** How you say yes to it: do it once, there and then. And what they say if you get it wrong. */
+  agree: string;
+  again: string;
   /** What it says on the front page, before you sign, about tomorrow. */
   tomorrow: string;
   /** The overnight news, if you did it. */
@@ -68,6 +71,8 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     task: 'Stamp the form',
     how: 'Tap three times',
+    agree: 'Stamp it three times',
+    again: 'It’s come out blank. From the top, please.',
     tomorrow: 'Stamp 3 times',
     done: 'Form stamped. Council ‘moved’',
   },
@@ -108,6 +113,8 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     task: 'Tap the plate',
     how: 'Give 1 → Get 3',
+    agree: 'Put one chip in the plate',
+    again: 'The plate’s still out. So is my arm.',
     tomorrow: 'Give 1 to the plate',
     done: 'Plate passed. Contains chip',
   },
@@ -148,6 +155,8 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     task: 'Match the picture',
     how: 'Tap the matching stall',
+    agree: 'Tap the one that matches',
+    again: 'That was a different picture. Here is another.',
     tomorrow: 'Match the picture',
     done: 'Trader ‘probably human’',
   },
@@ -188,6 +197,8 @@ export const POWERS: Record<Power, PowerDef> = {
     ],
     task: 'Tap the eye',
     how: 'Give 1 → Get 3',
+    agree: 'Feed the eye one chip',
+    again: 'He blinked first. He’d like to go again.',
     tomorrow: 'Feed the eye 1',
     done: 'Thing in bay ‘fed’',
   },
