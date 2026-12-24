@@ -20,7 +20,7 @@ export const SONGS = {
  */
 export const RECORDINGS: Record<string, Recording> = {
   [SONGS.title]: { trim: -2, from: 20, to: 266 },
-  [SONGS.pit]: { trim: -6, from: 33.4, to: 228, behind: 92, peak: 181.6 },
+  [SONGS.pit]: { trim: -6, from: 7, to: 228, behind: 92, peak: 79.6 },
   // It never lets up after the start, so it has no late moment to land. The drums come in on the bell instead.
   [SONGS.pitToo]: { trim: 7, from: 31.4, to: 184, peak: 31.4 },
   [SONGS.evening]: { trim: 0, from: 2, to: 256 },

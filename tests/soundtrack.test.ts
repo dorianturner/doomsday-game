@@ -52,3 +52,11 @@ it('has a big moment for the last rush, with room for the whole rush after it', 
     expect(peak! + HIGH_TIDE).toBeLessThanOrEqual(to);
   }
 });
+it('can start each song early enough for its moment to land on the last rush of a full day', () => {
+  const before = 110 - HIGH_TIDE;
+  // The other one never lets up, so its drums come in on the bell instead.
+  for (const song of [SONGS.pit, SONGS.lastDay]) {
+    const { from, peak } = RECORDINGS[song];
+    expect(peak! - before).toBeGreaterThanOrEqual(from);
+  }
+});
