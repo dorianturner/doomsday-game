@@ -21,6 +21,7 @@ import {
   open,
   openStalls,
   step,
+  doubled,
   tell,
   type ClientId,
   type Command,
@@ -42,6 +43,7 @@ import { firstTime } from './rules';
 
 let unspent = 0;
 let lastBeat = 0;
+/** Until when the ticking and the small clicks keep quiet. Never anything you've won: that always makes its noise. */
 let hushed = 0;
 /** You're reading your contracts, so nothing moves. */
 let reading = false;
@@ -53,6 +55,8 @@ export const pit: Scene = {
   enter() {
     const d = session.day;
     view.stage = 'market';
+    // Harbour does its own rising and falling, so the pit starts from the same place every day.
+    view.god = view.godT = 0.3;
     view.self.mult = 1;
     view.self.changed = -10;
     view.winBurst = view.self.split = view.self.danger = -10;
@@ -287,15 +291,18 @@ function refresh(): void {
     );
   const armed = $('#armed');
   const waking = hasPress(cards) && !lit(d);
-  const message = owed
-    ? 'Owe ' + owed
-    : waking
-      ? 'Win ' + (!p.buy ? '▲ Buy' : '') + (!p.buy && !p.short ? ' + ' : '') + (!p.short ? '▼ Short' : '')
-      : focus
-        ? current(focus, d)
-        : hasPress(cards)
-          ? 'Desk lit'
-          : '';
+  const message =
+    doubled(d) && !owed
+      ? 'Wins pay double'
+      : owed
+        ? 'Owe ' + owed
+        : waking
+          ? 'Win ' + (!p.buy ? '▲ Buy' : '') + (!p.buy && !p.short ? ' + ' : '') + (!p.short ? '▼ Short' : '')
+          : focus
+            ? current(focus, d)
+            : hasPress(cards)
+              ? 'Desk lit'
+              : '';
   armed.classList.toggle('waking', waking);
   if (armed.textContent !== message) {
     armed.textContent = message;
@@ -385,8 +392,7 @@ function refresh(): void {
     $<HTMLButtonElement>('#doubleBay').disabled = !!stake || !bonus || bonus > 128;
   }
   eye(m, d.t);
-  if (m?.kind === 'race')
-    view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / (m.at - m.from)), since: 0 };
+  if (m?.kind === 'dare') view.hat = { to: m.targets[0], how: 'racing', u: clamp((d.t - m.from) / 0.8), since: 0 };
   else if (view.hat && clock.now - view.hat.since > (view.hat.how === 'sat' ? 3 : 0.7)) view.hat = null;
   guests();
   pills();
@@ -436,7 +442,7 @@ function eye(m: Moment | null, t: number): void {
   const d = session.day;
   const on = m && (m.kind === 'still' || (m.kind === 'foe' && m.who === 'hoshino'));
   view.cross = Boolean(on && m.kind === 'foe');
-  view.eyeT = on ? 0.45 + 0.55 * clamp((t - m.from) / Math.max(0.1, m.at - m.from)) : 0.45;
+  view.eyeT = on ? 0.45 + 0.55 * clamp((t - m.from) / Math.max(0.1, m.at - m.from)) : doubled(d) ? 1 : 0.45;
   if (on) view.eye = Math.max(view.eye, view.eyeT);
   $('#cells').classList.toggle('still', Boolean(on && !view.cross && t >= m.at));
   $('#cells').classList.toggle('toll', Boolean(on && view.cross && t >= m.at));
@@ -465,7 +471,6 @@ function buttons(p: PitStand): void {
     if (b.disabled !== shut) b.disabled = shut;
     if (b.ariaPressed !== String(active)) b.ariaPressed = String(active);
     b.classList.toggle('exposed', active && p.exposed);
-    b.classList.toggle('wanted', p.mark?.kind === 'says' && p.mark.dir === dir);
     b.classList.toggle('settled', !dir && !p.dir && clock.now - (p.closed ?? -2) < 0.6);
     b.classList.toggle('evacuate', d.moment?.kind === 'drill' && !!p.dir && !dir);
 
@@ -668,10 +673,10 @@ function show(e: DayEvent): void {
       break;
     case 'lit':
       stamp('cascade', '▲ Desk lit ▼');
-      if (clock.now > hushed) play('punch');
+      play('punch');
       break;
     case 'score':
-      payout($('#receipt'), e.receipt, false, () => clock.now > hushed);
+      payout($('#receipt'), e.receipt, false);
       break;
 
     case 'combo': {
@@ -682,7 +687,7 @@ function show(e: DayEvent): void {
       }
       stamp(by, ownerMark(by) + esc(name) + ' +' + e.gain + (e.held ? ' ↗' : ''), by);
       after((e.chain - 1) * 0.08, () => {
-        if (clock.now > hushed) play('award-' + by, e.chain);
+        play('award-' + by, e.chain);
         if (!e.held) send(at(e.id).box, view.self.box, e.gain, false);
       });
       break;
@@ -695,9 +700,6 @@ function show(e: DayEvent): void {
       flash(0.3);
       send({ x: innerWidth / 2, y: -80, w: 0, h: 0 }, view.self.box, d.setup.chips, false);
       say('mags', 'Five more. Don’t ask where from.', 3.4);
-      break;
-    case 'copied':
-      play('stamp');
       break;
     case 'moment':
       moment(e.m);
@@ -721,6 +723,23 @@ function show(e: DayEvent): void {
     }
     case 'keith':
       play('knock');
+      break;
+    case 'act':
+      if (e.what === 'sea') {
+        view.seaAt = clock.now;
+        play('tide');
+        play('unwind');
+      }
+      if (e.what === 'horn') {
+        play('horn');
+        kick(16);
+        flash(0.5);
+        view.eyeT = 1;
+      }
+      break;
+    case 'leaver':
+      view.leaver = { who: e.who, at: clock.now, paid: e.n > 0 };
+      play('run');
       break;
     case 'lull':
       play('hold');
@@ -775,7 +794,8 @@ function trade(id: StandId, gain: number) {
     kick(Math.min(6, gain / 3));
   }
   if (gain < 0) hushed = now + 0.55;
-  else if (now - lastNote > 0.18 && now > hushed) {
+  // Two stalls paying on the same tick are one sound. Anything later gets its own.
+  else if (now - lastNote > 0.07) {
     play('whole', Math.min(10, p.gain), side(p));
     lastNote = now;
   }
@@ -797,19 +817,20 @@ function moment(m: Moment): void {
   else if (m.kind === 'still') play('lid');
   else if (m.kind === 'drill') play('whistle');
   else if (m.kind === 'grace') play('service');
-  else if (m.kind === 'race') play('hooves');
-  else if (m.kind === 'says') play('pipHorn');
+  else if (m.kind === 'dare') play('hooves');
+  else if (m.kind === 'slide') play('pipHorn');
   else if (m.kind === 'offer')
     play({ church: 'service', machine: 'printer', bay: 'splash', council: 'stamp' }[m.who as Power]);
   if (m.kind === 'offer') mumble(POWERS[m.who as Power].face, 'If you would, please.');
   else if (m.kind !== 'still' && m.kind !== 'drill')
-    mumble(m.who, m.kind === 'says' ? 'Do it now!' : 'Now then, listen here.');
+    mumble(m.who, m.kind === 'slide' ? 'Lemonade!' : 'Now then, listen here.');
 }
 function over(m: Moment, good: boolean): void {
   view.reaction = { m, good, at: clock.now };
   if (m.kind === 'drill' && good) play('whole', 10);
   if (m.kind === 'grace' && good) play('amen');
-  if (m.kind === 'race' && view.hat) {
+  if (m.kind === 'slide') play(good ? 'whole' : 'clunk', 4);
+  if (m.kind === 'dare' && view.hat) {
     Object.assign(view.hat, { how: good ? 'home' : 'sat', since: clock.now });
     play(good ? 'whole' : 'clunk', 4);
   }

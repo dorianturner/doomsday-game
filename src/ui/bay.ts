@@ -1,5 +1,6 @@
 /** The cover and the Argus use the same engraved plate. The type stays in HTML. */
 import { x, bx, el, pa, li, cut, block, BO, B2, B3, K, R, hK } from './ink';
+import { fromBehind } from './farewell';
 import { calm } from './dom';
 
 export function gull(a: number, b: number, size: number, tilt: number) {
@@ -66,7 +67,7 @@ function eye(a: number, b: number, r: number, t: number, angle: number) {
   x.restore();
 }
 
-function beast(t: number) {
+export function beast(t: number) {
   curl(t, -1);
   curl(t, 1);
   x.save();
@@ -170,7 +171,8 @@ export function broadside(t: number, paper = false) {
   gull(113, 19, 0.8, -0.11);
 }
 
-export function cover(t: number) {
+/** The title. Once a story's finished the ship has gone, and whoever stayed is still stood there looking. */
+export function cover(t: number, stayed: string[] | null = null) {
   if (calm) t = 0;
   t = Math.floor(t * 12) / 12;
   const rise = Math.max(0, Math.sin(t * 0.85));
@@ -185,12 +187,21 @@ export function cover(t: number) {
     x.restore();
   }
   pa('M-4000 0H-110L-32 -3L60 1L152 -4L241 0H4000V3000H-4000Z', K);
-  steamer(t);
+  if (stayed) jetty(stayed);
+  else steamer(t);
   for (let i = 0; i < 13; i++) {
     const a = -175 + ((i * 71) % 282) + Math.sin(t + i) * 3,
       b = 16 + i * 4;
     cut(a, b, a + 22, b - 3, a + 28 + ((i * 37) % 45), b - 1, i % 4 ? 1.3 : 3, BO);
   }
+}
+
+function jetty(stayed: string[]) {
+  const gap = Math.min(27, 190 / stayed.length);
+  const X = (i: number) => -44 + (i - (stayed.length - 1) / 2) * gap;
+  stayed.forEach((who, i) => fromBehind(who, X(i), 40, 0.27));
+  block(`M${X(0) - 26} 37H${X(stayed.length - 1) + 26}V46H${X(0) - 26}Z`, BO, K, 3);
+  for (let i = 0; i < stayed.length; i += 2) bx(X(i) - 3, 46, 6, 30, BO);
 }
 
 function steamer(t: number) {

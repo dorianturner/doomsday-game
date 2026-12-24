@@ -1,3 +1,4 @@
+import type { ClientId } from '../src/sim/types';
 import { describe, it, expect } from 'vitest';
 import { apply, createDay, step, asks, tell, openStalls, type Day, type StandId } from '../src/sim/day';
 import { newCampaign, setupFor, visitsToday } from '../src/story/campaign';
@@ -11,8 +12,8 @@ function oblige(d: Day) {
   if (!m) for (const id of d.board) apply(d, { id, type: 'buy' });
   if (!m || d.t < m.from + 1) return;
   const id = m.targets[0];
-  if (m.kind === 'race') apply(d, { id, type: tell(d, id).next === 1 ? 'short' : 'buy' });
-  if (m.kind === 'says') apply(d, { id, type: m.dir === 1 ? 'buy' : 'short' });
+  if (m.kind === 'dare' && tell(d, id).next) apply(d, { id, type: tell(d, id).next === 1 ? 'buy' : 'short' });
+  if (m.kind === 'slide' && d.t >= m.at) apply(d, { type: 'answer', n: 0 });
   if (m.kind === 'drill') for (const id of d.board) apply(d, { id, type: 'cash' });
   if (m.kind === 'offer') apply(d, { type: 'answer', n: m.answer });
 }
@@ -154,5 +155,54 @@ describe('the score as played', () => {
     expect(d.events.filter((e) => e.type === 'start')).toHaveLength(1);
     expect(d.events.filter((e) => e.type === 'beat').map((e) => e.what)).toEqual(['stops', 'tide', 'print']);
     expect(d.board.every((id) => !tell(d, id).next)).toBe(true);
+  });
+});
+
+describe('the last day', () => {
+  const last = (friends: ClientId[] = []) => {
+    const setup = { ...setupFor({ ...newCampaign(1), day: 7 }), friends };
+    const d = createDay(1, setup);
+    apply(d, { type: 'ring' });
+    return d;
+  };
+  it('has everybody run past in the first third, and friends throw you chips', () => {
+    const d = last(['thrupp', 'crumb']);
+    const ran: [string, number][] = [];
+    while (d.t < d.setup.lulls[0][0])
+      (step(d), d.events.splice(0).forEach((e) => e.type === 'leaver' && ran.push([e.who, e.n])));
+    expect(ran.map(([who]) => who)).toEqual(['pellow', 'hoshino', 'pip', 'thrupp', 'crumb', 'vane']);
+    expect(ran.filter(([, n]) => n).map(([who]) => who)).toEqual(['thrupp', 'crumb']);
+    expect(d.gifts).toMatchObject({ thrupp: 2, crumb: 2 });
+  });
+  it('sends all eight at once when the horn goes, having said so', () => {
+    const horn = DAYS[6].setup.acts!.find((a) => a.what === 'horn')!.at;
+    const warned = DAYS[6].beats.find((b) => b.lines.some((l) => /double/.test(l.text)))!;
+    expect('time' in warned.when && warned.when.time).toBeLessThanOrEqual(horn - 2.6);
+    const d = last();
+    let most = 0;
+    while (d.phase === 'market') {
+      step(d);
+      if (d.t >= horn) most = Math.max(most, d.board.filter((id) => tell(d, id).next).length);
+    }
+    expect(most).toBe(8);
+  });
+  it('pays double for wins after the horn, and never for losses', () => {
+    const plain = DAYS[6].setup.acts!.filter((a) => a.what !== 'horn');
+    for (const type of ['buy', 'short'] as const) {
+      const gains = [DAYS[6].setup.acts!, plain].map((acts) => {
+        const d = createDay(1, { ...setupFor({ ...newCampaign(1), day: 7 }), acts, chips: 500 });
+        apply(d, { type: 'ring' });
+        const got: { t: number; id: string; gain: number }[] = [];
+        while (d.phase === 'market') {
+          for (const id of d.board) if (!d.pos[id]) apply(d, { type, id });
+          step(d);
+          for (const e of d.events.splice(0)) if (e.type === 'trade') got.push({ t: d.t, id: e.id, gain: e.gain });
+        }
+        return got;
+      });
+      expect(gains[0].map(({ t, id }) => [t, id])).toEqual(gains[1].map(({ t, id }) => [t, id]));
+      gains[1].forEach((g, i) => expect(gains[0][i].gain).toBe(g.t >= 90 && g.gain > 0 ? g.gain * 2 : g.gain));
+      expect(gains[1].some((g) => g.t >= 90 && g.gain > 0)).toBe(true);
+    }
   });
 });

@@ -4,7 +4,7 @@
  *
  * Moments come one at a time, so nobody's can get in the way of anybody else's. And nothing here ever stops you cashing out.
  */
-import { plateValue, instalment, MISSIONS, TUNING, type StandId } from './content';
+import { BET, STILL, plateValue, instalment, MISSIONS, TUNING, type StandId } from './content';
 import { demand } from './press';
 import { pick, rnd, shuffle } from './rng';
 import { TICK, intervene, tell, afterTicks } from './stalls';
@@ -75,17 +75,20 @@ function pay(d: Day, j: Job, n: number) {
 }
 
 /** The press that breaks a hold forfeits only this window's match. */
-export function matchWin(d: Day, n: number) {
+export function matchWin(d: Day, id: StandId, n: number) {
   const m = d.moment;
-  if (!m || n <= 0 || d.t <= m.at) return;
-  if (m.kind === 'still') m.pending = (m.pending ?? 0) + n;
+  if (!m || n <= 0) return;
+  // Vane sees it, and pays up when this tick's trading is done.
+  if (m.kind === 'dare' && m.targets.includes(id)) m.done = 1;
+  if (d.t <= m.at) return;
+  if (m.kind === 'still') m.pending = (m.pending ?? 0) + STILL * n;
 }
 
 /** Once more done. */
 function tick(d: Day, who: Moment['who']): void {
   const j = jobOf(d, who);
   if (!j) return;
-  pay(d, j, j.kind === 'says' ? instalment(d.board.length) : (d.moment?.pending ?? 0));
+  pay(d, j, j.kind === 'slide' ? instalment(d.board.length) : (d.moment?.pending ?? 0));
   if (++j.have < j.need) return;
   keep(d, j);
   // He's happy. He won't ask again.
@@ -109,22 +112,6 @@ export { gift };
 
 /* ---------- moments ---------- */
 
-function copyWindow(d: Day, id: StandId) {
-  const s = d.stands[id];
-  if (!tell(d, id).next) return 0;
-  switch (id) {
-    case 'land':
-    case 'lifeboat':
-      return s.n.next - d.t;
-    case 'lemon':
-      return s.phase === 'gather' ? s.since + TUNING.gather + s.n.wait - d.t : 0;
-    case 'harbour':
-      return s.n.still ? s.n.still + 3.6 - d.t : 0;
-    default:
-      return 0;
-  }
-}
-
 /** Opens the next moment, if there's somewhere for it to happen. Returns null to wait a little. */
 function open(d: Day, q: Day['queue'][number]): Moment | null {
   const m: Moment = {
@@ -144,39 +131,29 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
       m.at = d.t + WARN;
       m.until = m.at + secs('hoshino');
       return m;
-    case 'says': {
-      // Tip only at the very start of a warning. Never point into a lawsuit.
+    case 'slide':
+      // It slides for as long as any warning lasts, and then it's at the end of the counter.
+      m.at = d.t + WARN;
+      m.until = m.at + secs('pip');
+      return m;
+    case 'dare': {
+      // Only where something's just starting, so there's always a win there to be had. Never into a lawsuit.
       const choices = d.board.filter(
         (id) =>
           d.lit[id] === d.t &&
           tell(d, id).next &&
           !(d.stands.lemon?.phase === 'gather' && d.stands.lemon.s.target === id),
       );
-      if (!choices.length) return null;
-      const fresh = choices.filter((id) => d.pos[id]?.dir !== tell(d, id).next);
-      const id = pick(d.side, fresh.length ? fresh : choices)!;
-      const dir = tell(d, id).next;
-      m.targets = [id];
-      m.dir = dir;
-      m.until = d.t + secs('pip');
-      return m;
-    }
-    case 'race': {
-      // Copy one posted order. The copied bet resolves independently of a
-      // subsequent switch, cash-out, lawyer or last-gasp Harbour reversal.
-      const choices = up(d).filter((id) => copyWindow(d, id) >= secs('vane') + WARN - 1e-8);
       const id = pick(d.side, choices);
       if (!id) return null;
       m.targets = [id];
-      m.at = afterTicks(d, secs('vane'));
-      m.until = afterTicks(d, copyWindow(d, id));
-      m.answer = tell(d, id).next;
+      m.until = d.t + secs('vane');
       return m;
     }
     case 'grace': {
       m.until = afterTicks(d, secs('crumb'));
       m.at = afterTicks(d, secs('crumb') - WARN);
-      m.done = 1;
+      m.done = plateValue(0);
       return m;
     }
     case 'drill':
@@ -262,11 +239,6 @@ export function noticed(d: Day, e: DayEvent) {
       tick(d, m.who);
       over(d, true);
     }
-  } else if (m.targets.includes(e.id)) {
-    if (e.type === 'put' && m.kind === 'says' && e.dir === m.dir) {
-      tick(d, m.who);
-      over(d, true);
-    }
   }
 }
 
@@ -278,6 +250,14 @@ export function answer(d: Day, c: Extract<Command, { type: 'answer' }>): boolean
     m.pending = m.done;
     tick(d, m.who);
     over(d, true);
+    return true;
+  }
+  if (m?.kind === 'slide' && c.n === 0) {
+    // Grab before it's there and you've knocked it over.
+    const caught = d.t >= m.at - 1e-8;
+    if (caught) tick(d, m.who);
+    else miss(d, m.who);
+    over(d, caught);
     return true;
   }
   if (m?.kind !== 'offer') return false;
@@ -319,19 +299,11 @@ export function stepMissions(d: Day, active: (day: Day, id: StandId) => boolean)
   const m = d.moment;
   if (m) {
     if (m.kind === 'grace') m.done = plateValue(d.t - m.from);
-    if (m.kind === 'race' && !m.dir && d.t >= m.at) {
-      const id = m.targets[0];
-      m.dir = d.pos[id]?.dir ?? 0;
-      if (!m.dir) {
-        miss(d, m.who);
-        return over(d, false);
-      }
-      d.events.push({ type: 'copied', id, dir: m.dir });
-    }
     if (m.kind === 'drill' && !held(d).length) {
       tick(d, m.who);
       over(d, true);
-    } else if (m.kind === 'says' && d.pos[m.targets[0]]?.dir === m.dir) {
+    } else if (m.kind === 'dare' && m.done) {
+      m.pending = BET;
       tick(d, m.who);
       over(d, true);
     } else if (d.t >= m.until) finish(d, m);
@@ -347,32 +319,18 @@ export function stepMissions(d: Day, active: (day: Day, id: StandId) => boolean)
     if (next.kind === 'drill') next.targets = held(d).filter((id) => active(d, id));
     d.moment = next;
     d.events.push({ type: 'moment', m: { ...next } });
-    if (next.kind === 'says' && d.pos[next.targets[0]]?.dir === next.dir) {
-      tick(d, next.who);
-      over(d, true);
-    }
     return;
   }
 }
 
 function finish(d: Day, m: Moment): void {
   switch (m.kind) {
-    case 'race': {
-      const good = !!m.dir && m.dir !== m.answer;
-      if (good) {
-        m.pending = 3;
-        tick(d, m.who);
-      } else {
-        if (m.dir) gift(d, 'vane', -3, m.targets[0]);
-        miss(d, m.who);
-      }
-      return over(d, good);
-    }
     case 'still':
       tick(d, m.who);
       return over(d, true);
     case 'grace':
-    case 'says':
+    case 'slide':
+    case 'dare':
     case 'drill':
       miss(d, m.who);
       return over(d, false);

@@ -2,6 +2,7 @@
  * What carries over from one day to the next: money, friendships, deals, tickets, and whatever you agreed to last night.
  * Pure rules, plain JSON, no screens. The pit's rules (sim/) know nothing about this. This knows about them.
  */
+import type { Keepsake } from './finale';
 import {
   CONTRACTS,
   CONTRACT_IDS,
@@ -24,7 +25,7 @@ import { ON_SALE, TICKETS, buyIn, chipWorth } from './money';
 import { BEST, FINE, WORST, shift, type Mood } from './mood';
 import { ORDER, POWERS, isAllowed, ringing } from './powers';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 14;
 export const NAMES = ['You', 'Mags', 'Oswin'] as const;
 export type Name = (typeof NAMES)[number];
 
@@ -37,7 +38,7 @@ export interface Signed {
   /** They're fond of you, so the first day comes without the catch. */
   gift: boolean;
 }
-/** Something that happened, for the overnight news. */
+/** Something that happened, for tomorrow's paper. */
 export interface Story {
   title: string;
   /** You did this. */
@@ -46,6 +47,8 @@ export interface Story {
   face?: string;
   /** Which stall it's about. */
   stall?: StandId;
+  /** How much of a story it is. The biggest leads tomorrow's paper. */
+  size?: number;
 }
 export interface DayResult {
   day: number;
@@ -81,6 +84,8 @@ export interface Campaign {
   /** The stalls you've been shown the card for. */
   seen: StandId[];
   tickets: Name[];
+  /** What you saved from the office on the last night. */
+  took: Keepsake[];
   /** What was done last night, until the paper has been printed. */
   last: { by: Power } | null;
   news: Story[];
@@ -111,6 +116,7 @@ export const newCampaign = (seed: number): Campaign => ({
   with: null,
   evenings: everyone(ORDER, () => 0),
   tickets: [],
+  took: [],
   last: null,
   news: [],
   history: [],
@@ -133,7 +139,10 @@ function convert(saved: unknown): Campaign | null {
   if (c.version === SAVE_VERSION) return c;
   // Old fixed-term agreements run to their printed expiry.
   c.contracts ??= [];
-  if (c.version === 11 || c.version === 10) return { ...c, version: SAVE_VERSION };
+  c.took ??= [];
+  // Yesterday's news had no sizes. It still prints, takings first.
+  if (c.version === 13 || c.version === 12 || c.version === 11 || c.version === 10)
+    return { ...c, version: SAVE_VERSION };
   if (c.version === 9) return { ...c, version: SAVE_VERSION, atOffice: false };
   const fresh = newCampaign(c.seed ?? 1);
   if (c.version === 8 || c.version === 7) return { ...c, version: SAVE_VERSION, atOffice: false, seen: [] };
@@ -258,9 +267,9 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
     if (what === 'refused') continue;
     const was = r.bond;
     r.bond = Math.max(WORST, Math.min(BEST, r.bond + (what === 'kept' ? 1 : -1)));
-    c.news.push({ title: p.visit[what], mine: true, face: p.client });
-    if (was < 2 && r.bond >= 2) c.news.push({ title: befriended(p.client), mine: true, face: p.client });
-    if (was > WORST && r.bond <= WORST) c.news.push({ title: crossed(p.client), mine: true, face: p.client });
+    c.news.push({ title: p.visit[what], mine: true, face: p.client, size: what === 'broken' ? 3 : 2 });
+    if (was < 2 && r.bond >= 2) c.news.push({ title: befriended(p.client), mine: true, face: p.client, size: 4 });
+    if (was > WORST && r.bond <= WORST) c.news.push({ title: crossed(p.client), mine: true, face: p.client, size: 4 });
   }
   c.history.push({
     day: c.day,
@@ -271,7 +280,7 @@ export function bankDay(c: Campaign, d: Day, promises: Promise_[]): void {
   if (c.caller) c.signed[c.caller]++;
   if (d.task?.status === 'kept') {
     c.powers[d.task.who] = shift(c.powers[d.task.who], 1);
-    c.news.push({ title: POWERS[d.task.who].done, mine: true, face: d.task.who });
+    c.news.push({ title: POWERS[d.task.who].done, mine: true, face: d.task.who, size: 1 });
   }
   for (const s of STANDS) if ((c.deals[s.id]?.until ?? 99) <= c.day) delete c.deals[s.id];
   c.evening = true;
@@ -299,7 +308,7 @@ export function buyTicket(c: Campaign, name: Name): boolean {
   if (price === null || !onSale(c) || price > c.bank || hasTicket(c, name)) return false;
   c.bank -= price;
   c.tickets.push(name);
-  c.news.push({ title: BOARDED[name], mine: true, face: name.toLowerCase() });
+  c.news.push({ title: BOARDED[name], mine: true, face: name.toLowerCase(), size: 5 });
   return true;
 }
 /** On the last night a name can be crossed out, and another written in. */

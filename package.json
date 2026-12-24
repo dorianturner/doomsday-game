@@ -17,6 +17,8 @@
     "pace": "tsx tools/pace.ts",
     "campaign": "tsx tools/campaign.ts",
     "shots": "tsx tools/shots.ts",
+    "perf": "tsx tools/perf.ts",
+    "reel": "tsx tools/reel.ts",
     "story": "tsx tools/story.ts",
     "content": "tsx tools/content.ts"
   },

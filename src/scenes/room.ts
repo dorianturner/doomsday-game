@@ -15,7 +15,7 @@ import { bailedOut, nextTicket, pickUp, targetChips } from '../story/campaign';
 import { ACKNOWLEDGE, AGAIN, client, visitOn, type ClientId, type Visit } from '../story/clients';
 import { moodOf, shift } from '../story/mood';
 import { buyIn } from '../story/money';
-import { POWERS, ringing } from '../story/powers';
+import { POWERS, ringing, visitFrom } from '../story/powers';
 import { TASK, detail, toAgree } from '../story/terms';
 import { MORNINGS } from '../story/lines';
 import { showContracts } from './contracts';
@@ -25,7 +25,7 @@ import { offer } from './moment';
 import { showPaper } from './paper';
 
 let seeing: ClientId | null = null;
-/** You've put the phone down. */
+/** You've dealt with whoever rang. */
 let answered = false;
 /** The job in front of you, done once by hand. */
 let shaking: { toy: Toy; tell: (told: Told) => void } | null = null;
@@ -108,7 +108,6 @@ function call(done: () => void): void {
   const over = (): void => {
     answered = true;
     hushAll();
-    play('hangup');
     done();
   };
   play('ring');
@@ -126,14 +125,28 @@ function call(done: () => void): void {
     'waiting',
   );
   for (const p of lines) click(`#pickup-${p}`, () => (play('pickup'), pickUp(c, p), refresh(), onThePhone(p, over)));
-  click('#ignore', over);
+  click('#ignore', () => (play('hangup'), over()));
 }
+/** They ring from downstairs. Then they're in front of you, like anybody else. */
 function onThePhone(p: Power, over: () => void): void {
   const c = session.campaign;
   const P = POWERS[p];
-  const lines = P.calls[c.day - 2];
+  const text = P.rings[Math.min(c.signed[p], P.rings.length - 1)];
+  converse([{ who: 'phone', text }], () => (play('hangup'), inPerson(p, over)), {
+    name: P.who,
+    about: 'On the phone',
+    voice: P.face,
+  });
+}
+function inPerson(p: Power, over: () => void): void {
+  const c = session.campaign;
+  const P = POWERS[p];
+  const { chat, ask } = visitFrom(p, c.day, c.signed[p]);
+  play('counter');
+  view.visitor = P.face;
+  const feeling = Math.max(-1, Math.min(1, (c.powers[p] - 2) / 2));
   converse(
-    lines.map((text) => ({ who: 'phone' as const, text })),
+    [...chat, ...ask].map((text) => ({ who: 'visitor' as const, text, feeling })),
     () => {
       panel(
         `<div id="deal"><div class="terms brief">
@@ -143,10 +156,14 @@ function onThePhone(p: Power, over: () => void): void {
           <div class="stamps"><button class="go" id="fine">Fine</button></div></div>`,
         'meeting',
       );
-      say('phone', lines[lines.length - 1], 99, P.face);
-      click('#fine', over);
+      say('visitor', ask[ask.length - 1], 99, P.face);
+      view.visitorMood = Math.max(feeling, 0.4);
+      click('#fine', () => {
+        view.visitor = null;
+        over();
+      });
     },
-    { name: P.who, about: 'On the phone', voice: P.face },
+    { name: P.who, about: P.name === P.who ? '' : P.name, voice: P.face },
   );
 }
 

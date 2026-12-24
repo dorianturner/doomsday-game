@@ -119,6 +119,42 @@ export function flag(X: number, Y: number, angle: number) {
   li('M2 -60H45V-31H2Z', K, 3);
   x.restore();
 }
+/** A glass of it, standing on the counter. */
+function glass(X: number, Y: number, tilt: number) {
+  x.save();
+  x.translate(X, Y);
+  x.rotate(tilt);
+  li('M5 -30L13 -52', R, 5);
+  pa('M-16 -36H16L11 0H-11Z', BO);
+  pa('M-12 -25H12L9 -4H-9Z', SOON);
+  li('M-16 -36H16L11 0H-11Z', K, 3);
+  x.restore();
+}
+/** Where it slides to, and the mat you catch it on. The counter stops there, so it's plain what happens next. */
+const MAT = 62,
+  EDGE = 112;
+/** Pip's counter, drawn between -130 and 130. The mat only lights up once a catch would count. */
+export function lemonade(now: number, m: Pick<Moment, 'from' | 'at' | 'until'>, age: number, good: boolean) {
+  const there = now >= m.at;
+  const X = there
+    ? lerp(MAT, EDGE, clamp((now - m.at) / (m.until - m.at)))
+    : lerp(-64, MAT, clamp((now - m.from) / (m.at - m.from)));
+  bx(-134, 34, 134 + EDGE + 6, 24, B2);
+  bx(-134, 34, 134 + EDGE + 6, 24, hB);
+  bx(MAT - 18, 31, EDGE - MAT + 24, 8, there && age < 0 ? GAIN : B2);
+  if (age < 0) {
+    if (!there) for (let i = 1; i < 4; i++) li(`M${X - 18 - i * 9} ${8 + i * 6}h-12`, B2, 2);
+    glass(X, 31, there ? 0 : 0.07);
+    if (there) write('CATCH', 10, -12, 42, BO, K);
+  } else if (good) {
+    glass(X, 31 - (calm ? 14 : Math.sin(clamp(age * 4) * 1.57) * 14), 0);
+    li('M-8 -8L6 8L34 -26', GAIN, 8);
+  } else {
+    const f = calm ? 1 : clamp(age * 3);
+    glass(X + 14 * f, 31 + 50 * f * f, 1.9 * f);
+    li('M-8 -26L26 6M26 -26L-8 6', LOSS, 8);
+  }
+}
 function prayer(meet: number) {
   for (const side of [-1, 1]) {
     x.save();
@@ -190,18 +226,10 @@ export function visitor(t: number): boolean {
         x.restore();
       }
     }
-    if (m.kind === 'says') {
-      bx(-51, 27, 102, 27, B2);
-      bx(-51, 27, 102, 27, hB);
-      li('M-48 29L48 51M48 29L-48 51', K, 4);
-      el(19, 27 - tap, 13, 5, K);
-      li(`M${-side * 16} 13L${-side * 80} ${19 - tap * 0.6}`, K, 15);
-      li(`M${-side * 16} 13L${-side * 80} ${19 - tap * 0.6}`, OWN.pip, 8);
-      sign(m.dir > 0 ? 'BUY' : 'SHORT', -side * 82, -13 - tap * 0.6, OWN.pip);
-    }
+    if (m.kind === 'slide') lemonade(time(), m, age, good);
     x.save();
-    x.translate(m.kind === 'grace' && !good ? -101 : 0, (m.kind === 'says' ? 27 : 46) + nod);
-    const scale = m.kind === 'says' ? 0.41 : m.who === 'thrupp' ? 0.5 : 0.54;
+    x.translate(m.kind === 'slide' || (m.kind === 'grace' && !good) ? -101 : 0, (m.kind === 'slide' ? 30 : 46) + nod);
+    const scale = m.kind === 'slide' ? 0.42 : m.who === 'thrupp' ? 0.5 : 0.54;
     x.scale(scale, scale);
     drawFace(m.who, {
       t,
@@ -224,11 +252,7 @@ export function visitor(t: number): boolean {
         plate(t, turn, m.done, age);
       }
     }
-    if (m.kind === 'race' && age < 0) {
-      const dir = m.dir;
-      sign(dir ? (dir > 0 ? 'BUY' : 'SHORT') : '?', 84, 0, dir ? (dir > 0 ? GAIN : LOSS) : SOON);
-      write('3', -80, 15, 44, SOON, K);
-    }
+    if (m.kind === 'dare' && age < 0) sign('WIN', side * 88, -6, SOON);
     if (m.kind === 'drill') {
       if (good) {
         li('M26 39L70 4L26 -32', BO, 11);
@@ -382,7 +406,8 @@ export function plate(t: number, turn: number, count: number, age = -1) {
   x.scale(0.53, 0.53);
   drawFace('bishop', { t, swell: 1, look: 110 - 230 * turn, talk: 0, mood: age >= 0 ? -1 : 0.4 - turn });
   x.restore();
-  collection(count);
+  // One on the pile for every three in it. The number says the rest.
+  collection(Math.ceil(count / 3));
   write(age >= 0 ? 'CAUGHT' : '+' + count, 0, -13, 42, turn ? SOON : BO, K);
   if (turn) write('!', 70, -24, 44, LOSS, K);
 }

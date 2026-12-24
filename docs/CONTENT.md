@@ -20,7 +20,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 
 > **Would you mind Gerald for me? He’s a cat. Trade wherever he sits.**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +1 per 5s. Paid +12, missed −5.
+- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Paid +25, missed −5.
 - Here, Gerald. — Lovely. He likes the company. (Wrong: He hadn’t finished, dear.)
 - Paper: **Cat ‘had a nice time’** / **Cat came home cold**
 
@@ -34,7 +34,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **He’s wandering more. It’s the damp. Same again, dear?**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +2 per 5s. Paid +20, missed −10.
+- Task: **Trade where the cat sits.** Info: 20s total · +6 per 5s. Paid +40, missed −10.
 - Here, Gerald. — You’re a love. He’s in the basket. (Wrong: He hadn’t finished, dear.)
 - Paper: **Cat seen smiling** / **Cat lodges complaint**
 
@@ -48,7 +48,7 @@ As a friend: **Gerald sits by whichever stall starts next.** As an enemy: **Get 
 >
 > **I’m turning the guesthouse into a boat. Mind the captain, would you?**
 
-- Task: **Trade where the cat sits.** Info: 20s total · +3 per 5s. Paid +50, missed −35.
+- Task: **Trade where the cat sits.** Info: 20s total · +9 per 5s. Paid +100, missed −35.
 - Here, Gerald. — Bless you. Wipe your feet. (Wrong: He hadn’t finished, dear.)
 - Paper: **Guesthouse floats, captained by cat** / **Guesthouse sinks, cat unimpressed**
 
@@ -66,7 +66,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 
 > **When the eye says *PAUSE*, leave your trades alone.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +12, missed −5.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +25, missed −5.
 - I won’t move. — I’ll put it in the minutes. I *am* the minutes. (Wrong: He saw that. He’s starting again.)
 - Paper: **Thing in bay sees nothing wrong** / **Thing in bay ‘saw that’**
 
@@ -80,7 +80,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s coming back. Same as before. Hands off when he opens.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +30, missed −20.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +60, missed −20.
 - I won’t move. — I’ll stand further back this time. (Wrong: He saw that. He’s starting again.)
 - Paper: **Office ‘looked dead’, says thing** / **Movement detected in office**
 
@@ -94,7 +94,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **He’s bringing her to see the office. He’s told her how *still* you are.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +40, missed −25.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +80, missed −25.
 - I won’t move. — I’ll tell him from the car park. (Wrong: He saw that. He’s starting again.)
 - Paper: **Couple enjoy perfectly still office** / **Couple see hands**
 
@@ -108,7 +108,7 @@ As a friend: **The eye looks at whatever can’t wait.** As an enemy: **Buy or S
 >
 > **It’s the wedding. They’ll both be watching. Nobody *fidgets* at a wedding.**
 
-- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×2 · 1 retry. Paid +50, missed −35.
+- Task: **PAUSE means hands off for 3s.** Info: No Buy, Short or Out · Wins ×4 · 1 retry. Paid +100, missed −35.
 - I won’t move. — Thank you. I’ve brought my good shoes. (Wrong: He saw that. He’s starting again.)
 - Paper: **Wedding goes off without a twitch** / **Guest fidgets. Tide cancelled**
 
@@ -123,25 +123,25 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 
 **Day 2**
 
-> **When I point at a stall, do what I say. Employees get three goes.**
+> **I slide a lemonade. You catch it at the *end* of the counter. Employees get three goes.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +2 each. Paid +20, missed −10.
-- You’re the boss. — Good. You’re an employee now. (Wrong: That’s the *other* one.)
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +6 each. Paid +40, missed −10.
+- You’re the boss. — Good. You’re an employee now. (Wrong: That’s on the *floor* now. Again.)
 - Paper: **Boy, 9, ‘runs whole desk’** / **Boy, 9, lets trader go**
 
 **Day 4**
 
-> (kept) You did everything I said. That’s more than Mummy does.
-> (broken) I pointed, and you looked at my finger.
-> (refused) I pointed anyway. Nobody came. I’ve noted it.
+> (kept) You caught them. Mummy doesn’t even put her hand out.
+> (broken) I slid it perfectly. You were looking at the money.
+> (refused) I slid it anyway. It’s still going. I’ve noted it.
 >
 > I’ve let my babysitter go. She got a very good package.
 >
-> **I’ve had more ideas. I’ll point, and you do them. That’s a job.**
+> **I’ve made more lemonade. I slide, and you catch. That’s a job.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +40, missed −25.
-- You’re the boss. — The bears are pleased. (Wrong: That’s the *other* one.)
-- Paper: **Trader takes orders from child** / **Child ‘disappointed’**
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +9 each. Paid +80, missed −25.
+- You’re the boss. — The bears are pleased. (Wrong: That’s on the *floor* now. Again.)
+- Paper: **Trader waits tables for child** / **Child ‘disappointed’**
 
 **Day 5**
 
@@ -151,10 +151,10 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > I’ve been sent to bed twice this week. I’ve bought the bed.
 >
-> **I’ve got a hat now. It means I’m right. Do what the hat says.**
+> **I’ve got a hat now. It means we’re a chain. Same lemonade.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +40, missed −25.
-- You’re the boss. — It’s a test. Everything’s a test. (Wrong: That’s the *other* one.)
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +9 each. Paid +80, missed −25.
+- You’re the boss. — It’s a test. Everything’s a test. (Wrong: That’s on the *floor* now. Again.)
 - Paper: **Boy’s hat now legally binding** / **Trader ignores hat**
 
 **Day 7**
@@ -167,8 +167,8 @@ As a friend: **Two extra chips at the opening bell.** As an enemy: **Free lemona
 >
 > **It’s the last day of business. I’ll point, and you’ll be *brilliant*.**
 
-- Task: **Copy Pip’s sign.** Info: 2 of 3 · 2.6s · +3 each. Paid +50, missed −35.
-- You’re the boss. — You can sit near me. Not *next* to me. (Wrong: That’s the *other* one.)
+- Task: **Catch it at the end of the counter.** Info: 2 of 3 · +9 each. Paid +100, missed −35.
+- You’re the boss. — You can sit near me. Not *next* to me. (Wrong: That’s on the *floor* now. Again.)
 - Paper: **Boy, 9, retires undefeated** / **Boy, 9, points at sea. Sea ignores him**
 
 ### [Draft] Father Crumb. Keeps the parish accounts. Both sets.
@@ -185,7 +185,7 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 
 > **Tap the plate while the Bishop’s looking away. Twice. Let it fill a bit.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +30, missed −20.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 3 → 40 in 6s. Paid +60, missed −20.
 - God forgive me. — I’ll give him the long hymn. (Wrong: He turned round! Look holy. Again.)
 - Paper: **Vicar gets skylight** / **Bishop counts fingers**
 
@@ -199,7 +199,7 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Two collections. One apiece. Neither need know about the other.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +40, missed −25.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 3 → 40 in 6s. Paid +80, missed −25.
 - God forgive me. — I’ve had a second pocket put in. (Wrong: He turned round! Look holy. Again.)
 - Paper: **Parish income doubles. Accounts unchanged** / **Two gods request identical receipts**
 
@@ -213,7 +213,7 @@ As a friend: **Your first lost chip each day comes back.** As an enemy: **Lightn
 >
 > **Twice round at the wedding. Mind the Bishop. He’s in the front pew.**
 
-- Task: **Tap the plate before he turns.** Info: 2 of 3 · 1 → 13 in 6s. Paid +50, missed −35.
+- Task: **Tap the plate before he turns.** Info: 2 of 3 · 3 → 40 in 6s. Paid +100, missed −35.
 - God forgive me. — I’ve put a zip in the cassock. (Wrong: He turned round! Look holy. Again.)
 - Paper: **Couple honeymoon on parish roof** / **Bishop catches bouquet. And vicar**
 
@@ -230,7 +230,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 
 > **I want to see a drill. When I blow the whistle, get out of everything.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Paid +20, missed −10.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +6 per live exit · 1 retry. Paid +40, missed −10.
 - Yes, sir. — Good man. Stand easy. Not that easy. (Wrong: Too slow! Back in position!)
 - Paper: **Colonel’s retreat ‘best ever seen’** / **Retreat fails to retreat**
 
@@ -244,7 +244,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **Again, and sharper. The hedge may be watching.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +2 per live exit · 1 retry. Paid +30, missed −20.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +6 per live exit · 1 retry. Paid +60, missed −20.
 - Yes, sir. — I’ll warm the whistle. (Wrong: Too slow! Back in position!)
 - Paper: **Troops home in record time** / **Trader left behind. Flags lowered**
 
@@ -258,7 +258,7 @@ As a friend: **Covers one disaster loss a day.** As an enemy: **Incoming shell. 
 >
 > **I’ve found an enemy at last. It’s a *wedding*. Whistle goes, everybody home.**
 
-- Task: **Whistle? Press Out everywhere.** Info: 5s · +3 per live exit · 1 retry. Paid +50, missed −35.
+- Task: **Whistle? Press Out everywhere.** Info: 5s · +9 per live exit · 1 retry. Paid +100, missed −35.
 - Yes, sir. — I’ll save you some cake. (Wrong: Too slow! Back in position!)
 - Paper: **Colonel defeats cake** / **Colonel gives away bride**
 
@@ -273,38 +273,38 @@ As a friend: **Matches your best win, up to 5 chips.** As an enemy: **Vane’s c
 
 **Day 4**
 
-> **When my hat lands, I copy your position. You pay my wins. I pay my losses.**
+> **I’ll stand at one of your stalls and bet you can’t win there. You generally can’t.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +40, missed −25.
-- Delighted. — Do feel free to switch afterwards. (Wrong: No, no. Let it *land*. Then move.)
+- Task: **Win once where he’s standing.** Info: 3 of 5 · 10s · +10 each. Paid +80, missed −25.
+- Delighted. — Do try. It’s better when they try. (Wrong: No, no. The *other* way. Even I knew that.)
 - Paper: **Vane ‘misled by own research’** / **Vane declares independent fortune**
 
 **Day 5**
 
-> (kept) You sold me a dud. I’ve had the day taken off the calendar.
+> (kept) You beat me. I’ve had the day taken off the calendar.
 > (broken) I made a killing. I’ve told everyone. I’ve told the *lift*.
-> (refused) I copied myself. It was very quiet.
+> (refused) I bet against myself. I won. It was very quiet.
 >
 > My windows have gone. The view’s better, if anything.
 >
-> **I shall copy you again. I’ve bought a better hat.**
+> **I shall bet against you again. I’ve bought a better hat.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +40, missed −25.
-- Delighted. — You’ll see me coming. (Wrong: No, no. Let it *land*. Then move.)
+- Task: **Win once where he’s standing.** Info: 3 of 5 · 10s · +10 each. Paid +80, missed −25.
+- Delighted. — You’ll see me coming. (Wrong: No, no. The *other* way. Even I knew that.)
 - Paper: **Hat blamed for poor returns** / **Vane wins, tells lift**
 
 **Day 7**
 
 > (kept) I’ve sold the hat. I’m renting it back.
 > (broken) I bought the hat shop. It’s gone under.
-> (refused) I paid a man to copy me. He resigned.
+> (refused) I paid a man to lose to me. He resigned.
 >
 > I came up in the lift with Oswin. He asked how I *was*.
 >
-> **One last copy. I rather like seeing our names together.**
+> **One last bet. I rather like seeing our names together.**
 
-- Task: **Let him copy a loser. Switch..** Info: 3 of 5 · He loses +3 · He wins −3. Paid +50, missed −35.
-- Delighted. — I’m rather nervous. How awful for you, every day. (Wrong: No, no. Let it *land*. Then move.)
+- Task: **Win once where he’s standing.** Info: 3 of 5 · 10s · +10 each. Paid +100, missed −35.
+- Delighted. — I’m rather nervous. How awful for you, every day. (Wrong: No, no. The *other* way. Even I knew that.)
 - Paper: **Vane loses. Vane claps** / **Vane wins. Vane sorry**
 
 ## The four leaders, and deals from older saves
@@ -335,6 +335,9 @@ Named combinations
 > 80 chips. I shall record that as a local success.
 > 1 broken promises. Have you considered standing?
 Older saves only — Win, Loss, First loss, Next loss, Win, Bell
+> ☎ Dray. I’m on your stairs. They’re not to code.
+> ☎ Dray again. I’ve let myself in. There’s a form for that.
+> ☎ It’s Dray. I’m outside your door. Do knock.
 > Councillor Dray. I’m in charge. You can tell by the hat.
 > The sea came in on Monday without a permit.
 > I’ve written to it. It ate the letter, and the postbox.
@@ -358,7 +361,7 @@ Older saves only — Win, Loss, First loss, Next loss, Win, Bell
 
 
 - Yes: Stamped. I’ve got some on my tie. / No: Quite right. Nothing is the safest thing we do.
-- On the phone: Dray here. I’ve a form. It’s about the last form. / Three copies. Press hard.
+- On the phone: I’ve a form. It’s about the last form. / Three copies. Press hard.
 - On the phone: I’m told you’ve a stamp. I’ve a form with nothing on it. / It’s keeping me awake.
 - On the phone: Form enclosed. Please use both sides of the water.
 - On the phone: Do you still have my stamp? Good.
@@ -387,6 +390,9 @@ Older fixed terms
 > 2 promises kept. We’re rather short of saints.
 > A broken promise. Shall we put it through as a donation?
 Older saves only — After loss, After win, After win, After loss, Lost 3, Unpaid at bell
+> ☎ It’s the Bishop. I’m downstairs. I’ve blessed the lift.
+> ☎ The Bishop. I’m on my way up. So is the water.
+> ☎ It’s the Bishop. I took the stairs. There were *more* of them.
 > I’m the Bishop. Do sit. Not there, that’s a relic.
 > Forty years I’ve said the end is nigh. Now it’s here, and they want a *refund*.
 > There’s a real one in the bay now. It’s made things awkward at work.
@@ -410,9 +416,9 @@ Older saves only — After loss, After win, After win, After loss, Lost 3, Unpai
 
 
 - Yes: It’s in the big book now. In ink. / No: I shall pray for you. Briefly.
-- On the phone: This is the Bishop. I’m passing the plate round. / You’ll get it back. You’ll get *more* back. I’ve never understood it.
-- On the phone: Bless you, it’s the Bishop. The roof’s gone, so we’re collecting. / It was a good roof. It’s in the sea.
-- On the phone: The Bishop, calling. It’s about the plate. There’s only a button on it. / It’s my button.
+- On the phone: I’m passing the plate round. / You’ll get it back. You’ll get *more* back. I’ve never understood it.
+- On the phone: The roof’s gone, so we’re collecting. / It was a good roof. It’s in the sea.
+- On the phone: It’s about the plate. There’s only a button on it. / It’s my button.
 - On the phone: I’m holding the plate myself today.
 - On the phone: The curate’s on leave. You have the plate.
 - On the phone: A final collection. Exact change, please.
@@ -439,6 +445,9 @@ Older fixed terms
 > OUTPUT 80. PROMISES KEPT 2. RECALCULATING YOUR USEFULNESS.
 > OUTPUT 80. PROMISES KEPT 2. RECALCULATING YOUR USEFULNESS.
 Older saves only — Three live, Alone, Loss, Win
+> ☎ I am outside. I am also inside. One moment.
+> ☎ I have arrived. I was quick. I left out the road.
+> ☎ Please open the door. I have already opened it.
 > Hello. I am the Machine. I was built to sort the post.
 > I finished the post. Then I finished the town.
 > People say I am taking over. I prefer ‘tidying up’.
@@ -462,8 +471,8 @@ Older saves only — Three live, Alone, Loss, Win
 
 
 - Yes: Done. It was done when you thought of it. / No: I am not offended. I have made a note of it.
-- On the phone: Hello. It is the Machine. I would like to check that you are human. / It is only a formality. It is a *short* list.
-- On the phone: This is the Machine. Somebody has been trading very well. / I must rule out that it was me.
+- On the phone: I would like to check that you are human. / It is only a formality. It is a *short* list.
+- On the phone: Somebody has been trading very well. / I must rule out that it was me.
 - On the phone: Good morning. I have sent you some pictures. Please choose one. / I know which. I want to see if you do.
 - On the phone: I require evidence of fingers.
 - On the phone: Please identify the object. The others are spares.
@@ -490,7 +499,10 @@ Older fixed terms
 > The tide brought us 80 little clicks. We counted every one.
 > Something small and disappointed has washed up. It knows you.
 Older saves only — Win, Loss, Third win, Then lose, Last 40s, Earlier
-> It’s me again. He doesn’t fit in the lift, so I do his evenings.
+> ☎ It’s Hoshino. I’m downstairs. *He’s* outside.
+> ☎ It’s me. I’m coming up. He’s watching the stairs.
+> ☎ Me again. I’m dripping on your mat. Sorry.
+> It’s me again. He doesn’t fit in the lift, so I do his visits.
 > He’s very old. He was asleep. Somebody rang a bell.
 > He isn’t angry. He’s *interested*. It’s worse.
 > If he’d a stall or two to look after, he might sit still.
@@ -513,9 +525,9 @@ Older saves only — Win, Loss, Third win, Then lose, Last 40s, Earlier
 
 
 - Yes: He’s written it on himself, so he won’t forget. / No: …He’s heard. You may want to move your car.
-- On the phone: It’s Hoshino. I’m ringing for him. He can’t hold the receiver. / He’s peckish. He’d like a chip.
-- On the phone: Good morning. He’s up. He’s asked what you’re made of. / I said chips. Please give him a chip.
-- On the phone: It’s me. He’s got one eye open and it’s gone all… *slotty*. / I think he wants feeding.
+- On the phone: I’ve come for him. He can’t manage the stairs. / He’s peckish. He’d like a chip.
+- On the phone: He’s up. He’s asked what you’re made of. / I said chips. Please give him a chip.
+- On the phone: He’s got one eye open and it’s gone all… *slotty*. / I think he wants feeding.
 - On the phone: He’d like breakfast through the slot.
 - On the phone: Just the one chip. He’s swimming later.
 - On the phone: He’s saved you something. Give him a chip.
@@ -602,11 +614,11 @@ Arriving? Buy. Leaving? Short.
 ### [Draft] The Machine, sold by Unit 4
 `stand:machine`
 
-> Mags — Mind the upside-down ones.
-Follow the arrow on the print.
+> Mags — Win there, win here.
+It copies another stall. Make the winning trade for that one here.
 
-- Upright print: Go the same way
-- Upside down: Go the other way
+- That stall’s going up: Buy the Machine too
+- That stall’s going down: Short the Machine too
 
 ### [Draft] Grimble Auctions, sold by The auctioneer
 `stand:auction`
@@ -622,9 +634,9 @@ Hammer up? Follow the final paddle.
 ### [Draft] It waved
 `day:1`
 
-- mags (morning): Morning. I’m Mags. I’ve kept this desk alive for thirty years.
+- mags (morning): I’m Mags. I’ve kept this desk alive for thirty years.
 - mags (morning): You own it. Try not to touch anything.
-- oswin (morning): I’m Oswin! It’s my second week! I’ve brought my own candle!
+- oswin (morning): I’m Oswin! It’s my second week! That was my *candle*!
 - penny (morning): I am PENNY. I add things up. I have added you up.
 - mags (morning): There are people waiting. They’ll all want something. Promise what you can keep.
 - mags: It’s stopped, and it’s looking up. It’s *about* to stand. Buy, now.
@@ -688,34 +700,38 @@ Hammer up? Follow the final paddle.
 - oswin (morning): I’ve written to Mum! I said I might be late!
 - penny (morning): I have added it all up again. It was a good desk.
 - mags (morning): I’ve done the washing up. No sense in leaving it.
+- mags: That’s everybody off to the boats. Wave.
+- oswin: The sea’s coming in! It’s coming in *here*!
+- mags: When that horn goes, *everything* goes. Wins pay double.
+- oswin: That’s the *horn*! They’re all going! All of them!
 - Clients: pip, pellow, vane
 - Stalls: harbour, candle, lemon, land, miracle, lifeboat, machine, auction
 
 ## When the ship comes in
 
-- mags: That’s the last ship out. It sails on day seven.
+- mags: There she is. Five million was for the *first* seat.
 - oswin: I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!
-- mags: One seat each, if you can pay for them. He drew it before he’d seen the prices.
+- mags: One seat each, if you can pay for them. He drew it before he’d seen the other prices.
 
 - You boards — Very sensible.
 - Mags boards — Don’t be daft. …I’ll keep it in my shoe.
 - Oswin boards — Does this include luggage? I’ve brought a typewriter.
 - mags — He’s brought six pencils. Shall I tell him we use ink?
 - oswin — They’re painting over the return fares!
-- penny — I have reserved three spaces in the ledger. We can book another berth.
-- penny — I have reserved three spaces in the ledger. £… short.
-- penny — I have reserved three spaces in the ledger. All three aboard.
+- penny — Petty cash is up. It is no longer petty. We can book another berth.
+- penny — Petty cash is up. It is no longer petty. £… short.
+- penny — Petty cash is up. It is no longer petty. All three aboard.
 - mags — I’ve put the good biscuits up high.
-- oswin — I’ve found the ship! It’s got a little ship on it!
+- oswin — I’ve borrowed binoculars! There’s a light out there! It *waved*!
 - penny — The sea is now level with petty cash. We can book another berth.
 - penny — The sea is now level with petty cash. £… short.
 - penny — The sea is now level with petty cash. All three aboard.
-- mags — I’ve lent him Harold’s tie. Don’t make a fuss.
-- oswin — It’s got anchors on! Tiny little anchors!
+- mags — He’s slept in that tie. Twice.
+- oswin — I’ve drawn PENNY on as well! She’s the funnel!
 - penny — Oswin has practised his knot eleven times. We can book another berth.
 - penny — Oswin has practised his knot eleven times. £… short.
 - penny — Oswin has practised his knot eleven times. All three aboard.
-- mags — That pillow’s from home. He thinks it came with the desk.
+- mags — He snores in shorthand.
 - oswin — The chair folds flat if you take the wheels off!
 - penny — My brother offered to copy the key. I said two, please. We can book another berth.
 - penny — My brother offered to copy the key. I said two, please. £… short.
@@ -723,15 +739,15 @@ Hammer up? Follow the final paddle.
 - mags — I see you’ve made your arrangements.
 - oswin — I’ve checked it six times! It’s still got my name on!
 - mags — Found my hat. Still smells of the races.
-- oswin — Mags is teaching me to dance! I’ve only trodden on her once!
+- oswin — I’ve counted the stairs! There used to be *more*!
 - penny — The spare key fits neither door. It fits me. We can book another berth.
 - penny — The spare key fits neither door. It fits me. £… short.
 - penny — The spare key fits neither door. It fits me. All three aboard.
 - mags — I’ve put a stitch in his tie. It’ll last the crossing.
 - oswin — I’ve wrapped the biscuits separately. For customs!
-- penny — I have put my spare key in his pocket. We can book another berth.
-- penny — I have put my spare key in his pocket. £… short.
-- penny — I have put my spare key in his pocket. All three aboard.
+- penny — He has lost the key. It is round his neck. We can book another berth.
+- penny — He has lost the key. It is round his neck. £… short.
+- penny — He has lost the key. It is round his neck. All three aboard.
 - mags — Leave the cups. Just this once.
 - oswin — I’ve found a very good spot to wave from!
 - penny — I shall lock up. I have a key. We can book another berth.
@@ -739,6 +755,184 @@ Hammer up? Follow the final paddle.
 - penny — I shall lock up. I have a key. All three aboard.
 - oswin — I’ve left the little light on for PENNY!
 - mags — You’ve forgotten somebody. You.
+
+## One small thing every night
+
+**Night 1**
+
+- oswin: Is it always like this?
+- mags: No. Some days there’s a bus.
+- penny: I have reserved three spaces in the ledger. For us.
+
+**Night 2**
+
+- oswin: Mags? What do people *wear* to the end of the world?
+- mags: A tie. Here. It was my Harold’s.
+- oswin: It’s got anchors on! Tiny little *anchors*!
+
+**Night 3**
+
+- mags: There she is. Five million was for the *first* seat.
+- oswin: I’ve drawn us on it! That’s you, that’s Mags, and that’s *me*!
+- mags: One seat each, if you can pay for them. He drew it before he’d seen the other prices.
+
+**Night 4**
+
+- oswin: My desk came with a pillow!
+- mags: They all do. Go to sleep.
+- penny: Desks do not come with pillows. I have said nothing.
+
+**Night 5**
+
+- mags: It’s a wedding. You’ll need to dance. One, two, three.
+- oswin: I’m dancing! Mags, am I *dancing*?
+- mags: You’re standing on me, love.
+
+**Night 6**
+
+- penny: Oswin. Hold out your hand.
+- oswin: It’s a key! What does it open?
+- penny: Me. Do not let it go to your head.
+
+**Last night, 0 booked**
+
+- mags: No berths, then. I’ll put the kettle on.
+- oswin: I can swim! I’ve got a certificate! It’s for *trying*!
+- penny: I have ordered three snorkels. They come on Thursday.
+
+**Last night, 1 booked**
+
+- mags: One berth. Three of us. I can add up.
+- oswin: I could go as *luggage*! I’m very foldable!
+- penny: I have measured him. He is not.
+
+**Last night, 2 booked**
+
+- mags: Two berths. Three of us. Somebody’s going to be polite.
+- oswin: We could take *turns*!
+- penny: It sails once.
+
+**Last night, 3 booked**
+
+- mags: Three berths. I’ve checked. There’s a kettle.
+- oswin: What about PENNY? She hasn’t got a coat!
+- penny: I will mind the shop. It is under water. I will mind it there.
+
+## Overnight
+
+**Night 1**
+
+- The sea came up the high street.
+- It used the crossing.
+- (friend) Mrs Pellow left a light on for you.
+- (enemy) Mrs Pellow has put your photo in the litter tray.
+
+**Night 2**
+
+- The last ship came in.
+- Everybody went down to look at it. Then at the prices.
+- (friend) Pip has named a flavour after you.
+- (enemy) Pip has been drawing you. With horns.
+
+**Night 3**
+
+- The last bus went home. So had the road.
+- Oswin got off early, and came back to work.
+- (friend) Colonel Thrupp saluted your window. Twice.
+- (enemy) Colonel Thrupp has dug a trench. It faces you.
+
+**Night 4**
+
+- It wasn’t looking at the town. It was waiting for somebody.
+- They’ve been shy about it for nine thousand years.
+- (friend) Father Crumb prayed for you. By name, and postcode.
+- (enemy) Father Crumb prayed *about* you.
+
+**Night 5**
+
+- They put the bunting up for the wedding.
+- It looked better when the street was dry.
+- (friend) Sterling Vane has a bet on you. To win.
+- (enemy) Sterling Vane has a bet on you. To drown.
+
+**Night 6**
+
+- Nobody slept. The ship tried its engines.
+- It sails tomorrow.
+- (friend) Mr Hoshino asked it to mind your roof.
+- (enemy) Mr Hoshino gave it your address.
+
+## At the ship
+
+- mags: Paid. It wants a name on it.
+- Mags, passed over: No, no. Quite right.
+- Oswin, passed over: That’s all right! I like it *here*!
+
+## Locking up
+
+- Kettle — mags: Good. The ship’s only got the one. (after) Has been made an officer. (if you stayed) Has been made harbourmaster.
+- Pillow — oswin: It came with the desk! (after) Still not being mentioned.
+- Ledger — penny: Page nine. That is my favourite. (after) Balances, apart from you.
+- Biscuits — oswin: I’ll guard them with my *life*! (after) Did not survive the night.
+- Harold — mags: He never did like boats. (after) Has the best view in the bay.
+- A cat — penny: It was not on the list. It is now. (after) Has a cabin. You have half of one. (if you stayed) Has your chair. You have the wall.
+- Typewriter — oswin: It’s *heavier* than it looks! (after) Is the anchor now. (if you stayed) Is holding the door shut.
+- Candle — mags: We’ve been here before. (after) Worth forty pence again.
+
+## The thing in the bay
+
+- (friend) He says hello.
+- (friend) He says he’s watched you all week, through the window. He thought you’d *wave*.
+- (friend) He says you’re the only one who ever kept still for him.
+- (friend) He’d like to know if it was something he did.
+- (enemy) He says hello.
+- (enemy) He says he’s watched you all week, through the window. He thought you’d *wave*.
+- (enemy) He says he remembers you. He’s *asked* me not to say how.
+- (enemy) He’d like to know if it was something he did.
+- (itself) Safe trip. (if you stayed) Neighbours, then.
+
+## On the harbour wall
+
+- pellow — (friend) I’ve kept your room. It’s a boat now. (enemy) I’ve let your room. To the sea.
+- pip — (friend) I’m in charge of the town now. Bedtime’s at seven. (enemy) I’m telling *everyone*. (somebody else has the town) I’ve made an offer for the town. In *crayon*.
+- crumb — (friend) I said a prayer. I kept the change. (enemy) I’d pray for them. But there’s a queue. (empty ship) I blessed the ship. It’s the only one that got away.
+- thrupp — (friend) Finest retreat I ever saw. (enemy) Deserters. *Well* organised, mind. (empty ship) Nobody aboard. Best-kept ship I ever saw.
+- vane — (friend) I had money on them. Don’t tell anybody. (enemy) I’d have sunk it by now. (empty ship) I had money on nobody going. It’s my first win.
+- mags: Somebody had to do the washing up.
+- oswin: They’re waving! Are they waving? I’m *waving*! (empty ship) There’s nobody on it! I’m waving *anyway*!
+- penny: I have counted who is left. It is a good number. I will count again tomorrow.
+- penny, later: Grimble and Co. We are open.
+
+## The last front page
+
+- (nobody) Local trader stays in. Sea comes round
+- (You) Local trader leaves alone, with kettle
+- (Mags) Local trader sends staff to sea
+- (You, Mags) Local trader saves kettle
+- (Oswin) Local trader sends staff to sea
+- (You, Oswin) Local trader saves kettle
+- (Mags, Oswin) Local trader sends staff to sea
+- (You, Mags, Oswin) Local trader saves kettle
+
+## What became of them
+
+- Mrs Pellow — (kept) The guesthouse floats. Gerald has the wheel. (broken) The guesthouse has sunk. Breakfast is still at eight. (never) She has a sea view at last. She’s put the prices up.
+- Mr Hoshino — (kept) He’s been promoted. He can go home, once it drifts past. (broken) He’s been moved. He’s liaison to a much smaller thing. (never) He’s still in the meeting. It’s still Tuesday.
+- Arthur Pip — (kept) He’s bought the horizon. You’re staff. (broken) He’s let the sea go. It wasn’t a team player. (never) He’s selling lemonade to the fish. They keep coming back.
+- Father Crumb — (kept) The church has come loose. He’s passing the plate to the gulls. (broken) The Bishop caught him by the collar. He’s sold the collar. (never) His roof still leaks. So does everything else.
+- Colonel Thrupp — (kept) His finest retreat yet. He’s leading it. (broken) He has surrendered to the hedge. (never) Still no enemy. He’s saluted a buoy.
+- Sterling Vane — (kept) He’s lost everything. He’s never looked so well. (broken) He still owns the glass building. It’s an aquarium. (never) He’s waving. He’ll say it was at somebody else.
+
+## Who sailed
+
+- **Nobody left.** The thing in the bay waves. All three of you wave back.
+- **You got out.** Oswin waves from the window, then the roof, then a passing wardrobe.
+- **You sent Mags.** She left you a list. You’re already behind.
+- **You left Oswin.** He’s waving with both arms. He’s fallen off the roof. He’s waving from the canopy.
+- **You sent Oswin.** He’s still saying goodbye. The ship left an hour ago.
+- **You left Mags.** She said, “Good call.” She’s started charging the sea rent.
+- **You stayed.** You told them not to look back. They’re looking back. Oswin’s walked into the funnel.
+- **Everyone got out.** Mags counts the lifeboats twice. Oswin’s mum was aboard all along.
 
 ## Who is left in charge
 
@@ -751,8 +945,13 @@ Hammer up? Follow the final paddle.
 
 ## Opening
 
-- On the first day, something sat down in the bay.
-- On the second, the Machine said sorry for what it was about to do.
-- On the third, the market opened as normal.
-- One ship is leaving. It has seats for those who can pay.
-- You have seven days, one desk, and two people who believe in you.
+- mags: They’ve cut us off. This is the final demand. It’s *very* final.
+- oswin: There’s a ship out! It’s only five million pounds a *seat*!
+- mags: We’ve got forty pence, Oswin. And your candle.
+- penny: I have added it up. It did not take long.
+- oswin: The sea’s standing up! Does it *normally* stand up?
+- mags: Everybody’s going to want a candle. Put it on. *All* of it.
+- mags: Don’t touch it. Don’t *breathe* on it.
+- mags: It’s smoking! Get out! *Out!*
+- oswin: A hundred thousand pounds! We’re *back*!
+- Title: Seven days. One ship. Three of you.

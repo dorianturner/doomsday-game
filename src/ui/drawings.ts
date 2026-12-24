@@ -2,7 +2,7 @@
 import type { Owner, StandId } from '../sim/types';
 import { broadside } from './bay';
 import { drawFace } from './faces';
-import { drawOn, x } from './ink';
+import { drawOn, stamp, x } from './ink';
 
 export function printBay(cv: HTMLCanvasElement) {
   drawOn(cv, 900, 270, () => {
@@ -122,11 +122,16 @@ export const BELL = `<svg viewBox="0 0 120 130" aria-hidden="true" stroke="#0a09
 </svg>`;
 
 /** Draws somebody's head and shoulders on every canvas marked `data-who`. Call it once a frame while they're on screen. */
+const drawn = new WeakMap<HTMLCanvasElement, number>();
+/** Twelve drawings a second, like the people in the office, and a new face straight away. They take turns. */
 export function portraits(t: number): void {
-  document.querySelectorAll<HTMLCanvasElement>('canvas[data-who]').forEach((cv) => {
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-who]').forEach((cv, i) => {
+    const beat = Math.floor(t * 12 + (i % 6) / 6);
+    if (drawn.get(cv) === beat) return;
     const w = cv.clientWidth;
     const h = cv.clientHeight;
     if (!w || !h) return;
+    drawn.set(cv, beat);
     drawOn(cv, w, h, () => {
       // Head and shoulders if there's room, and only the head if there isn't.
       const near = h < 90;
@@ -151,5 +156,12 @@ export function emblem(id: StandId, X: number, Y: number, size: number) {
     cuts.set(id, img);
   }
   const img = cuts.get(id)!;
-  if (img.naturalWidth) x.drawImage(img, X - size / 2, Y - size / 2, size, size);
+  if (!img.naturalWidth) return;
+  const half = size / 2;
+  x.save();
+  x.translate(X, Y);
+  stamp(`emblem ${id} ${size.toFixed(1)}`, [-half, -half, half, half], () =>
+    x.drawImage(img, -half, -half, size, size),
+  );
+  x.restore();
 }

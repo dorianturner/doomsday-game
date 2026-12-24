@@ -82,9 +82,9 @@ export function play(seed: number, w: Player | 'random', setup: DaySetup = STAND
     if (m && oblige && d.t >= m.from + w.react) {
       const id = m.targets[0];
       if (m.kind === 'offer') return apply(d, { type: 'answer', n: m.answer });
-      if (m.kind === 'says') return set(id, m.dir);
+      if (m.kind === 'slide' && d.t >= m.at + w.react * 0.6) return apply(d, { type: 'answer', n: 0 });
       if (m.kind === 'grace' && m.done >= 5) return apply(d, { type: 'answer', n: 0 });
-      if (m.kind === 'race' && set(id, m.dir ? tell(d, id).next : -tell(d, id).next)) return true;
+      if (m.kind === 'dare' && tell(d, id).next && set(id, tell(d, id).next)) return true;
       if (m.kind === 'still' || (m.kind === 'foe' && m.who === 'hoshino')) return;
       if (m.kind === 'drill') {
         const held = d.board.find((i) => d.pos[i]);

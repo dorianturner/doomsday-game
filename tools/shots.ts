@@ -149,9 +149,33 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#new');
   await pass(p, 2);
   await expectScene('opening');
-  await p.click('#skip');
+  await look('opening-in-the-dark');
+  if (await p.isEnabled('#firstbuy')) errors.push(`${name}: the candle was for sale before anything happened`);
+  await until(`game.view.godT > 0.3`);
+  await pass(p, 1.4);
+  await look('opening-it-stands');
+  await until(`!document.querySelector('#firstbuy').disabled`);
+  await pass(p, 20);
+  if (!(await p.isEnabled('#firstbuy'))) errors.push(`${name}: the opening did not wait for you`);
+  await look('opening-buy');
+  await p.click('#firstbuy');
+  await pass(p, 3);
+  await look('opening-soaring');
+  await until(`!document.querySelector('#firstout').disabled`);
+  await pass(p, 20);
+  if ((await p.textContent('#price')) !== '£100k') errors.push(`${name}: the candle did not wait at the top`);
+  await look('opening-out');
+  await p.click('#firstout');
+  await pass(p, 0.8);
+  await look('opening-back');
+  await until(`!!document.querySelector('#begin')`);
+  await pass(p, 0.4);
+  await look('opening-title');
+  await p.click('#begin');
   await pass(p, 1);
   await expectScene('paper');
+  if ((await ev<string>("document.querySelector('.paper h1').textContent")) !== 'It waved')
+    errors.push(`${name}: something on the front page before you have done anything`);
   await shot('paper');
   await p.click('#down');
   await pass(p, 2);
@@ -230,6 +254,8 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#on');
   await pass(p, 1);
   await expectScene('office');
+  await look('evening-one');
+  await p.click('#hurry');
   // Your story waits for you, and a day picked from the menu never touches it.
   await reload();
   await p.click('#pick');
@@ -242,24 +268,27 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#carry');
   await pass(p, 1);
   await expectScene('office');
+  if (await p.$('#hurry')) errors.push(`${name}: the evening played itself again after a reload`);
   if ((await ev<number>('game.session.campaign.bank')) !== bank) errors.push(`${name}: the sample day spent my money`);
   await p.click('#talk-mags');
   await pass(p, 0.6);
   await look('office');
   await p.click('#sleep');
-  await pass(p, 3);
+  await pass(p, 2);
   await expectScene('night');
-  await look('overnight');
+  await shot('night-film');
+  await p.click('#dawn');
+  await pass(p, 0.8);
+  await expectScene('night');
+  await shot('new-day');
   await p.click('#rules');
   await look('rules-at-night');
+  await pass(p, 4);
+  await expectScene('night');
   await p.keyboard.press('Escape');
-  await pass(p, 8);
-  await look('overnight-all');
-  await p.click('#dawn');
-  await pass(p, 2);
-  await shot('new-day');
-  await pass(p, 2.5);
+  await pass(p, 3);
   await expectScene('paper');
+  if (!(await p.$('.paper .lead'))) errors.push(`${name}: yesterday is not on the front page`);
   await shot('paper-day-two');
 
   // Day six, with everything open and an enemy on the way.
@@ -289,6 +318,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('[id^=pickup-]');
   await pass(p, 0.6);
   await look('on-the-phone');
+  await p.click('#hurry');
+  await pass(p, 0.6);
+  // And up they come.
+  await look('leader-in-person');
+  if (!(await ev('game.view.visitor'))) errors.push(`${name}: whoever rang never came up`);
   await p.click('#hurry');
   await pass(p, 0.5);
   await look('phone-task');
@@ -392,17 +426,33 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#on');
   await pass(p, 0.5);
   await expectScene('office');
+  await look('evening-four');
+  await p.click('#hurry');
   await look('office-four');
   await p.click('#passage');
-  await p.click('#seat-Mags');
-  await pass(p, 0.5);
-  await look('choose-passenger');
-  if (!(await p.isEnabled('#purchase'))) errors.push(name + ' cannot afford second seat');
-  await p.click('#purchase');
-  await pass(p, 0.4);
-  await look('ticket-flying');
+  await pass(p, 0.6);
+  await expectScene('pier');
+  await look('pier');
+  const lean = async (seconds: number) => {
+    await p.locator('#pay').dispatchEvent('pointerdown');
+    await pass(p, seconds);
+  };
+  await lean(1);
+  await look('pier-paying');
+  await ev(`window.dispatchEvent(new PointerEvent('pointerup'))`);
   await pass(p, 2);
-  await look('ticket-bought');
+  if (await ev('game.view.pier.paid || game.session.campaign.tickets.length > 1'))
+    errors.push(name + ' letting go did not give it back');
+  await lean(2.5);
+  await look('pier-whose');
+  await p.click('#unpay');
+  if (await ev('game.session.campaign.tickets.length > 1')) errors.push(name + ' paid without a name');
+  await lean(2.5);
+  await p.click('#seat-Mags');
+  await pass(p, 0.4);
+  await look('pier-lit');
+  await pass(p, 3);
+  await look('pier-bought');
   await carryOn();
   await expectScene('office');
   if (!(await ev('game.session.campaign.bank===4000000 && game.session.campaign.tickets.includes("Mags")')))
@@ -414,8 +464,11 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await p.click('#on');
   await pass(p, 0.5);
   await expectScene('office');
+  await look('evening-last');
+  await p.click('#hurry');
   await p.click('#passage');
   await pass(p, 0.6);
+  await expectScene('pier');
   await look('last-night');
   await p.click('[data-cross]');
   await look('last-night-crossing');
@@ -424,9 +477,51 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   if (!(await ev('game.session.campaign.tickets[0]==="Oswin"'))) errors.push(name + ' swap failed');
   await p.click('#back-office');
   await p.click('#sleep');
+  await pass(p, 1);
+  await expectScene('pack');
+  await look('lock-up');
+  if (await p.isEnabled('#lock')) errors.push(name + ' could lock up with nothing');
+  for (const k of ['kettle', 'harold', 'cat', 'ledger']) await ev(`document.querySelector('[data-take=${k}]').click()`);
+  if (await ev('game.session.campaign.took.join() !== "kettle,harold,cat"'))
+    errors.push(name + ' did not carry exactly three things');
   await pass(p, 2);
-  await expectScene('ending');
-  await shot('ending');
+  await look('lock-up-full');
+  await p.click('#lock');
+  await pass(p, 1);
+  await expectScene('pier');
+  await look('boarding');
+  await p.click('#sail');
+  await pass(p, 0.8);
+  await look('gangplank');
+  await until("game.sceneName() === 'ending'");
+  // You stayed, so it's the wall first and then the thing comes over.
+  const heard = new Set<string>();
+  for (let i = 0; i < 40 && (await scene(p)) === 'ending'; i++) {
+    await pass(p, 1.2);
+    const now = await ev<string>(
+      "((f) => (f ? [f.scene, f.row[f.at] ?? (f.itself ? 'itself' : f.wave ? 'waving' : f.arm ? 'moving' : 'quiet')].join('-') : ''))(game.view.fin)",
+    );
+    if (now && !heard.has(now)) {
+      heard.add(now);
+      await look(`ending-${now}`);
+    }
+    if (await p.$('#more')) await p.click('#more');
+  }
+  const turned = [...heard].filter((k) => /^wall-(?!quiet|waving)/.test(k)).length;
+  if (turned !== 7) errors.push(`${name}: ${turned} people turned round on the wall, not seven`);
+  for (const k of ['thing-itself', 'thing-moving', 'wall-waving'])
+    if (!heard.has(k)) errors.push(`${name}: never saw ${k}`);
+  await expectScene('edition');
+  await pass(p, 1);
+  await look('last-edition');
+  await p.click('#menu');
+  await pass(p, 3.6);
+  await expectScene('shop');
+  await look('we-are-open');
+  await until("game.sceneName() === 'menu'");
+  await pass(p, 1);
+  await look('menu-after');
+  await expectScene('menu');
   await p.close();
 }
 await browser.close();

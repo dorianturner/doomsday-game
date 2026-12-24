@@ -13,7 +13,8 @@ import { flash, kick, resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { keep, session } from '../app/session';
 import { stand, type ClientId, type Power } from '../sim/content';
-import { bankDay, nextTicket } from '../story/campaign';
+import { bankDay, isLastDay, nextTicket } from '../story/campaign';
+import { madeInAll } from '../story/finale';
 import { office } from './office';
 import { client } from '../story/clients';
 import { POWERS } from '../story/powers';
@@ -53,6 +54,8 @@ export const count: Scene = {
     resetView();
     view.stage = 'count';
     playWithChips(true);
+    view.count.tide = 0;
+    view.count.week = null;
     view.god = view.godT = 0.42;
     view.dark = view.darkT = 0.72;
     overlay('');
@@ -96,10 +99,11 @@ export const count: Scene = {
     });
     $('#pour').focus({ preventScroll: true });
   },
-  update() {
+  update(dt) {
     const v = view.count;
     v.air = v.air.filter((a) => clock.now < a.at + a.len);
     while (state === 'pouring' && clock.now >= next) step();
+    if (isLastDay(session.campaign) && v.tide < 1) v.tide = Math.min(1, v.tide + dt / 7);
   },
   exit() {
     playWithChips(false);
@@ -193,7 +197,8 @@ function step(): void {
     play('chip', Math.min(44, notes++ * 1.6));
   } else {
     // A loss doesn't get a noise of its own. It just isn't there any more.
-    v.air.push({ at: clock.now, len: 0.5, col: n % v.cols });
+    const gone = Math.floor((n - group) / v.unit) - Math.floor(n / v.unit);
+    if (gone) v.air.push({ at: clock.now, len: 0.5, col: Math.floor(n / v.unit) % v.cols });
     land(chips);
   }
   if (left) return;
@@ -253,13 +258,18 @@ function frame(now: number, most: number): void {
   const price = nextTicket(c);
   const line = price ? price / worth() : null;
   const narrow = innerWidth < 600;
+  const cols = clamp(Math.ceil(Math.max(line ?? 0, most) / (narrow ? 30 : 26)), 1, narrow ? 4 : 7);
+  // Chips never shrink to fit. On a rich night each one stands for a round number of them, so the pile stays countable.
+  const tall = Math.max((line ?? 0) * 1.12, most * 1.05) / cols;
+  const unit = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((n) => tall / n <= 26) ?? 1000;
   const which = ['One seat', 'Second seat', 'Third seat'][c.tickets.length];
   Object.assign(view.count, {
     chips: now,
     most: Math.max(most, now, 1),
     line,
     label: price ? `${which} ${money(price)}` : '',
-    cols: clamp(Math.ceil(Math.max(line ?? 0, most) / (narrow ? 30 : 26)), 1, narrow ? 4 : 7),
+    cols,
+    unit,
     released: now,
     air: [],
   });
@@ -302,6 +312,14 @@ function settle(ledger = ''): void {
   const v = view.count;
   v.chips = c.bank / worth();
   v.released = v.chips;
+  // It all comes down to one number.
+  if (isLastDay(c) && !v.week)
+    after(ledger ? 0.7 : 0.1, () => {
+      if (view.stage !== 'count') return;
+      v.week = { text: money(madeInAll(c)), at: clock.now };
+      play('jackpot');
+      kick(18);
+    });
   if (!crossed && v.line && v.chips >= v.line && session.campaign.bank >= v.line * worth()) cross();
   const best = ledger ? d.calls.best : null;
   const chain = ledger ? d.desk.press.best : null;

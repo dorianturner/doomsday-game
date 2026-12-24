@@ -97,16 +97,8 @@ const rehearsals: Record<StandId, Lesson[]> = {
       8.2,
     ),
   ),
-  machine: [1, -1].flatMap((source) =>
-    [0, 1].map((flip) =>
-      demo(
-        (flip ? 'Invert' : 'Copy') + (source > 0 ? ' rise' : ' fall'),
-        { s: { copy: 'harbour' }, n: { flip } },
-        7,
-        0,
-        source,
-      ),
-    ),
+  machine: [1, -1].map((source) =>
+    demo('Harbour ' + (source > 0 ? 'rises' : 'falls'), { s: { copy: 'harbour' } }, 7, 0, source),
   ),
   auction: [1, -1].flatMap((first) =>
     [1, -1].map((last) =>

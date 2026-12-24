@@ -1,33 +1,65 @@
-/** The opening sequence: a list of cards. Add, cut or reorder them here. `look` sets what the window shows behind the words. */
+/**
+ * The opening, played at your own desk with the lights cut off: a ship you can't afford, one candle, and then the sea stands up.
+ * Add, cut or reorder here. It waits at `buy` and at `out` until you press. What the candle fetches is the money you start with.
+ */
 import type { Line } from './director';
 
 export interface Card {
-  text: string;
-  seconds: number;
-  look: { god: number; dark: number };
   line?: Line;
+  seconds: number;
+  /** How far out of the sea it is by now. See story/world.ts. */
+  god: number;
   sound?: string;
+  /** Everything jumps. */
+  shake?: number;
+  /** Nothing happens until you buy the candle. */
+  buy?: boolean;
+  /** The candle is worth more by the second. */
+  soar?: boolean;
+  /** It's smoking. Nothing happens until you get out. */
+  out?: boolean;
+  /** The lights come back on, and so does everything else. */
+  back?: boolean;
 }
 
 export const OPENING: Card[] = [
   {
-    text: 'On the first day, something sat down in the bay.',
-    seconds: 2.6,
-    look: { god: -0.1, dark: 0.75 },
+    line: { who: 'mags', text: 'They’ve cut us off. This is the final demand. It’s *very* final.' },
+    seconds: 3.8,
+    god: -0.3,
+  },
+  {
+    line: { who: 'oswin', text: 'There’s a ship out! It’s only five million pounds a *seat*!' },
+    seconds: 3.8,
+    god: -0.3,
+  },
+  { line: { who: 'mags', text: 'We’ve got forty pence, Oswin. And your candle.' }, seconds: 3.4, god: -0.3 },
+  { line: { who: 'penny', text: 'I have added it up. It did not take long.' }, seconds: 3, god: -0.3 },
+  {
+    line: { who: 'oswin', text: 'The sea’s standing up! Does it *normally* stand up?' },
+    seconds: 3.4,
+    god: 0.42,
     sound: 'moan',
+    shake: 12,
   },
   {
-    text: 'On the second, the Machine said sorry for what it was about to do.',
-    seconds: 3,
-    look: { god: 0.05, dark: 0.6 },
-    sound: 'out',
+    line: { who: 'mags', text: 'Everybody’s going to want a candle. Put it on. *All* of it.' },
+    seconds: 0,
+    god: 0.42,
+    buy: true,
   },
-  { text: 'On the third, the market opened as normal.', seconds: 2.4, look: { god: 0.15, dark: 0.45 }, sound: 'bell' },
-  { text: 'One ship is leaving. It has seats for those who can pay.', seconds: 2.8, look: { god: 0.25, dark: 0.25 } },
+  { line: { who: 'mags', text: 'Don’t touch it. Don’t *breathe* on it.' }, seconds: 4.4, god: 0.36, soar: true },
+  { line: { who: 'mags', text: 'It’s smoking! Get out! *Out!*' }, seconds: 0, god: 0.36, out: true },
   {
-    text: 'You have seven days, one desk, and two people who believe in you.',
-    seconds: 3.6,
-    look: { god: 0.3, dark: 0 },
-    line: { who: 'mags', text: 'One. Oswin believes in everybody.' },
+    line: { who: 'oswin', text: 'A hundred thousand pounds! We’re *back*!' },
+    seconds: 3.2,
+    god: 0.3,
+    back: true,
+    sound: 'jackpot',
+    shake: 16,
   },
 ];
+/** Under the title, once it lands. */
+export const PREMISE = 'Seven days. One ship. Three of you.';
+/** What the candle cost, in pounds. */
+export const CANDLE = 0.4;

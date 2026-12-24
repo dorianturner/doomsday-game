@@ -1342,18 +1342,6 @@ svg.mark {
   background: #222a2e;
   clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 22px 100%);
 }
-.berth {
-  width: 88px;
-  text-align: center;
-  line-height: 1.1;
-}
-.berth b {
-  display: block;
-  font: 700 22px/1.1 var(--slab);
-}
-.berth i {
-  font-size: 17px;
-}
 .port {
   display: block;
   width: 78px;
@@ -1369,19 +1357,6 @@ svg.mark {
   display: block;
   width: 100%;
   height: 100%;
-}
-.berth:not(.has) canvas {
-  opacity: 0.35;
-}
-.berth.has .port {
-  border-color: var(--bone);
-  background: #c9951a;
-}
-.berth.can .port {
-  border-color: var(--gain);
-}
-.berth.can i {
-  color: var(--gain);
 }
 .swap {
   background: none;
@@ -1794,6 +1769,62 @@ svg.mark {
   text-align: center;
   text-wrap: balance;
 }
+.lead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.lead canvas,
+.lead .mark {
+  flex: none;
+  width: clamp(76px, 14vw, 118px);
+  height: clamp(82px, 15vw, 126px);
+  background: var(--ink);
+}
+.lead .mark {
+  padding: 14px;
+}
+.paper .lead h1 {
+  font-size: clamp(34px, 6.4vw, 62px);
+  text-align: left;
+}
+.paper .also {
+  margin-bottom: 12px;
+  padding: 5px 0 7px;
+  border-block: 2px solid;
+  font: 700 clamp(23px, 3.6vw, 32px)/1.05 var(--slab);
+  text-align: center;
+}
+/* However much news there is, you can always go in. */
+@media (min-height: 521px) {
+  .paper .go {
+    position: sticky;
+    bottom: 0;
+  }
+}
+.briefs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(186px, 1fr));
+  gap: 8px 18px;
+  margin: 12px 0;
+}
+.briefs p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.1;
+}
+.briefs canvas,
+.briefs .mark {
+  flex: none;
+  width: 42px;
+  height: 45px;
+  background: var(--ink);
+}
+.briefs .mark {
+  padding: 6px;
+}
 .paper .pic canvas {
   object-fit: cover;
   border-block: 3px double var(--ink);
@@ -1895,64 +1926,10 @@ svg.mark {
 #over.black {
   background: var(--ink);
 }
-#night {
-  width: min(1000px, 100%);
-  max-height: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-}
-#night h1 {
-  font: 700 50px/1 var(--slab);
-}
-.moon {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  box-shadow: inset -15px -4px 0 0 var(--bone);
-}
-.cuttings {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-.cutting {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(470px, 100%);
-  min-height: 78px;
-  padding: 8px 14px;
-  background: var(--bone);
-  color: var(--ink);
-  rotate: var(--tilt);
-  animation: land 0.22s ease-in;
-}
-.cutting.theirs {
-  background: var(--blood);
-  color: var(--bone);
-}
-.cutting h3 {
-  flex: 1;
-  font: 700 27px/1.05 var(--slab);
-}
-.cutting canvas,
-.cutting .mark {
-  width: 58px;
-  height: 62px;
-  flex: none;
+#dawn {
+  background: none;
+  color: inherit;
   padding: 0;
-  background: var(--ink);
-}
-.cutting .mark {
-  padding: 9px;
-}
-.cutting .stall {
-  width: 46px;
-  height: 46px;
-  padding: 5px;
-  background: var(--ink);
 }
 @keyframes land {
   from {
@@ -1964,32 +1941,296 @@ svg.mark {
   font: 700 clamp(90px, 20vw, 220px)/1 var(--slab);
 }
 
-/* the opening */
-#over.cine {
-  place-items: end center;
-  padding-bottom: 9vh;
-  cursor: pointer;
+/* the opening, and the last ship out */
+#first {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 30px);
 }
-#card {
-  width: min(820px, 100%);
+#first > svg {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+#first span,
+#first b {
+  display: block;
+  line-height: 1.05;
+}
+#first b {
+  min-width: 4.2em;
+  font: 700 46px/1 var(--slab);
+  font-variant-numeric: tabular-nums;
+}
+#first b.made {
+  color: var(--gain);
+  animation: land 0.25s ease-in;
+}
+#first .go:disabled {
+  opacity: 0.35;
+}
+/* One button at a time: what you did, or what to do next. */
+#first #firstout:disabled,
+#first:has(#firstout:enabled) #firstbuy {
+  display: none;
+}
+#first .go.lit {
+  animation: press-me 0.7s ease-in-out infinite alternate;
+}
+#slam {
   display: grid;
   justify-items: center;
-  gap: 26px;
+  gap: 16px;
+  text-align: center;
 }
-#card #next {
-  background: none;
-  padding: 8px 16px;
-  font: 700 clamp(32px, 5.4vw, 58px)/1.05 var(--slab);
-  -webkit-text-stroke: 0.12em var(--ink);
+#slam h1 {
+  font: 700 clamp(74px, 17vw, 190px)/0.8 var(--slab);
+  -webkit-text-stroke: 0.08em var(--ink);
   paint-order: stroke fill;
+  animation: land 0.26s ease-in;
+}
+#slam h1 span {
+  font-size: 0.62em;
+}
+#slam p {
+  font: 700 clamp(26px, 4.4vw, 44px)/1.1 var(--slab);
+  -webkit-text-stroke: 0.14em var(--ink);
+  paint-order: stroke fill;
+}
+#over.overnight {
+  padding: 0;
+  display: block;
+}
+#over.overnight #dawn {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  font-size: 18px;
+}
+#caption {
+  position: absolute;
+  inset: auto 0 0;
+  height: 17.5%;
+  padding: 0 16px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 700 clamp(25px, 3.8vw, 42px)/1.12 var(--slab);
   text-wrap: balance;
+}
+#caption span {
   animation: card-in 0.35s ease-out;
 }
-#card #skip {
+#pay {
+  position: relative;
+  overflow: hidden;
+  min-width: 9.5em;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#pay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f5c542;
+  transform-origin: left;
+  transform: scaleX(var(--paid, 0));
+}
+#pay span {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 0.14em var(--ink);
+  paint-order: stroke fill;
+}
+.fareline h2 {
+  font: 700 clamp(26px, 3.6vw, 40px)/1 var(--slab);
+  margin: 0;
+}
+.fareline p {
+  margin: 4px 0 0;
+}
+.naming {
+  flex-direction: row !important;
+}
+.naming h2 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 24px;
+}
+.late.naming .port {
+  margin: 0;
+  border-radius: 6px;
+  width: auto;
+  height: auto;
+  padding: 6px 14px 8px;
+  border: 2px solid var(--bone);
+  background: none;
+  color: var(--bone);
+  font: 700 24px/1 var(--slab);
+}
+.naming .port:hover,
+.naming .port:focus-visible {
+  background: var(--red);
+}
+.naming .port canvas {
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 4px;
+  opacity: 1;
+}
+#over.cine {
+  place-items: end center;
+  padding-bottom: 4vh;
+  cursor: pointer;
+}
+/* what you save, and the last edition */
+#pack {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+#pack h2 {
+  margin: 0;
+  font: 700 clamp(22px, 3vw, 32px)/1 var(--slab);
+}
+.things {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 104px));
+  gap: 8px;
+}
+.things button {
+  padding: 6px 4px;
+  border: 2px solid var(--line);
+  background: #221f26;
+  color: var(--bone);
+  font: 700 18px/1 var(--type);
+  transition: translate 0.12s;
+}
+.things canvas {
+  display: block;
+  width: 100%;
+  height: clamp(48px, 9vh, 76px);
+}
+.things button:hover {
+  border-color: var(--bone);
+}
+.things [aria-pressed='true'] {
+  border-color: #f5c542;
+  background: #453e37;
+  translate: 0 -5px;
+}
+#pack.full .things [aria-pressed='false'] {
+  opacity: 0.35;
+}
+#pack .go:disabled {
+  opacity: 0.35;
+}
+@media (max-width: 720px) {
+  .things {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  .things button {
+    font-size: 16px;
+  }
+}
+.paper.last {
+  width: min(860px, 100%);
+}
+.paper.last h1 {
+  margin: 10px 0 4px;
+  font-size: clamp(36px, 5.6vw, 58px);
+}
+.paper .stand {
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.15;
+}
+.week {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(18px, 6vw, 60px);
+  margin: 10px 0;
+  text-align: center;
+}
+.week small {
+  display: block;
+  font-size: 16px;
+}
+.week .sum b {
+  font: 700 clamp(44px, 7vw, 68px)/0.9 var(--slab);
+  color: var(--red);
+}
+.week canvas {
+  width: 54px;
+  height: 58px;
+  margin: 0 2px;
   background: var(--ink);
-  padding: 10px 20px;
-  min-height: 44px;
-  text-decoration: underline;
+}
+.luggage,
+.fates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 14px;
+  margin-top: 10px;
+}
+.luggage > div,
+.fates > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.1;
+}
+.luggage canvas {
+  flex: none;
+  width: 58px;
+  height: 52px;
+}
+.luggage b {
+  display: block;
+}
+.fates canvas {
+  flex: none;
+  width: 38px;
+  height: 40px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+}
+.fates .bad canvas {
+  background: var(--red);
+}
+.paper.last .also {
+  margin: 10px 0 4px;
+}
+.paper.last .replay {
+  margin-top: 4px;
+}
+@media (max-width: 720px) {
+  .fates {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .luggage {
+    gap: 4px 6px;
+  }
+  .paper.last .replay {
+    position: sticky;
+    bottom: -4px;
+    padding: 6px 0;
+    background: var(--bone);
+  }
+  .luggage > div {
+    flex-direction: column;
+    text-align: center;
+    gap: 2px;
+  }
 }
 @keyframes card-in {
   from {
@@ -2243,21 +2484,6 @@ svg.mark {
     min-height: 74px;
     margin-bottom: 8px;
   }
-  .cutting {
-    min-height: 60px;
-    padding: 5px 9px;
-  }
-  .cutting h3 {
-    font-size: 21px;
-  }
-  .cutting canvas,
-  .cutting .mark {
-    width: 44px;
-    height: 48px;
-  }
-  .cuttings {
-    gap: 8px;
-  }
   .tr {
     width: 68px;
     height: 74px;
@@ -2433,12 +2659,6 @@ svg.mark {
     gap: 4px;
     padding: 6px 24px;
   }
-  .berth {
-    width: 72px;
-  }
-  .berth b {
-    font-size: 18px;
-  }
   .port {
     width: 52px;
     height: 52px;
@@ -2471,9 +2691,6 @@ svg.mark {
   }
   #ship {
     padding: 4px 14px;
-  }
-  .berth {
-    width: 60px;
   }
 }
 
@@ -2569,9 +2786,7 @@ svg.mark {
   padding: clamp(8px, 2vh, 20px);
 }
 .late,
-.staff,
-.passengers,
-.voyage {
+.staff {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2607,15 +2822,6 @@ svg.mark {
   width: min(270px, 50vw);
   margin: auto;
 }
-.manifest h2,
-.manifest p {
-  margin: 0;
-  font-size: inherit;
-}
-.voyage {
-  flex-direction: column;
-  gap: 6px;
-}
 .late .go {
   font-size: clamp(17px, 2.4vw, 24px);
   padding: 10px 18px;
@@ -2624,56 +2830,13 @@ svg.mark {
   outline: 4px solid var(--bone);
   transform: translateY(-9px);
 }
-.berth.chosen canvas,
 .pier .can canvas {
   opacity: 1;
-}
-.pass-stub {
-  position: absolute;
-  pointer-events: none;
-  top: 15%;
-  left: 50%;
-  padding: 12px 24px;
-  border: 4px double var(--ink);
-  background: var(--bone);
-  color: var(--ink);
-  font-size: 16px;
-  transform: translateX(-50%) rotate(-7deg);
-  animation: issued 1.6s both;
-}
-.pass-stub strong {
-  display: block;
-  font-size: 32px;
-}
-.pass-stub i {
-  border: 3px solid var(--red);
-  color: var(--red);
-  font-size: 24px;
-  position: absolute;
-  right: -15px;
-  bottom: 8px;
-  transform: rotate(-15deg);
-}
-@keyframes issued {
-  0% {
-    transform: translate(-50%, 90%) scale(0.4);
-  }
-  20%,
-  78% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -60%) scale(0.65);
-    opacity: 0;
-  }
 }
 @media (max-width: 720px) {
   .late {
     flex-direction: column;
     gap: 10px;
-  }
-  .voyage {
-    flex-direction: row;
   }
   .late .go {
     padding: 8px 11px;
@@ -2730,44 +2893,6 @@ svg.mark {
   border-radius: 50%;
   background: var(--bone);
   box-shadow: inset 0 0 0 2px var(--red);
-}
-.fare {
-  pointer-events: none;
-  position: absolute;
-  top: 55%;
-  left: 14%;
-}
-.fare b {
-  position: absolute;
-  opacity: 0;
-  background: var(--bone);
-  width: 26px;
-  height: 12px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  box-shadow: 0 3px var(--red);
-  animation: fare 0.58s calc(0.055s * var(--n)) both;
-}
-@keyframes fare {
-  0% {
-    opacity: 1;
-  }
-  55% {
-    transform: translate(16vw, -6vh);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(33vw, 0);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fare {
-    display: none;
-  }
-  .pass-stub {
-    animation: issued 0.1s 1.6s forwards;
-  }
 }
 
 .replay {

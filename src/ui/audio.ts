@@ -1,5 +1,5 @@
 import { clock } from './clock';
-import { startMusic } from './music';
+import { startMusic, wakeMusic } from './music';
 import { VOICES, type Voice } from './voices';
 
 // Skip the quiet lead-in and stop after the blast, before the handling noise.
@@ -54,10 +54,34 @@ export let duckUntil = 0;
 let hoverAt = -1;
 /** The phone, while it's going. */
 let bell: GainNode | null = null;
+/** When somebody last touched the game, or came back to it. */
+let wokenAt = 0;
+/** Browsers put sound to sleep for a phone call, a locked screen or new headphones, and never wake it up again themselves. */
+function wake(): void {
+  if (!ac || document.hidden) return;
+  wokenAt = clock.now;
+  if (ac.state !== 'running') void ac.resume().catch(() => undefined);
+  wakeMusic();
+}
+for (const e of ['pointerdown', 'pointerup', 'keydown', 'focus', 'pageshow']) addEventListener(e, wake, true);
+document.addEventListener('visibilitychange', wake);
+
+/** The recordings, fetched while you're looking at the title, so the first press already has its sound. */
+let fetched: [string, Promise<ArrayBuffer | null>][] = [];
+export function fetchClips(): void {
+  if (fetched.length) return;
+  fetched = Object.entries(clips).map(([path, url]) => [
+    path.split('/').pop()!.slice(0, -4),
+    fetch(url)
+      .then((r) => r.arrayBuffer())
+      .catch(() => null),
+  ]);
+}
 export function startAudio(): void {
-  if (ac) return;
+  if (ac) return wake();
   try {
     ac = new AudioContext();
+    wake();
     const squash = ac.createDynamicsCompressor();
     volume = ac.createGain();
     level();
@@ -70,16 +94,16 @@ export function startAudio(): void {
     const room = ac.createConvolver();
     const wet = ac.createGain();
     room.buffer = walls(ac);
+    // Made now, while nothing's moving, and not in the middle of the first thing that needs it.
+    hiss(ac);
     wet.gain.value = 0.16;
     out.connect(room).connect(wet).connect(squash);
-    for (const [path, url] of Object.entries(clips)) {
-      const id = path.split('/').pop()!.slice(0, -4);
-      void fetch(url)
-        .then((r) => r.arrayBuffer())
-        .then((data) => context.decodeAudioData(data))
-        .then((buffer) => buffers.set(id, buffer))
+    fetchClips();
+    for (const [id, bytes] of fetched)
+      void bytes
+        .then((data) => data && context.decodeAudioData(data))
+        .then((buffer) => buffer && buffers.set(id, buffer))
         .catch(() => undefined);
-    }
     void fetch(new URL('../assets/Trench Whistle.m4a', import.meta.url))
       .then((r) => r.arrayBuffer())
       .then((bytes) => context.decodeAudioData(bytes))
@@ -131,6 +155,8 @@ export function play(name: string, a = 0, side = 0): void {
   if (name === 'jackpot') duckUntil = clock.now + 0.64;
   soundLog.push([clock.now, name, a]);
   if (!ac || !out || prefs.muted || clock.manual) return;
+  // While it's asleep sounds would pile up and all go off at once. Only what woke it is worth keeping.
+  if (ac.state !== 'running' && clock.now - wokenAt > 0.3) return;
   if (name === 'whistle' && priority) {
     const mix = (out as GainNode).gain,
       t = ac.currentTime;

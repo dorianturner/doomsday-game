@@ -1,7 +1,8 @@
 /** Scenery always sits behind the trade. Both the pit and the notebook use these blocks. */
-import { x, el, pa, li, block, BO, B2, K, OWN } from './ink';
+import { stamp, x, el, pa, li, block, BO, B2, K, OWN } from './ink';
 
-export function terrace() {
+export const terrace = () => stamp('terrace', [18, -140, 126, 6], drawTerrace);
+function drawTerrace() {
   block('M32 0V-78L69 -123L112 -81V0Z', BO);
   pa('M22 -74L67 -132H74L121 -78L114 -72L69 -117L29 -70Z', K);
   for (const a of [45, 81]) {
@@ -12,7 +13,8 @@ export function terrace() {
   el(76, -17, 1.5, 1.5, BO);
 }
 
-export function fund(label: string) {
+export const fund = (label: string) => stamp('fund ' + label, [-130, -60, 116, 10], () => drawFund(label));
+function drawFund(label: string) {
   x.save();
   x.translate(-92, -25);
   x.rotate(-0.09);

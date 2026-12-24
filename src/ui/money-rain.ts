@@ -30,6 +30,7 @@ export function rain(n: number): void {
       }),
     );
 }
+export const raining = (): boolean => notes.length > 0;
 export function drawNotes(dt: number): void {
   for (let i = notes.length; i--;) {
     const n = notes[i];

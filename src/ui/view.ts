@@ -2,7 +2,52 @@
 import type { ClientId, DealId, Dir, Moment, Power, StallPhase, StandId } from '../sim/types';
 import { calm, clamp } from './dom';
 
-export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'office' | 'fin';
+export type Stage = 'title' | 'paper' | 'morning' | 'market' | 'count' | 'office' | 'pier' | 'film' | 'fin';
+
+/** What's outside the window today. The days themselves are in story/world.ts. */
+export interface Outlook {
+  god: number;
+  flood: number;
+  ship?: boolean;
+  two?: boolean;
+  wedding?: boolean;
+  lodger?: boolean;
+  packed?: boolean;
+}
+/** The end. `row` is everybody on the wall, `at` is who's turned round, and `near` is whoever the thing is talking to. */
+export interface Farewell {
+  scene: 'thing' | 'wall';
+  since: number;
+  near: string[];
+  row: string[];
+  /** How many are on the ship. */
+  aboard: number;
+  at: number | null;
+  was: number | null;
+  turned: number;
+  /** When it lifted its arm out of the way. */
+  arm: number | null;
+  /** It's speaking for itself. */
+  itself: boolean;
+  wave: number | null;
+}
+
+/** One night's film. `cutAt` is when it moved on to somebody's window. */
+export interface FilmView {
+  night: number;
+  since: number;
+  cutAt: number | null;
+  glimpse: { who: string; fate: 'good' | 'bad' } | null;
+}
+/** Alongside the ship, paying for a seat. `paid` is how much of the fare is on the crate, 0 to 1. */
+export interface Pier {
+  aboard: { face: string; name: string }[];
+  paid: number;
+  holding: boolean;
+  litAt: number;
+  /** When they started up the gangplank, and who's staying. */
+  boarding: { since: number; left: string[] } | null;
+}
 
 /** One stall as the picture needs it. `n` and `s` are the stall's own notes, and are only ever read. */
 export interface PitStand {
@@ -72,6 +117,16 @@ export const view = {
   /** Everything fades out and back in between one day and the next. 1 is black. */
   veil: 0,
   veilT: 0,
+  world: { god: 0.24, flood: 0 } as Outlook,
+  fin: null as Farewell | null,
+  /** Where a voice is coming from while `fin` is up, in pixels. */
+  mouth: { x: 0, y: 0 },
+  /** How far up the office the sea has got. 0 is dry, and past 1 it's over PENNY. */
+  indoor: 0,
+  /** Everybody's gone but PENNY. */
+  alone: false,
+  /** Who was on the wall when the last story ended, or null if there hasn't been one. */
+  finished: null as string[] | null,
   hurt: 0,
   lamp: 1,
   shake: 0,
@@ -107,7 +162,16 @@ export const view = {
   /** When Oswin last fell off his chair. */
   fellAt: -9,
   /** The table at the end of the day. Everything is in chips. */
-  passage: null as boolean[] | null,
+  /** Which of the ship's three windows are lit. It lasts all week, so nothing resets it but a new story. */
+  booked: [false, false, false] as boolean[],
+  film: null as FilmView | null,
+  pier: null as Pier | null,
+  /** Your last candle: how tall the flame is, 0 to 1, and whether it's smoking. */
+  candle: null as { flame: number; smoke: boolean } | null,
+  /** Somebody running for the boats, and whether they threw you anything. Day seven only. */
+  leaver: null as { who: string; at: number; paid: boolean } | null,
+  /** When the sea came into the pit, or null. */
+  seaAt: null as number | null,
   count: {
     chips: 0,
     /** The tallest it will get, so it always fits. */
@@ -115,9 +179,14 @@ export const view = {
     line: null as number | null,
     label: '',
     cols: 1,
+    /** How many chips each one on the table stands for. */
+    unit: 1,
     /** Includes chips still falling from the top of the desk. */
     released: 0,
     air: [] as { at: number; len: number; col: number }[],
+    /** The last count. How far up the desk the sea is, and what the whole week came to, once you know. */
+    tide: 0,
+    week: null as { text: string; at: number } | null,
     /** Money on the table, in pounds, as it climbs. */
     pounds: '',
   },
@@ -125,13 +194,20 @@ export const view = {
 
 export const resetView = (): void =>
   void Object.assign(view, {
-    godT: 0.3,
+    godT: view.world.god,
+    fin: null,
+    indoor: 0,
+    alone: false,
     darkT: 0,
     veilT: 0,
     hurt: 0,
     lamp: 1,
     party: false,
-    passage: null,
+    film: null,
+    pier: null,
+    candle: null,
+    leaver: null,
+    seaAt: null,
     sabotagedAt: -9,
     visitor: null,
     pit: [],

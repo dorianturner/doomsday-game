@@ -14,14 +14,24 @@ import { emblem } from './drawings';
 import { clock } from './clock';
 import { drawFace, type Mood } from './faces';
 import { B2, B3, BO, GAIN, K, K2, K3, LOSS, OWN, R, SEA, SOON } from './ink';
-import { block, bx, chip, cut, el, flame, hB, hB2, hK, li, pa, token, write, x } from './ink';
+import { block, bx, chip, cut, el, flame, hB, hB2, hK, li, seg, pa, stamp, token, write, x } from './ink';
 import { view, type Box, type PitStand } from './view';
 
 const TAU = 6.2832;
 const wave = (X: number, Y: number, w: number, t: number, c: string, thick: number): void => {
-  let d = `M${X} ${Y}`;
-  for (let i = 0; i < w; i += 22) d += `q5.5 ${-7 - Math.sin(t * 2 + i) * 2} 11 0t11 0`;
-  li(d, c, thick);
+  x.beginPath();
+  x.moveTo(X, Y);
+  // Each crest and then the dip after it.
+  for (let i = 0, at = X; i < w; i += 22, at += 22) {
+    const high = 7 + Math.sin(t * 2 + i) * 2;
+    x.quadraticCurveTo(at + 5.5, Y - high, at + 11, Y);
+    x.quadraticCurveTo(at + 16.5, Y + high, at + 22, Y);
+  }
+  x.strokeStyle = c;
+  x.lineWidth = thick;
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+  x.stroke();
 };
 
 /* ---------- one drawing per stall, standing on the counter at 0,0 ---------- */
@@ -43,6 +53,18 @@ export function illustrate(p: Illustration, t: number) {
     x.restore();
   });
   x.restore();
+}
+/** The lemonade, stacked by somebody who's proud of it. */
+function cups(): void {
+  for (let r = 0; r < 4; r++)
+    for (let c = 0; c < 7 - r; c++) {
+      const X = (c - (6 - r) / 2) * 22 + Math.sin(11 * c + 7 * r) * 1.45;
+      const Y = -(r + 1) * 17;
+      pa(`M${X - 10} ${Y}h20l-4 17h-12z`, BO);
+      li(`M${X - 10} ${Y}h20l-4 17h-12z`, K, 2);
+      pa(`M${X + 3} ${Y}l6 2-4 14-3 -2Z`, B2);
+      li(`M${X - 9} ${Y + 4}l17 1`, K, 1.5);
+    }
 }
 type Draw = (
   p: Illustration,
@@ -191,8 +213,11 @@ const PROPS: Record<StandId, Draw> = {
           const a = (i / (4 + p.mobs * 2)) * TAU + t * 0.4;
           const r = 34 + p.mobs * 9;
           const Y = -24 - hgt;
-          li(
-            `M${54 + Math.cos(a) * r} ${Y + Math.sin(a) * r}L${54 + Math.cos(a) * (r + 12)} ${Y + Math.sin(a) * (r + 12)}`,
+          seg(
+            54 + Math.cos(a) * r,
+            Y + Math.sin(a) * r,
+            54 + Math.cos(a) * (r + 12),
+            Y + Math.sin(a) * (r + 12),
             BO,
             3,
           );
@@ -201,15 +226,7 @@ const PROPS: Record<StandId, Draw> = {
   },
 
   lemon(p, t, face) {
-    for (let r = 0; r < 4; r++)
-      for (let c = 0; c < 7 - r; c++) {
-        const X = (c - (6 - r) / 2) * 22 + Math.sin(11 * c + 7 * r) * 1.45;
-        const Y = -(r + 1) * 17;
-        pa(`M${X - 10} ${Y}h20l-4 17h-12z`, BO);
-        li(`M${X - 10} ${Y}h20l-4 17h-12z`, K, 2);
-        pa(`M${X + 3} ${Y}l6 2-4 14-3 -2Z`, B2);
-        li(`M${X - 9} ${Y + 4}l17 1`, K, 1.5);
-      }
+    stamp('cups', [-90, -78, 90, 6], cups);
     const on = p.phase === 'gather' || p.phase === 'live';
     x.save();
     x.translate(0, -66);
@@ -495,24 +512,14 @@ const PROPS: Record<StandId, Draw> = {
     x.restore();
     x.save();
     x.translate(49, -88);
-    if (!p.n.dir) {
-      x.restore();
-      return;
-    }
-    if (p.n.flip) x.rotate(Math.PI);
     bx(-67, -78, 134, 156, K);
     bx(-63, -74, 126, 148, BO);
-    bx(-56, -55, 112, 104, K2);
+    bx(-56, -55, 112, 108, K2);
     for (let i = -3; i < 4; i++) li(`M${i * 16 - 5} 68l6 6l6 -6`, K, 1.6);
     li('M-59 -44h3M-59 -38h3M50 54l7 5', K, 1.8);
     for (let i = -2; i <= 2; i++) el(i * 22, -65, 5, 4, K);
-    emblem(p.s.copy as StandId, 0, -21, 71);
-    // The arrow turns with the paper. Its final direction is always the trade.
-    x.save();
-    x.translate(0, 26);
-    x.scale(1, p.n.dir * (p.n.flip ? -1 : 1));
-    pa('M-38 4L0 -23L38 4H14V21H-14V4Z', p.n.dir > 0 ? GAIN : LOSS);
-    x.restore();
+    // Only who it's copying. Which way that stall is going is there to see at that stall.
+    emblem(p.s.copy as StandId, 0, 0, 98);
     bx(-43, 58, 86, 7, B2);
     x.restore();
   },
@@ -696,7 +703,7 @@ function crowd(p: PitStand, t: number, dt: number, half: number): void {
     li('M-20 60C-20 23 -13 15 -2 14', B3, 1.6);
     if (here && !c.run && c.seed > 0.4) {
       const a = Math.sin(t * 10 + c.seed * 20) * 6;
-      li(`M14 24L${21 + a * 0.5} -10`, K, 8);
+      seg(14, 24, 21 + a * 0.5, -10, K, 8);
       el(21 + a * 0.5, -16, 5, 7, BO);
     }
     el(0, 0, 13, 15, K);
@@ -838,7 +845,8 @@ function race(t: number): void {
   const a = view.self.box;
   const from = [a.x + a.w / 2, a.y + a.h * 0.5];
   const to = [p.box.x + Math.min(40, p.box.w * 0.17), p.box.y + p.box.h * 0.72];
-  const k = Math.min(1.1, p.box.h / 190, p.box.w / 250);
+  // It shrinks as it lands, so the stall it's sitting at can still be read.
+  const k = Math.min(1.1, p.box.h / 190, p.box.w / 250) * (h.how === 'racing' ? 1 - 0.4 * h.u : 1);
   const age = clock.now - h.since;
   const u = h.how === 'racing' ? h.u : 1 - clamp(age / 0.7);
   const at = h.how === 'home' ? lerp(0, h.u, u) : u;
@@ -847,7 +855,7 @@ function race(t: number): void {
   if (h.how === 'racing') {
     // Where it's going, and how much of the way is left.
     x.setLineDash([4, 12]);
-    li(`M${X} ${Y}L${to[0]} ${to[1]}`, SOON, 2);
+    seg(X, Y, to[0], to[1], SOON, 2);
     x.setLineDash([]);
   }
   x.globalAlpha = h.how === 'home' ? clamp(u * 2) : 1;
@@ -862,11 +870,10 @@ function race(t: number): void {
 function mark(p: PitStand, half: number, up: number, t: number): void {
   const m = p.mark!;
   const bad = m.kind === 'foe';
-  const c = bad ? LOSS : m.kind === 'says' ? OWN.pip : SOON;
-  // Pip's is bigger than anybody's, because he asked for it to be.
-  const r = m.kind === 'says' ? 43 : 37;
+  const c = bad ? LOSS : SOON;
+  const r = 37;
   x.save();
-  x.translate(-half + (m.kind === 'says' ? 68 : 28), up + 29);
+  x.translate(-half + 28, up + 29);
   x.scale(0.61, 0.61);
   el(0, 0, r, r, K);
   x.strokeStyle = B3;
@@ -879,13 +886,8 @@ function mark(p: PitStand, half: number, up: number, t: number): void {
   x.arc(0, 0, r, -TAU / 4, -TAU / 4 + TAU * clamp(m.left));
   x.stroke();
   const j = Math.sin(t * 10) * 2;
-  if (m.kind === 'says') {
-    // What he wants you to do here.
-    write(m.dir > 0 ? '▲' : '▼', 0, 20 + j, 52, m.dir > 0 ? BO : LOSS);
-  } else if (m.kind === 'race') {
-    if (m.dir) write(m.dir > 0 ? '▲' : '▼', 0, 17, 44, m.dir > 0 ? GAIN : LOSS, K);
-    else topper(0, 22, 0.52, 0);
-  } else if (m.who === 'thrupp') {
+  if (m.kind === 'dare') topper(0, 22, 0.52, 0);
+  else if (m.who === 'thrupp') {
     pa(`M-8 ${14 + j}V${-6 + j}Q0 ${-26 + j} 8 ${-6 + j}V${14 + j}L14 ${22 + j}H-14z`, BO);
     bx(-8, 2 + j, 16, 5, R);
   } else if (m.who === 'crumb') {
@@ -918,6 +920,7 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   const dt = Math.min(0.1, Math.max(0, clock.now - last));
   last = clock.now;
   bx(0, 0, o.W, o.H, K);
+  if (view.seaAt !== null) sea(t, o.W, o.H);
 
   for (const p of view.pit) if (p.box.w) stall(p, t, dt, o.look);
   watch(o.W, o.H);
@@ -930,6 +933,37 @@ export function drawPit(t: number, o: { W: number; H: number; look: number }): v
   }
 }
 
+/** 0 to 1: how far the sea has come into the pit. It never gets in front of anything you need to see. */
+const tideIn = (): number => (view.seaAt === null ? 0 : calm ? 1 : clamp((clock.now - view.seaAt) / 7));
+/** It comes up behind the stalls. The furniture's floating off. */
+function sea(t: number, W: number, H: number): void {
+  if (calm) t = 0;
+  const u = tideIn();
+  const y = H * (1.02 - 0.62 * u * (2 - u));
+  bx(0, y, W, H - y + 2, '#16343a');
+  let top = `M0 ${y}`;
+  for (let X = 0; X < W; X += 40) top += `q20 ${-7 - 3 * Math.sin(t * 1.6 + X)} 40 0`;
+  li(top, B2, 3);
+  for (let i = 0; i < 34; i++) {
+    const X = ((i * 157 + t * 14) % (W + 60)) - 30,
+      Y = y + 14 + ((i * 71) % Math.max(20, H - y));
+    cut(X, Y, X + 14, Y - 4, X + 32, Y, 1.6, i % 3 ? '#3d6a70' : B3);
+  }
+  const bob = (X: number, i: number, draw: () => void) => {
+    x.save();
+    x.translate(X, y + 4 + Math.sin(t * 1.3 + i * 2) * 5);
+    x.rotate(Math.sin(t * 0.9 + i) * 0.16);
+    draw();
+    x.restore();
+  };
+  if (W < 900) return;
+  bob(W * 0.07 + ((t * 4) % 40), 0, () => block('M-34 14V-24H34V14ZM-34 -6H34M-10 -15H10M-10 4H10', B2, K, 3));
+  bob(W * 0.94 - ((t * 3) % 40), 1, () => {
+    block('M-26 6H26V16H-26ZM-22 6V-46H22V6', BO, K, 3);
+    li('M-20 16v18M20 16v18', B2, 4);
+  });
+}
+
 function stall(p: PitStand, t: number, dt: number, look: number): void {
   const { box } = p;
   const z = Math.min(box.w / 258, box.h / TALL);
@@ -939,7 +973,10 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   x.beginPath();
   x.rect(box.x, box.y, box.w, box.h);
   x.clip();
-  x.translate(cx, box.y + box.h - UNDER * z);
+  // Afloat, a little. The buttons don't move.
+  const wet = tideIn();
+  const float = calm ? 0 : wet * Math.sin(t * 1.5 + box.x * 0.01 + box.y * 0.02) * 3.5;
+  x.translate(cx, box.y + box.h - UNDER * z + float);
   x.scale(z, z);
   const up = -(box.h / z - UNDER);
 
@@ -992,6 +1029,13 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   li(`M${-w} -2H${w}`, p.dir ? (p.dir > 0 ? BO : R) : B2, p.dir ? 6 : 3);
 
   if (p.by) trim(p.by, w, t);
+  if (wet) {
+    const y = 74 - wet * 30;
+    bx(-half, y, half * 2, 80, '#16343a');
+    let top = `M${-half} ${y}`;
+    for (let X = -half; X < half; X += 26) top += `q13 ${-5 - 2 * Math.sin(t * 2 + X)} 26 0`;
+    li(top, B2, 2.4);
+  }
 
   const quiet = p.phase === 'calm' && !p.eyed && !p.dir && !p.cat && !p.mark;
   if (!quiet) company(p, t, half);
@@ -1018,8 +1062,8 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
   if (p.mark) mark(p, half, up, t);
   feedback(p, half);
   x.restore();
-  if (p.mark?.kind === 'says') {
-    x.strokeStyle = OWN.pip;
+  if (p.mark?.kind === 'dare') {
+    x.strokeStyle = SOON;
     x.lineWidth = 5 + Math.sin(t * 9) * 1.5;
     x.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12);
   }
@@ -1028,6 +1072,23 @@ function stall(p: PitStand, t: number, dt: number, look: number): void {
     x.lineWidth = p.exposed ? 4 : 2;
     x.strokeRect(box.x + x.lineWidth / 2, box.y + x.lineWidth / 2, box.w - x.lineWidth, box.h - x.lineWidth);
   }
+}
+
+/** Off to the boats, past your window, with a suitcase. A friend throws you something on the way. */
+function leaver(t: number, X: number, floor: number, w: number, room: number): void {
+  const l = view.leaver;
+  if (!l) return;
+  const u = (clock.now - l.at) / 2.6;
+  if (u < 0 || u > 1) return;
+  const k = room / 165;
+  const hop = calm ? 0 : Math.abs(Math.sin(t * 13)) * 9;
+  x.save();
+  x.translate(X + (calm ? 0.24 : u * 1.3 - 0.15) * w, floor + (6 - hop) * k);
+  x.scale(k, k);
+  drawFace(l.who, { t, mood: l.paid ? 0.9 : -0.2, swell: 1, talk: 0, look: l.paid ? 0 : 200 });
+  block('M52 6V-34H112V6Z', R, K, 3);
+  li('M70 -34q0 -14 12 -14t12 14M52 -14H112', K, 4);
+  x.restore();
 }
 
 /** Your corner: what's at the window, the stopwatch, and the chips in your hand. */
@@ -1047,7 +1108,10 @@ function self(t: number, look: number): void {
   const band = Math.min(h * 0.44, w * 0.25);
   const y = Y + h - band / 2;
   const radius = band * 0.45;
-  if (!visitor(t)) eye(X + w * 0.5, Y + (h - band) / 2, Math.min(w * 0.17, (h - band) * 0.44), t, look);
+  if (!visitor(t)) {
+    eye(X + w * 0.5, Y + (h - band) / 2, Math.min(w * 0.17, (h - band) * 0.44), t, look);
+    leaver(t, X, Y + h - band, w, h - band);
+  }
   x.restore();
   fly();
   x.save();
@@ -1078,7 +1142,7 @@ function self(t: number, look: number): void {
     for (const p of view.pit)
       if (p.exposed) {
         const b = p.box;
-        li(`M${b.x + b.w / 2} ${b.y + b.h}L${dial} ${y}`, SOON, 2);
+        seg(b.x + b.w / 2, b.y + b.h, dial, y, SOON, 2);
       }
     x.restore();
   }
@@ -1109,8 +1173,11 @@ function self(t: number, look: number): void {
       for (let i = 0; i < 12; i++) {
         const angle = (i * TAU) / 12 + (calm ? 0 : t * mult * 0.27);
         const len = radius * (mult >= 6 ? 1.19 : 1.07);
-        li(
-          `M${Math.cos(angle) * radius * 0.92} ${Math.sin(angle) * radius * 0.92}L${Math.cos(angle) * len} ${Math.sin(angle) * len}`,
+        seg(
+          Math.cos(angle) * radius * 0.92,
+          Math.sin(angle) * radius * 0.92,
+          Math.cos(angle) * len,
+          Math.sin(angle) * len,
           mult === 8 ? BO : SOON,
           2,
         );

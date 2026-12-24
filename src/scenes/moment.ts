@@ -14,6 +14,7 @@ import { progress } from '../story/terms';
 export function offer(m: Pick<Moment, 'kind' | 'who' | 'done' | 'pictures' | 'answer'>, hand: number): string {
   const button = (n: number, name: string, inside: string, disabled = false) =>
     `<button type="button" data-n="${n}" aria-label="${esc(name)}" ${disabled ? 'disabled' : ''}>${inside}</button>`;
+  if (m.kind === 'slide') return button(0, 'Catch the lemonade', '');
   if (m.kind === 'grace') return button(0, 'Skim ' + m.done + ' chips', '');
   if (m.who === 'machine') {
     return (
@@ -58,14 +59,14 @@ function words(m: Moment, d: Day): string {
   switch (m.kind) {
     case 'still':
       return d.t < m.at ? 'Hands off in a moment…' : 'No *trades*';
-    case 'says':
-      return `${m.dir > 0 ? 'Buy' : 'Short'} ${names}!`;
+    case 'slide':
+      return d.t < m.at ? 'Pip has slid a lemonade' : '*Catch* it';
     case 'grace':
       return `Skim ${m.done} before the Bishop turns`;
     case 'drill':
       return 'All positions *Out*!';
-    case 'race':
-      return m.dir ? `Vane copied ${m.dir > 0 ? 'Buy' : 'Short'} at ${names}` : `Vane will copy ${names}`;
+    case 'dare':
+      return `Vane bets you can’t win at ${names}`;
     default:
       return m.who === 'hoshino' && d.t >= m.at
         ? 'Buy or Short costs 1'
@@ -86,7 +87,7 @@ export function drawMoment(): void {
       ? 'Pick ' + stand(m.pictures[m.answer]).short
       : POWERS[m.who as 'bay'].how
     : words(m, d).replaceAll('*', '');
-  const html = (asking || m.kind === 'grace' ? offer(m, d.hand) : '') + '<i class="run"></i>';
+  const html = (asking || m.kind === 'grace' || m.kind === 'slide' ? offer(m, d.hand) : '') + '<i class="run"></i>';
   if (box.ariaLabel !== label) box.ariaLabel = label;
   if (box.dataset.h !== html) {
     const focus = box.contains(document.activeElement);

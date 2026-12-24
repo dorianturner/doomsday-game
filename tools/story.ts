@@ -52,7 +52,8 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
   const day = (await p.evaluate(`game.session.campaign?.day ?? 0`)) as number;
   if (`${day} ${now}` !== trail) console.log((trail = `${day} ${now}`));
   seen.add(now);
-  if (now === 'ending') break;
+  if (now === 'menu' && seen.has('shop')) break;
+  if (now === 'edition') console.log(text);
   let did = '';
   if (await press('#shutbook')) {
     cards++;
@@ -65,9 +66,8 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       const b = (q) => document.querySelector(q)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
       if (u) { b('#' + (u.do === 'close' ? 'cash' : u.do) + '-' + u.id); return 'told'; }
       if (d.moment?.kind === 'offer') b('[data-n="' + d.moment.answer + '"]');
-      if (d.moment?.kind === 'says') b((d.moment.dir > 0 ? '#buy-' : '#short-') + d.moment.targets[0]);
+      if (d.moment?.kind === 'slide' && d.t >= d.moment.at) b('#moment [data-n]');
       if(d.moment?.kind==='grace'&&d.moment.done>=5)b('#moment [data-n]');
-      if(d.moment?.kind==='race') b((d.moment.dir?'#short-':'#buy-') + d.moment.targets[0]);
       if(d.desk.bonus>0)document.querySelector('#takeBay')?.click();
       if (d.moment?.kind === 'still') return 'still';
       for (const id of d.board) {
@@ -90,7 +90,9 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
   } else {
     did = await press(
       '#new',
-      '#card #skip',
+      '#firstbuy:enabled',
+      '#firstout:enabled',
+      '#begin',
       '#down',
       '#hurry',
       '#next',
@@ -99,10 +101,16 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
       '#fine',
       '#bell',
       '#pour',
-      '#purchase:not(:disabled)',
+      // Nothing lets go of it, so one press pays the lot.
+      '#pay',
+      '[id^=seat-]',
       ...(now === 'office' && didPier !== day ? ['#passage:enabled'] : []),
-      '.can .port:enabled',
       '#back-office',
+      '[data-take][aria-pressed=false]:not(.full *)',
+      '#lock',
+      '#sail',
+      '#more',
+      '#menu',
       '#sleep',
       '#leave',
       '#on',
@@ -126,8 +134,7 @@ for (let i = 0; i < 6000 && !errors.length; i++) {
 if (calls !== 6) errors.push(`only ${calls} phone calls`);
 if (cards !== 8) errors.push(`${cards} cards for eight stalls`);
 console.log(`Moments: ${Object.keys(moments).sort().join(', ')}`);
-if (!seen.has('ending')) errors.push('never reached the ending');
-else console.log(await p.evaluate(`document.body.innerText`));
+for (const s of ['pack', 'pier', 'ending', 'edition', 'shop']) if (!seen.has(s)) errors.push(`never reached the ${s}`);
 await browser.close();
 await server?.close();
 if (errors.length) {

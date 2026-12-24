@@ -3,17 +3,18 @@ import { ChipTable } from './chip-table';
 import { after, clock } from './clock';
 import { play } from './audio';
 import { $, calm, clamp } from './dom';
-import { B3, BO, K, K2, R, chip, drawOn, el, li, pa, write, x } from './ink';
+import { B3, BO, K, K2, R, bx, chip, drawOn, el, li, pa, write, x } from './ink';
 import { view } from './view';
 
 const TABLE = 452;
 /** How far down the top bar comes, so the line is never hidden behind it. */
 let roof = 60;
 
-/** Chips get thinner only when there's a very tall line to reach. */
+/** Every chip is as thick as every other. They only thin out, all together, if the table gets short. */
 function thick(): number {
   const c = view.count;
-  return Math.min(14, (TABLE - 60 - roof) / (Math.max(c.line ? c.line * 1.12 : 0, c.most * 1.05, 8) / c.cols));
+  const most = Math.max(c.line ? c.line * 1.12 : 0, c.most * 1.05) / c.unit;
+  return Math.min(14, (TABLE - 60 - roof) / (Math.max(most, 8) / c.cols));
 }
 
 let table: ChipTable | null = null;
@@ -100,23 +101,23 @@ export function playWithChips(on: boolean) {
   table = null;
   pointer = null;
   last = clock.now;
-  sprites.clear();
+  sprite = null;
 }
 
-// Reuse the engraved faces even while the chips are flying.
-const sprites = new Map<number, HTMLCanvasElement>();
+// One engraving, for every chip on the table.
+let sprite: HTMLCanvasElement | null = null;
+let cutFor = '';
 function disc(a: number, b: number, r: number, depth: number) {
   const margin = Math.ceil(r * 0.32) + 3;
   const width = Math.ceil(2 * r + 6),
     height = Math.ceil(depth + margin * 2);
-  let cv = sprites.get(depth);
-  if (!cv) {
-    cv = document.createElement('canvas');
-    drawOn(cv, width, height, () => chip(width / 2, margin, r, depth));
-    if (sprites.size > 64) sprites.clear();
-    sprites.set(depth, cv);
+  const size = `${r.toFixed(2)} ${depth.toFixed(2)}`;
+  if (!sprite || cutFor !== size) {
+    sprite = document.createElement('canvas');
+    drawOn(sprite, width, height, () => chip(width / 2, margin, r, depth));
+    cutFor = size;
   }
-  x.drawImage(cv, a - width / 2, b - margin, width, height);
+  x.drawImage(sprite, a - width / 2, b - margin, width, height);
 }
 
 export function drawCount(t: number, vw: number, bar: number, oswin: number): void {
@@ -143,22 +144,20 @@ export function drawCount(t: number, vw: number, bar: number, oswin: number): vo
     roof: roof + r * 0.32,
     centres: Array.from({ length: c.cols }, (_, i) => X(i)),
   };
-  table ??= new ChipTable(desk, whole);
-  const previousRadius = table.desk.radius;
+  const pieces = (n: number) => (n >= 1 ? Math.max(1, Math.floor(n / c.unit + 1e-6)) : 0);
+  table ??= new ChipTable(desk, pieces(whole));
   table.fit(desk);
-  if (table.desk.radius !== previousRadius) sprites.clear();
-  table.setAmount(Math.floor(c.released + 1e-6), c.released > c.chips);
+  table.setAmount(pieces(c.released + 1e-6), c.released > c.chips);
   table.step(clamp(t - last, 0, 0.1));
   last = t;
   for (const p of table.drawing()) {
-    const depth = p.depth;
     if (!calm && Math.abs(p.vx) > 20) {
       x.save();
-      x.translate(p.x, p.y - depth / 2);
+      x.translate(p.x, p.y - h / 2);
       x.rotate(p.vx * 0.00068);
-      disc(0, -depth / 2, r, depth);
+      disc(0, -h / 2, r, h);
       x.restore();
-    } else disc(p.x, p.y - depth, r, depth);
+    } else disc(p.x, p.y - h, r, h);
     if (
       !calm &&
       Math.abs(p.vx) > 280 &&
@@ -170,10 +169,16 @@ export function drawCount(t: number, vw: number, bar: number, oswin: number): vo
       play('clunk');
     }
   }
-  const top = TABLE - 4 - Math.ceil(whole / c.cols) * h;
+  const top = TABLE - 4 - Math.ceil(whole / c.unit / c.cols) * h;
 
+  if (c.unit > 1) {
+    // What one of them is worth tonight.
+    const X = Math.max(-wide - 44, -vw / 2 + 58);
+    chip(X - 20, TABLE + 24, 17, 6);
+    write('= ' + c.unit, X + 4, TABLE + 34, 22, BO, K, 'left');
+  }
   if (c.line) {
-    const Y = TABLE - 4 - (c.line / c.cols) * h;
+    const Y = TABLE - 4 - (c.line / c.unit / c.cols) * h;
     const done = c.chips >= c.line;
     x.setLineDash(done ? [] : [11, 9]);
     li(`M${-wide - 26} ${Y}H${wide + 26}`, K, 9);
@@ -193,6 +198,22 @@ export function drawCount(t: number, vw: number, bar: number, oswin: number): vo
     );
   }
 
+  if (c.tide > 0.01) {
+    // It's got as far as the desk. It stops short of your money.
+    const y = 520 - c.tide * 50 + (calm ? 0 : Math.sin(t * 1.3) * 2);
+    bx(-vw, y, vw * 2, 80, '#16343a');
+    let edge = `M${-vw} ${y}`;
+    for (let X = -vw; X < vw; X += 40) edge += `q20 ${-6 - 2 * Math.sin(calm ? X : t * 1.7 + X)} 40 0`;
+    li(edge, BO, 3);
+  }
+  if (c.week) {
+    const u = calm ? 1 : clamp((t - c.week.at) / 0.22);
+    const size = (innerWidth < 600 ? 92 : 128) * (1.7 - 0.7 * u);
+    x.globalAlpha = u;
+    write('This week', 0, roof + 58, innerWidth < 600 ? 30 : 36);
+    write(c.week.text, 0, roof + 58 + size * 0.82, size, '#f5c542');
+    x.globalAlpha = 1;
+  }
   for (const a of c.air) {
     const age = clock.now - a.at;
     if (age < 0) continue;

@@ -1,5 +1,5 @@
 /**
- * The four leaders. Two of them ring every morning, and you can only answer one. What they want pays chips and favour, and
+ * The four leaders. Two of them ring every morning, and whichever you answer comes up to see you. What they want pays chips and favour, and
  * missing it is free. Whoever you've answered most by the time the ship sails is left running the town.
  */
 import { stand, type DealId, type Power, type StandId } from '../sim/content';
@@ -10,14 +10,16 @@ export interface PowerDef {
   /** Who comes to the door, and their face in ui/faces.ts. Their voice is in ui/voices.ts. */
   who: string;
   face: string;
-  /** The first evening you spend with them. */
+  /** What they say when you pick up, on their way in. One for each time they come. */
+  rings: string[];
+  /** Who they are, over their first two visits. */
   meet: string[];
-  /** Every one after that. */
+  /** Every visit after that. */
   chats: string[][];
   yes: string;
   /** If you leave with nothing. */
   no: string;
-  /** The next morning, on the phone. One of these, and you don't get to say no. */
+  /** What they've come for, by the day. You don't get to say no. */
   calls: string[][];
   /** What they want done in the pit, and how. It's the same every time. */
   task: string;
@@ -33,6 +35,11 @@ export const POWERS: Record<Power, PowerDef> = {
     name: 'The Council',
     who: 'Councillor Dray',
     face: 'dray',
+    rings: [
+      'Dray. I’m on your stairs. They’re not to code.',
+      'Dray again. I’ve let myself in. There’s a form for that.',
+      'It’s Dray. I’m outside your door. Do knock.',
+    ],
     meet: [
       'Councillor Dray. I’m in charge. You can tell by the hat.',
       'The sea came in on Monday without a permit.',
@@ -52,7 +59,7 @@ export const POWERS: Record<Power, PowerDef> = {
     yes: 'Stamped. I’ve got some on my tie.',
     no: 'Quite right. Nothing is the safest thing we do.',
     calls: [
-      ['Dray here. I’ve a form. It’s about the last form.', 'Three copies. Press hard.'],
+      ['I’ve a form. It’s about the last form.', 'Three copies. Press hard.'],
       ['I’m told you’ve a stamp. I’ve a form with nothing on it.', 'It’s keeping me awake.'],
       ['Form enclosed. Please use both sides of the water.'],
       ['Do you still have my stamp? Good.'],
@@ -68,6 +75,11 @@ export const POWERS: Record<Power, PowerDef> = {
     name: 'The Church',
     who: 'The Bishop',
     face: 'bishop',
+    rings: [
+      'It’s the Bishop. I’m downstairs. I’ve blessed the lift.',
+      'The Bishop. I’m on my way up. So is the water.',
+      'It’s the Bishop. I took the stairs. There were *more* of them.',
+    ],
     meet: [
       'I’m the Bishop. Do sit. Not there, that’s a relic.',
       'Forty years I’ve said the end is nigh. Now it’s here, and they want a *refund*.',
@@ -87,12 +99,9 @@ export const POWERS: Record<Power, PowerDef> = {
     yes: 'It’s in the big book now. In ink.',
     no: 'I shall pray for you. Briefly.',
     calls: [
-      [
-        'This is the Bishop. I’m passing the plate round.',
-        'You’ll get it back. You’ll get *more* back. I’ve never understood it.',
-      ],
-      ['Bless you, it’s the Bishop. The roof’s gone, so we’re collecting.', 'It was a good roof. It’s in the sea.'],
-      ['The Bishop, calling. It’s about the plate. There’s only a button on it.', 'It’s my button.'],
+      ['I’m passing the plate round.', 'You’ll get it back. You’ll get *more* back. I’ve never understood it.'],
+      ['The roof’s gone, so we’re collecting.', 'It was a good roof. It’s in the sea.'],
+      ['It’s about the plate. There’s only a button on it.', 'It’s my button.'],
       ['I’m holding the plate myself today.'],
       ['The curate’s on leave. You have the plate.'],
       ['A final collection. Exact change, please.'],
@@ -106,6 +115,11 @@ export const POWERS: Record<Power, PowerDef> = {
     name: 'The Machine',
     who: 'The Machine',
     face: 'machine',
+    rings: [
+      'I am outside. I am also inside. One moment.',
+      'I have arrived. I was quick. I left out the road.',
+      'Please open the door. I have already opened it.',
+    ],
     meet: [
       'Hello. I am the Machine. I was built to sort the post.',
       'I finished the post. Then I finished the town.',
@@ -125,11 +139,8 @@ export const POWERS: Record<Power, PowerDef> = {
     yes: 'Done. It was done when you thought of it.',
     no: 'I am not offended. I have made a note of it.',
     calls: [
-      [
-        'Hello. It is the Machine. I would like to check that you are human.',
-        'It is only a formality. It is a *short* list.',
-      ],
-      ['This is the Machine. Somebody has been trading very well.', 'I must rule out that it was me.'],
+      ['I would like to check that you are human.', 'It is only a formality. It is a *short* list.'],
+      ['Somebody has been trading very well.', 'I must rule out that it was me.'],
       ['Good morning. I have sent you some pictures. Please choose one.', 'I know which. I want to see if you do.'],
       ['I require evidence of fingers.'],
       ['Please identify the object. The others are spares.'],
@@ -144,8 +155,13 @@ export const POWERS: Record<Power, PowerDef> = {
     name: 'The bay',
     who: 'Mr Hoshino',
     face: 'hoshino',
+    rings: [
+      'It’s Hoshino. I’m downstairs. *He’s* outside.',
+      'It’s me. I’m coming up. He’s watching the stairs.',
+      'Me again. I’m dripping on your mat. Sorry.',
+    ],
     meet: [
-      'It’s me again. He doesn’t fit in the lift, so I do his evenings.',
+      'It’s me again. He doesn’t fit in the lift, so I do his visits.',
       'He’s very old. He was asleep. Somebody rang a bell.',
       'He isn’t angry. He’s *interested*. It’s worse.',
       'If he’d a stall or two to look after, he might sit still.',
@@ -163,9 +179,9 @@ export const POWERS: Record<Power, PowerDef> = {
     yes: 'He’s written it on himself, so he won’t forget.',
     no: '…He’s heard. You may want to move your car.',
     calls: [
-      ['It’s Hoshino. I’m ringing for him. He can’t hold the receiver.', 'He’s peckish. He’d like a chip.'],
-      ['Good morning. He’s up. He’s asked what you’re made of.', 'I said chips. Please give him a chip.'],
-      ['It’s me. He’s got one eye open and it’s gone all… *slotty*.', 'I think he wants feeding.'],
+      ['I’ve come for him. He can’t manage the stairs.', 'He’s peckish. He’d like a chip.'],
+      ['He’s up. He’s asked what you’re made of.', 'I said chips. Please give him a chip.'],
+      ['He’s got one eye open and it’s gone all… *slotty*.', 'I think he wants feeding.'],
       ['He’d like breakfast through the slot.'],
       ['Just the one chip. He’s swimming later.'],
       ['He’s saved you something. Give him a chip.'],
@@ -191,6 +207,15 @@ const PAGES: Record<DealId, string> = {
   tide: 'High tide due at {s}',
 };
 export const headline = (deal: DealId, id: StandId): string => PAGES[deal].replace('{s}', stand(id).short);
+
+/** Everything they say once they're in the room: who they are or how they've been, and then what they've come for. */
+export function visitFrom(p: Power, day: number, before: number): { chat: string[]; ask: string[] } {
+  const { meet, chats, calls } = POWERS[p];
+  return {
+    chat: before < 2 ? meet.slice(before * 2, before * 2 + 2) : chats[(day - 2) % chats.length],
+    ask: calls[day - 2],
+  };
+}
 
 export const ORDER: Power[] = ['council', 'church', 'machine', 'bay'];
 

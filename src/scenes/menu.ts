@@ -4,7 +4,7 @@ import { startAudio } from '../ui/audio';
 import { ownerMark } from '../ui/drawings';
 import { resetView, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
-import { load, save } from '../app/save';
+import { load, past, save } from '../app/save';
 import { openDay, session } from '../app/session';
 import { CONTRACTS } from '../sim/content';
 import { newCampaign, type Campaign } from '../story/campaign';
@@ -13,7 +13,6 @@ import { sampleDay } from '../story/sample';
 import { opening } from './opening';
 import { count } from './count';
 import { office } from './office';
-import { night } from './night';
 import { paper } from './paper';
 
 const seed = () => session.forcedSeed ?? (Math.random() * 1e9) | 0;
@@ -24,6 +23,7 @@ export const menu: Scene = {
   enter() {
     resetView();
     view.stage = 'title';
+    view.finished = past()?.stayed ?? null;
     showTopBar(false);
     panel('');
     front();
@@ -32,8 +32,12 @@ export const menu: Scene = {
 
 function front(): void {
   const saved = load();
+  const best = past()?.best;
+  const record = best
+    ? `<p id="best">Best week ${[money(best.made), ['no seats', 'one seat', 'two seats', 'three seats'][best.seats], esc(best.thing.toLowerCase())].filter(Boolean).join(' · ')}</p>`
+    : '';
   overlay(`<section id="title"><h1><span>Shorting</span><br>Doomsday</h1>
-    <nav><button class="go" id="new">Story mode</button><button class="go q" id="pick">Day select</button></nav></section>`);
+    <nav>${record}<button class="go" id="new">Story mode</button><button class="go q" id="pick">Day select</button></nav></section>`);
   click('#pick', days);
   click('#new', () => {
     if (!saved || (saved.day === 1 && !saved.evening)) return begin();
@@ -43,7 +47,7 @@ function front(): void {
     click('#again', begin);
   });
 }
-function begin(): void {
+export function begin(): void {
   startAudio();
   const c = newCampaign(seed());
   save(c);
@@ -53,7 +57,7 @@ function begin(): void {
 function resume(c: Campaign): void {
   startAudio();
   openDay(c, false);
-  go(!c.evening ? (c.news.length ? night : paper) : c.atOffice || c.rung ? office : count);
+  go(!c.evening ? paper : c.atOffice || c.rung ? office : count);
 }
 
 /** Seven days. A new stall is new every time you play it, so any of them can be played again. */

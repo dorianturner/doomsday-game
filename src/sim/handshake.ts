@@ -3,7 +3,7 @@
  * you'll need in the pit, at the same speed, so it explains itself. You can't fail: they only ask you to go again.
  */
 import { MISSIONS, plateValue, TUNING } from './content';
-import type { ClientId, Dir } from './types';
+import type { ClientId } from './types';
 
 export interface Toy {
   who: ClientId;
@@ -21,32 +21,27 @@ export type Told = 'again' | 'cue' | 'good' | 'done' | null;
 
 /** How long you stroke the cat, and how long before the eye opens, the whistle goes and the hand arrives. */
 export const HOLD = 2;
-export const LEAD = { hoshino: 1.4, thrupp: 1, vane: 1.6 };
-/** How long Vane leaves his hand there before he's got you. */
-const GRIP = 2;
-const SIGNS: Dir[] = [1, -1];
+export const LEAD = { hoshino: 1.4, thrupp: 1, vane: 1, pip: TUNING.warn };
 
 /** What's on the buttons. Hoshino's are only there to be left alone. */
 export const KEYS: Record<ClientId, string[]> = {
   pellow: ['Hold to stroke'],
   hoshino: ['Buy', 'Out', 'Short'],
-  pip: ['Buy', 'Out', 'Short'],
+  pip: ['Catch'],
   crumb: ['Take'],
   thrupp: ['Out', 'Out', 'Out'],
-  vane: ['Switch'],
+  vane: ['Buy', 'Out', 'Short'],
 };
 
 export const toy = (who: ClientId): Toy => ({
   who,
   t: 0,
   have: 0,
-  need: { pellow: HOLD, hoshino: 1, pip: SIGNS.length, crumb: 1, thrupp: 3, vane: 1 }[who],
+  need: { pellow: HOLD, hoshino: 1, pip: 1, crumb: 1, thrupp: 3, vane: 1 }[who],
   held: false,
   out: [false, false, false],
   done: false,
 });
-/** What Pip is holding up. */
-export const pointing = (g: Toy): Dir => SIGNS[Math.min(g.have, SIGNS.length - 1)];
 /** Which button is right at this moment, or null to keep your hands still. */
 export function wanted(g: Toy): number | null {
   if (g.done || g.t < 0) return null;
@@ -54,7 +49,7 @@ export function wanted(g: Toy): number | null {
     case 'pellow':
       return g.held ? null : 0;
     case 'pip':
-      return pointing(g) > 0 ? 0 : 2;
+      return g.t >= LEAD.pip ? 0 : null;
     case 'crumb':
       return g.t > 1 ? 0 : null;
     case 'thrupp':
@@ -95,8 +90,10 @@ export function stepToy(g: Toy, dt: number): Told {
       if (g.t >= LEAD.thrupp + MISSIONS.thrupp.secs) return again(g);
       return passed(LEAD.thrupp) ? 'cue' : null;
     case 'vane':
-      if (g.t >= LEAD.vane + GRIP) return again(g);
       return passed(LEAD.vane) ? 'cue' : null;
+    case 'pip':
+      if (g.t >= LEAD.pip + MISSIONS.pip.secs) return again(g);
+      return passed(LEAD.pip) ? 'cue' : null;
     default:
       return null;
   }
@@ -112,8 +109,7 @@ export function pressToy(g: Toy, n: number): Told {
     case 'hoshino':
       return g.t >= LEAD.hoshino ? again(g) : null;
     case 'pip':
-      if (n !== wanted(g)) return again(g);
-      return ++g.have >= g.need ? finish(g) : 'good';
+      return g.t >= LEAD.pip ? finish(g) : again(g);
     case 'crumb':
       g.have = plateValue(g.t);
       return finish(g);
@@ -122,7 +118,9 @@ export function pressToy(g: Toy, n: number): Told {
       g.out[n] = true;
       return ++g.have >= g.need ? finish(g) : 'good';
     case 'vane':
-      return g.t >= LEAD.vane ? finish(g) : again(g);
+      // It's going up. He says you'll get it wrong.
+      if (g.t < LEAD.vane) return null;
+      return n === 0 ? finish(g) : again(g);
   }
 }
 /** And comes up again. Only the cat minds. */

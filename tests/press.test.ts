@@ -164,7 +164,7 @@ describe('permanent terms', () => {
     move(d, 'land', 4);
     move(d, 'land', -7);
     move(d, 'lemon', -2);
-    const j = createDay(8, { ...STANDARD_DAY, jobs: [{ kind: 'says', client: 'pip', pays: 30, costs: 20 }] }).jobs[0];
+    const j = createDay(8, { ...STANDARD_DAY, jobs: [{ kind: 'slide', client: 'pip', pays: 30, costs: 20 }] }).jobs[0];
     Object.assign(j, { status: 'broken', costs: 7, owed: 13 });
     d.jobs.push(j);
     d.hand -= 7;

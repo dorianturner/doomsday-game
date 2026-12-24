@@ -1,4 +1,4 @@
-/** The desk is a toy. A piece can represent several chips on very rich nights. */
+/** The desk is a toy. Every chip on it is the same size. On a rich night each one stands for several (see `unit` in count.ts). */
 export const FALL = 0.4;
 const floor = 448;
 type Piece = {
@@ -6,7 +6,6 @@ type Piece = {
   y: number;
   vx: number;
   vy: number;
-  layers: number;
   col: number;
   drop: number;
 };
@@ -16,7 +15,6 @@ const limit = (v: number, max: number) => Math.max(-max, Math.min(max, v));
 
 export class ChipTable {
   pieces: Piece[] = [];
-  private total = 0;
   private serial = 0;
   private order: Piece[] = [];
   private bins: Piece[][] = [];
@@ -24,7 +22,7 @@ export class ChipTable {
   private held: Piece[] = [];
   private returnTrip: { x: number; y: number; toX: number; toY: number }[] = [];
   private elapsed = 0;
-  private ink?: { x: number; y: number; vx: number; depth: number }[];
+  private ink?: { x: number; y: number; vx: number }[];
   private wake() {
     this.asleep = false;
     this.ink = undefined;
@@ -73,7 +71,7 @@ export class ChipTable {
     this.returnTrip = this.pieces.map((p) => {
       const col = p.col % centres.length;
       const toY = floor - heights[col];
-      heights[col] += thickness * p.layers;
+      heights[col] += thickness;
       p.drop = p.vx = p.vy = 0;
       return { x: p.x, y: p.y, toX: centres[col], toY };
     });
@@ -83,7 +81,7 @@ export class ChipTable {
     let hit: Piece | undefined;
     let nearest = Infinity;
     for (const p of this.pieces) {
-      const h = p.layers * thickness,
+      const h = thickness,
         dx = Math.abs(x - p.x),
         dy = Math.abs(y - p.y + h / 2);
       if (dx > radius || dy > h / 2 + radius * 0.32) continue;
@@ -104,7 +102,7 @@ export class ChipTable {
     this.ink = undefined;
     for (const p of this.held) {
       p.x = limit(p.x + dx, edge);
-      p.y = Math.min(floor, Math.max(roof + p.layers * thickness, p.y + dy));
+      p.y = Math.min(floor, Math.max(roof + thickness, p.y + dy));
     }
   }
   release(vx: number, vy: number) {
@@ -126,41 +124,28 @@ export class ChipTable {
     const { centres, thickness, roof } = this.desk;
     const cols = centres.length;
     const heights = centres.map(() => 0);
-    for (const p of this.pieces) heights[p.col % cols] += p.layers;
-    // Split the opening balance evenly. Big payouts arrive in the count's own batches.
-    const pack = Math.ceil(amount / (pour ? 2 : cols * 16));
-    const target = Math.ceil((this.total + amount) / cols);
-    while (amount > 0) {
+    for (const p of this.pieces) heights[p.col % cols]++;
+    while (amount-- > 0) {
       const col = heights.indexOf(Math.min(...heights));
-      const layers = Math.min(amount, pour ? pack : Math.min(pack, target - heights[col]));
       this.pieces.push({
         col,
-        layers,
         x: pour ? 0 : centres[col],
         y: pour ? roof : floor - heights[col] * thickness,
         vx: 0,
         vy: 0,
         drop: pour ? FALL : 0,
       });
-      heights[col] += layers;
-      this.total += layers;
-      amount -= layers;
+      heights[col]++;
     }
   }
 
   setAmount(amount: number, pour = true) {
-    if (amount === this.total) return;
+    if (amount === this.pieces.length) return;
     this.wake();
     this.order = [];
-    if (amount > this.total) this.add(amount - this.total, pour);
     // A loss or a seat purchase removes chips without gathering up the rest.
-    while (this.total > amount) {
-      const p = this.pieces.at(-1)!;
-      const take = Math.min(p.layers, this.total - amount);
-      p.layers -= take;
-      this.total -= take;
-      if (!p.layers) this.pieces.pop();
-    }
+    if (amount < this.pieces.length) this.pieces.length = amount;
+    else this.add(amount - this.pieces.length, pour);
   }
 
   /** Swipes apply a series of smaller impulses, including between pointer samples. */
@@ -170,7 +155,7 @@ export class ChipTable {
     let hits = 0;
     for (const [i, p] of this.pieces.entries()) {
       const dx = p.x - x,
-        dy = p.y - (p.layers * thickness) / 2 - y;
+        dy = p.y - thickness / 2 - y;
       const distance = Math.hypot(dx, dy);
       if (distance >= reach) continue;
       // A straight tower still fans out when struck exactly down the middle.
@@ -188,24 +173,10 @@ export class ChipTable {
     return hits;
   }
 
-  /** Combine thin, touching layers for the engraver. Each still moves independently. */
+  /** What to draw, from the desk up. */
   drawing() {
-    if (this.ink) return this.ink;
-    const bands = [];
-    const tops = new Map<number, { y: number; depth: number }>();
-    for (const p of this.sorted()) {
-      const depth = p.layers * this.desk.thickness;
-      const below = tops.get(p.x);
-      if (below && below.depth < 5 && Math.abs(below.y - below.depth - p.y) < 0.01 && !p.vx && !p.vy && !p.drop) {
-        below.depth += depth;
-        continue;
-      }
-      const band = { x: p.x, y: p.y, vx: p.vx, depth };
-      bands.push(band);
-      if (!p.vx && !p.vy && !p.drop) tops.set(p.x, band);
-    }
-    this.ink = bands;
-    return bands;
+    this.ink ??= this.sorted().map(({ x, y, vx }) => ({ x, y, vx }));
+    return this.ink;
   }
 
   step(dt: number) {
@@ -234,13 +205,13 @@ export class ChipTable {
 
   private move(dt: number) {
     const { thickness, radius, edge, roof, centres } = this.desk;
+    const height = thickness;
     const width = radius * 2;
     const bins = this.bins;
     for (const b of bins) if (b) b.length = 0;
     // Resolve contacts from the desk up. Keep insertion order for removing losses.
     for (const p of this.sorted()) {
       if (this.held.length && this.held.includes(p)) continue;
-      const height = p.layers * thickness;
       const falling = p.drop > 0;
       if (falling) {
         p.drop = Math.max(0, p.drop - dt);
@@ -268,7 +239,7 @@ export class ChipTable {
         for (const q of near) {
           const dx = landing - q.x;
           if (Math.abs(dx) >= radius * 1.92) continue;
-          const top = q.y - thickness * q.layers;
+          const top = q.y - thickness;
           if (top < roof + height) continue;
           if (Math.abs(dx) < radius * 0.94) base = Math.min(base, top);
           else if (!falling && p.y >= top && p.y - height < q.y) {

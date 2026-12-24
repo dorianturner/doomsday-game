@@ -16,7 +16,7 @@ You are rewarded for the world ending, right up until it costs you someone you l
 | **Miracles**    | One performance, paid once                                                                   | Compare the doves with the number Barry promised. More is good, fewer is bad.                   |
 | **Lifeboats**   | Climbs as it fills. Sails if it's exactly full, sinks if it's too many                       | Count the crowd against the seats. Overloaded boats pitch violently and splash down             |
 | **Railway**     | Incoming trains raise the price; outgoing trains lower it                                    | Both tracks show the whole train order; nearest its signal goes first                           |
-| **The Machine** | Copies the first move, settling when the original finishes                                   | The lens marks the original. The print may be upside down. Follow its arrow.                    |
+| **The Machine** | Copies one other stall, settling when that one does                                          | Its window shows who. Whatever wins there wins here                                             |
 | **Auctions**    | The last bid sets the price                                                                  | Read the paddle when the hammer rises.                                                          |
 
 1. **Whole chips, and nothing else.** There are no pounds, pence or percentages in the pit. You buy in for five chips every morning, and they turn back into money at the count.
@@ -57,37 +57,37 @@ Each client always asks for the same thing. The page shows the fee and the invoi
 
 | Days | Paid on success | Billed on failure |
 | ---- | --------------: | ----------------: |
-| 1    |              12 |                 5 |
-| 2    |              20 |                10 |
-| 3–4  |              30 |                20 |
-| 5–7  |              40 |                25 |
-| 8–10 |              50 |                35 |
+| 1    |              25 |                 5 |
+| 2    |              40 |                10 |
+| 3–4  |              60 |                20 |
+| 5–7  |              80 |                25 |
+| 8–10 |             100 |                35 |
 
 An invoice takes available chips immediately. Any balance comes out of subsequent net winnings until the closing bell. Mags’s emergency float is exempt from collection. Nothing carries into tomorrow. The count lists what the client actually took.
 
-| Who                | The mission                                          | Kept two: a friend                          | Broken two: an enemy                            |
-| ------------------ | ---------------------------------------------------- | ------------------------------------------- | ----------------------------------------------- |
-| **Mrs Pellow**     | Hold a position by the cat, 20 seconds in all        | The cat sits by whichever stall starts next | Leave the marked position or lose one chip      |
-| **Mr Hoshino**     | No trades for three seconds. One retry after a miss  | The eye looks at whatever can't wait        | Opening or reversing costs one while it watches |
-| **Pip**            | Follow two of three fresh tips, 2.6 seconds each     | Two extra chips at the bell                 | Free lemonade drops the marked stalls           |
-| **Father Crumb**   | Skim two plates out of three before the Bishop turns | Your first lost chip each day comes back    | Lightning, at two stalls you're told about      |
-| **Colonel Thrupp** | All Out within 5 seconds. One retry on a miss        | Covers the first disaster loss              | A shell drops the marked stall                  |
-| **Sterling Vane**  | Let him copy a losing order three times out of five  | Matches the best move up to five chips      | Copies a position, then moves against it        |
+| Who                | The mission                                                | Kept two: a friend                          | Broken two: an enemy                            |
+| ------------------ | ---------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------- |
+| **Mrs Pellow**     | Hold a position by the cat, 20 seconds in all              | The cat sits by whichever stall starts next | Leave the marked position or lose one chip      |
+| **Mr Hoshino**     | No trades for three seconds. One retry after a miss        | The eye looks at whatever can't wait        | Opening or reversing costs one while it watches |
+| **Pip**            | Catch two lemonades out of three at the end of the counter | Two extra chips at the bell                 | Free lemonade drops the marked stalls           |
+| **Father Crumb**   | Skim two plates out of three before the Bishop turns       | Your first lost chip each day comes back    | Lightning, at two stalls you're told about      |
+| **Colonel Thrupp** | All Out within 5 seconds. One retry on a miss              | Covers the first disaster loss              | A shell drops the marked stall                  |
+| **Sterling Vane**  | Win once where he’s standing, three times out of five      | Matches the best move up to five chips      | Copies a position, then moves against it        |
 
-The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. Pip’s glove points at the button. A summons counts down at the affected stall. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Crumb’s plate grows from one chip to thirteen in six seconds. Take it before the Bishop turns. Vane keeps his own copy of the marked position when his hat lands. Pip points at a fresh warning. Matching his order earns credit immediately, even if you were already there. A later automatic exit cannot undo it.
+The visitor takes the place of the eye. Read the terms before the bell or open Contracts to check them. During trading the prop, gesture and mark on the stall show what to do. A summons counts down at the affected stall. Only the golden eye asks for stillness. PAUSE applies to the trader. The floor and clock keep going. A red eye charges for entry and switching, and Out is free. Crumb’s plate grows from three chips to forty in six seconds. Take it before the Bishop turns. Pip’s lemonade slides for 2.6 seconds, then crosses a mat at the end of the counter for 1.2. Catch it while the mat is green. Too early knocks it over and too late drops it. Vane stands at a stall that has just lit up and bets you can’t win there. One whole chip won there, either way, beats him. He stays ten seconds.
 
 Thrupp blows his trench whistle, flags every held position and calls RETREAT. The rest of the floor goes quieter for the blast. Automatic exits count towards getting clear. Only manual exits from positions exposed when he blew earn extra chips, once per stall.
 
 | Client  | Instalments                                                                                 |
 | ------- | ------------------------------------------------------------------------------------------- |
 | Pellow  | One per five seconds of company                                                             |
-| Hoshino | Match profitable whole chips during each completed watch                                    |
-| Pip     | One per instruction followed                                                                |
-| Crumb   | Take 1, 2, 3, 5, 8 or 13                                                                    |
+| Hoshino | Three more for every profitable whole chip during each completed watch                      |
+| Pip     | One per glass caught                                                                        |
+| Crumb   | Take 3, 6, 10, 16, 26 or 40                                                                 |
 | Thrupp  | One per manual exit from a position exposed at the whistle, paid on getting all the way Out |
-| Vane    | Gain three when he loses, pay three when he wins                                            |
+| Vane    | Ten every time you beat him                                                                 |
 
-A fixed instalment pays one chip per group of three stalls, rounded up. Hoshino counts trading wins before desk bonuses. He excludes gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
+A fixed instalment pays three chips per group of three stalls, rounded up. Doing what somebody asks always beats the trade you left to do it. Hoshino counts trading wins before desk bonuses. He excludes gifts, previous instalments and the opening tick. The last tick counts. A job never offered during an active day's trading pays no fee and doesn't count against you.
 
 An enemy always tells you what's coming, where and when, with time to get out. None of them ever hides anything or stops you cashing out. A bond is one number, up one for each promise kept and down one for each broken, and it lasts until you change it.
 
@@ -106,9 +106,9 @@ To light the desk each morning, win one Buy and one Short entered on a lit signa
 
 There are six offers per faction. The first four choices are fixed. The remaining five from each faction rotate in seeded order. Each deal appears once before it repeats. Names on the cards flag combinations with earlier signatures. The pit shows the qualifying sides, active terms and running payout. The count replays the best chain without paying it again. Press Best chain to watch it after Skip. Older deals keep their original terms.
 
-### The phone
+### The phone, and who comes up
 
-From day two, two of the four ring at once before anybody's let in, and you can only pick one up. That chooses which small job turns up in the pit, for two chips and their favour. Every pair of them rings once. Missing the job costs nothing, they'll ask twice, and you can let both ring. Whoever you've picked up to most runs Grimble at the end. A tie is nobody, and never answering leaves it to Pip.
+From day two, two of the four ring at once before anybody's let in, and you can only pick one up. They’re downstairs, so then they’re in front of you: who they are over the first two visits, how they’ve been after that, and what they’ve come for. That chooses which small job turns up in the pit, for two chips and their favour. Every pair of them rings once. Missing the job costs nothing, they'll ask twice, and you can let both ring. Whoever you've picked up to most runs Grimble at the end. A tie is nobody, and never answering leaves it to Pip.
 
 Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand.
 
@@ -116,17 +116,27 @@ Dray has a form that wants stamping three times. The Bishop passes the plate: on
 
 For about fifteen seconds of market time Mags teaches Buy, Short, switching and Out, with a tide and a candle trading together. Each stall card loops through every example in a miniature market at twice normal speed. Skip, replay or jump to a sign without advancing the real day.
 
+### The last day
+
+It has three acts, and Mags or Oswin says each one is coming.
+
+- **Everybody leaves.** All six clients run past your window with a suitcase. A friend throws you two chips.
+- **The sea comes in.** It rises behind the stalls, never in front of a picture, and the stalls bob. The buttons don't move. Stalls start going in twos.
+- **The horn.** One quiet breath, then all eight go at once for the last twenty seconds and every win pays double. Losses don't.
+
+The times are `acts` in `story/days.ts`.
+
 ## The count
 
-The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
+The count starts with five and separates ordinary trading, changes from each faction, promises, gifts and fees. Chips fall from the top centre. Tap or sweep across the desk to scatter chips. Hold to lift a stack and let go to throw it. Restack gathers the pile again. The drawing never changes the bank. Losses come first when the pot can cover them. Big wins land in batches. Losses slide away without a sound. Each chip that lands is a note higher than the last. Every chip on the desk is the same size. On a rich night each one stands for 2, 5, 10 or more, and the desk says how many. Then it all turns into money, under a line marked with the price of a seat. A second press skips it. The ship's horn is kept for seats, and is never used for being close.
 
 ## Back at the office
 
-Straight from the count. Talk to Mags, Oswin and PENNY before ending the night. From night three, choose the ship, pick a passenger and buy their ticket. Their window lights up. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
+Straight from the count. Talk to Mags, Oswin and PENNY before ending the night. From night three you can walk down to the ship. Hold the button and your chips pour on to the purser's crate while the price counts down; let go and they come back. Once it's paid, write a name. Nothing is spent until you do. The horn goes, somebody's porthole lights up, whoever was stood next to them says something polite, and the light is on in every view of the ship for the rest of the week. If you can afford another seat, the office warns you before you leave. On the last night go straight from the count to the office. You can still change names before sailing.
 
 ## The money
 
-A chip is worth £20k, £26k, £32k, £37k, £41k, £44k and £47k over seven days. The buy-in stays at five. The three tickets cost £5m, £18m and £42m, a total of £65m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
+A chip is worth £20k, £26k, £32k, £37k, £41k, £44k and £47k over seven days. The buy-in stays at five. The three tickets cost £5m, £25m and £60m, a total of £90m. `npm run campaign` compares whole stories, including missions, deals, blind trading and deliberately going broke. The aim is one seat for a beginner, two with practice and all three for somebody who can read several stalls at once.
 
 ## Talking to people
 
@@ -143,13 +153,13 @@ There's nothing to sign. The count goes straight to the office.
 
 The morning paper and desk show saved cash against the next fare. The bell shows the chip target after buying in. In the pit the ticket shows progress and chips left to earn. Passage is sold in the office.
 
-Then the lamp goes out, and the night's news lands one cutting at a time: everything you did, and in red, everything somebody did about it.
+Then a short film of what happened out there while you slept: a press skips it. It ends on one client's window. A friend has a light on and is waving, an enemy has boarded it up, and if you've never settled it either way you don't go past. Each client has one night. The words are in `story/nights.ts` and the pictures in `ui/overnight.ts`.
 
 ## Rules to protect
 
 - Harbour warns with its eyes. One rising or falling pair of notes plays as the tide moves off. No washing sound or crowd loop.
 - **Quiet, quiet, dread, then everything at once.** The horn at the count is the loudest moment. Nothing else may compete with it.
-- **A loss is silence.** No explosion, no jingle.
+- **A loss is silence.** No explosion, no jingle. The ticking stops for a moment too. A win always makes its sound, even straight after a loss or while somebody’s asking for something.
 - **Everything on screen is true.** No fake near misses, no decoys, no hidden thumb on the scale, and nothing ever drawn over what a stall is doing.
 - **No surprises.** If it changes, you were shown for two and a half seconds. If it's against you, there was time to get out.
 - **Cashing out always works.**
