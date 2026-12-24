@@ -50,7 +50,6 @@ const cues: Record<string, [string, number, number]> = {
   punch: ['metalLatch', 0.55, 0.01],
   jackpot: ['handleCoins', 0.6, 0.046],
 };
-export let duckUntil = 0;
 let hoverAt = -1;
 /** The phone, while it's going. */
 let bell: GainNode | null = null;
@@ -152,7 +151,6 @@ export function play(name: string, a = 0, side = 0): void {
     if (clock.now - hoverAt < 0.11) return;
     hoverAt = clock.now;
   }
-  if (name === 'jackpot') duckUntil = clock.now + 0.64;
   soundLog.push([clock.now, name, a]);
   if (!ac || !out || prefs.muted || clock.manual) return;
   // While it's asleep sounds would pile up and all go off at once. Only what woke it is worth keeping.
