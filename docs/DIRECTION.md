@@ -91,7 +91,6 @@ Quiet stretches, quick losses, big wins, and an interface anyone can read.
 
 ## Proposed, not started
 
-- **Music that follows the pit.** One slow tune that gains drums as it gets busy and thins out for a lull.
 - **Too much love is a problem too.** The Council makes you mayor and there are meetings. The Church makes you a saint and people take bits of you.
 - **The office as you left it** on the menu, geese included.
 

@@ -34,7 +34,7 @@ The first run installs what the game needs. If your Node is too old, it says so 
 
 ## Music
 
-“When You Find” by ColorJaxx, and “Reentry” by Sinbin.
+“Clash” by Caravan Palace, “Liverpool Street in the Rain” by Mall Grab, “Get a Move On” by Mr Scruff, “Nightswim” by Deeb, “Summer Madness” by Kool & The Gang, and “Xtal” by Aphex Twin.
 
 ## Find your way around
 

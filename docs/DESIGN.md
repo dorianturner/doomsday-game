@@ -175,9 +175,13 @@ Then a short film of what happened out there while you slept: a press skips it. 
 
 ## Sound
 
-Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Buy sounds up, Short down. The multiplier, whole chips and deals share a scale. A big win runs up to a chord. The count is a dry, bright tick that climbs with every chip, with no sample under it. The owner asked for that one back. The whistle takes priority. A large win dips the music briefly, and so does anybody talking in the waiting room.
+Physical clicks, cards, chips and coins use the [credited Kenney clips](../src/assets/foley/README.md). Buy sounds up, Short down. The multiplier, whole chips and deals share a scale. A big win runs up to a chord. The count is a dry, bright tick that climbs with every chip, with no sample under it. The owner asked for that one back. The whistle takes priority. Anybody talking in the waiting room dips the music.
 
 Levels were set by measuring, not by ear. The ship's horn is loudest, the stalls all ask equally loudly, and nothing distorts. The phone goes ring-ring and stops the moment you pick it up. It is only ever the phone: clients ring the bell on the desk. A quiet stone room sits behind everything, so nothing stops dead.
+
+## Music
+
+Every place has its song, listed in `app/soundtrack.ts`, so you'd know where you were with your eyes shut. The pit's song comes through the wall while you read the paper and meet people, and opens up when you go in. **Once you're in the pit nobody touches the song.** It isn't turned down, muffled, looped or moved. All we choose is where it starts. Songs change as seldom as possible: morning, evening, and when you leave for good. When they do, the old one sinks behind a wall for a few seconds while the new one comes up. That's worked out so the drop lands as the last rush starts, if the song has one. The pit has two songs, a day each in turn. Day seven has its own, all day. Skipping gives that place the song you skipped to, until you close the game.
 
 ## Voices
 
