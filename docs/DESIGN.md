@@ -110,7 +110,7 @@ There are six offers per faction. The first four choices are fixed. The remainin
 
 From day two, two of the four ring at once before anybody's let in, and you can only pick one up. They’re downstairs, so then they’re in front of you: who they are over the first two visits, how they’ve been after that, and what they’ve come for. That chooses which small job turns up in the pit, for two chips and their favour. Every pair of them rings once. Missing the job costs nothing, they'll ask twice, and you can let both ring. Whoever you've picked up to most runs Grimble at the end. A tie is nobody, and never answering leaves it to Pip.
 
-Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand.
+Dray has a form that wants stamping three times. The Bishop passes the plate: one in, three back. The Machine wants to know if you're human. The eye turns into a chip with a slot in it. The plate and the eye need a chip in your hand. Before they go, you do it once in the very same window, with the same seven seconds, and that's how you say yes. Get it wrong and they only ask again.
 
 ## The first multiplier
 

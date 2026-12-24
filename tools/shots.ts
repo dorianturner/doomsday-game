@@ -327,6 +327,16 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   await pass(p, 0.5);
   await look('phone-task');
   if (await p.$('#refuse')) errors.push(`${name}: you can say no to the phone`);
+  // The wrong thing first, or nothing if there's only one thing to press. Then the right one, as often as it takes.
+  await p.locator('.training [data-n]').last().dispatchEvent('pointerdown');
+  await pass(p, 1);
+  await look('phone-task-again');
+  for (let i = 0; i < 4 && !(await p.$('#fine')); i++) {
+    const want = await p.getAttribute('.training .window', 'data-want');
+    await p.dispatchEvent(`.training [data-n="${want}"]`, 'pointerdown');
+  }
+  await pass(p, 0.5);
+  await look('phone-task-agreed');
   await p.click('#fine');
   await look('waiting-room-day-six');
   const who = await ev<string[]>('game.session.script.clients');

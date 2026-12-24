@@ -6,6 +6,7 @@
  */
 import { BET, STILL, plateValue, instalment, MISSIONS, TUNING, type StandId } from './content';
 import { demand } from './press';
+import { OFFER_SECS } from './handshake';
 import { pick, rnd, shuffle } from './rng';
 import { TICK, intervene, tell, afterTicks } from './stalls';
 import type { ClientId, Command, Day, DayEvent, Dir, Job, Moment } from './types';
@@ -161,7 +162,7 @@ function open(d: Day, q: Day['queue'][number]): Moment | null {
       m.until = d.t + secs('thrupp');
       return m;
     case 'offer':
-      m.until = d.t + 7;
+      m.until = d.t + OFFER_SECS;
       if (q.who === 'machine') {
         m.pictures = shuffle(d.side, d.board).slice(0, 4);
         for (const id of ['lifeboat', 'land', 'miracle', 'machine'] as const)

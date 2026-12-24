@@ -361,6 +361,7 @@ Older saves only — Win, Loss, First loss, Next loss, Win, Bell
 
 
 - Yes: Stamped. I’ve got some on my tie. / No: Quite right. Nothing is the safest thing we do.
+- To agree: Stamp it three times (Wrong: It’s come out blank. From the top, please.)
 - On the phone: I’ve a form. It’s about the last form. / Three copies. Press hard.
 - On the phone: I’m told you’ve a stamp. I’ve a form with nothing on it. / It’s keeping me awake.
 - On the phone: Form enclosed. Please use both sides of the water.
@@ -416,6 +417,7 @@ Older saves only — After loss, After win, After win, After loss, Lost 3, Unpai
 
 
 - Yes: It’s in the big book now. In ink. / No: I shall pray for you. Briefly.
+- To agree: Put one chip in the plate (Wrong: The plate’s still out. So is my arm.)
 - On the phone: I’m passing the plate round. / You’ll get it back. You’ll get *more* back. I’ve never understood it.
 - On the phone: The roof’s gone, so we’re collecting. / It was a good roof. It’s in the sea.
 - On the phone: It’s about the plate. There’s only a button on it. / It’s my button.
@@ -471,6 +473,7 @@ Older saves only — Three live, Alone, Loss, Win
 
 
 - Yes: Done. It was done when you thought of it. / No: I am not offended. I have made a note of it.
+- To agree: Tap the one that matches (Wrong: That was a different picture. Here is another.)
 - On the phone: I would like to check that you are human. / It is only a formality. It is a *short* list.
 - On the phone: Somebody has been trading very well. / I must rule out that it was me.
 - On the phone: Good morning. I have sent you some pictures. Please choose one. / I know which. I want to see if you do.
@@ -525,6 +528,7 @@ Older saves only — Win, Loss, Third win, Then lose, Last 40s, Earlier
 
 
 - Yes: He’s written it on himself, so he won’t forget. / No: …He’s heard. You may want to move your car.
+- To agree: Feed the eye one chip (Wrong: He blinked first. He’d like to go again.)
 - On the phone: I’ve come for him. He can’t manage the stairs. / He’s peckish. He’d like a chip.
 - On the phone: He’s up. He’s asked what you’re made of. / I said chips. Please give him a chip.
 - On the phone: He’s got one eye open and it’s gone all… *slotty*. / I think he wants feeding.

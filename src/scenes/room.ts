@@ -9,6 +9,7 @@ import { kick, view } from '../ui/view';
 import { go, type Scene } from '../app/flow';
 import { refresh, ringBell, session } from '../app/session';
 import { terms } from '../sim/content';
+import { favour, pressFavour, stepFavour, OFFER_SECS, type Favour } from '../sim/handshake';
 import { pressToy, releaseToy, stepToy, toy, wanted, KEYS, type Told, type Toy } from '../sim/handshake';
 import type { Power } from '../sim/types';
 import { bailedOut, nextTicket, pickUp, targetChips } from '../story/campaign';
@@ -29,6 +30,8 @@ let seeing: ClientId | null = null;
 let answered = false;
 /** The job in front of you, done once by hand. */
 let shaking: { toy: Toy; tell: (told: Told) => void } | null = null;
+/** The same, for whoever rang. */
+let trying: { f: Favour; tell: (told: Told) => void; draw: () => void } | null = null;
 let purred = 0;
 const letGo = (): void => shaking?.tell(releaseToy(shaking.toy));
 
@@ -38,7 +41,7 @@ export const room: Scene = {
   enter() {
     view.stage = 'morning';
     answered = false;
-    shaking = null;
+    shaking = trying = null;
     addEventListener('pointerup', letGo);
     addEventListener('pointercancel', letGo);
     overlay('');
@@ -55,6 +58,14 @@ export const room: Scene = {
     converse(session.promises.length ? [] : MORNINGS[session.campaign.day - 1], () => call(waiting));
   },
   update(dt) {
+    if (trying && $('#over').hidden) {
+      const { f, tell, draw } = trying;
+      const waited = f.t < 0;
+      tell(stepFavour(f, Math.min(dt, 0.25)));
+      if (waited && f.t >= 0) draw();
+      const run = $('.training .run');
+      if (run) run.style.transform = `scaleX(${Math.min(1, 1 - f.t / OFFER_SECS).toFixed(3)})`;
+    }
     const cv = $<HTMLCanvasElement>('canvas[data-toy]');
     if (!shaking || !cv || !$('#over').hidden) return;
     // Small steps, so a slow frame can't skip the moment it matters.
@@ -69,7 +80,7 @@ export const room: Scene = {
     drawToy(cv, shaking.toy, clock.now);
   },
   exit() {
-    shaking = null;
+    shaking = trying = null;
     removeEventListener('pointerup', letGo);
     removeEventListener('pointercancel', letGo);
     $('#cash').classList.remove('towards');
@@ -148,23 +159,86 @@ function inPerson(p: Power, over: () => void): void {
   converse(
     [...chat, ...ask].map((text) => ({ who: 'visitor' as const, text, feeling })),
     () => {
-      panel(
-        `<div id="deal"><div class="terms brief">
-          <div class="training ${p}" inert aria-hidden="true">${offer({ who: p, kind: 'offer', done: 0, pictures: ['harbour', 'candle', 'land', 'lemon'], answer: 1 }, 1)}<i></i></div>
-          <div class="box task"><b>${esc(P.task)}</b><p>${esc(P.how)}</p></div>
-          <div class="fees">${chipIcon('+2')}<span class="feels">${moodFace(c.powers[p])} → ${moodFace(shift(c.powers[p], 1))}</span></div></div>
-          <div class="stamps"><button class="go" id="fine">Fine</button></div></div>`,
-        'meeting',
-      );
       say('visitor', ask[ask.length - 1], 99, P.face);
       view.visitorMood = Math.max(feeling, 0.4);
-      click('#fine', () => {
-        view.visitor = null;
-        over();
-      });
+      tryIt(p, over);
     },
     { name: P.who, about: P.name === P.who ? '' : P.name, voice: P.face },
   );
+}
+
+/** The very window you'll get in the pit. Doing what it wants once is how you say yes, the same as with anybody else. */
+function tryIt(p: Power, over: () => void): void {
+  const c = session.campaign;
+  const P = POWERS[p];
+  panel(
+    `<div id="deal" class="shake"><div class="terms brief">
+      <div class="box task"><b>${esc(P.task)}</b><p>${esc(P.how)}</p></div>
+      <div class="fees">${chipIcon('+2')}<span class="feels">${moodFace(c.powers[p])} → ${moodFace(shift(c.powers[p], 1))}</span></div>
+    </div><div class="toy"><p class="agree" aria-live="polite">To agree: <b>${esc(P.agree)}</b></p>
+      <div class="training"><div class="window ${p}"></div><i class="run"></i></div><div class="keys"></div></div></div>`,
+    'meeting',
+  );
+  const f = favour(p, session.day.board);
+  const box = $('.training .window');
+  const draw = (): void => {
+    const m = { who: p, kind: 'offer' as const, done: f.done, pictures: f.pictures, answer: f.answer };
+    box.innerHTML = offer(m, 1);
+    // For anybody playing it by machine.
+    box.dataset.want = String(f.answer);
+    box.classList.toggle('waiting', f.t < 0);
+  };
+  const tell = (told: Told): void => {
+    if (!told) return;
+    if (told === 'good') play('stamp');
+    else if (told === 'again') {
+      play('bad');
+      say('visitor', P.again, 99, P.face);
+      view.visitorMood = -0.4;
+    } else if (told === 'done') settle();
+    draw();
+  };
+  trying = { f, tell, draw };
+  draw();
+  let pressed = -9;
+  const press = (e: Event): void => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-n]');
+    if (b) tell(pressFavour(f, Number(b.dataset.n)));
+  };
+  box.onpointerdown = (e) => {
+    pressed = clock.now;
+    press(e);
+  };
+  // The keyboard, and anything else that can only click.
+  box.onclick = (e) => void (e.detail === 0 && clock.now - pressed > 0.25 && press(e));
+  box.querySelector('button')?.focus({ preventScroll: true });
+
+  function settle(): void {
+    trying = null;
+    hushAll();
+    play('seal');
+    kick(9);
+    view.visitorMood = 0.9;
+    box.inert = true;
+    $('.toy').insertAdjacentHTML('beforeend', '<i class="stamp">Agreed</i>');
+    $('.agree').style.visibility = 'hidden';
+    $('.keys').innerHTML = '<button class="go" id="fine">Fine</button>';
+    letThemGo('#fine', () => {
+      view.visitor = null;
+      over();
+    });
+  }
+}
+/** A breath before the last button works, so a finger still going doesn't send them away. */
+function letThemGo(id: string, then: () => void): void {
+  const b = $<HTMLButtonElement>(id);
+  b.disabled = true;
+  after(0.35, () => {
+    if (!b.isConnected) return;
+    b.disabled = false;
+    b.focus({ preventScroll: true });
+  });
+  click(id, then);
 }
 
 /** Faces and names. What they want, you find out by asking. */
@@ -286,15 +360,7 @@ function business(id: ClientId): void {
     $('.toy').insertAdjacentHTML('beforeend', '<i class="stamp">Agreed</i>');
     $('.agree').style.visibility = 'hidden';
     $('.keys').innerHTML = `<button class="go" id="next">${esc(ACKNOWLEDGE[id])}</button>`;
-    // A breath, so a finger still going doesn't send them away.
-    const next = $<HTMLButtonElement>('#next');
-    next.disabled = true;
-    after(0.35, () => {
-      if (!next.isConnected) return;
-      next.disabled = false;
-      next.focus({ preventScroll: true });
-    });
-    click('#next', () => {
+    letThemGo('#next', () => {
       hushAll();
       shaking = null;
       // Straight on to whoever's next, unless there's a choice of who that is.

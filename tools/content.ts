@@ -91,6 +91,7 @@ for (const id of ORDER) {
   for (const t of P.chats) p(`> ${t.join(' / ')}\n`);
   p();
   p(`- Yes: ${P.yes} / No: ${P.no}`);
+  p(`- To agree: ${P.agree} (Wrong: ${P.again})`);
   for (const t of P.calls) p(`- On the phone: ${t.join(' / ')}`);
   p(`- Front page: ${P.tomorrow}. Task: **${P.task}.** ${P.how}. News: **${P.done}**`);
   for (const [by, name, good, cost] of Object.values(OFFERS)) if (by === id) p(`- **${name}** ${good} ${cost}`);

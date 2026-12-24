@@ -32,7 +32,7 @@ const toPit = (t: number): string => `(() => {
   for (let i = 0; i < 6000 && !(game.sceneName() === 'pit' && game.session.day.phase === 'market' && game.session.day.t >= ${t}); i++) {
     const want = document.querySelector('canvas[data-toy]')?.dataset.want;
     if (game.sceneName() === 'pit') { document.querySelector('#book:not([hidden]) #shutbook')?.click(); bot(); }
-    else if (i % 4 === 0) [want ? '#toy-' + want : '#zz', '#hurry', '#next', '#more', '#down', '#begin', '[id^=pickup-]:enabled', '#fine', '[id^=see-]:enabled', '#bell'].some(go);
+    else if (i % 4 === 0) [want ? '#toy-' + want : '#zz', '#hurry', '#next', '#more', '#down', '#begin', '[id^=pickup-]:enabled', '#fine', '.training [data-n="' + document.querySelector('.training .window')?.dataset.want + '"]', '[id^=see-]:enabled', '#bell'].some(go);
     if (game.sceneName() === 'count') return;
     game.frame(1 / 12);
   }
